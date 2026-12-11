@@ -1,0 +1,1069 @@
+[
+  {
+    "id": "bsbccl-nit04-2026",
+    "reference": "NIT-04/2026-27",
+    "buyer": "Bihar State Building Construction Corporation Ltd.",
+    "source": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+    "checked": "2026-12-11T21:00:27.334691+00:00",
+    "title": "Construction of two public buildings in Bihar",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "01",
+        "title": "Madrasa Saminul Ulum, Shahpur, Ganaun, Ghanshyampur",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Original NIT, work 1",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/04052026130035.pdf#page=1",
+            "note": "Page 1, row 01 gives the cost and EMD. Item 4 gives the submission deadline."
+          }
+        ],
+        "notes": [
+          "Neither extension changes the madrasa submission date. The original construction period is nine months.",
+          "The quantity statement costs ₹10,000. The portal processing fee is unspecified."
+        ],
+        "aliases": [
+          "Madrasa school",
+          "Darbhanga madrasa",
+          "Ghanshyampur",
+          "Work 1",
+          "Group 01",
+          "दरभंगा",
+          "शाहपुर मदरसा",
+          "मदरसा निर्माण",
+          "विद्यालय"
+        ],
+        "state": "Bihar",
+        "district": "Darbhanga",
+        "deadline": "2026-06-10T15:00",
+        "estimate": 23192994,
+        "emd": 464000
+      },
+      {
+        "id": "02",
+        "title": "Baba Karu Khirhar Museum building",
+        "changes": [
+          {
+            "from": "2026-06-10T15:00",
+            "to": "2026-06-15T15:00",
+            "evidence": {
+              "label": "26 May 2026 corrigendum",
+              "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/27052026120705.pdf#page=1",
+              "note": "Page 1, item 1 extends submission for Group 02."
+            }
+          },
+          {
+            "from": "2026-06-15T15:00",
+            "to": "2026-06-22T15:00",
+            "evidence": {
+              "label": "13 June 2026 corrigendum",
+              "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/13062026115809.pdf#page=1",
+              "note": "Page 1, item 1 sets the new submission date. Item 2 sets the technical opening for 23 June at 15:00."
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "label": "Original NIT, work 2",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/04052026130035.pdf#page=1",
+            "note": "Page 1, row 02 sets the cost, EMD and 12-month duration. Item 4 gives the original deadline."
+          }
+        ],
+        "notes": [
+          "The 13 June correction also changes experience requirements to 1,462.40 m³ of PCC/RCC and 2,399.91 m² of flooring. These quantities concern previous work.",
+          "The quantity statement costs ₹10,000. The portal processing fee is unspecified."
+        ],
+        "aliases": [
+          "Saharsa museum",
+          "Museum construction",
+          "Work 2",
+          "Group 02",
+          "सहरसा",
+          "बाबा कारू खिरहर संग्रहालय",
+          "संग्रहालय निर्माण",
+          "म्यूजियम",
+          "म्यूज़ियम"
+        ],
+        "state": "Bihar",
+        "district": "Saharsa",
+        "deadline": "2026-06-22T15:00",
+        "estimate": 136162606,
+        "emd": 2361700
+      }
+    ],
+    "aliases": [
+      "BSBCCL",
+      "NIT 04",
+      "बिहार भवन निर्माण",
+      "बिहार राज्य भवन निर्माण निगम"
+    ]
+  },
+  {
+    "id": "nlsiu-academic-2025",
+    "reference": "NLSIU/RFP/2024-25/010/BUILDINGS",
+    "buyer": "National Law School of India University",
+    "source": "https://www.nls.ac.in/news-events/request-for-proposals-reconstruction-of-new-academic-block-at-nlsiu/",
+    "checked": "2026-12-11T21:07:55.992549+00:00",
+    "title": "Reconstruction of the new academic block",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Civil and structural work at NLSIU, Bengaluru",
+        "changes": [
+          {
+            "from": "2025-03-21T17:00",
+            "to": "2025-03-28T17:00",
+            "evidence": {
+              "label": "Addendum 2, 18 March 2025",
+              "url": "https://www.nls.ac.in/wp-content/uploads/2025/03/Addendum-2-Extension-of-Timelines-of-Tender-for-NAB-Reconstruction-1.pdf#page=1",
+              "note": "Page 1, entries 1 and 2 extend both technical and commercial submissions."
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "label": "Original RFP",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2025/02/RFP-Redevelopment-of-New-Academic-Block.pdf#page=2",
+            "note": "Page 2, schedule row 3 gives the original deadline."
+          },
+          {
+            "label": "Original civil BOQ in ZIP",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2025/02/New-Academic-Block-Tender.zip",
+            "note": "In 2. NAB Civil + Structure BOQ.xlsx, see Civil + Structure BOQ!E206 for C1 and E218 for C7."
+          },
+          {
+            "label": "Revised civil BOQ in ZIP",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2025/02/NAB-Tender-Addendum.zip",
+            "note": "In 5. NAB Civil BOQ.xlsx, see BOQ TO SEND!D200 for C1 and D212 for C7."
+          }
+        ],
+        "notes": [
+          "Civil BOQ item C1 for M25 footings increased from 560 to 590 m³. Item C7 increased from 1,520 to 1,605 m³.",
+          "Entries 2 and 4 on the issuer’s page identify the two archives. The revision’s publication date is unknown.",
+          "The 10% minimum bank guarantee applies after selection. The bid deposit is unconfirmed."
+        ],
+        "aliases": [
+          "Bangalore",
+          "NAB",
+          "Civil BOQ",
+          "C1 concrete",
+          "C7 concrete",
+          "quantity changes",
+          "बेंगलुरु",
+          "बंगलौर",
+          "शैक्षणिक भवन",
+          "कंक्रीट",
+          "संशोधित बीओक्यू"
+        ],
+        "state": "Karnataka",
+        "city": "Bengaluru",
+        "deadline": "2025-03-28T17:00"
+      }
+    ],
+    "aliases": [
+      "NLSIU",
+      "National Law School",
+      "राष्ट्रीय विधि विद्यालय"
+    ]
+  },
+  {
+    "id": "iitk-boundary-38",
+    "reference": "38/Civil/D3/2026-27",
+    "buyer": "Indian Institute of Technology Kanpur",
+    "source": "https://www.iitk.ac.in/iwd/tenderhall.htm",
+    "checked": "2026-12-11T20:00:46.795335+00:00",
+    "title": "Reconstruction of the ACES Ground boundary wall",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Campus boundary wall at IIT Kanpur",
+        "changes": [
+          {
+            "from": "2026-10-22T17:00",
+            "to": "2026-11-10T17:00",
+            "evidence": {
+              "label": "Recall and resubmission",
+              "url": "https://www.iitk.ac.in/iwd/file/2026/38-Civil-D3-2026-27/Corrigendum.pdf#page=1",
+              "note": "Page 1 gives the revised submission time. The separate opening was scheduled for 11 November at 17:00."
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "label": "Original invitation",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/38-Civil-D3-2026-27/NIT38.pdf#page=1",
+            "note": "The initial submission date appears on page 1."
+          },
+          {
+            "label": "Annexure A in the tender document",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/38-Civil-D3-2026-27/TenderdocACES.pdf#page=63",
+            "note": "Pages 63–67 contain 36 measured rows. Page 67 gives the adjusted estimate."
+          },
+          {
+            "label": "Financial BOQ",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/38-Civil-D3-2026-27/BOQ.xls",
+            "note": "BoQ1!D14:F14 prices one job at ₹6,18,300."
+          }
+        ],
+        "notes": [
+          "The 36 items total ₹6,35,457 before adjustment. The issuer applies a factor of 0.973 and rounds the package to ₹6,18,300.",
+          "On page 66, item 9.3.1 uses a unit of 1,000 pieces. The quantity 5.5 represents 5,500 pieces."
+        ],
+        "aliases": [
+          "compound wall",
+          "campus wall",
+          "BoQ1",
+          "Annexure A",
+          "कानपुर",
+          "चारदीवारी",
+          "चहारदीवारी",
+          "दीवार पुनर्निर्माण",
+          "बाउंड्री वॉल"
+        ],
+        "state": "Uttar Pradesh",
+        "city": "Kanpur",
+        "deadline": "2026-11-10T17:00",
+        "estimate": 618300
+      }
+    ],
+    "aliases": [
+      "IITK",
+      "IIT Kanpur",
+      "आईआईटी कानपुर"
+    ]
+  },
+  {
+    "id": "nlsiu-walkway-2023",
+    "reference": "NLSIU-44044/10/2022-PRMT",
+    "buyer": "National Law School of India University",
+    "source": "https://www.nls.ac.in/news-events/call-for-quotations-construction-of-entry-walk-way-for-library-area-at-the-nlsiu/",
+    "checked": "2026-12-11T21:00:11.768181+00:00",
+    "title": "Library entrance walkway at NLSIU",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Construction of the library entry walkway in Bengaluru",
+        "changes": [
+          {
+            "from": "2023-02-04T17:00",
+            "to": "2023-02-09T17:00",
+            "evidence": {
+              "label": "3 February 2023 corrigendum",
+              "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/corrigendum-walkway.pdf#page=1",
+              "note": "The correction extends the quotation period and replaces Annexure 1."
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "label": "Original request for quotation",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/entry-walkway.pdf#page=1",
+            "note": "See the timetable and clause 4 on page 1."
+          },
+          {
+            "label": "Original BOQ, Annexure 1",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/walk-way-1.pdf#page=3",
+            "note": "Page 3 lists the steel and roofing quantities."
+          },
+          {
+            "label": "Revised BOQ, Annexure 1",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/Walkway-Annexure-1.xlsx",
+            "note": "The revised quantities appear in BOQ!G63 and G64. The excavation rate at H8 is blank."
+          },
+          {
+            "label": "Drawings, Annexure 2",
+            "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/Walkway-RFP.pdf",
+            "note": "The correction identifies only Annexure 1 for replacement."
+          }
+        ],
+        "notes": [
+          "Item SS-6.10 increases structural steel from 8 to 17 MT. Item SS-6.20 increases roofing from 280 to 310 m².",
+          "The 10% performance guarantee applies to the selected contractor. The bid deposit is unconfirmed."
+        ],
+        "aliases": [
+          "Bangalore",
+          "walk way",
+          "RFQ",
+          "Annexure 1",
+          "structural steel",
+          "roofing sheets",
+          "SS-6.10",
+          "SS-6.20",
+          "बेंगलुरु",
+          "पुस्तकालय",
+          "प्रवेश मार्ग",
+          "पैदल मार्ग"
+        ],
+        "state": "Karnataka",
+        "city": "Bengaluru",
+        "deadline": "2023-02-09T17:00"
+      }
+    ],
+    "aliases": [
+      "NLSIU",
+      "National Law School",
+      "राष्ट्रीय विधि विद्यालय"
+    ]
+  },
+  {
+    "id": "bsbccl-nit82-2025",
+    "reference": "NIT-82/2025-26",
+    "buyer": "Bihar State Building Construction Corporation Ltd.",
+    "source": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+    "checked": "2026-12-11T21:00:02.412588+00:00",
+    "title": "PM e-Bus Sewa depot infrastructure",
+    "category": "Transport infrastructure",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Phulwarisharif electric bus depot",
+        "changes": [
+          {
+            "from": "2026-05-05T15:00",
+            "to": "2026-05-27T15:00",
+            "evidence": {
+              "label": "4 May 2026 extension",
+              "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/05052026123152.pdf#page=1",
+              "note": "Page 1, item 2 moved the bid deadline. The later cancellation superseded this date."
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "label": "Cancellation order, 19 May 2026",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/19052026113206.pdf#page=1",
+            "note": "The issuer withdrew NIT-82/2025-26."
+          },
+          {
+            "label": "Original depot NIT",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/06042026185211.pdf#page=1",
+            "note": "See table columns 4 and 5 and schedule item 4 on page 1."
+          }
+        ],
+        "notes": [
+          "The issuer cancelled this procurement on 19 May 2026. The 27 May submission date survives only as history."
+        ],
+        "aliases": [
+          "Phulwari Sharif",
+          "PM eBus Sewa",
+          "electric buses",
+          "पटना",
+          "फुलवारी शरीफ",
+          "इलेक्ट्रिक बस डिपो",
+          "रद्द",
+          "निरस्त"
+        ],
+        "state": "Bihar",
+        "district": "Patna",
+        "city": "Phulwarisharif",
+        "status": "withdrawn",
+        "estimate": 6675197,
+        "emd": 133510
+      }
+    ],
+    "aliases": [
+      "BSBCCL",
+      "NIT 82",
+      "बिहार राज्य भवन निर्माण निगम"
+    ]
+  },
+  {
+    "id": "karaikal-roads-26",
+    "reference": "26/PW/BRK/2026-27",
+    "buyer": "Public Works Department, Buildings and Roads, Karaikal",
+    "source": "https://karaikal.gov.in/past-notices/tenders/",
+    "checked": "2026-12-11T21:00:24.354350+00:00",
+    "title": "Kottucherry internal road improvements",
+    "category": "Road works",
+    "lots": [
+      {
+        "id": "26-01",
+        "title": "Matha Koil Street to Thiruvettakudy road",
+        "state": "Puducherry",
+        "district": "Karaikal",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Press notice, 26-01/B&R/2026-27",
+            "url": "https://cdn.s3waas.gov.in/s3ec8ce6abb3e952a85b8551ba726a1227/uploads/2026/11/17954321574255.pdf#page=1",
+            "note": "Page 1 lists the estimate including GST and the separate bid deposit for this road."
+          }
+        ],
+        "notes": [
+          "The original notice set 3 December 2026 at 16:00 for submission. Later changes have yet to be verified."
+        ],
+        "aliases": [
+          "26-01/B&R/2026-27",
+          "Karaikal roads",
+          "Kottucherry Commune",
+          "कारैकाल",
+          "सड़क सुधार",
+          "पुदुचेरी",
+          "माथा कोइल"
+        ],
+        "estimate": 6895248,
+        "emd": 137905
+      },
+      {
+        "id": "26-02",
+        "title": "Marriamman Kovil Street to Thiruvettakudy road",
+        "state": "Puducherry",
+        "district": "Karaikal",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Press notice, 26-02/B&R/2026-27",
+            "url": "https://cdn.s3waas.gov.in/s3ec8ce6abb3e952a85b8551ba726a1227/uploads/2026/11/17954321574255.pdf#page=1",
+            "note": "Page 1 lists the estimate including GST and the separate bid deposit for this road."
+          }
+        ],
+        "notes": [
+          "The original notice set 3 December 2026 at 16:00 for submission. Later changes have yet to be verified."
+        ],
+        "aliases": [
+          "26-02/B&R/2026-27",
+          "Karaikal roads",
+          "Kottucherry Commune",
+          "कारैकाल",
+          "सड़क सुधार",
+          "पुदुचेरी",
+          "मारिअम्मन कोविल"
+        ],
+        "estimate": 6282407,
+        "emd": 125648
+      }
+    ],
+    "aliases": [
+      "PWD",
+      "B&R"
+    ]
+  },
+  {
+    "id": "mits-shillong-33",
+    "reference": "MITS 33/2026/08",
+    "buyer": "Meghalaya Information Technology Society",
+    "source": "https://meghalaya.gov.in/tenders/content/52530",
+    "checked": "2026-12-11T21:04:09+00:00",
+    "title": "Architectural services for Shillong Technology Park",
+    "category": "Architectural services",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Third IT park building at Umsawli, New Shillong",
+        "state": "Meghalaya",
+        "city": "New Shillong",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Architects’ expression of interest",
+            "url": "https://meghalaya.gov.in/sites/default/files/tenders/MITS_33_2026_08.pdf#page=1",
+            "note": "Page 1 specifies professional registration and experience in Meghalaya."
+          }
+        ],
+        "notes": [
+          "The issuer offered papers for purchase through 8 January 2027. The portal lists 18 January, but the bid cutoff remains unconfirmed."
+        ],
+        "aliases": [
+          "Shillong Tech Park",
+          "architect EOI",
+          "EPC",
+          "मेघालय",
+          "शिलांग",
+          "वास्तुकार",
+          "आईटी पार्क"
+        ]
+      }
+    ],
+    "aliases": [
+      "MITS"
+    ]
+  },
+  {
+    "id": "dumka-classrooms-10",
+    "reference": "10/civil/2026",
+    "buyer": "Office of the District Education Officer, Dumka",
+    "source": "https://dumka.nic.in/notice_category/tenders/",
+    "checked": "2026-12-11T20:59:51.472683+00:00",
+    "title": "Additional classrooms at three Dumka schools",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "A",
+        "title": "Gvt. UR.P.S. Dudhani, Block Dumka",
+        "state": "Jharkhand",
+        "district": "Dumka",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Hindi notice, Group A",
+            "url": "https://cdn.s3waas.gov.in/s363538fe6ef330c13a05a3ed7e599d5f7/uploads/2026/12/17967297109986.pdf#page=1",
+            "note": "Page 1 gives the estimate and deposit. Schedule rows 2–4 distinguish bid receipt from opening."
+          }
+        ],
+        "notes": [
+          "The original receipt deadline was 17 December 2026 at 15:00. The register ends on 18 December, the opening date. Subsequent changes remain unverified."
+        ],
+        "aliases": [
+          "Group A",
+          "classroom construction",
+          "Dumka",
+          "झारखंड",
+          "दुमका",
+          "विद्यालय",
+          "अतिरिक्त कक्ष",
+          "दुधानी"
+        ],
+        "estimate": 1657100,
+        "emd": 33000
+      },
+      {
+        "id": "B",
+        "title": "Gvt. HI. M.S. Dudhani, Block Dumka",
+        "state": "Jharkhand",
+        "district": "Dumka",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Hindi notice, Group B",
+            "url": "https://cdn.s3waas.gov.in/s363538fe6ef330c13a05a3ed7e599d5f7/uploads/2026/12/17967297109986.pdf#page=1",
+            "note": "Page 1 gives the estimate and deposit. Schedule rows 2–4 distinguish bid receipt from opening."
+          }
+        ],
+        "notes": [
+          "The original receipt deadline was 17 December 2026 at 15:00. The register ends on 18 December, the opening date. Subsequent changes remain unverified."
+        ],
+        "aliases": [
+          "Group B",
+          "classroom construction",
+          "Dumka",
+          "झारखंड",
+          "दुमका",
+          "विद्यालय",
+          "अतिरिक्त कक्ष",
+          "दुधानी"
+        ],
+        "estimate": 1657100,
+        "emd": 33000
+      },
+      {
+        "id": "C",
+        "title": "Gvt. P.S. Murtanga, Block Dumka",
+        "state": "Jharkhand",
+        "district": "Dumka",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Hindi notice, Group C",
+            "url": "https://cdn.s3waas.gov.in/s363538fe6ef330c13a05a3ed7e599d5f7/uploads/2026/12/17967297109986.pdf#page=1",
+            "note": "Page 1 gives the estimate and deposit. Schedule rows 2–4 distinguish bid receipt from opening."
+          }
+        ],
+        "notes": [
+          "The original receipt deadline was 17 December 2026 at 15:00. The register ends on 18 December, the opening date. Subsequent changes remain unverified."
+        ],
+        "aliases": [
+          "Group C",
+          "classroom construction",
+          "Dumka",
+          "झारखंड",
+          "दुमका",
+          "विद्यालय",
+          "अतिरिक्त कक्ष",
+          "मुर्तांगा"
+        ],
+        "estimate": 1657100,
+        "emd": 33000
+      }
+    ]
+  },
+  {
+    "id": "bsbccl-nit43-2026",
+    "reference": "NIT-43/2026-27",
+    "buyer": "Bihar State Building Construction Corporation Ltd.",
+    "source": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+    "checked": "2026-12-11T19:58:20.341553+00:00",
+    "title": "Construction at Patna Civil Court",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Civil Court premises, Patna",
+        "state": "Bihar",
+        "city": "Patna",
+        "district": "Patna",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Original Hindi NIT",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/09122026155212.pdf#page=1",
+            "note": "Page 1, timetable rows 2–4 and 8 distinguish downloading, bid upload and opening. Row 11 locates the work."
+          }
+        ],
+        "notes": [
+          "The original document listed 13 January 2027 for the download cutoff, 14 January at 15:00 for upload and 18 January for technical opening. Later revisions remain unverified."
+        ],
+        "aliases": [
+          "court buildings",
+          "Bihar courthouse",
+          "पटना",
+          "सिविल कोर्ट",
+          "न्यायालय भवन",
+          "निर्माण कार्य"
+        ],
+        "estimate": 38538361,
+        "emd": 771000
+      }
+    ],
+    "aliases": [
+      "BSBCCL",
+      "NIT 43",
+      "बिहार राज्य भवन निर्माण निगम"
+    ]
+  },
+  {
+    "id": "diu-heritage-5098",
+    "reference": "2026_DIUDT_5098_1",
+    "buyer": "Public Works Department, Diu",
+    "source": "https://diu.gov.in/notice_category/tenders/",
+    "checked": "2026-12-11T21:00:35.808105+00:00",
+    "title": "Restoration of the old government hospital in Diu",
+    "category": "Heritage restoration",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Planning and design for conversion to a heritage hotel",
+        "state": "Dadra and Nagar Haveli and Daman and Diu",
+        "district": "Diu",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Public Works Department notice 59/2026-27",
+            "url": "https://cdn.s3waas.gov.in/s3beb22fb694d513edcf5533cf006dfeae/uploads/2026/11/17960265406017.pdf#page=1",
+            "note": "Page 1 lists the tender ID, estimate excluding GST, earnest money and upload deadline."
+          }
+        ],
+        "notes": [
+          "The original upload cutoff was 16 December 2026 at 14:30. Later revisions remain unverified.",
+          "The notice calls for physical delivery of scanned documents within three working days after online closing."
+        ],
+        "aliases": [
+          "boutique hotel",
+          "hospital redevelopment",
+          "59/2026-27",
+          "दीव",
+          "पुराना अस्पताल",
+          "विरासत",
+          "जीर्णोद्धार"
+        ],
+        "estimate": 80791483,
+        "emd": 1615830
+      }
+    ],
+    "aliases": [
+      "PWD"
+    ]
+  },
+  {
+    "id": "meghalaya-crif-61",
+    "reference": "PW/CE/CRF/23/2026/9",
+    "buyer": "Meghalaya Public Works Department, Roads, Central Road Branch",
+    "source": "https://meghalaya.gov.in/tenders/content/52482",
+    "checked": "2026-12-11T21:04:09+00:00",
+    "title": "Construction of the Me’gam Akong to Chiwaki road",
+    "category": "Road works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Metalling and blacktopping of 1.30 km under CRIF",
+        "state": "Meghalaya",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Short notice, job 61",
+            "url": "https://megpwd.gov.in/pdf/2026/tenders/Construction%20of%20a%20Road%20from%20Me%E2%80%99gam%20Akong%20to%20Chiwaki%20including%20Metalling%20&%20Blacktopping%20(Length=1.30Km)%20under%20CRIF%20scheme%20for%20the%20year%202025-26%20in%20the%20state%20of%20Meghalaya%20(Job%20No.%2061).pdf#page=1",
+            "note": "Page 1, paragraphs 1–4 give the scope and approximate value including 18% GST."
+          }
+        ],
+        "notes": [
+          "The original cutoff was 21 December 2026 at 14:00. A holiday would move receipt to the next working day. Later changes remain unverified.",
+          "The notice lists a ₹1,000 charge for detailed papers at the Central Roads Branch."
+        ],
+        "aliases": [
+          "Me'gam Akong",
+          "Megam Akong",
+          "Chiwaki",
+          "PW/MG/CRIF/2026-27/61",
+          "मेघालय",
+          "सड़क निर्माण",
+          "डामरीकरण"
+        ],
+        "estimate": 15693329
+      }
+    ],
+    "aliases": [
+      "PWD"
+    ]
+  },
+  {
+    "id": "iitk-dec-47",
+    "reference": "47/Civil/D3/2026-27",
+    "buyer": "Indian Institute of Technology Kanpur",
+    "source": "https://www.iitk.ac.in/iwd/tenderhall.htm",
+    "checked": "2026-12-11T21:05:00.943090+00:00",
+    "title": "Cleaning campus water tanks",
+    "category": "Maintenance services",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Underground and overhead tanks in hostels, residences and academic buildings",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Notice inviting tender",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/47-Civil-D3-2026-27/NIT.pdf",
+            "note": "The issuing department lists this invitation under 47/Civil/D3/2026-27."
+          },
+          {
+            "label": "Tender schedule",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/47-Civil-D3-2026-27/TenderD.pdf#page=63",
+            "note": "Page 63 lists two measured items. The unadjusted total is ₹5,25,382."
+          },
+          {
+            "label": "Financial BOQ",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/47-Civil-D3-2026-27/BOQ.xls",
+            "note": "BoQ1!D14 and F14 give one job and the published package estimate."
+          }
+        ],
+        "notes": [
+          "The submission time comes from the archived listing. The worksheet shows the adjusted estimate for the full package."
+        ],
+        "aliases": [
+          "water tank cleaning",
+          "hostel maintenance",
+          "पानी की टंकी",
+          "टंकी की सफाई",
+          "Kanpur",
+          "कानपुर",
+          "उत्तर प्रदेश"
+        ],
+        "city": "Kanpur",
+        "state": "Uttar Pradesh",
+        "estimate": 511197,
+        "deadline": "2026-12-18T17:00"
+      }
+    ],
+    "aliases": [
+      "IITK",
+      "IIT Kanpur",
+      "आईआईटी कानपुर"
+    ]
+  },
+  {
+    "id": "iitk-dec-48",
+    "reference": "48/Civil/D3/2026-27",
+    "buyer": "Indian Institute of Technology Kanpur",
+    "source": "https://www.iitk.ac.in/iwd/tenderhall.htm",
+    "checked": "2026-12-11T21:04:37.754933+00:00",
+    "title": "Painting, tiling and repairs at IIT Kanpur",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "ACES laboratory 225, gas cabin at WL 113C and door closer near FB 364",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Notice inviting tender",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/48-Civil-D3-2026-27/NIT.pdf",
+            "note": "The issuing department lists this invitation under 48/Civil/D3/2026-27."
+          },
+          {
+            "label": "Tender schedule",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/48-Civil-D3-2026-27/TenderdocumentFB364.pdf#page=64",
+            "note": "Pages 64–67 list 32 measured items. The unadjusted total is ₹3,66,662."
+          },
+          {
+            "label": "Financial BOQ",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/48-Civil-D3-2026-27/BOQ.xls",
+            "note": "BoQ1!D14 and F14 give one job and the published package estimate."
+          }
+        ],
+        "notes": [
+          "The submission time comes from the archived listing. The worksheet shows the adjusted estimate for the full package."
+        ],
+        "aliases": [
+          "lab renovation",
+          "tiles",
+          "painting",
+          "रंगाई",
+          "टाइल्स",
+          "मरम्मत",
+          "Kanpur",
+          "कानपुर",
+          "उत्तर प्रदेश"
+        ],
+        "city": "Kanpur",
+        "state": "Uttar Pradesh",
+        "estimate": 356762,
+        "deadline": "2026-12-19T17:00"
+      }
+    ],
+    "aliases": [
+      "IITK",
+      "IIT Kanpur",
+      "आईआईटी कानपुर"
+    ]
+  },
+  {
+    "id": "iitk-dec-49",
+    "reference": "49/Civil/D3/2026-27",
+    "buyer": "Indian Institute of Technology Kanpur",
+    "source": "https://www.iitk.ac.in/iwd/tenderhall.htm",
+    "checked": "2026-12-11T21:04:12.812001+00:00",
+    "title": "Replacement of fire doors in L-19 and L20",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Two fire door sets on the IIT Kanpur campus",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Notice inviting tender",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/49-Civil-D3-2026-27/NIT.pdf",
+            "note": "The issuing department lists this invitation under 49/Civil/D3/2026-27."
+          },
+          {
+            "label": "Tender schedule",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/49-Civil-D3-2026-27/TenderdocumentL20.pdf#page=64",
+            "note": "Page 64 describes the two door sets. The unadjusted amount is ₹2,55,340."
+          },
+          {
+            "label": "Financial BOQ",
+            "url": "https://www.iitk.ac.in/iwd/file/2026/49-Civil-D3-2026-27/BOQ.xls",
+            "note": "BoQ1!D14 and F14 give one job and the published package estimate."
+          }
+        ],
+        "notes": [
+          "The submission time comes from the archived listing. The worksheet shows the adjusted estimate for the full package."
+        ],
+        "aliases": [
+          "fire door replacement",
+          "L-20",
+          "अग्निरोधक दरवाजे",
+          "फायर डोर",
+          "Kanpur",
+          "कानपुर",
+          "उत्तर प्रदेश"
+        ],
+        "city": "Kanpur",
+        "state": "Uttar Pradesh",
+        "estimate": 248446,
+        "deadline": "2026-12-19T17:00"
+      }
+    ],
+    "aliases": [
+      "IITK",
+      "IIT Kanpur",
+      "आईआईटी कानपुर"
+    ]
+  },
+  {
+    "id": "karaikal-schools-25",
+    "reference": "25/PW/BRK/2026-27",
+    "buyer": "Public Works Department, Buildings and Roads, Karaikal",
+    "source": "https://karaikal.gov.in/past-notices/tenders/",
+    "checked": "2026-12-11T21:00:24.354350+00:00",
+    "title": "School access and perimeter works in Karaikal",
+    "category": "Building works",
+    "lots": [
+      {
+        "id": "25-01",
+        "title": "School approach road, Thirunallar Commune",
+        "state": "Puducherry",
+        "district": "Karaikal",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "School work 25-01 BRK/2026-27",
+            "url": "https://cdn.s3waas.gov.in/s3ec8ce6abb3e952a85b8551ba726a1227/uploads/2026/11/17954327261195.pdf#page=1",
+            "note": "Page 1 identifies the work and its individual deposit and estimate."
+          }
+        ],
+        "notes": [
+          "The original notice gives 30 November 2026 at 16:00 for submission. The opening date contains a repeated year, so that date remains unresolved."
+        ],
+        "aliases": [
+          "25-01 BRK/2026-27",
+          "Karaikal schools",
+          "कारैकाल",
+          "विद्यालय",
+          "पुदुचेरी",
+          "संपर्क सड़क",
+          "school approach road"
+        ],
+        "estimate": 2642133,
+        "emd": 52843
+      },
+      {
+        "id": "25-02",
+        "title": "School compound wall, T.R. Pattinam, Karaikal",
+        "state": "Puducherry",
+        "district": "Karaikal",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "School work 25-02/BRK/2026-27",
+            "url": "https://cdn.s3waas.gov.in/s3ec8ce6abb3e952a85b8551ba726a1227/uploads/2026/11/17954327261195.pdf#page=1",
+            "note": "Page 1 identifies the work and its individual deposit and estimate."
+          }
+        ],
+        "notes": [
+          "The original notice gives 30 November 2026 at 16:00 for submission. The opening date contains a repeated year, so that date remains unresolved."
+        ],
+        "aliases": [
+          "25-02/BRK/2026-27",
+          "Karaikal schools",
+          "कारैकाल",
+          "विद्यालय",
+          "पुदुचेरी",
+          "चारदीवारी",
+          "compound wall"
+        ],
+        "estimate": 1136187,
+        "emd": 22724
+      }
+    ],
+    "aliases": [
+      "PWD",
+      "B&R"
+    ]
+  },
+  {
+    "id": "ttdc-vehicle-4489",
+    "reference": "F.TTDC/MISC/7(41)/89/P-1/4489",
+    "buyer": "Tripura Tea Development Corporation Ltd.",
+    "source": "https://tripura.gov.in/tenders",
+    "checked": "2026-12-11T21:04:09+00:00",
+    "title": "Vehicle hire for Tripura Tea Development Corporation",
+    "category": "Transport services",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Hiring vehicles for the tea corporation",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Vehicle hire notice, 3 December 2026",
+            "url": "https://tripura.gov.in/sites/default/files/T%20C.pdf#page=1",
+            "note": "The first paragraph on page 1 distinguishes physical receipt from the tentative opening."
+          }
+        ],
+        "notes": [
+          "The original paper submission cutoff was 17 December 2026 at 16:00. The 16:30 opening was tentative. The work location is unconfirmed."
+        ],
+        "aliases": [
+          "vehicle rental",
+          "tea development",
+          "त्रिपुरा",
+          "वाहन किराया",
+          "चाय विकास निगम"
+        ]
+      }
+    ],
+    "aliases": [
+      "TTDC"
+    ]
+  },
+  {
+    "id": "bsbccl-rfp14-2026",
+    "reference": "RFP-14/2026-27",
+    "buyer": "Bihar State Building Construction Corporation Ltd.",
+    "source": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+    "checked": "2026-12-11T19:58:20.341553+00:00",
+    "title": "Swimming pool design consultancy in Khagaria",
+    "category": "Architectural services",
+    "lots": [
+      {
+        "id": "works",
+        "title": "Consultancy for an aquatics facility",
+        "state": "Bihar",
+        "district": "Khagaria",
+        "changes": [],
+        "evidence": [
+          {
+            "label": "Second corrigendum, 7 December 2026",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/11122026142002.pdf#page=1",
+            "note": "The cancellation on page 1 identifies the consultancy as 14(Cons)/2026-27."
+          },
+          {
+            "label": "Original invitation",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/10112026182111.pdf",
+            "note": "The issuer register lists this project under RFP-14/2026-27."
+          },
+          {
+            "label": "First corrigendum",
+            "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/13112026181854.pdf",
+            "note": "The register links this earlier correction to the consultancy."
+          }
+        ],
+        "notes": [
+          "The issuer cancelled the consultancy on 7 December 2026. The register records an update on 11 December."
+        ],
+        "aliases": [
+          "14(Cons)/2026-27",
+          "pool consultant",
+          "swimming pool",
+          "खगड़िया",
+          "तरणताल",
+          "स्विमिंग पूल",
+          "रद्द",
+          "परामर्श"
+        ],
+        "status": "cancelled"
+      }
+    ],
+    "aliases": [
+      "BSBCCL",
+      "RFP 14",
+      "बिहार राज्य भवन निर्माण निगम"
+    ]
+  },
+  {
+    "id": "meghalaya-boats-52433",
+    "reference": "Portal 52433",
+    "buyer": "Tourism Department, Government of Meghalaya",
+    "source": "https://meghalaya.gov.in/tenders/content/52433",
+    "checked": "2026-12-11T21:04:09+00:00",
+    "title": "Disposal of damaged boats at Ward’s Lake",
+    "category": "Disposal and auction",
+    "lots": [
+      {
+        "id": "notice",
+        "title": "Sealed tenders for damaged boats in Shillong",
+        "state": "Meghalaya",
+        "city": "Shillong",
+        "changes": [],
+        "evidence": [],
+        "notes": [
+          "The portal number identifies the listing. No document link was confirmed.",
+          "The listing ran from 26 November to 17 December 2026. The issuer’s tender number and bid deadline remain unconfirmed."
+        ],
+        "aliases": [
+          "Wards Lake",
+          "boat disposal",
+          "sealed tender",
+          "शिलांग",
+          "मेघालय",
+          "क्षतिग्रस्त नाव",
+          "नावों का निपटान",
+          "मुहरबंद निविदा"
+        ]
+      }
+    ]
+  }
+]
