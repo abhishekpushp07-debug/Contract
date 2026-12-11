@@ -1,0 +1,42 @@
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+type CoverageSnapshot = typeof import("../lib/search").coverage;
+
+export default function Coverage({ records, asOf }: { records: number; asOf: string }) {
+  const [snapshot, setSnapshot] = useState<CoverageSnapshot>();
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    fetch("/api/v1/coverage", { signal: controller.signal, cache: "no-cache" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Coverage unavailable");
+        const data: CoverageSnapshot = await response.json();
+        if (data.mode !== "archive" || data.asOf !== asOf || data.records !== records) {
+          throw new Error("Archive edition mismatch");
+        }
+        if (!controller.signal.aborted) setSnapshot(data);
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [asOf, records, attempt]);
+
+  return <details className="coverage">
+    <summary>Coverage by state and union territory <ChevronDown size={16}/></summary>
+    {error ? <p role="alert">The breakdown for this edition is unavailable. <button className="text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button></p>
+      : !snapshot ? <p role="status">Checking the archive…</p> :
+      <>
+        <p>Records with a known worksite can appear in more than one area. A dash means this sample has no identified worksite there. Other tenders may exist.</p>
+        <p>Records without a known state or territory <b>{snapshot.recordsWithoutAssignedWorksiteState}</b></p>
+        <table aria-label="Archived records by known worksite">
+          <thead><tr><th scope="col">Worksite</th><th scope="col">Records</th></tr></thead>
+          <tbody>{snapshot.jurisdictions.map(area =>
+            <tr key={area.name}><th scope="row">{area.name}</th><td>{area.recordsWithKnownWorksite || "—"}</td></tr>
+          )}</tbody>
+        </table>
+      </>}
+  </details>;
+}
