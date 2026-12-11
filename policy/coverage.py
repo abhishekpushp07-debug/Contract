@@ -64,7 +64,7 @@ def _opportunity(key, invitations, amendments):
     return result
 
 
-def _sample(sample, sources, revision, found):
+def _sample(sample, sources, revision, invitations):
     if sample is None:
         return dict(status="unknown", denominator=None, matched=None)
     fields(sample, "evidence members", "quiet")
@@ -87,12 +87,17 @@ def _sample(sample, sources, revision, found):
         if start == instant(revision["start"]) and end == instant(revision["end"]):
             require(source not in sampled_sources, "Conflicting quiet-source evidence")
             require(quiet.setdefault(source, receipt) == receipt, "Conflicting quiet audit")
+    found = invitations.keys()
     matched = len(expected & found)
+    conflicts = {row["source"] for group in invitations.values() for row in group
+                 if row["source"] in quiet}
     metric = dict(status="sampled" if expected else "empty", denominator=len(expected),
                   matched=matched, evidence=evidence, sources=sorted(sampled_sources | quiet.keys()),
                   quiet_sources=quiet,
                   missing=[list(key) for key in sorted(expected - found)])
-    if expected:
+    if conflicts:
+        metric.update(status="conflict", quiet_conflict_sources=sorted(conflicts))
+    elif expected:
         metric["recall"] = matched / len(expected)
     return metric
 
@@ -115,7 +120,9 @@ def _approval(revision, panel, metric):
         blockers.append("sample_scope_mismatch")
     if not panel or any(item["status"] == "unverified" for item in panel.values()):
         blockers.append("unverified_sources")
-    if metric["status"] != "sampled":
+    if metric["status"] == "conflict":
+        blockers.append("quiet_source_conflict")
+    elif metric["status"] != "sampled":
         blockers.append("no_measured_sample")
     return dict(status="blocked" if blockers else "approved", blockers=blockers,
                 publishable=not blockers, scope="declared_sample_only",
@@ -159,7 +166,7 @@ def _project(revision, buyers, sources, records, sample):
     by_buyer = dict.fromkeys(buyers, 0)
     for buyer, _ in invitations:
         by_buyer[buyer] += 1
-    metric = _sample(sample, sources, revision, set(invitations))
+    metric = _sample(sample, sources, revision, invitations)
     return dict(policy=revision, counts=counts, opportunities=opportunities, excluded=out,
                 by_buyer=by_buyer, sample=metric, approval=_approval(revision, sources, metric))
 

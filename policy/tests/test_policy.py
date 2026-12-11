@@ -143,7 +143,7 @@ class Acceptance(unittest.TestCase):
         self.assertIn("sample_scope_mismatch", first(panel)["approval"]["blockers"])
         self.assertEqual(first(panel)["approval"]["approved_source_ids"], [])
 
-    def test_quiet_sources_need_a_dated_independent_check(self):
+    def quiet_panel(self):
         panel = fixture(26)
         rev = panel["revisions"][0]
         rev.update(review_evidence="review-7", reviewed_sources=["portal", "quiet"])
@@ -151,6 +151,26 @@ class Acceptance(unittest.TestCase):
         panel["sources"].append(source("quiet", "village"))
         audit = dict(source="quiet", start=rev["start"], end=rev["end"], evidence="audit-quiet")
         panel["sample"]["quiet"] = [audit]
+        return panel
+
+    def test_observed_invitation_blocks_quiet_audit_approval(self):
+        panel = self.quiet_panel()
+        panel["observations"].append(notice("Q1", source="quiet"))
+        result = first(panel)
+        self.assertEqual(result["by_buyer"]["village"], 1)
+        self.assertFalse(result["approval"]["publishable"])
+        self.assertIn("quiet_source_conflict", result["approval"]["blockers"])
+        self.assertEqual(result["approval"]["approved_source_ids"], [])
+        self.assertEqual(result["sample"]["quiet_conflict_sources"], ["quiet"])
+        self.assertNotIn("recall", result["sample"])
+        panel["observations"][-1]["visibility"] = "private"
+        self.assertTrue(first(panel)["approval"]["publishable"])
+        panel["observations"][-1].update(visibility="public", published_at=stamp("06-30"))
+        self.assertTrue(first(panel)["approval"]["publishable"])
+
+    def test_quiet_sources_need_a_dated_independent_check(self):
+        panel = self.quiet_panel()
+        audit = panel["sample"]["quiet"][0]
         self.assertTrue(first(panel)["approval"]["publishable"])
         self.assertEqual(first(panel)["by_buyer"]["village"], 0)
         self.assertEqual(first(panel)["sample"]["denominator"], 1)
