@@ -1,0 +1,143 @@
+openapi: 3.1.0
+info:
+  title: contract public tender archive
+  version: 0.1.0
+  description: Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
+servers:
+  - url: /api/v1
+paths:
+  /tenders:
+    get:
+      operationId: searchTenders
+      description: Search terms, worksite and amendment tests must match the same lot. Up to 12 tenders per page.
+      parameters:
+        - {in: query, name: q, schema: {type: string, maxLength: 160}}
+        - {in: query, name: state, schema: {type: string, maxLength: 100}}
+        - {in: query, name: category, schema: {type: string, maxLength: 100}}
+        - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
+        - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
+        - {in: query, name: cursor, schema: {type: string, maxLength: 80}, description: Pass next with the same search and archive edition.}
+        - in: query
+          name: ids
+          style: form
+          explode: false
+          description: Comma-separated saved IDs. Responses are private. Empty selection yields zero matches.
+          schema: {type: array, maxItems: 100, items: {type: string, maxLength: 128}}
+      responses:
+        '200':
+          description: Archived invitations and available filters.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, asOf, items, total, states, categories, next]
+                properties:
+                  mode: {const: archive}
+                  asOf: {type: string, format: date}
+                  total: {type: integer, minimum: 0}
+                  states: {type: array, items: {type: string}}
+                  categories: {type: array, items: {type: string}}
+                  next: {type: [string, 'null']}
+                  items: {type: array, maxItems: 12, items: {$ref: '#/components/schemas/Tender'}}
+        '304': {description: Unchanged public page.}
+        '400': {$ref: '#/components/responses/Problem'}
+  /tenders/{id}:
+    get:
+      operationId: getTender
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: One archived invitation with every known lot.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Tender'}
+        '304': {description: Unchanged tender.}
+        '404': {$ref: '#/components/responses/Problem'}
+  /coverage:
+    get:
+      operationId: getCoverage
+      responses:
+        '200':
+          description: Target scope and archived worksites. Counts across regions can overlap.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, asOf, nationalRecall, records, recordsWithoutAssignedWorksiteState, jurisdictions]
+                properties:
+                  mode: {const: archive}
+                  asOf: {type: string, format: date}
+                  nationalRecall: {type: 'null'}
+                  records: {type: integer}
+                  recordsWithoutAssignedWorksiteState: {type: integer}
+                  jurisdictions:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, kind, recordsWithKnownWorksite, liveCoverage]
+                      properties:
+                        name: {type: string}
+                        kind: {enum: [state, union_territory]}
+                        liveCoverage: {const: unverified}
+                        recordsWithKnownWorksite: {type: integer}
+        '304': {description: Unchanged scope.}
+components:
+  responses:
+    Problem:
+      description: Invalid request or unknown record.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {type: string}
+  schemas:
+    Tender:
+      type: object
+      required: [id, reference, title, buyer, category, source, lots]
+      properties:
+        id: {type: string}
+        reference: {type: string}
+        title: {type: string}
+        buyer: {type: string}
+        category: {type: string}
+        source: {type: string, format: uri}
+        checked: {type: string, format: date-time}
+        issued: {type: string, format: date}
+        matchedLotId: {type: string}
+        aliases: {type: array, items: {type: string}}
+        lots: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Lot'}}
+    Lot:
+      type: object
+      required: [id, title, evidence, changes, notes]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        state: {type: string}
+        district: {type: string}
+        city: {type: string}
+        status: {enum: [withdrawn, cancelled]}
+        deadline: {type: string, description: Issuer-local date or local timestamp without inferred zone.}
+        estimate: {type: number, minimum: 0, description: Amount in Indian rupees.}
+        emd: {type: number, minimum: 0, description: Earnest money deposit in Indian rupees.}
+        aliases: {type: array, items: {type: string}}
+        notes: {type: array, items: {type: string}}
+        evidence: {type: array, items: {$ref: '#/components/schemas/Evidence'}}
+        changes:
+          type: array
+          items:
+            type: object
+            required: [from, to, evidence]
+            properties:
+              from: {type: string}
+              to: {type: string}
+              evidence: {$ref: '#/components/schemas/Evidence'}
+    Evidence:
+      type: object
+      required: [label, url]
+      properties:
+        label: {type: string}
+        url: {type: string, format: uri}
+        note: {type: string}
