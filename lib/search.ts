@@ -1,0 +1,182 @@
+import { coverageOf } from './scope.ts';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Query, Results, Tender, Lot } from './catalogue.ts';
+
+const pageSize = 12;
+const digest = (text: string) => createHash('sha256').update(text).digest('base64url').slice(0, 20);
+
+export class QueryError extends Error {}
+
+export function parseQuery(params: URLSearchParams): Query {
+  const keys = ['q', 'state', 'category', 'amended', 'sort', 'ids', 'cursor'];
+  for (const key of params.keys()) {
+    if (!keys.includes(key) || params.getAll(key).length > 1) {
+      throw new QueryError('Unexpected or repeated search parameter');
+    }
+  }
+  function get(name: string, limit: number) {
+    const value = params.get(name)?.trim();
+    if (value && (value.length > limit || /[\u0000-\u001f]/.test(value))) {
+      throw new QueryError('Invalid ' + name);
+    }
+    return value || undefined;
+  }
+  const sort = get('sort', 12) ?? 'relevance';
+  if (sort !== 'relevance' && sort !== 'value' && sort !== 'deadline') {
+    throw new QueryError('Invalid sort');
+  }
+  const amended = get('amended', 1);
+  if (amended && !['0', '1'].includes(amended)) throw new QueryError('Invalid amended flag');
+  const ids = params.has('ids') ? (get('ids', 13000)?.split(',') || []) : undefined;
+  if (ids && (ids.length > 100 || ids.some(id => !/^[a-zA-Z0-9._-]{1,128}$/.test(id)))) {
+    throw new QueryError('Invalid saved selection');
+  }
+  return { q: get('q', 160), state: get('state', 100), category: get('category', 100),
+    ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
+}
+
+// Preserve Devanagari vowel signs. Keep spelling aliases explicit and auditable.
+const normalize = (text: string) => text.normalize('NFKC').toLowerCase()
+  .replace(/[०-९]/g, n => String(n.charCodeAt(0) - 0x966))
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  .replace(/जहानाबाद|जेहानाबाद/g, 'jehanabad').replace(/अंबेडकर|अम्बेडकर/g, 'ambedkar')
+  .replace(/\bveterinary hospital\b/g, 'animal hospital')
+  .replace(/\bcompound wall\b/g, 'boundary wall')
+  .replace(/\bstrongroom\b/g, 'strong room').replace(/\bdept\b/g, 'department')
+  .replace(/\bexam\b/g, 'examination').replace(/\bpre bid\b/g, 'prebid')
+  .replace(/\bsprinkler line\b/g, 'sprinkler piping')
+  .replace(/\bchartered accountants?\b/g, 'ca')
+  .replace(/नालंदा|नालन्दा/g, 'nalanda').replace(/सुरक्षा/g, 'security')
+  .replace(/संग्रहालय/g, 'museum').replace(/सहरसा/g, 'saharsa').replace(/दरभंगा/g, 'darbhanga')
+  .replace(/नवादा/g, 'nawada').replace(/बक्सर/g, 'buxar').replace(/छात्रावास/g, 'hostel')
+  .replace(/सोशल/g, 'social').replace(/ऑडिट/g, 'audit').replace(/सोसाइटी/g, 'society')
+  .replace(/फर्नीचर/g, 'furniture').replace(/\bfurnishing\b/g, 'furniture')
+  .replace(/\bmuseium\b/g, 'museum').replace(/\bshowcase\b/g, 'display')
+  .replace(/\belephant teeth\b/g, 'ivory').replace(/\bdpr\b/g, 'detailed project report')
+  .replace(/\b(boy|girl) s\b/g, '$1s')
+  .replace(/\bbhawan\b/g, 'bhavan').replace(/\bseventh\b/g, '7th')
+  .replace(/\bbangalore\b/g, 'bengaluru').replace(/\borissa\b/g, 'odisha');
+// Reference keys intentionally use no subject aliases.
+const compact = (v: string) => v.normalize('NFKC').toLowerCase()
+  .replace(/[०-९]/g, n => String(n.charCodeAt(0) - 0x966)).replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+
+const usableUrl = (v: string) => {
+  const u = new URL(v);
+  return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password;
+};
+function validate(t: Tender) {
+  if (!/^[a-zA-Z0-9._-]{1,128}$/.test(t.id) || !t.lots.length || !t.title || !t.buyer ||
+      !usableUrl(t.source) || new Set(t.lots.map(l => l.id)).size !== t.lots.length) {
+    throw new Error('Invalid or ambiguous tender ' + t.id);
+  }
+  for (const lot of t.lots) {
+    const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
+    if (!lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
+        (lot.deadline && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(lot.deadline)) ||
+        [lot.emd, lot.estimate].some(v => v != null && (!Number.isFinite(v) || v < 0))) {
+      throw new Error('Invalid lot in ' + t.id);
+    }
+  }
+}
+
+type Match = { item: Tender; lot: Lot; score: number; position: number };
+function compare(a: Match, b: Match, sort: Query['sort']) {
+  if (sort === 'deadline') {
+    const cmp = (a.lot.deadline || '~').localeCompare(b.lot.deadline || '~', 'en', {numeric:true});
+    // Unknown dates always come after printed dates, irrespective of collation.
+    if (!!a.lot.deadline !== !!b.lot.deadline) return a.lot.deadline ? -1 : 1;
+    if (cmp) return cmp;
+  }
+  if (sort === 'value') {
+    const cmp = (b.lot.estimate ?? -1) - (a.lot.estimate ?? -1);
+    if (cmp) return cmp;
+  }
+  return b.score - a.score;
+}
+
+export function makeCatalogue(records: Tender[], asOf: string) {
+  const revision = digest(JSON.stringify([asOf, records]));
+  const byId = new Map<string, Tender>();
+  const places = new Set<string>(), types = new Set<string>();
+  const index = records.map((item, position) => {
+    validate(item);
+    if (byId.has(item.id)) throw new Error('Duplicate tender ID ' + item.id);
+    byId.set(item.id, item);
+    types.add(item.category);
+    const common = [item.reference, item.title, item.buyer, item.category, ...(item.aliases || [])];
+    const lots = item.lots.map(lot => {
+      if (lot.state) places.add(lot.state);
+      const headline = normalize([lot.title, lot.city, lot.district, lot.state, ...(lot.aliases || [])].join(' '));
+      const files = lot.evidence.flatMap(e => [
+        e.label, e.note || '', new URL(e.url).pathname.split('/').at(-1) || '',
+      ]);
+      const words = normalize([...common, headline, ...files,
+        lot.estimate != null ? 'estimated value' : '',
+        lot.emd != null ? 'emd bid deposit' : '',
+        ...lot.changes.map(c => c.evidence.label),
+      ].join(' '));
+      return { lot, headline, words, site: normalize([lot.city, lot.district, lot.state].join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
+    });
+    return { item, lots, ref: compact(item.reference), position };
+  });
+  const references = new Set(index.map(record => record.ref));
+  const states = [...places].sort(), categories = [...types].sort();
+  function search(query: Query): Results {
+    const { state, category, amended, ids, cursor, sort = 'relevance' } = query;
+    const words = normalize(query.q || '');
+    const allTokens = words.split(' ').filter(Boolean);
+    const tokens = allTokens.length > 2 ? allTokens.filter(k => !['ka', 'ki', 'ke', 'का', 'के', 'की'].includes(k)) : allTokens;
+    const refQuery = compact(query.q || '');
+    const exactOnly = !!refQuery && /[0-9]/.test(refQuery) && references.has(refQuery);
+    const wanted = ids ? new Set(ids) : undefined;
+    const fingerprint = digest(JSON.stringify([revision, words, state, category, !!amended, sort, ids]));
+    const offset = cursor ? Number(cursor.split('.')[0]) : 0;
+    if (cursor && (!Number.isSafeInteger(offset) || offset <= 0 || offset % pageSize ||
+        cursor !== String(offset) + '.' + fingerprint)) {
+      throw new QueryError('This page belongs to a different search or snapshot. Start at the first page.');
+    }
+    const matches: Match[] = [];
+    for (const { item, lots, ref, position } of index) {
+      if ((category && item.category !== category) || (wanted && !wanted.has(item.id))) continue;
+      const exact = !!refQuery && ref === refQuery;
+      if (exactOnly && !exact) continue;
+      let hit: Match | undefined;
+      for (const { lot, words: text, headline, printed, site } of lots) {
+        if ((state && lot.state !== state) || (amended && !lot.changes.length)) continue;
+        if (query.q && !tokens.length) continue;
+        if (!exact && !tokens.every(token => text.includes(token))) continue;
+        // Favor wording in the printed title over an acronym or vocabulary expansion.
+        const score = exact ? 1000 : tokens.reduce((v,k) =>
+          v + (site.includes(k) ? 10 : headline.includes(k) ? 4 : 1) + (printed.includes(k) ? 2 : 0), 0);
+        const candidate = { item, lot, score, position };
+        if (!hit || compare(candidate, hit, sort) < 0) hit = candidate;
+      }
+      if (hit) matches.push(hit);
+    }
+    // Browse follows the editorial order. Search ties use immutable IDs.
+    matches.sort((a, b) => compare(a, b, sort) ||
+      (!words && sort === 'relevance' ? a.position - b.position :
+        (b.item.issued || '').localeCompare(a.item.issued || '') || a.item.id.localeCompare(b.item.id, 'en')));
+    if (cursor && offset >= matches.length) throw new QueryError('Page outside current results');
+    const items = matches.slice(offset, offset + pageSize).map(({item, lot}) =>
+      ({ ...item, matchedLotId: lot.id }));
+    const next = offset + pageSize < matches.length ? String(offset + pageSize) + '.' + fingerprint : null;
+    return { items, total: matches.length, states, categories, asOf, mode: 'archive', next };
+  }
+  return { revision, search, findTender: (id: string) => byId.get(id) };
+}
+
+// Never bundle a local archive into a normal build by accident.
+const file = process.env.CONTRACT_ARCHIVE === 'local' ? 'archive.local.json' : 'sample.json';
+const payload = readFileSync(join(process.cwd(), 'data', file), 'utf8');
+if (process.env.CONTRACT_SNAPSHOT && createHash('sha256').update(payload).digest('hex') !== process.env.CONTRACT_SNAPSHOT) {
+  throw new Error('Archive changed since compilation. Build a new release for this edition.');
+}
+const data: Tender[] = JSON.parse(payload);
+const snapshot = data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
+if (!snapshot) throw new Error('Archive must have a dated observation');
+export const { search, findTender, revision } = makeCatalogue(data, snapshot);
+
+export const coverage = coverageOf(data, snapshot);
