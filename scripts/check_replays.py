@@ -52,6 +52,8 @@ GROUPS = (
      "b519573bc8a307c47da0e7256442e003e523aaef4417c881a46667f478886fed"),
     ("C020", "migration reconcile", 4, 26,
      "6744449f71608adda394b38ca8b8c0a513632f61bd982c2a302a9da9b2e614d9"),
+    ("C021", "adapter replay", 19, 26,
+     "82172a4d74f7a5d66b2834e64bfdb1286ffd1bb7ab05c645567ce92d06ff7e72"),
 )
 
 
