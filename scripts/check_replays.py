@@ -48,6 +48,8 @@ GROUPS = (
      "f9528ed94ec4498ec3c4d7b618f66fcffb4a5a1ca8040afaf4b9e571abcae7ee"),
     ("C018", "history import", 9, 26,
      "b91700cc2534402c76c8ec9d9df09b5cf795152426516ad3f9771da3352766f2"),
+    ("C019", "evidence explain", 17, 26,
+     "b519573bc8a307c47da0e7256442e003e523aaef4417c881a46667f478886fed"),
 )
 
 
