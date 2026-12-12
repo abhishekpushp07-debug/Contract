@@ -22,6 +22,8 @@ _CAPTURED_AWARD = dict(_AWARD, published_at="2026-09-30T18:30:00Z")
 _ANNEX_A = dict(invitation="P3", id="Annexure A", kind="annexure", status="public")
 _ANNEX_B = dict(invitation="P3", lot="02", id="Annexure B", kind="annexure", status="public")
 _DRAWING = dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only")
+_BROKEN = dict(invitation="G4", lot="01", id="Rates", kind="boq", status="public", http_status=404)
+_LISTED = dict(invitation="G4", lot="02", id="Rates", kind="boq", status="public")
 
 
 FACTS = {
@@ -225,6 +227,32 @@ FACTS = {
                                                dict(transcriber="t2", id="NIT-0046")],
                       decision=None, status="agreed", confirmed_id="NIT-0046")]),
     ],
+    18: [
+        dict(source="mill", stratum="district site", label="Weir repairs", start="2026-11-21", end="2026-11-21",
+             reference_citation="mill bulletin ending 2026-11-21", reference_status="observed", reference_count=3,
+             invitations=[dict(id=k, lots=[]) for k in ("W10", "W8", "W9")],
+             collector_citation="mill export ending 2026-11-21", collector_ids=["W8"],
+             matched=["W8"], missing=["W10", "W9"], collector_only=[],
+             register_rows=[dict(row_id="p2r1", id="W8"), dict(row_id="p2r2", id="W9"), dict(row_id="p2r3", id="W10")],
+             row_traces=[dict(row_id="p2r3", fetched=False, id_parse=None),
+                         dict(row_id="p2r2", fetched=True, id_parse="failed")],
+             misses=[dict(id="W9", row_id="p2r2", classification="parsing"),
+                     dict(id="W10", row_id="p2r3", classification="discovery")],
+             files=dict(reference=None, collector=None, matched=None, missing=None, collector_only=None,
+                        availability=None)),
+    ],
+    19: [
+        dict(source="mill", stratum="district site", label="Sluice gates", start="2026-11-22", end="2026-11-22",
+             reference_citation="mill bulletin ending 2026-11-22", reference_status="observed", reference_count=1,
+             invitations=[dict(id="G4", lots=["01", "02"])],
+             collector_citation="mill export ending 2026-11-22", collector_ids=["G4"],
+             matched=["G4"], missing=[], collector_only=[],
+             register_rows=[dict(row_id="p3r1", id="G4")], row_traces=None, misses=[],
+             files=dict(reference=[_BROKEN, _LISTED], collector=[_LISTED], matched=[_LISTED], missing=[],
+                        collector_only=[], availability=[
+                            dict(_BROKEN, classification="referenced_inaccessible_file"),
+                            dict(_LISTED, http_status=None, classification="unknown")])),
+    ],
 }
 
 
@@ -288,6 +316,10 @@ def corrupt(number, decision):
         del windows[0]["reference_snapshot"]["bulletin"]
     elif number == 17:
         windows[0]["transcriptions"][0]["readings"][0]["id"] = ""
+    elif number == 18:
+        del windows[0]["misses"][0]["classification"]
+    elif number == 19:
+        del windows[0]["files"]["availability"][0]["classification"]
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -311,6 +343,8 @@ CONTROLS = {
     15: "Detached Harbour official bulletin 47 and page 4 while retaining the sample",
     16: "Merged both readings into NIT-0017 before comparison, turning a final-digit dispute into a false match",
     17: "Emptied the original transposed NIT reading while retaining the adjudicator's decision",
+    18: "Removed the parsing classification while retaining the failed ID trace",
+    19: "Removed the inaccessible file classification while retaining the public reference and HTTP 404",
 }
 
 

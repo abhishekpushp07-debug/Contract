@@ -11,9 +11,9 @@ from . import baseline
 
 REPORT = "independent-sample.json"
 CASES = {
-    **{f"P007.{n:02}": (n,) for n in range(1, 18)},
+    **{f"P007.{n:02}": (n,) for n in range(1, 20)},
     "C007.01": (1,), "C007.02": (2,), "C007.03": (3, 4),
-    **{f"C007.{n:02}": (n + 1,) for n in range(4, 17)},
+    **{f"C007.{n:02}": (n + 1,) for n in range(4, 19)},
 }
 
 

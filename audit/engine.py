@@ -241,13 +241,13 @@ def _check_evidence_text(value):
             _check_evidence_text(item)
 
 
-def _index_files(evidence, parents):
+def _index_files(evidence, parents, *, check_http=False):
     """Use local file IDs only. A collector lot is an independent observation."""
     if evidence is None:
         return None
     files, versions = {}, {}
     for item in rows(evidence, "files"):
-        fields(item, "invitation id kind status", "lot")
+        fields(item, "invitation id kind status", "lot http_status" if check_http else "lot")
         key = _identifier(item["invitation"], "parent invitation ID")
         require(key in parents, "Unknown parent invitation")
         lot = ""
@@ -262,19 +262,24 @@ def _index_files(evidence, parents):
         require(re.fullmatch("[a-z][a-z0-9_]*", kind), "Expected a file kind")
         status = item["status"]
         require(status in ("public", "bidder_only"), "Expected an explicit file status")
+        code = item.get("http_status")
+        if "http_status" in item:
+            require(status == "public" and (code is None or type(code) is int and 100 <= code <= 599),
+                    "Use an HTTP status or null for a public reference")
         identity = key, lot, name
-        require(versions.setdefault(identity, (kind, status)) == (kind, status), "Conflicting file reference")
+        version = kind, status, code
+        require(versions.setdefault(identity, version) == version, "Conflicting file reference")
         files[identity + (kind, status)] = dict(item)
     return files
 
 
-def _documents(row):
+def _documents(row, *, check_http=False):
     fields(row, "source stratum label start end reference collector")
     register, reference = _file_snapshot(row["reference"])
     export, collector = _file_snapshot(row["collector"])
     window = _window(dict(row, reference=register, collector=export))
     lots = {item["id"]: set(item["lots"]) for item in window["invitations"] or []}
-    official = _index_files(reference, lots)
+    official = _index_files(reference, lots, check_http=check_http)
     observed = _index_files(collector, dict.fromkeys(window["collector_ids"] or []))
     _check_evidence_text(row)
     if window["invitations"] is None:  # An unconfirmed empty register proves no file counts.
@@ -282,6 +287,15 @@ def _documents(row):
     files = _compare_records(official, observed)
     files["reference"] = None if official is None else [dict(official[k]) for k in sorted(official)]
     files["collector"] = None if observed is None else [dict(observed[k]) for k in sorted(observed)]
+    if check_http:
+        # A link can be listed on both sides and still return 404.
+        files["availability"] = None if official is None else [
+            dict(item, http_status=item.get("http_status"),
+                 classification="referenced_inaccessible_file" if item.get("http_status") == 404 else "unknown")
+            for item in files["reference"] if item["status"] == "public"
+        ]
+        if files["missing"] is not None:
+            files["missing"] = [item for item in files["missing"] if item.get("http_status") != 404]
     return dict(window, files=files)
 
 
@@ -389,10 +403,72 @@ def _check_transcriptions(windows):
     require(transcribers.isdisjoint(adjudicators), "Use an independent adjudicator")
 
 
+def _trace_causes(traces):
+    """A failed parser cannot supply the invitation ID. Join by source row instead."""
+    causes = {}
+    for trace in rows(traces, "collector row traces"):
+        fields(trace, "row_id fetched id_parse")
+        key = _identifier(trace["row_id"], "source row ID")
+        require(key not in causes, "Duplicate collector row")
+        fetched, parse = trace["fetched"], trace["id_parse"]
+        require(fetched is None or type(fetched) is bool, "Expected fetch evidence or null")
+        require(parse is None or (fetched is True and parse in ("failed", "succeeded")),
+                "Parsing requires a fetched row")
+        cause = "unknown"
+        if fetched is False:
+            cause = "discovery"
+        elif parse == "failed":
+            cause = "parsing"
+        causes[key] = cause
+    return causes
+
+
+def _diagnostics(row):
+    fields(row, "source stratum label start end reference collector")
+    register, export = row["reference"], row["collector"]
+    locations = {}
+    if register is not None:
+        fields(register, "origin citation invitations files", "zero_confirmed")
+        invitations = []
+        for item in rows(register["invitations"], "register rows"):
+            fields(item, "id row_id", "lots")
+            key = _identifier(item["row_id"], "source row ID")
+            require(key not in locations, "Duplicate register row")
+            locations[key] = item["id"]
+            invitations.append(dict(id=item["id"], lots=item.get("lots", [])))
+        register = dict(register, invitations=invitations)
+
+    traces = None
+    if export is not None:
+        fields(export, "citation invitations files row_traces")
+        export = dict(export)
+        traces = export.pop("row_traces")
+    causes = {} if traces is None else _trace_causes(traces)
+    # Check the evidence stripped before the standard document comparison.
+    _check_evidence_text(list(locations))
+    _check_evidence_text(traces)
+    window = _documents(dict(row, reference=register, collector=export), check_http=True)
+    misses = None
+    if window["missing"] is not None:
+        missing = set(window["missing"])
+        misses = [dict(id=key, row_id=location, classification=causes.get(location, "unknown"))
+                  for location, key in locations.items() if key in missing]
+    return dict(window, misses=misses,
+                register_rows=None if register is None else [dict(row_id=k, id=v) for k, v in locations.items()],
+                row_traces=None if traces is None else [dict(t) for t in traces])
+
+
 def baseline(panel):
     """Keep every named window. Missing evidence leaves comparisons indeterminate."""
-    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents", "snapshots", "transcriptions"}:
-        if "transcriptions" in panel:
+    modes = {"batches", "lifecycles", "documents", "snapshots", "transcriptions", "diagnostics"}
+    if isinstance(panel, dict) and panel.keys() & modes:
+        if "diagnostics" in panel:
+            fields(panel, "diagnostics")
+            windows = [_diagnostics(w) for w in rows(panel["diagnostics"], "diagnostics")]
+            exports = {_identity(w["collector_citation"]) for w in windows if w["collector_citation"]}
+            require(all(not w["reference_citation"] or _identity(w["reference_citation"]) not in exports
+                        for w in windows), "Use separate register and collector citations")
+        elif "transcriptions" in panel:
             fields(panel, "transcriptions")
             windows = [_transcription_window(w) for w in rows(panel["transcriptions"], "transcriptions")]
             _check_transcriptions(windows)

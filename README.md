@@ -75,7 +75,9 @@ A collector can capture an invitation and miss a linked annexure. Use a [documen
 
 A [reference snapshot](audit/README.md#record-a-reference-snapshot) keeps the issuer’s active notice total, observation time and bulletin page alongside the IDs each side recorded.
 
-When [two transcribers read the same row](audit/README.md#double-enter-invitation-ids), a final-digit discrepancy requires independent review. Keep both readings and the adjudicator’s decision. Confirmed invitations can still reveal omissions while the sample total remains unknown. The audit guide covers seventeen controlled checks across the first sixteen C007 pockets. National coverage remains unknown.
+When [two transcribers read the same row](audit/README.md#double-enter-invitation-ids), a final-digit discrepancy requires independent review. Keep both readings and the adjudicator’s decision. Confirmed invitations can still reveal omissions while the sample total remains unknown.
+
+Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-files) to distinguish a failed ID parse from a discovery miss and keep public files that returned HTTP 404 separate from missing attachments. The audit guide covers nineteen controlled checks across the first eighteen C007 pockets. National coverage remains unknown.
 
 ### Buyer search
 

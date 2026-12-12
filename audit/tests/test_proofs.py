@@ -37,7 +37,7 @@ class Controls(unittest.TestCase):
             prove(16)
 
     def test_only_the_targeted_projection_changes(self):
-        for n in (*range(1, 16), 17):
+        for n in (*range(1, 16), 17, 18, 19):
             with self.subTest(number=n):
                 report = prove(n)
                 original = report["decision"]
@@ -69,6 +69,10 @@ class Controls(unittest.TestCase):
                     rows[0].pop("reference_citation")
                 elif n == 17:
                     rows[0]["transcriptions"][0]["readings"][0]["id"] = ""
+                elif n == 18:
+                    rows[0]["misses"][0].pop("classification")
+                elif n == 19:
+                    rows[0]["files"]["availability"][0].pop("classification")
                 else:
                     field = {13: "issuer_stated_total", 14: "observed_at", 15: "bulletin"}[n]
                     rows[0]["reference_snapshot"].pop(field)
@@ -116,6 +120,10 @@ class Controls(unittest.TestCase):
             (17, (0, "reference", "rows", 0, "decision", "id"), "NIT  0034"),
             (17, (0, "reference", "rows", 0, "decision", "adjudicator"), "other"),
             (17, (0, "reference", "rows", 0, "decision", "reason"), "Other evidence"),
+            (18, (0, "collector", "row_traces", 1, "id_parse"), None),
+            (18, (0, "reference", "invitations", 1, "row_id"), "other"),
+            (19, (0, "reference", "files", 0, "http_status"), 200),
+            (19, (0, "reference", "files", 0, "id"), "other"),
         )
         for number, path, replacement in changes:
             panel = fixture(number)
@@ -153,19 +161,33 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_seventeen_cases_sixteen_pockets_and_partial_replay(self):
-        for n in range(1, 18):
+    def test_nineteen_cases_eighteen_pockets_and_partial_replay(self):
+        for n in range(1, 20):
             self.invoke("--case", f"P007.{n:02}")
-        for n in range(1, 17):
+        for n in range(1, 19):
             self.invoke("--case", f"C007.{n:02}", "--out", "paired")
         original = self.root / "evidence/audit-baseline"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 17)
-        summary = compare_pockets(original, paired, "C007", 3, range(1, 17))
-        self.assertEqual(summary["matched_cases"], 17)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 19)
+        summary = compare_pockets(original, paired, "C007", 3, range(1, 19))
+        self.assertEqual(summary["matched_cases"], 19)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.18", "C007.17", "P006.01"):
+        for case in ("all", "P007.20", "C007.19", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_diagnostics_round_trip_and_reject_private_row_ids(self):
+        request = self.root / "diagnostics.json"
+        panel = dict(diagnostics=[fixture(n)["diagnostics"][0] for n in (18, 19)])
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original)["windows"], [prove(n)["expected"]["windows"][0] for n in (18, 19)])
+        panel["diagnostics"][0]["collector"]["row_traces"][0]["row_id"] = "https://private-marker.invalid"
+        request.write_text(json.dumps(panel))
+        result = self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_transcriptions_round_trip_and_reject_private_or_duplicate_fields(self):
         request = self.root / "transcriptions.json"

@@ -232,6 +232,44 @@ Inspect `windows[0].transcriptions` in the report. Each row retains its readings
 
 While any row is pending, the window has `reference_status` of `pending_adjudication`. Both `reference_count` and `collector_only` stay null. Only confirmed IDs contribute to `invitations`, `matched` and `missing`. All three fields stay null if all rows are pending. Only an empty `rows` list with `zero_confirmed` set to true establishes a zero. Set an unavailable register or export to null.
 
+## Diagnose missing invitations and unavailable files
+
+Use `diagnostics` to add row traces and observed HTTP responses to a [document sample](#compare-linked-documents). Choose a stable source `row_id` such as a bulletin page and row number. The collector must be able to record that key even if it fails to parse the invitation ID.
+
+```json
+{
+  "diagnostics": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Embankment repairs",
+    "start": "2026-11-21",
+    "end": "2026-11-22",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill bulletin 49 and public file check",
+      "invitations": [{"id": "H8", "row_id": "p3r1"}, {"id": "H9", "row_id": "p3r2"}],
+      "files": [
+        {"invitation": "H8", "id": "Rates", "kind": "boq", "status": "public", "http_status": 404}
+      ]
+    },
+    "collector": {
+      "citation": "Hill export 49 and fetch log",
+      "invitations": ["H8"],
+      "row_traces": [{"row_id": "p3r2", "fetched": true, "id_parse": "failed"}],
+      "files": []
+    }
+  }]
+}
+```
+
+- Enter each row key at most once per side in each window. The audit joins exact keys within that window and preserves `register_rows` and `row_traces` in input order. Multiple rows for the same invitation count once in `missing`. Each of those rows gets its own entry in `misses`. A matched invitation never gets a miss.
+- Record `fetched` as true, false or null. Use false only for positive evidence that the collector never discovered the row. This yields `discovery`. Use null for failed or ambiguous network requests. Only fetched rows accept `failed` or `succeeded` in `id_parse`. Use null for an unobserved parse. A fetched row with a failed ID parse yields `parsing`.
+- Use `row_traces: null` for an unavailable log and `[]` for a checked empty log. Missing or inconclusive traces leave the cause `unknown`. Unavailable invitation comparisons leave `misses` null.
+- Only a public file in the manual register accepts an optional integer `http_status` from 100 through 599 or null. Cite the recorded check and omit URLs. The audit makes no requests. In `files.availability`, HTTP 404 means `referenced_inaccessible_file`. Other responses and missing observations leave availability `unknown` because a response alone cannot establish file contents.
+- An inaccessible link stays in `files.reference` and can match a listed link in `files.matched`. It never enters `files.missing`. That list tracks other omitted references, without claiming their contents were retrievable. A null collector file list leaves comparisons null while preserving independent availability evidence.
+
+In the example, H9 appears in `missing` and its row has the classification `parsing`. H8 appears in `matched`. Its BOQ is inaccessible and `files.missing` is empty.
+
 ## Run and read the results
 
 ```sh
@@ -244,7 +282,7 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the seventeen synthetic checks
+## Replay the nineteen synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
@@ -263,6 +301,8 @@ Use a fresh output directory for each run. Require a successful exit before usin
 ./tenderctl audit baseline --case C007.14
 ./tenderctl audit baseline --case C007.15
 ./tenderctl audit baseline --case C007.16
+./tenderctl audit baseline --case C007.17
+./tenderctl audit baseline --case C007.18
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
@@ -276,4 +316,6 @@ C007.12 checks the issuer’s total of 12 active notices. C007.13 checks the exa
 
 C007.15 flags a final-digit disagreement and detects the false match caused by merging both readings before comparison. C007.16 retains the adjudicator’s decision on a transposed NIT number and detects a report that clears the original reading.
 
-Run any one case with `--case P007.01` through `--case P007.17`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first sixteen groups and make no claim about live coverage.
+C007.17 separates a failed ID parse from a discovery miss. C007.18 retains the public BOQ that returned HTTP 404 and matches the other lot’s BOQ. Each check rejects a report with the classification removed while its source evidence stays intact.
+
+Run any one case with `--case P007.01` through `--case P007.19`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first eighteen groups and make no claim about live coverage.

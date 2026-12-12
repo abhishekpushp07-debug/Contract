@@ -12,8 +12,10 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 18):
+    if type(number) is not int or number not in range(1, 20):
         raise ValueError("Unknown baseline case")
+    if number >= 18:
+        return _diagnostic_fixture(number)
     if number >= 16:
         return _transcription_fixture(number)
     if number >= 13:
@@ -167,3 +169,26 @@ def _transcription_fixture(number):
     window = _sample("marsh", "municipality", label, day, day, None, export)
     window["reference"] = dict(origin="manual", citation=f"Marsh register {day}", rows=entries)
     return dict(transcriptions=[window])
+
+
+def _diagnostic_fixture(number):
+    if number == 18:
+        window = _sample("mill", "district site", "Weir repairs", "2026-11-21", "2026-11-21",
+                         [dict(id="W8", row_id="p2r1"), dict(id="W9", row_id="p2r2"),
+                          dict(id="W10", row_id="p2r3")], ["W8"])
+        window["reference"]["files"] = None
+        window["collector"].update(files=None, row_traces=[
+            dict(row_id="p2r3", fetched=False, id_parse=None),
+            dict(row_id="p2r2", fetched=True, id_parse="failed"),
+        ])
+    else:
+        window = _sample("mill", "district site", "Sluice gates", "2026-11-22", "2026-11-22",
+                         [dict(id="G4", row_id="p3r1", lots=["01", "02"])], ["G4"])
+        window["reference"]["files"] = [
+            dict(invitation="G4", lot="01", id="Rates", kind="boq", status="public", http_status=404),
+            dict(invitation="G4", lot="02", id="Rates", kind="boq", status="public"),
+        ]
+        window["collector"].update(row_traces=None, files=[
+            dict(invitation="G4", lot="02", id="Rates", kind="boq", status="public"),
+        ])
+    return dict(diagnostics=[window])
