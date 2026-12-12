@@ -13,12 +13,7 @@ from . import evaluate
 _ROOT = Path(__file__).resolve().parent
 _BIHAR = "bsbccl-nit04-2026"
 _CORRECTIONS = "https://bsbccl.bihar.gov.in/new_v/NewCorrigendumInfo.aspx?Cor=NewCorrigendumInfo.aspx"
-# Original instruction page, common submission time in IST and scope of the original.
-_ORIGINALS = {
-    _BIHAR: (2, "2026-06-10T15:00", {"01", "02"}),
-    "nlsiu-academic-2025": (2, "2025-03-21T17:00", {"works"}),
-    "nlsiu-walkway-2023": (1, "2023-02-04T17:00", {"works"}),
-}
+_ORIGINALS = json.loads((_ROOT / "data/originals.json").read_text(encoding="utf-8"))
 
 
 def _load():
@@ -32,9 +27,15 @@ def _check(row, route):
     fields(route, "reference issuedOn noticeUrl noticeObservedAt instructions instructionsUrl "
            "instructionsObservedAt destination amendmentUrl amendmentObservedAt qualification changes")
     key = row["id"]
-    page, initial, lot_ids = _ORIGINALS[key]
+    original = _ORIGINALS[key]
+    initial = original["submissionIST"]
+    lot_ids = set(original["lots"])
+    document = original["originalUrl"].split("#")[0]
+    require(route["instructionsUrl"] == f'{document}#page={original["instructionsPage"]}',
+            "Instruction citation mismatch")
     require(row["reference"] == route["reference"] and row["source"] == route["noticeUrl"],
             "Issuer notice mismatch")
+    require("issued" not in row or row["issued"] == route["issuedOn"], "Issue date mismatch")
     require(route["amendmentUrl"] == (_CORRECTIONS if key == _BIHAR else row["source"]),
             "Amendment listing mismatch")
     require(route["destination"] == ("Bihar eProc2" if key == _BIHAR else None),
@@ -43,18 +44,19 @@ def _check(row, route):
     issued = date.fromisoformat(route["issuedOn"])
     require(issued < date.fromisoformat(initial[:10]), "Invalid original issue date")
     lots = row["lots"]
-    require(len(lots) == len(lot_ids) and {lot["id"] for lot in lots} == lot_ids,
+    require(len(lots) == len(lot_ids) == len(original["lots"]) and {lot["id"] for lot in lots} == lot_ids,
             "Original lot scope changed")
     expected = []
     for lot in lots:
-        original = lot["evidence"][0]["url"].split("#")[0]
-        require(route["instructionsUrl"] == f"{original}#page={page}", "Original citation mismatch")
+        require("status" not in lot, "Inactive lot")
+        require(lot["evidence"] and lot["evidence"][0]["url"] == original["originalUrl"],
+                "Original citation mismatch")
         previous = initial
         for change in lot["changes"]:
             require(change["from"] == previous, "Broken submission history")
             expected.append((lot["id"], change["evidence"]["url"], previous, change["to"]))
             previous = change["to"]
-        require(previous == lot["deadline"], "Submission history disagrees with archive")
+        require(previous == lot.get("deadline"), "Submission history disagrees with archive")
     changes = route["changes"]
     require(len(changes) == len(expected) == (2 if key == _BIHAR else 1), "Missing or extra correction")
     for change, facts in zip(changes, expected):
@@ -85,7 +87,7 @@ def _panel(sample, routes):
             path = route[field + "Url"].split("?")[0].split("#")[0]
             evidence = dict(kind="official", observed_at=route[field + "ObservedAt"], source=source)
             if role == "submission":
-                evidence["page"] = _ORIGINALS[key][0]
+                evidence["page"] = _ORIGINALS[key]["instructionsPage"]
             edges.append(dict(id=channel, buyer=buyer, publisher=buyer, invitation=key,
                               role=role, url=path, evidence=evidence))
         notices.append(notice)
@@ -109,7 +111,7 @@ def run():
                 and all(s["channel"] == key + "-" + s["role"] for s in trace["steps"]),
                 "Missing or crossed invitation evidence")
         lots = [dict(lot=lot["id"], original_url=lot["evidence"][0]["url"],
-                     original_submission_ist=_ORIGINALS[key][1], archived_submission_ist=lot["deadline"])
+                     original_submission_ist=_ORIGINALS[key]["submissionIST"], archived_submission_ist=lot["deadline"])
                 for lot in row["lots"]]
         traces.append(dict(trace, lots=lots, citations=routes[key]))
 

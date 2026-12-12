@@ -1,0 +1,20 @@
+{
+  "bsbccl-nit04-2026": {
+    "instructionsPage": 2,
+    "submissionIST": "2026-06-10T15:00",
+    "lots": ["01", "02"],
+    "originalUrl": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/04052026130035.pdf#page=1"
+  },
+  "nlsiu-academic-2025": {
+    "instructionsPage": 2,
+    "submissionIST": "2025-03-21T17:00",
+    "lots": ["works"],
+    "originalUrl": "https://www.nls.ac.in/wp-content/uploads/2025/02/RFP-Redevelopment-of-New-Academic-Block.pdf#page=2"
+  },
+  "nlsiu-walkway-2023": {
+    "instructionsPage": 1,
+    "submissionIST": "2023-02-04T17:00",
+    "lots": ["works"],
+    "originalUrl": "https://www.nls.ac.in/wp-content/uploads/2023/01/entry-walkway.pdf#page=1"
+  }
+}
