@@ -42,6 +42,8 @@ GROUPS = (
      "8a764929c95d314a89f6b228aa43bf7c4df013c72cff2d5f060b61c2eb882717"),
     ("C015", "http revalidate", 1, 26,
      "0441055c4aef6e30d6f27629ae72bff2f3cc992132f94c16e693cf74b9b28a97"),
+    ("C016", "retry simulate", 5, 26,
+     "73de6f3e89f8a16df6bb789391e7f082bdeabfaccca08f4de0073e6dac0d1f96"),
 )
 
 
@@ -86,6 +88,11 @@ def verify(root, phase, paired, count, baseline):
                     or len(list(folder.iterdir())) != 2
                     or sha256(ledger.read_bytes()).hexdigest() != record.get("ledger_sha256")):
                 raise ValueError(f"{case} dispatch ledger missing or changed")
+        if phase == "C016":
+            trace = folder / "recovery-schedule.jsonl"
+            if (trace.is_symlink() or not trace.is_file() or len(list(folder.iterdir())) != 2
+                    or sha256(trace.read_bytes()).hexdigest() != record.get("trace_sha256")):
+                raise ValueError(f"{case} missing or altered recovery-schedule.jsonl")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:
