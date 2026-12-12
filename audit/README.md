@@ -74,6 +74,45 @@ Use a panel of `batches` when the source records span several windows. Each batc
 - Declare inclusive dates in Indian Standard Time (UTC+05:30). Every observation must fit one window in its own batch. Overlapping windows for a source fail validation, even across batches. For adjacent months, midnight on the first day belongs to the new month.
 - The report follows the declared window order. Within each window, `reference_publications` and `collector_publications` preserve each ID and timestamp in input order, including repeats. An unavailable snapshot produces null. An empty reference window remains unconfirmed unless the entire batch register is empty and explicitly confirmed zero.
 
+## Compare invitation status and events
+
+Use `lifecycles` for a snapshot at the end of each named period. Here the export contains the invitation but missed its revised bill of quantities (BOQ).
+
+```json
+{
+  "lifecycles": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Canal maintenance",
+    "start": "2026-10-01",
+    "end": "2026-10-31",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill October bulletin and amendments, page 5",
+      "invitations": [{"id": "H8", "status": "open", "lots": ["01", "02"]}],
+      "events": [{
+        "invitation": "H8", "id": "BOQ-2", "kind": "boq_revision",
+        "published_at": "2026-10-09T10:00:00+05:30", "raw": "Revised BOQ · issue 2"
+      }]
+    },
+    "collector": {
+      "citation": "Hill October export",
+      "invitations": [{"id": "H8", "status": "open"}],
+      "events": []
+    }
+  }]
+}
+```
+
+- Use nonoverlapping windows per source. Cite the status and events on each side together. Keep each invitation’s ID stable across lots and revisions. Repeated rows must agree on status and any closure timestamp. Only the register accepts lots.
+- Supply `open`, `closed` or `unknown` from each snapshot. An open invitation on one side with unknown status on the other appears in `lifecycle.open.unresolved`. An invitation missing entirely from the export appears in the window’s `missing` list.
+- Set `events` to null if the event history is unavailable or to an array for a checked history. An empty array means zero observed events. Missing snapshots and unconfirmed reference populations leave the corresponding lifecycle record and comparisons null.
+- Attach each event to an invitation on the same side. Use a stable event ID unique within that invitation and a short, permitted, verbatim excerpt in `raw`. Use the publication timestamp format above. Event dates must fall in the window in India.
+- A `boq_revision` contributes one entry to `updates`. A `cancellation` enters `cancellations` and an `award` enters `outcomes`. Both require a closed invitation. For an award, include `closed_at` on the invitation and show publication strictly after that instant. Closure may precede this window.
+- Inspect `lifecycle.reference` and `lifecycle.collector` for status lists, closure times and each side’s original event `observations` in order. Repeats count once per event ID. Conflicting versions on one side fail validation. Across sides, the invitation ID, event ID, kind, instant and raw text must agree. Review differences in `lifecycle.events` against the cited records.
+
+In this example H8 appears once in `matched` and once in `lifecycle.open.matched`. The revision appears in `lifecycle.reference.updates` and `lifecycle.events.missing`. The audit checks evidence of the revision. It does not inspect the BOQ file.
+
 ## Run and read the results
 
 ```sh
@@ -86,7 +125,7 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the six synthetic checks
+## Replay the ten synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
@@ -94,9 +133,15 @@ Use a fresh output directory for each run. Require a successful exit before usin
 ./tenderctl audit baseline --case C007.03
 ./tenderctl audit baseline --case C007.04
 ./tenderctl audit baseline --case C007.05
+./tenderctl audit baseline --case C007.06
+./tenderctl audit baseline --case C007.07
+./tenderctl audit baseline --case C007.08
+./tenderctl audit baseline --case C007.09
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
 The first two commands check invitation counts and separate source strata. C007.03 checks a busy week and a quiet month. C007.04 checks a missed Saturday invitation. C007.05 checks two publications one microsecond apart across midnight at month end.
 
-Run any one case with `--case P007.01` through `--case P007.06`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first five groups and make no claim about live coverage.
+C007.06 checks four open invitations and one closed invitation. C007.07 preserves a cancellation order. C007.08 checks a BOQ revision listed against two lots. C007.09 checks an award published after closing.
+
+Run any one case with `--case P007.01` through `--case P007.10`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first nine groups and make no claim about live coverage.

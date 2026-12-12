@@ -9,6 +9,18 @@ from .fixtures import fixture
 
 
 # Keep scope, citations and expected observations independent of the fixture factory.
+_ORCHARD = dict(source="orchard", stratum="district site", start="2026-10-01", end="2026-10-31",
+                reference_citation="orchard bulletin ending 2026-10-31", reference_status="observed",
+                collector_citation="orchard export ending 2026-10-31", collector_only=[])
+_CANCEL = dict(invitation="B2", id="CO-8", kind="cancellation",
+               published_at="2026-10-08T10:00:00+05:30", raw="Order  8 · Tender cancelled")
+_UPDATE = dict(invitation="NIT-6", id="BOQ-2", kind="boq_revision",
+               published_at="2026-10-09T04:30:00Z", raw="Revised BOQ · issue 2")
+_AWARD = dict(invitation="D4", id="AW-1", kind="award",
+              published_at="2026-10-01T00:00:00+05:30", raw="Award · D4")
+_CAPTURED_AWARD = dict(_AWARD, published_at="2026-09-30T18:30:00Z")
+
+
 FACTS = {
     1: [
         dict(source="river", stratum="municipality", label="Pump replacements",
@@ -89,6 +101,51 @@ FACTS = {
              reference_publications=[dict(id="M2", published_at="2026-08-31T18:30:00Z")],
              collector_publications=[dict(id="M2", published_at="2026-09-01T00:00:00+05:30")]),
     ],
+    7: [
+        dict(_ORCHARD, label="Road maintenance", reference_count=5,
+             invitations=[dict(id=k, lots=[]) for k in ("A1", "A2", "A3", "A4", "A5")],
+             collector_ids=["A1", "A2", "A3", "A5"], matched=["A1", "A2", "A3", "A5"], missing=["A4"],
+             lifecycle=dict(
+                 reference=dict(open=["A1", "A2", "A3", "A4"], closed=["A5"], unknown=[], closed_at={},
+                                observations=None, updates=None, cancellations=None, outcomes=None),
+                 collector=dict(open=["A1", "A2", "A3"], closed=["A5"], unknown=[], closed_at={},
+                                observations=None, updates=None, cancellations=None, outcomes=None),
+                 open=dict(matched=["A1", "A2", "A3"], missing=["A4"], collector_only=[], unresolved=[]),
+                 events=dict(matched=None, missing=None, collector_only=None))),
+    ],
+    8: [
+        dict(_ORCHARD, label="Well repairs", reference_count=1, invitations=[dict(id="B2", lots=[])],
+             collector_ids=["B2"], matched=["B2"], missing=[],
+             lifecycle=dict(
+                 reference=dict(open=[], closed=["B2"], unknown=[], closed_at={},
+                                observations=[_CANCEL], updates=[], cancellations=[_CANCEL], outcomes=[]),
+                 collector=dict(open=["B2"], closed=[], unknown=[], closed_at={},
+                                observations=[], updates=[], cancellations=[], outcomes=[]),
+                 open=dict(matched=[], missing=[], collector_only=["B2"], unresolved=[]),
+                 events=dict(matched=[], missing=[_CANCEL], collector_only=[]))),
+    ],
+    9: [
+        dict(_ORCHARD, label="Canal works", reference_count=1, invitations=[dict(id="NIT-6", lots=["01", "02"])],
+             collector_ids=["NIT-6"], matched=["NIT-6"], missing=[],
+             lifecycle=dict(
+                 reference=dict(open=["NIT-6"], closed=[], unknown=[], closed_at={},
+                                observations=[_UPDATE, _UPDATE], updates=[_UPDATE], cancellations=[], outcomes=[]),
+                 collector=dict(open=["NIT-6"], closed=[], unknown=[], closed_at={},
+                                observations=[], updates=[], cancellations=[], outcomes=[]),
+                 open=dict(matched=["NIT-6"], missing=[], collector_only=[], unresolved=[]),
+                 events=dict(matched=[], missing=[_UPDATE], collector_only=[]))),
+    ],
+    10: [
+        dict(_ORCHARD, label="Footbridge", reference_count=1, invitations=[dict(id="D4", lots=[])],
+             collector_ids=["D4"], matched=["D4"], missing=[],
+             lifecycle=dict(
+                 reference=dict(open=[], closed=["D4"], unknown=[], closed_at={"D4": "2026-09-30T23:00:00+05:30"},
+                                observations=[_AWARD], updates=[], cancellations=[], outcomes=[_AWARD]),
+                 collector=dict(open=[], closed=["D4"], unknown=[], closed_at={"D4": "2026-09-30T17:30:00Z"},
+                                observations=[_CAPTURED_AWARD], updates=[], cancellations=[], outcomes=[_CAPTURED_AWARD]),
+                 open=dict(matched=[], missing=[], collector_only=[], unresolved=[]),
+                 events=dict(matched=[_AWARD], missing=[], collector_only=[]))),
+    ],
 }
 
 
@@ -123,6 +180,15 @@ def corrupt(number, decision):
                           reference_publications=[], matched=None, missing=None, collector_only=None)
     elif number == 6:
         windows[1]["reference_publications"][0]["published_at"] = ""
+    elif number == 7:
+        del windows[0]["lifecycle"]["reference"]["open"]
+    elif number == 8:
+        windows[0]["lifecycle"]["reference"]["cancellations"][0]["raw"] = ""
+    elif number == 9:
+        updates = windows[0]["lifecycle"]["reference"]["updates"]
+        updates.append(dict(updates[0]))
+    elif number == 10:
+        del windows[0]["lifecycle"]["reference"]["outcomes"]
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -135,6 +201,10 @@ CONTROLS = {
     4: "Dropped the independently confirmed zero window",
     5: "Removed the Saturday invitation from the weekend report",
     6: "Emptied the preserved publication time at the September boundary",
+    7: "Removed the list of open invitations",
+    8: "Cleared the original wording of the cancellation order",
+    9: "Counted a second copy of the revised BOQ as another update",
+    10: "Removed the award from the outcome report",
 }
 
 

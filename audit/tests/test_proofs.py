@@ -18,7 +18,7 @@ from scripts.compare_runs import compare_pockets
 
 class Controls(unittest.TestCase):
     def test_only_the_targeted_projection_changes(self):
-        for n in range(1, 7):
+        for n in range(1, 11):
             with self.subTest(number=n):
                 report = prove(n)
                 original = report["decision"]
@@ -34,8 +34,16 @@ class Controls(unittest.TestCase):
                     rows.pop(0)
                 elif n == 5:
                     rows[1] = dict(rows[0], label="Weekend", start="2026-08-08", end="2026-08-09")
-                else:
+                elif n == 6:
                     rows[1]["reference_publications"][0]["published_at"] = ""
+                elif n == 7:
+                    rows[0]["lifecycle"]["reference"].pop("open")
+                elif n == 8:
+                    rows[0]["lifecycle"]["reference"]["cancellations"][0]["raw"] = ""
+                elif n == 9:
+                    rows[0]["lifecycle"]["reference"]["updates"] *= 2
+                else:
+                    rows[0]["lifecycle"]["reference"].pop("outcomes")
                 damaged = corrupt(n, original)
                 self.assertEqual(damaged, expected)
                 with self.assertRaises(AssertionError):
@@ -60,10 +68,14 @@ class Controls(unittest.TestCase):
             (5, (0, "reference", "invitations"), []),
             (6, (0, "reference", "invitations", 0, "published_at"), "2026-09-01T00:00:00+05:30"),
             (6, (0, "collector", "invitations", 1, "published_at"), "2026-08-31T23:59:59+05:30"),
+            (7, (0, "reference", "invitations", 0, "status"), "unknown"),
+            (8, (0, "reference", "events", 0, "raw"), "Order 8 · Tender cancelled"),
+            (9, (0, "collector", "events"), None),
+            (10, (0, "reference", "invitations", 0, "closed_at"), "2026-09-30T17:30:00Z"),
         )
         for number, path, replacement in changes:
             panel = fixture(number)
-            node = panel["windows" if number <= 4 else "batches"]
+            node, = panel.values()
             for key in path[:-1]:
                 node = node[key]
             node[path[-1]] = replacement
@@ -97,19 +109,33 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_six_cases_five_pockets_and_partial_replay(self):
-        for n in range(1, 7):
+    def test_ten_cases_nine_pockets_and_partial_replay(self):
+        for n in range(1, 11):
             self.invoke("--case", f"P007.{n:02}")
-        for n in range(1, 6):
+        for n in range(1, 10):
             self.invoke("--case", f"C007.{n:02}", "--out", "paired")
         original = self.root / "evidence/audit-baseline"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 6)
-        summary = compare_pockets(original, paired, "C007", 3, (1, 2, 3, 4, 5))
-        self.assertEqual(summary["matched_cases"], 6)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 10)
+        summary = compare_pockets(original, paired, "C007", 3, range(1, 10))
+        self.assertEqual(summary["matched_cases"], 10)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.07", "C007.06", "P006.01"):
+        for case in ("all", "P007.11", "C007.10", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_lifecycle_input_and_private_validation_failure(self):
+        request = self.root / "lifecycle.json"
+        panel = fixture(10)
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original), prove(10)["expected"])
+        panel["lifecycles"][0]["reference"]["events"][0]["invitation"] = "private-marker"
+        request.write_text(json.dumps(panel))
+        result = self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_timestamped_input_matches_replay_and_rejects_an_uncovered_publication(self):
         panel = fixture(6)

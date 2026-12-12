@@ -12,8 +12,10 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 7):
+    if type(number) is not int or number not in range(1, 11):
         raise ValueError("Unknown baseline case")
+    if number >= 7:
+        return _lifecycle_fixture(number)
     if number == 1:
         invitation = dict(id="R7", lots=["west", "east", "north"])
         return dict(windows=[
@@ -61,3 +63,38 @@ def fixture(number):
             dict(id="M2", published_at="2026-09-01T00:00:00+05:30"),
         ]),
     )])
+
+
+def _lifecycle_fixture(number):
+    official, captured = [], []
+    if number == 7:
+        label = "Road maintenance"
+        register = [dict(id=k, status="open") for k in ("A1", "A2", "A3", "A4")]
+        register.append(dict(id="A5", status="closed"))
+        export = [dict(id=k, status="open") for k in ("A3", "A1", "A2")]
+        export.append(dict(id="A5", status="closed"))
+        official = captured = None
+    elif number == 8:
+        label = "Well repairs"
+        register = [dict(id="B2", status="closed")]
+        export = [dict(id="B2", status="open")]
+        official = [dict(invitation="B2", id="CO-8", kind="cancellation",
+                         published_at="2026-10-08T10:00:00+05:30", raw="Order  8 · Tender cancelled")]
+    elif number == 9:
+        label = "Canal works"
+        register = [dict(id="NIT-6", status="open", lots=[lot]) for lot in ("02", "01")]
+        export = [dict(id="NIT-6", status="open")]
+        official = [dict(invitation="NIT-6", id="BOQ-2", kind="boq_revision",
+                         published_at="2026-10-09T04:30:00Z", raw="Revised BOQ · issue 2") for _ in register]
+    else:
+        label = "Footbridge"
+        register = [dict(id="D4", status="closed", closed_at="2026-09-30T23:00:00+05:30")]
+        export = [dict(id="D4", status="closed", closed_at="2026-09-30T17:30:00Z")]
+        official = [dict(invitation="D4", id="AW-1", kind="award",
+                         published_at="2026-10-01T00:00:00+05:30", raw="Award · D4")]
+        captured = [dict(invitation="D4", id="AW-1", kind="award",
+                         published_at="2026-09-30T18:30:00Z", raw="Award · D4")]
+    window = _sample("orchard", "district site", label, "2026-10-01", "2026-10-31", register, export)
+    window["reference"]["events"] = official
+    window["collector"]["events"] = captured
+    return dict(lifecycles=[window])

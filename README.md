@@ -67,7 +67,7 @@ The last case includes a separate rehearsal on a shared homepage. Inspect `phase
 
 An invitation with three lots contributes one opportunity to its source and period. Retain the lot IDs so a later check can trace a missing file to the right lot. Compare a separately transcribed register with the collector’s results for the same period. A confirmed empty register counts as zero. Missing evidence leaves the count unknown.
 
-For a weekend or month-end sample, supply publication timestamps with explicit offsets. The audit groups each register and collector record by its date in India and retains the original timestamp. The [audit guide](audit/README.md) covers local inputs and six controlled checks across the first five C007 pockets. National coverage remains unknown.
+For a weekend or month-end sample, supply publication timestamps with explicit offsets. The audit groups each register and collector record by its date in India and retains the original timestamp. Use a lifecycle sample to compare open invitations, cancellations, BOQ revisions and awards. A collector can capture an invitation and miss its update. The [audit guide](audit/README.md) covers local inputs and ten controlled checks across the first nine C007 pockets. National coverage remains unknown.
 
 ### Buyer search
 
