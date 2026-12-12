@@ -58,6 +58,8 @@ GROUPS = (
      "3006c94d0bc7f2c3870829946a915e155e7dcf0dcef745c3de5a99d718bb6b33"),
     ("C023", "gem inspect", 4, 26,
      "5f4b626fd3d4e7ae2406c5b89131c0f06989d49b16df0fe4e19912a41687312c"),
+    ("C024", "state inspect", 1, 26,
+     "184721d39fba61da3760ed9d61a18ef6aef6e4d25e14da8e3fdc5328375f9009"),
 )
 
 
