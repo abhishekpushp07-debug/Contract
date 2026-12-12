@@ -78,6 +78,8 @@ GROUPS = (
      "3beee6ed1978011c881063838d0d2fd768eb4648b5ce9b3b48cd9c147c706aa0"),
     ("C033", "lots inspect", 14, 26,
      "a3dde27990d24e2fcb34c7efd402b476bb6f2cfeba673a0ef3dd4dc261c018a0"),
+    ("C034", "lifecycle replay", 11, 26,
+     "e7c71fbf6b86633aab87361f9dbf250c58cf6fd7d0f333a5950e22b0306a5d56"),
 )
 
 
