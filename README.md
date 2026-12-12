@@ -18,13 +18,15 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 1. Search for `NIT-04/2026-27` or `सहरसा संग्रहालय`. Open the authority’s notice, select Saharsa and check the two corrections. Switching to Darbhanga must restore the unchanged date.
 2. Search for `38/Civil/D3/2026-27` and inspect the single-job workbook and the detailed estimate in the annex. They concern the same work.
 3. Save a tender, reload and open Saved. Saved references stay in browser storage. A saved-list lookup sends their IDs to the same website and uses private, non-cacheable responses. No messages are sent.
-4. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
+4. Filter Bihar by worksite district. The same museum invitation opens on different lots in Saharsa and Darbhanga. You can also try [a direct district link](http://localhost:3000/?district=Saharsa&tender=bsbccl-nit04-2026).
+5. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
 
 ## Run one part at a time
 
 | Area | Entry point | Boundary |
 | --- | --- | --- |
 | [Scope and approval](policy/README.md) | `./tenderctl coverage evaluate --case C001.10` | Paired checks produce separate decisions for P001.10 and P001.11. |
+| [Jurisdiction directory](geo/README.md) | `./tenderctl geo resolve --case C002.09` | Check both endpoints of a dated jurisdiction. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
@@ -32,15 +34,31 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 
 For the optional browser tests, install Playwright in an isolated Python environment and use its Chromium browser or set `CHROMIUM_BIN` to a local Chromium executable. The script uses port 3000 by default. Set `PORT` for another local server. For the policy suite run `./tenderctl coverage evaluate --case all`. Keep the generated evidence private.
 
+### District search
+
+`GET /api/v1/tenders?state=Bihar&district=Saharsa` selects tenders with a matching worksite. Each result points to its matching lot. Hindi spellings and listed alternate names resolve to the same district. Preserve the state when querying a shared district name. Use the returned `districts` to build a selector. A missing district means that no worksite evidence has been indexed there in this archive.
+
+`GET /api/v1/coverage` separates directory coverage from tender counts. The first edition includes India, 28 states, 8 union territories and 54 districts, including all 38 in Bihar. Earlier boundary and name changes require dated records from earlier editions. Coverage and alias tests include synthetic cases.
+
 ### Private archive mode
 
 After an approved import, use `CONTRACT_ARCHIVE=local npm run build` and `CONTRACT_ARCHIVE=local npm start -- -H 127.0.0.1` in a separate checkout. The build pins a digest of the selected archive. Rebuild on a new snapshot and restart with the matching data. The local server has no user authentication. Keep the local build on loopback and out of any public hosting pipeline.
 
 To replay a labelled set of known searches with expected official file URLs, run `CONTRACT_ARCHIVE=local node --experimental-strip-types scripts/check-search.mjs /path/to/references.json`. An expected parent and its linked files must occur within the first five results. The checker does not fetch issuer documents.
 
+## Compare independent runs
+
+The builder and reviewer each run `./tenderctl geo resolve --case all --out PATH` in their own checkout. Supply different private output directories. Once both are available, check case IDs, their pocket mapping, input digests, negative controls and replay results.
+
+```sh
+python3 -B scripts/compare_runs.py C002 --paired 9 --builder PATH_A --reviewer PATH_B
+```
+
+C002.09 contains two original cases. Agreement alone cannot approve a release. Independently check the original expected behavior, the phase exit and the application on both the public sample and any authorized private archive.
+
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. Its test data are controlled examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. Both use controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 
