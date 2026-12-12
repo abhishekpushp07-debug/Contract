@@ -104,6 +104,8 @@ GROUPS = (
      "47b29de3b17f785ed761483f5c1524bd81f64d08461bac721dc3a2139939d966"),
     ("C046", "inspect document", 10, 26,
      "23438f3d6bb7bf357fbd50395ee1c5df8f5f2ca1e0aceec7d1a915a45b47ed13"),
+    ("C047", "versions choose", 3, 26,
+     "59b746cef4f1843746704414b29114a6d8bdac0c0c57f33ea47c098b7f1b3f8b"),
 )
 
 
