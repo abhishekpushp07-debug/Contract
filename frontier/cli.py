@@ -1,5 +1,6 @@
 """Reserve local work or run a synthetic frontier check. No publisher requests."""
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -10,14 +11,16 @@ from policy.cli import write_report
 from policy.model import require
 from . import Frontier, LeaseLost
 from .model import shape
+from .store import MAX_MATERIAL_BYTES
 
 
 REPORT = "frontier-receipt.json"
 CASES = {
-    **{f"P011.{n:02}": (n,) for n in range(1, 22)},
+    **{f"P011.{n:02}": (n,) for n in range(1, 27)},
     **{f"C011.{n:02}": (n,) for n in range(1, 11)},
     "C011.11": (11, 12),
-    **{f"C011.{n:02}": (n + 1,) for n in range(12, 21)},
+    **{f"C011.{n:02}": (n + 1,) for n in range(12, 26)},
+    "all": tuple(range(1, 27)),
 }
 _OPERATIONS = {
     "enqueue": ("job", ""),
@@ -29,6 +32,17 @@ _OPERATIONS = {
     "fail": ("key worker token reason", ""),
     "terminate": ("key worker token reason", ""),
     "history": ("key", ""),
+    "replay": ("key attempt approval", ""),
+    "replays": ("key", ""),
+    "pause": ("source_key", ""),
+    "pauses": ("", ""),
+    "resume": ("source_key", ""),
+    "depth": ("", "source_key"),
+    "drain": ("", "source_key"),
+    "stage": ("key worker token content_b64", ""),
+    "staged": ("key", ""),
+    "publish": ("key worker token digest", ""),
+    "revisions": ("", ""),
 }
 
 
@@ -45,6 +59,13 @@ def operate(request, database):
     required, optional = _OPERATIONS[op]
     shape(request, "op " + required, optional)
     args = {k: v for k, v in request.items() if k != "op"}
+    if "source_key" in args:
+        require(isinstance(args["source_key"], str), "Missing source key")
+    if op == "stage":
+        encoded = args.pop("content_b64")
+        require(isinstance(encoded, str) and len(encoded) <= (MAX_MATERIAL_BYTES + 2) // 3 * 4,
+                "Invalid material")
+        args["content"] = base64.b64decode(encoded, validate=True)
     operation = getattr(Frontier(database), op)
     return dict(op=op, result=operation(**args))
 

@@ -1,6 +1,6 @@
 # Schedule local collection work
 
-Use this queue on one Linux host with a trusted local filesystem and Python 3.11 or newer. It stores instructions and result references in SQLite. It never contacts a publisher, processes a file, activates an onboarded profile or authorizes collection. Use synthetic work for the examples below. Keep the database, journals, worker inputs and receipts in a private directory outside the website.
+Use this queue on one Linux host with a trusted local filesystem, Python 3.11 or newer and SQLite 3.38+ with JSON support. The private database stores instructions, result references and any material you explicitly stage. The queue never contacts a publisher, activates an onboarded profile or authorizes collection. Use synthetic work for the examples below. Keep the database, journals, worker inputs and receipts in a private directory outside the website.
 
 ## Try the queue
 
@@ -63,9 +63,20 @@ Use the same database and a **fresh output directory** for each subsequent comma
 | `terminate` | `key`, `worker`, `token`, `reason` | Closes the job without evidence. Accepts only `"unavailable"`. Returns `attempt`, `state` and `reason`. |
 | `history` | `key` | Attempts in sequence, including prior attempt number, deadlines, renewals and outcomes. |
 | `snapshot` | None | Stored jobs in insertion order with current state and result. |
+| `replay` | `key`, `attempt`, `approval` | Returns `inserted` and a durable intent for the next retry. |
+| `replays` | `key` | Approved intents in predecessor order. |
+| `pause` | `source_key` | Stops new grants and returns the original pause time. |
+| `pauses` | None | All active pauses in source key order. |
+| `resume` | `source_key` | Releases one active pause. |
+| `depth` | None | Pending counts in all four classes. Optional `source_key` limits the scope. |
+| `drain` | None | Timestamp, counts by state and `drained` flag. Optional `source_key` limits the scope. |
+| `stage` | `key`, `worker`, `token`, `content_b64` | Stores bytes and returns the staging attempt, SHA-256 digest and size. |
+| `staged` | `key` | Stored material metadata, or null before staging. |
+| `publish` | `key`, `worker`, `token`, `digest` | Returns `inserted` and local result evidence. |
+| `revisions` | None | Local publication records in insertion order. |
 | `starvation_alerts` | `bound_seconds` | One alert per queue class over the wait limit, sorted by class. Supply a positive whole number of seconds that fits in a signed 64-bit integer after conversion to microseconds. |
 
-Use the same names as Python methods and keyword arguments. The CLI accepts a single JSON object per invocation. A database operation can commit before the receipt reaches disk. On an output error, check the snapshot and history before retrying. If a token is lost, let the lease expire. Only its digest is stored in the database.
+The Python methods use the same argument names except that `stage` takes raw `content` as bytes. The CLI accepts a single JSON object per invocation. A database operation can commit before the receipt reaches disk. On an output error, check the snapshot and history before retrying. If a token is lost, let the lease expire. Only its digest is stored in the database.
 
 ### Permanently unavailable resource
 
@@ -77,6 +88,26 @@ When the holder of a live lease has established permanent unavailability, call
 ```
 
 The job and its current attempt close together. The snapshot shows `state="terminal"`, `reason="unavailable"` and a null result. History records the same reason, a `terminal` outcome, the end time and the link to any previous attempt. Repeating the same job returns the stored row. A later window can still run. Use `fail` for transient failures. It always allows retry, even for the code `unavailable`. The queue makes no inference from HTTP status codes.
+
+### Approve a recheck
+
+After a retryable failure, record the operator's approval before another worker claims the job. For example, submit `{"op":"replay","key":"KEY","attempt":1,"approval":"Review-38"}`. Use an opaque, unique approval ID from your own review process. The trusted caller must check the authorization. Only the latest failed attempt on a pending job can receive a new approval. Repeating that request returns the original intent. Reusing its approval ID elsewhere or approving the same attempt twice with different IDs fails.
+
+The intent names the work key and predecessor attempt. It appears on the next grant and the corresponding history entry. The scheduled job keeps its key and deadline. A retry never opens a second queue slot or revives a closed window. Ordinary retries still work without approvals. If review must occur before dispatch, pause the source first.
+
+### Pause and inspect one source
+
+Use the `source_key` from the job receipt. It identifies the buyer, source and tenant together. `queue.pause(source_key)` covers existing and newly submitted work in every class for that source. Existing holders can still renew, finish or relinquish their leases. Other tenants can keep claiming. The hold survives restart until `queue.resume(source_key)`. Unknown sources are rejected.
+
+`queue.depth(source_key)` includes future and paused pending jobs. A leased job returns to depth after a missed deadline if the job itself has time left. `queue.drain(source_key)` reports pending, leased, completed, expired and terminal counts after the same sweep. It returns `drained=true` only when both pending and leased counts are zero. It never cancels jobs, consumes pending work or blocks later submissions. Omit the source key for the whole database.
+
+### Recover staged bytes
+
+To keep a small local capture across a crash, call `queue.stage(key, worker, token, content)` under a live lease. Supply 1 byte to 8 MiB. The CLI accepts standard base64 in `content_b64`. Restaging identical bytes returns the same record. The first committed bytes are immutable for that work key. Store a changed observation under a different target or window.
+
+On recovery, let the old lease lapse and claim the job again. Read `material = queue.staged(key)` and use `queue.publish(key, worker, token, material["digest"])` with the new token. Publishing rechecks the stored bytes and commits the local revision, job result and attempt outcome together. A stale owner cannot publish. Use `publish` to complete a staged job because `finish` accepts only jobs without staged bytes.
+
+Identical content for the same source, class and target produces one revision across windows. Each successful observation still closes its own job. The database retains staged bytes even after completion or expiry. Account for that space in backups and apply the applicable retention policy to all copies. Publication here means a local SQLite entry only. External storage and delivery need separate safeguards against duplicate effects.
 
 ## Define a job
 
@@ -103,25 +134,36 @@ Choose `binary` for local file processing. A result needs `kind` equal to the re
 
 Call `queue.starvation_alerts(60)` or submit `{"op":"starvation_alerts","bound_seconds":60}` to check all four classes. The check uses the same start time as priority aging and measures the oldest eligible pending job in each class. Exactly 60 seconds yields no alert. One microsecond later the result for a single overdue detail queue is `[{"queue_class":"detail","oldest_wait_us":60000001}]`. If no queue exceeds the bound, the result is `[]`.
 
-The check applies the normal expiry and lease sweep. A job that lost its lease counts again with its original age. Future, actively leased, completed, terminal and expired jobs are excluded. Checking never reserves work or changes priority. Alerts contain no job or worker identifiers and are returned only on request.
+The check applies the normal expiry and lease sweep. A job that lost its lease counts again with its original age. Future, paused, actively leased, completed, terminal and expired jobs are excluded. Checking never reserves work or changes priority. Alerts contain no job or worker identifiers and are returned only on request.
 
 ## Upgrade and rollback
 
-Keep the database in an owner-controlled directory as a single-link regular file with owner-only permissions. Before opening a v1 database with this version, pause dispatch, stop old workers and make a private, consistent SQLite backup. Allow space for a copy of both tables, indexes and the rollback journal. First open upgrades the database to v2 under one write lock, preserving the clock, queue order, history and live leases. Lease deadlines keep running. A failed migration rolls back the transaction. Earlier workers reject v2.
+Keep the database in an owner-controlled directory as a single-link regular file with owner-only permissions. Before opening a v1 or v2 database, pause dispatch, stop old workers and make a private, consistent SQLite backup. Allow space for a copy of both tables, indexes and the rollback journal. First open upgrades to v3 under one write lock, preserving the clock, queue order, history, terminal decisions and live leases. Lease deadlines keep running. A failed migration rolls back the transaction. Earlier workers reject v3.
 
-To roll back before any new work, stop workers and restore the v1 backup. After new work, pause dispatch and drain active leases or let them lapse. Retain the v2 database privately and reconcile the snapshot and history by work key. Keep closed keys out of dispatch, including any that were pending in the backup. If necessary, start a separate v1 queue with only the remaining eligible instructions and retain the list of closed keys to prevent rediscovery. Never lower the schema version by hand or blindly restore an older queue over newer decisions.
+For a source incident, stop new submissions for that source and pause it. Check `drain(source_key)` until existing leases close or lapse. While paused, pending jobs stay queued. Reconcile them against the snapshot and history. Resume only the affected source when safe to process the backlog. Confirm both pending and leased counts reach zero before retiring its workers. Leave other sources, closed jobs and prior evidence intact.
+
+To revert the database before any new work, stop all workers and restore the original backup. After new work, stop submissions and dispatch, let active leases close or lapse and preserve the v3 database privately. Reconcile the snapshot, history, pauses, approvals and staged or published material by work key. If necessary, start a separate older queue with only eligible outstanding instructions. Keep holds and closed keys out of rediscovery. Isolate any work requiring v3 recovery until a compatible worker can finish it. Never lower the schema version manually or overwrite newer decisions with an earlier snapshot.
 
 ## Replay the examples
 
 ```sh
 ./tenderctl frontier claim --case C011.11
 ./tenderctl frontier claim --case P011.15 --out private/check
+./tenderctl frontier claim --case all --out private/whole-phase
 ```
 
-The selectors cover C011.01–20 and P011.01–21 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt.
+The selectors cover C011.01–25 and P011.01–26. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt.
 
 C011.19 runs P011.20. It checks the exact wait limit, reopens the queue a microsecond later and verifies that only the overdue class appears. The control removes the class from a copy of the alert while keeping the input intact.
 
 C011.20 runs P011.21. After a timeout, the next worker attempt reports permanent unavailability. The check reopens the queue past the lease deadline, repeats the submission and checks the stored decision, linked attempts and absence of further claims. The control deletes `decision.reason` from a copy while retaining the fixture and attempt history.
 
-The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. C011 remains pending. Neither the temporary runs nor the output grant release approval.
+| Pocket | Case | Check and control |
+| --- | --- | --- |
+| C011.21 | P011.22 | Approve a retry and check its persisted link. Remove the binding and read history again. |
+| C011.22 | P011.23 | Pause one tenant during dispatch. Delete that hold in a disposable database and repeat the claim. |
+| C011.23 | P011.24 | Count two listing pages and five attachments. Remove the attachment total. |
+| C011.24 | P011.25 | Exit a worker process after staging, reclaim its lease and publish once. Duplicate the revision in the report. |
+| C011.25 | P011.26 | Compare active and drained states. Remove the terminal count from the final report. |
+
+The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. The temporary runs and outputs provide evidence for independent review. They confer no release approval.

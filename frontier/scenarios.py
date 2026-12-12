@@ -2,8 +2,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime
+import json
+import os
 from pathlib import Path
 import sqlite3
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Barrier
 
@@ -34,12 +38,21 @@ def _priority(batch):
                  score=r["effective_priority"]) for r in batch]
 
 
-def exercise(n, panel, *, detach_previous=False):
+def _stage_and_exit():
+    """Separate disposable worker. Exit abruptly after the durable stage commit."""
+    path, panel = json.load(sys.stdin)
+    queue = Frontier(path, clock=Clock(panel["start"]))
+    lease, = queue.claim("before", "attachment", seconds=panel["lease_seconds"])
+    queue.stage(lease["job"]["key"], "before", lease["token"], panel["material"].encode())
+    os._exit(77)
+
+
+def exercise(n, panel, *, detach_previous=False, detach_pause=False):
     with TemporaryDirectory() as root:
-        return _run(n, panel, Path(root) / "work.sqlite", detach_previous)
+        return _run(n, panel, Path(root) / "work.sqlite", detach_previous, detach_pause)
 
 
-def _run(n, f, path, detach_previous):
+def _run(n, f, path, detach_previous, detach_pause):
     clock = Clock(f["start"])
 
     def reopen():
@@ -218,4 +231,75 @@ def _run(n, f, path, detach_previous):
                     inserted=duplicate["inserted"], claims=len(restarted.claim("other", "detail")),
                     attempts=[{k: r[k] for k in ("attempt", "previous", "outcome", "reason", "ended")}
                               for r in restarted.history(key)])
+    if n == 22:
+        key = q.enqueue(f["job"])["job"]["key"]
+        first, = q.claim("reader", "detail")
+        q.fail(key, "reader", first["token"], f["failure"])
+        clock.value = f["approved_at"]
+        request = key, first["attempt"], f["approval"]
+        created = q.replay(*request)
+        repeated = reopen().replay(*request)
+        retry, = reopen().claim("recheck", "detail")
+        q.finish(key, "recheck", retry["token"], f["evidence"])
+        if detach_previous:
+            # Remove the approval-to-attempt binding only in this disposable database.
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute("DELETE FROM replays WHERE key=? AND predecessor=?", (key, first["attempt"]))
+        original, retried = reopen().history(key)
+        return dict(inserted=[created["inserted"], repeated["inserted"]], jobs=len(q.snapshot()),
+                    original=dict(attempt=original["attempt"], outcome=original["outcome"],
+                                  reason=original["reason"]), granted=retry.get("replay"),
+                    retry=dict(attempt=retried["attempt"], outcome=retried["outcome"],
+                               previous=retried["previous"], intent=retried.get("replay")))
+    if n == 23:
+        for job in f["jobs"]:
+            q.enqueue(job)
+        held, = q.claim("first", "detail")
+        source = held["job"]["source_key"]
+        clock.value = f["paused_at"]
+        q.pause(source)
+        if detach_pause:
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute("DELETE FROM pauses WHERE source_key=?", (source,))
+        clock.value = f["check"]
+        restarted = reopen()
+        batch = restarted.claim("second", "detail", limit=10)
+        return dict(pauses=restarted.pauses(), existing=held["job"]["target"],
+                    granted=[dict(tenant=r["job"]["tenant"], target=r["job"]["target"]) for r in batch],
+                    paused_grants=sum(r["job"]["source_key"] == source for r in batch),
+                    states=[r["state"] for r in restarted.snapshot()])
+    if n == 24:
+        for job in f["jobs"]:
+            q.enqueue(job)
+        return dict(pending=reopen().depth())
+    if n == 25:
+        key = q.enqueue(f["job"])["job"]["key"]
+        try:
+            worker = subprocess.run(
+                [sys.executable, "-B", "-c", "from frontier.scenarios import _stage_and_exit; _stage_and_exit()"],
+                cwd=Path(__file__).resolve().parents[1], timeout=15, capture_output=True,
+                input=json.dumps([str(path), f]).encode())
+        except subprocess.TimeoutExpired:
+            raise AssertionError("Staging worker did not exit") from None
+        if worker.returncode != 77:
+            raise AssertionError("Worker failed before simulated crash")
+        staged = q.staged(key)
+        before = q.revisions()
+        clock.value = f["restart"]
+        restarted = reopen()
+        retry, = restarted.claim("after", "attachment")
+        published = restarted.publish(key, "after", retry["token"], staged["digest"])
+        row, = reopen().snapshot()
+        return dict(staged=staged, before=before, inserted=published["inserted"], evidence=row["result"],
+                    attempts=[a["outcome"] for a in q.history(key)], revisions=reopen().revisions())
+    if n == 26:
+        for job in f["jobs"]:
+            q.enqueue(job)
+        reader, = q.claim("reader", "detail")
+        before = q.drain()
+        q.finish(reader["job"]["key"], "reader", reader["token"], f["evidence"])
+        file, = q.claim("files", "attachment")
+        q.terminate(file["job"]["key"], "files", file["token"], f["reason"])
+        clock.value = f["check"]
+        return dict(before=before, after=reopen().drain())
     raise ValueError("Unknown frontier case")

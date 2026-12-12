@@ -69,4 +69,19 @@ def fixture(n):
     if n == 21:
         return dict(start=start, job=detail, transient="timeout", permanent="unavailable",
                     observed="2026-10-01T09:00:10Z", check="2026-10-01T09:01:01Z")
+    if n == 22:
+        return dict(start=start, job=detail, failure="offline", approval="Review-38",
+                    approved_at="2026-10-01T09:05:00Z", evidence=notice)
+    if n == 23:
+        return dict(start=start, jobs=[detail, dict(detail, target="Jetty-8"), dict(detail, tenant="south")],
+                    paused_at="2026-10-01T09:00:10Z", check="2026-10-01T09:00:20Z")
+    if n == 24:
+        return dict(start=start, jobs=[listing, dict(listing, target="open-2")] +
+                    [dict(attachment, target=f"Schedule-{i}") for i in range(7, 12)])
+    if n == 25:
+        return dict(start=start, job=attachment, material="Lot 3, amended opening at 14:30 UTC.\n",
+                    lease_seconds=10, restart="2026-10-01T09:00:10Z")
+    if n == 26:
+        return dict(start=start, jobs=[detail, attachment, dict(listing, expires="2026-10-01T09:01:00Z")],
+                    evidence=notice, reason="unavailable", check="2026-10-01T09:01:00Z")
     raise ValueError("Unknown frontier case")

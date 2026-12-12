@@ -9,7 +9,7 @@ from frontier.proofs import FACTS, corrupt, prove, verify
 
 class Proofs(unittest.TestCase):
     def test_live_checks_and_exact_control_damage(self):
-        for n in range(1, 22):
+        for n in range(1, 27):
             with self.subTest(n=n):
                 report = prove(n)
                 self.assertEqual(report["fixture"], fixture(n))
@@ -38,6 +38,19 @@ class Proofs(unittest.TestCase):
                     del expected["alerts"][0]["queue_class"]
                 elif n == 21:
                     del expected["reason"]
+                elif n == 22:
+                    expected["retry"]["intent"] = None
+                elif n == 23:
+                    expected["pauses"] = []
+                    expected["granted"].insert(0, dict(tenant="north", target="Jetty-8"))
+                    expected["paused_grants"] = 1
+                    expected["states"][1] = "leased"
+                elif n == 24:
+                    del expected["pending"]["attachment"]
+                elif n == 25:
+                    expected["revisions"] *= 2
+                elif n == 26:
+                    del expected["after"]["terminal"]
                 damaged = corrupt(n, report["fixture"], report["decision"])
                 self.assertEqual(expected, damaged)
                 with self.assertRaises(AssertionError):
@@ -64,6 +77,11 @@ class Proofs(unittest.TestCase):
             (19, ("check",), "2026-10-01T19:00:00Z"),
             (20, ("bound_seconds",), 61),
             (21, ("observed",), "2026-10-01T09:00:11Z"),
+            (22, ("approval",), "different"),
+            (23, ("paused_at",), "2026-10-01T09:00:11Z"),
+            (24, ("jobs", 2, "kind"), "binary"),
+            (25, ("material",), "changed"),
+            (26, ("check",), "2026-10-01T09:00:59Z"),
         ]:
             panel = fixture(n)
             node = panel

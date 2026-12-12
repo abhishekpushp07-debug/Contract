@@ -13,6 +13,10 @@ _NORTH = "5f00705ef2d35d84a5996dca4dbdbdf3f76aa77b8b94c099ffe1020b7ac3f6f9"
 _SOUTH = "57f3059f64993697c7e0fdeb4a8b6599838bdf0747f20f790b70e008b9a34a9e"
 _NEXT = "7864cc9c7ef68ae58d1c084f028000387df302f070f538e3646a70667037048a"
 _REVISION = dict(target="Correction-7", base=8, score=8)
+_SOURCE = "src-d0fb784c030ccd5c3542093b0b7dc0b288861ba21d7ef047e92737387f481776"
+_INTENT = dict(key=_NORTH, approval="Review-38", predecessor=1, created="2026-10-01T09:05:00Z")
+_FILE = "8de836940a132a09c95d55dbb1568e7e9f797874d20cf82c32f1bceb379d6d38"
+_DIGEST = "7d65269e9cd29dcfe8cfe1be3c3c309d8f4cfe61a2a57bb255cb710198562031"
 
 FACTS = {
     1: dict(classes=[dict(kind="listing", target="open-1"), dict(kind="attachment", target="Schedule-7")]),
@@ -47,6 +51,22 @@ FACTS = {
     21: dict(state="terminal", reason="unavailable", result=None, inserted=False, claims=0, attempts=[
         dict(attempt=1, previous=None, outcome="failed", reason="timeout", ended="2026-10-01T09:00:00Z"),
         dict(attempt=2, previous=1, outcome="terminal", reason="unavailable", ended="2026-10-01T09:00:10Z")]),
+    22: dict(inserted=[True, False], jobs=1, original=dict(attempt=1, outcome="failed", reason="offline"),
+             granted=_INTENT, retry=dict(attempt=2, outcome="completed", previous=1, intent=_INTENT)),
+    23: dict(pauses=[dict(source_key=_SOURCE, since="2026-10-01T09:00:10Z")], existing="Jetty-7",
+             granted=[dict(tenant="south", target="Jetty-7")], paused_grants=0,
+             states=["leased", "pending", "leased"]),
+    24: dict(pending=dict(listing=2, detail=0, attachment=5, binary=0)),
+    25: dict(staged=dict(attempt=1, digest=_DIGEST, size=37), before=[], inserted=True,
+             evidence=dict(kind="attachment", entry="https://harbour.example/detail/7",
+                           reference="sha256-" + _DIGEST), attempts=["lost", "completed"],
+             revisions=[dict(key=_FILE, source_key=_SOURCE, pool="attachment", target="Schedule-7",
+                             staged_attempt=1, attempt=2, digest=_DIGEST, size=37,
+                             published="2026-10-01T09:00:10Z")]),
+    26: dict(before=dict(source_key=None, checked="2026-10-01T09:00:00Z", drained=False,
+                         pending=2, leased=1, completed=0, expired=0, terminal=0),
+             after=dict(source_key=None, checked="2026-10-01T09:01:00Z", drained=True,
+                        pending=0, leased=0, completed=1, expired=1, terminal=1)),
 }
 
 CONTROLS = {
@@ -71,6 +91,11 @@ CONTROLS = {
     19: "Removed the waiting archive's effective score",
     20: "Removed the queue class from the oldest wait alert",
     21: "Removed the terminal reason from the persisted job decision",
+    22: "Removed the approval link before reopening the retry history",
+    23: "Deleted the northern tenant's pause and repeated the competing claim",
+    24: "Omitted the pending file count from the class totals",
+    25: "Duplicated the published revision in the recovered worker's output",
+    26: "Removed the terminal job count from the final queue snapshot",
 }
 
 
@@ -87,11 +112,13 @@ def corrupt(n, panel, decision):
     if n == 1:
         listing, attachment = panel["jobs"]
         return exercise(1, dict(panel, jobs=[{**listing, **attachment}]))
-    if n == 15:
-        return exercise(15, panel, detach_previous=True)
+    if n in (15, 22):
+        return exercise(n, panel, detach_previous=True)
+    if n == 23:
+        return exercise(n, panel, detach_pause=True)
     out = deepcopy(decision)
-    if n in (4, 11, 12, 14):
-        rows = out[{4: "keys", 11: "pending", 12: "queue", 14: "renewals"}[n]]
+    if n in (4, 11, 12, 14, 25):
+        rows = out[{4: "keys", 11: "pending", 12: "queue", 14: "renewals", 25: "revisions"}[n]]
         rows.append(deepcopy(rows[0]))
     elif n in (5, 7, 17):
         out[{5: "tenants", 7: "windows", 17: "outcomes"}[n]].pop()
@@ -101,6 +128,10 @@ def corrupt(n, panel, decision):
         del out["order"][0]["base" if n == 18 else "score"]
     elif n == 20:
         del out["alerts"][0]["queue_class"]
+    elif n == 24:
+        del out["pending"]["attachment"]
+    elif n == 26:
+        del out["after"]["terminal"]
     else:
         field = {2: "detail_claims", 3: "binary", 6: "entry", 9: "early_claims",
                  10: "state", 13: "owner_matches", 16: "reserved", 21: "reason"}[n]

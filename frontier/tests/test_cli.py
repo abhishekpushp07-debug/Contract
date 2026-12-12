@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -10,7 +11,7 @@ from frontier import Frontier
 from frontier.cli import REPORT
 from frontier.tests.test_model import JOB
 from frontier.tests.test_leases import RESULT
-from scripts.compare_runs import compare_pockets
+from scripts.compare_runs import compare
 
 
 class Command(unittest.TestCase):
@@ -43,17 +44,23 @@ class Command(unittest.TestCase):
             return data["result"]
 
     def test_originals_and_pockets_match_without_extra_selectors(self):
-        for n in range(1, 22):
+        for n in range(1, 27):
             self.call("--case", f"P011.{n:02}")
-        for n in range(1, 21):
+        for n in range(1, 26):
             self.call("--case", f"C011.{n:02}", "--out", "paired")
+        self.call("--case", "all", "--out", "all")
         original = self.root / "evidence/frontier-claim"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 21)
-        result = compare_pockets(original, paired, "C011", 11, range(1, 21))
-        self.assertEqual(result["matched_cases"], 21)
-        self.assertEqual(result["comparison_scope"], "partial")
-        for selector in ("all", "C011.21", "P011.22", "P010.01"):
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 26)
+        result = compare(original, paired, "C011", 11)
+        self.assertEqual(result["matched_cases"], 26)
+        self.assertEqual(compare(original, self.root / "all", "C011", 11), result)
+        old = sha256()
+        for n in range(1, 22):
+            case = f"P011.{n:02}"
+            old.update(case.encode() + bytes.fromhex(result["files"][case]["sha256"]))
+        self.assertEqual(old.hexdigest(), "36b5b644d6de98629d00231de8afff70f6f8e194d598ea8059cbf9935adf8b9c")
+        for selector in ("C011.26", "P011.27", "P010.01"):
             self.call("--case", selector, code=2)
         self.call("--case", "P011.01", "--db", "bad", code=2)
         self.call("--input", "bad", code=2)
@@ -69,6 +76,36 @@ class Command(unittest.TestCase):
         for fields in ({}, dict(bound_seconds=True), dict(bound_seconds=1, worker="private-marker")):
             self.operate("bad", code=1, op="starvation_alerts", **fields)
             self.assertFalse((self.root / "bad" / REPORT).exists())
+
+    def test_approved_retry_pause_counts_and_material_across_processes(self):
+        job = dict(JOB, window="2000-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
+        item = self.operate("enqueue", op="enqueue", job=job)["job"]
+        key, source = item["key"], item["source_key"]
+        args = dict(op="claim", worker="reader", pool="detail")
+        lease, = self.operate("first", **args)
+        self.operate("fail", op="fail", key=key, worker="reader", token=lease["token"], reason="offline")
+        pause = self.operate("pause", op="pause", source_key=source)
+        self.assertEqual(self.operate("pauses", op="pauses"), [pause])
+        replay = self.operate("replay", op="replay", key=key, attempt=1, approval="P2")
+        self.assertEqual(self.operate("history", op="replays", key=key), [replay["intent"]])
+        self.assertEqual(self.operate("depth", op="depth", source_key=source)["detail"], 1)
+        self.assertEqual(self.operate("blocked", **args), [])
+        self.operate("resume", op="resume", source_key=source)
+        retry, = self.operate("grant", **args)
+        self.assertEqual(retry["replay"], replay["intent"])
+        auth = dict(key=key, worker="reader", token=retry["token"])
+        for content in ("@", "private-marker", 1, None, ""):
+            self.operate("bad", code=1, op="stage", content_b64=content, **auth)
+            self.assertFalse((self.root / "bad" / REPORT).exists())
+        staged = self.operate("stage", op="stage", content_b64="YWJj", **auth)
+        self.assertEqual(self.operate("staged", op="staged", key=key), staged)
+        self.assertEqual(staged["size"], 3)
+        self.assertEqual(self.operate("early", op="drain")["leased"], 1)
+        self.operate("publish", op="publish", digest=staged["digest"], **auth)
+        row, = self.operate("published", op="revisions")
+        self.assertEqual(row["digest"], staged["digest"])
+        self.assertTrue(self.operate("drain", op="drain", source_key=source)["drained"])
+        self.operate("null", code=1, op="drain", source_key=None)
 
     def test_state_round_trip_across_processes(self):
         job = dict(JOB, window="2000-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
