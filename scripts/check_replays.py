@@ -92,6 +92,8 @@ GROUPS = (
      "835c348634baf65f313a68746bbcd8f189ac40ad3f1b8aa56d121da3b3a12e7f"),
     ("C040", "revisions publish", 5, 26,
      "aee3950705e8e623695402cd61a7464cb532c84231db39d77a34f9ccaf2f0fc7"),
+    ("C041", "manifest discover", 24, 26,
+     "9df95b0989660510ab42a75fd87d292a568c308c2e74a9c42e799730fb55dd8b"),
 )
 
 
