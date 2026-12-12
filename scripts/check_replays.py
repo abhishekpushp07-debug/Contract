@@ -38,6 +38,8 @@ GROUPS = (
      "cc821f462552b0a1718157112f3a577edc36a1b3fffc782cb0ea02797a7c4ea5"),
     ("C013", "budget admit", 10, 26,
      "6a0a4bcb5655e77ed14e8886ced74f5a6ddc5f091c618677984e0c34e3da1135"),
+    ("C014", "network decide", 24, 26,
+     "8a764929c95d314a89f6b228aa43bf7c4df013c72cff2d5f060b61c2eb882717"),
 )
 
 
