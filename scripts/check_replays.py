@@ -80,6 +80,8 @@ GROUPS = (
      "a3dde27990d24e2fcb34c7efd402b476bb6f2cfeba673a0ef3dd4dc261c018a0"),
     ("C034", "lifecycle replay", 11, 26,
      "e7c71fbf6b86633aab87361f9dbf250c58cf6fd7d0f333a5950e22b0306a5d56"),
+    ("C035", "amendment apply", 16, 26,
+     "4565926ddde61203cbb279f94df02dd353d09e01d73d5ee96b5dfef5f43ba51d"),
 )
 
 
