@@ -193,6 +193,38 @@ FACTS = {
              reference_snapshot=dict(issuer_stated_total=None, observed_at=None,
                                      bulletin=dict(id="Harbour official bulletin 47", page=4))),
     ],
+    16: [
+        dict(source="marsh", stratum="municipality", label="Flood gates", start="2026-11-19", end="2026-11-19",
+             reference_citation="Marsh register 2026-11-19", reference_status="pending_adjudication",
+             reference_count=None, invitations=[dict(id="NIT-0022", lots=[]), dict(id="NIT-0026", lots=[])],
+             collector_citation="marsh export ending 2026-11-19", collector_ids=["NIT-0017", "NIT-0022"],
+             matched=["NIT-0022"], missing=["NIT-0026"], collector_only=None,
+             transcriptions=[
+                 dict(page=3, row=1, readings=[dict(transcriber="t1", id="NIT-0017"),
+                                               dict(transcriber="t2", id="NIT-0019")],
+                      decision=None, status="needs_independent_adjudication", confirmed_id=None),
+                 dict(page=3, row=2, readings=[dict(transcriber="t1", id="NIT-0022"),
+                                               dict(transcriber="t2", id="NIT-0022")],
+                      decision=None, status="agreed", confirmed_id="NIT-0022"),
+                 dict(page=3, row=3, readings=[dict(transcriber="t1", id="NIT-0026"),
+                                               dict(transcriber="t2", id="NIT-0026")],
+                      decision=None, status="agreed", confirmed_id="NIT-0026")]),
+    ],
+    17: [
+        dict(source="marsh", stratum="municipality", label="Canal banks", start="2026-11-20", end="2026-11-20",
+             reference_citation="Marsh register 2026-11-20", reference_status="observed", reference_count=2,
+             invitations=[dict(id="NIT  0043", lots=[]), dict(id="NIT-0046", lots=[])],
+             collector_citation="marsh export ending 2026-11-20", collector_ids=["NIT  0034", "NIT-0046"],
+             matched=["NIT-0046"], missing=["NIT  0043"], collector_only=["NIT  0034"],
+             transcriptions=[
+                 dict(page=3, row=1, readings=[dict(transcriber="t1", id="NIT  0034"),
+                                               dict(transcriber="t2", id="NIT  0043")],
+                      decision=dict(adjudicator="a3", id="NIT  0043", reason="Printed NIT ends in 43 on the signed page"),
+                      status="adjudicated", confirmed_id="NIT  0043"),
+                 dict(page=3, row=2, readings=[dict(transcriber="t1", id="NIT-0046"),
+                                               dict(transcriber="t2", id="NIT-0046")],
+                      decision=None, status="agreed", confirmed_id="NIT-0046")]),
+    ],
 }
 
 
@@ -208,6 +240,14 @@ def verify(number, decision):
     expected = _expected(number)
     if _freeze(decision) != _freeze(expected):
         raise AssertionError(f"Unexpected baseline for P007.{number:02}")
+
+
+def merge_readings(panel):
+    """Simulate reusing the first transcription for both entries before comparison."""
+    changed = deepcopy(panel)
+    readings = changed["transcriptions"][0]["reference"]["rows"][0]["readings"]
+    readings[1]["id"] = readings[0]["id"]
+    return baseline(changed)
 
 
 def corrupt(number, decision):
@@ -246,6 +286,8 @@ def corrupt(number, decision):
         del windows[0]["reference_snapshot"]["observed_at"]
     elif number == 15:
         del windows[0]["reference_snapshot"]["bulletin"]
+    elif number == 17:
+        windows[0]["transcriptions"][0]["readings"][0]["id"] = ""
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -267,6 +309,8 @@ CONTROLS = {
     13: "Removed the issuer's total of 12 active notices from the comparison",
     14: "Removed the 11:07 IST observation instant from the sample",
     15: "Detached Harbour official bulletin 47 and page 4 while retaining the sample",
+    16: "Merged both readings into NIT-0017 before comparison, turning a final-digit dispute into a false match",
+    17: "Emptied the original transposed NIT reading while retaining the adjudicator's decision",
 }
 
 
@@ -277,7 +321,7 @@ def prove(number):
     verify(number, decision)
     if _freeze(panel) != frozen or _freeze(baseline(json.loads(frozen))) != _freeze(decision):
         raise AssertionError("Changed input or failed baseline replay")
-    mutant = corrupt(number, decision)
+    mutant = merge_readings(panel) if number == 16 else corrupt(number, decision)
     try:
         verify(number, mutant)
     except AssertionError:

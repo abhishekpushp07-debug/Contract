@@ -71,7 +71,9 @@ For a weekend or month-end sample, supply publication timestamps with explicit o
 
 A collector can capture an invitation and miss a linked annexure. Use a [document sample](audit/README.md#compare-linked-documents) to check each reference against the same invitation and lot. The audit records bidder-only status without retrieving files or granting access.
 
-A [reference snapshot](audit/README.md#record-a-reference-snapshot) keeps the issuer’s active notice total, observation time and bulletin page alongside the IDs each side recorded. The audit guide covers fifteen controlled checks across the first fourteen C007 pockets. National coverage remains unknown.
+A [reference snapshot](audit/README.md#record-a-reference-snapshot) keeps the issuer’s active notice total, observation time and bulletin page alongside the IDs each side recorded.
+
+When [two transcribers read the same row](audit/README.md#double-enter-invitation-ids), a final-digit discrepancy requires independent review. Keep both readings and the adjudicator’s decision. Confirmed invitations can still reveal omissions while the sample total remains unknown. The audit guide covers seventeen controlled checks across the first sixteen C007 pockets. National coverage remains unknown.
 
 ### Buyer search
 

@@ -5,7 +5,7 @@ from datetime import date, timedelta, timezone
 from itertools import pairwise
 from operator import itemgetter
 import re
-from unicodedata import category
+from unicodedata import category, normalize
 
 from policy.model import fields, instant, require, rows, text
 
@@ -316,10 +316,87 @@ def _snapshot(row):
     return dict(window, reference_snapshot=metadata)
 
 
+def _identity(value):
+    """Catch reused operator tags and citations without changing invitation IDs."""
+    return " ".join(normalize("NFKC", value).casefold().split())
+
+
+def _entry(item):
+    fields(item, "page row readings decision")
+    for name in ("page", "row"):
+        require(type(item[name]) is int and item[name] > 0, f"Expected a positive {name} number")
+    readings = rows(item["readings"], "readings")
+    require(len(readings) == 2, "Supply exactly two readings per register row")
+    for reading in readings:
+        fields(reading, "transcriber id")
+        _identifier(reading["transcriber"], "transcriber")
+        _identifier(reading["id"], "transcribed ID")
+    require(len({_identity(r["transcriber"]) for r in readings}) == 2, "Use independent transcribers")
+
+    first, second = (r["id"] for r in readings)
+    decision = item["decision"]
+    if first == second:
+        require(decision is None, "Only disagreements admit adjudication")
+        status, confirmed = "agreed", first
+    elif decision is None:
+        status, confirmed = "needs_independent_adjudication", None
+    else:
+        fields(decision, "adjudicator id reason")
+        _identifier(decision["adjudicator"], "adjudicator")
+        _identifier(decision["reason"], "reason")
+        require(decision["id"] in (first, second), "Choose one of the original readings")
+        status, confirmed = "adjudicated", decision["id"]
+        decision = dict(decision)
+    return dict(page=item["page"], row=item["row"], readings=[dict(r) for r in readings],
+                decision=decision, status=status, confirmed_id=confirmed)
+
+
+def _transcription_window(row):
+    fields(row, "source stratum label start end reference collector")
+    _check_evidence_text(row)
+    reference = row["reference"]
+    if reference is None:
+        return dict(_window(row), transcriptions=None)
+
+    fields(reference, "origin citation rows", "zero_confirmed")
+    register = dict(reference)
+    entries = [_entry(item) for item in rows(register.pop("rows"), "register rows")]
+    require(not entries or not register.get("zero_confirmed"), "Cannot confirm zero with register rows")
+    # Only independently confirmed IDs can contribute matches or omissions.
+    register["invitations"] = [dict(id=e["confirmed_id"]) for e in entries if e["confirmed_id"] is not None]
+    window = _window(dict(row, reference=register))
+    if len(register["invitations"]) < len(entries):
+        window.update(reference_status="pending_adjudication", reference_count=None, collector_only=None)
+    return dict(window, transcriptions=entries)
+
+
+def _check_transcriptions(windows):
+    """Bind each physical row once and keep the two roles separate across the panel."""
+    locations, transcribers, adjudicators = set(), set(), set()
+    exports = {_identity(w["collector_citation"]) for w in windows if w["collector_citation"]}
+    for window in windows:
+        if window["reference_citation"] is None:
+            continue
+        citation = _identity(window["reference_citation"])
+        require(citation not in exports, "Use separate register and collector citations")
+        for entry in window["transcriptions"]:
+            location = citation, entry["page"], entry["row"]
+            require(location not in locations, "Duplicate register row")
+            locations.add(location)
+            transcribers.update(_identity(r["transcriber"]) for r in entry["readings"])
+            if entry["decision"]:
+                adjudicators.add(_identity(entry["decision"]["adjudicator"]))
+    require(transcribers.isdisjoint(adjudicators), "Use an independent adjudicator")
+
+
 def baseline(panel):
     """Keep every named window. Missing evidence leaves comparisons indeterminate."""
-    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents", "snapshots"}:
-        if "snapshots" in panel:
+    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents", "snapshots", "transcriptions"}:
+        if "transcriptions" in panel:
+            fields(panel, "transcriptions")
+            windows = [_transcription_window(w) for w in rows(panel["transcriptions"], "transcriptions")]
+            _check_transcriptions(windows)
+        elif "snapshots" in panel:
             fields(panel, "snapshots")
             windows = [_snapshot(w) for w in rows(panel["snapshots"], "snapshots")]
         elif "documents" in panel:

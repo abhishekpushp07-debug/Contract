@@ -185,6 +185,53 @@ Use `snapshots` to keep the issuer’s page total, the time you checked the page
 
 Inspect `windows[0].reference_snapshot` in the report. The example retains 12 active notices, 11:07 IST and page 4 of Hill official bulletin 47. The `reference_count` is 2, `matched` contains H1 and `missing` contains only H2. Coverage remains unknown.
 
+## Double-enter invitation IDs
+
+Use `transcriptions` when two people independently read the same official register. Have each person work from the cited page before comparing their entries or inspecting the export. Identify the source row by its register citation, page and row number. Keep that location stable even when the notice inviting tender (NIT) number is hard to read.
+
+```json
+{
+  "transcriptions": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Bridge repairs",
+    "start": "2026-11-19",
+    "end": "2026-11-20",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill register 48",
+      "rows": [
+        {
+          "page": 3, "row": 1,
+          "readings": [{"transcriber": "t1", "id": "NIT-0017"}, {"transcriber": "t2", "id": "NIT-0019"}],
+          "decision": null
+        },
+        {
+          "page": 3, "row": 2,
+          "readings": [{"transcriber": "t1", "id": "NIT  0034"}, {"transcriber": "t2", "id": "NIT  0043"}],
+          "decision": {"adjudicator": "a3", "id": "NIT  0043", "reason": "Signed page shows 43"}
+        },
+        {
+          "page": 3, "row": 3,
+          "readings": [{"transcriber": "t1", "id": "NIT-0046"}, {"transcriber": "t2", "id": "NIT-0046"}],
+          "decision": null
+        }
+      ]
+    },
+    "collector": {"citation": "Hill export 48", "invitations": ["NIT-0017", "NIT-0046"]}
+  }]
+}
+```
+
+- Supply nonoverlapping windows per source. Use a distinct citation for each register issue and a separate one for the export. Enter positive whole numbers for `page` and `row`. A location can appear only once across the panel. Repeated confirmed IDs at different locations count once per window.
+- Use two distinct pseudonymous transcriber IDs per row. Adjudicators must be independent of all transcribers on the panel. The audit checks operator IDs and citations for reuse after Unicode compatibility normalization, case folding and collapsing spaces. It cannot verify who performed each task. Keep the operator key private. The document sample’s link and credential checks apply throughout.
+- Copy each invitation ID as a trimmed printable string. Preserve spelling, punctuation, internal spaces and leading zeros. Agreement requires an exact match. Set `decision` to null for agreement and for any unresolved discrepancy.
+- To resolve a disagreement, have a third person inspect the original row. In a new copy of the panel, enter their `adjudicator` ID, one of the exact readings in `id`, and a short `reason`. If neither reading is supported, leave the row pending and arrange a fresh double entry. Preserve the original panel and report.
+
+Inspect `windows[0].transcriptions` in the report. Each row retains its readings in order and the decision. Row 1 shows `needs_independent_adjudication` and a null `confirmed_id`, even though the export contains NIT-0017. Row 2 shows `adjudicated` and the selected ID appears in `missing`. Row 3 shows `agreed` and NIT-0046 appears in `matched`.
+
+While any row is pending, the window has `reference_status` of `pending_adjudication`. Both `reference_count` and `collector_only` stay null. Only confirmed IDs contribute to `invitations`, `matched` and `missing`. All three fields stay null if all rows are pending. Only an empty `rows` list with `zero_confirmed` set to true establishes a zero. Set an unavailable register or export to null.
+
 ## Run and read the results
 
 ```sh
@@ -197,7 +244,7 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the fifteen synthetic checks
+## Replay the seventeen synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
@@ -214,6 +261,8 @@ Use a fresh output directory for each run. Require a successful exit before usin
 ./tenderctl audit baseline --case C007.12
 ./tenderctl audit baseline --case C007.13
 ./tenderctl audit baseline --case C007.14
+./tenderctl audit baseline --case C007.15
+./tenderctl audit baseline --case C007.16
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
@@ -225,4 +274,6 @@ C007.10 keeps two public annexures and detects the omission of one from the expo
 
 C007.12 checks the issuer’s total of 12 active notices. C007.13 checks the exact observation at 11:07 IST. C007.14 checks the bulletin identity and page 4. Each check rejects a report that loses that evidence while the source fixture remains intact.
 
-Run any one case with `--case P007.01` through `--case P007.15`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first fourteen groups and make no claim about live coverage.
+C007.15 flags a final-digit disagreement and detects the false match caused by merging both readings before comparison. C007.16 retains the adjudicator’s decision on a transposed NIT number and detects a report that clears the original reading.
+
+Run any one case with `--case P007.01` through `--case P007.17`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first sixteen groups and make no claim about live coverage.

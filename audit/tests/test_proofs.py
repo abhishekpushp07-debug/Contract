@@ -12,13 +12,32 @@ from unittest.mock import patch
 from audit import baseline
 from audit.cli import REPORT
 from audit.fixtures import fixture
-from audit.proofs import corrupt, prove, verify
+from audit.proofs import corrupt, merge_readings, prove, verify
 from scripts.compare_runs import compare_pockets
 
 
 class Controls(unittest.TestCase):
+    def test_collapsed_input_removes_the_flag_and_creates_a_false_match(self):
+        report = prove(16)
+        panel = report["fixture"]
+        with patch("audit.proofs.baseline", wraps=baseline) as compare:
+            damaged = merge_readings(panel)
+        merged = deepcopy(panel)
+        merged["transcriptions"][0]["reference"]["rows"][0]["readings"][1]["id"] = "NIT-0017"
+        compare.assert_called_once_with(merged)
+        self.assertEqual(panel, fixture(16))
+        self.assertEqual(damaged, baseline(merged))
+        window, = damaged["windows"]
+        self.assertEqual(window["transcriptions"][0]["status"], "agreed")
+        self.assertIn("NIT-0017", window["matched"])
+        with self.assertRaises(AssertionError):
+            verify(16, damaged)
+        with patch("audit.proofs.merge_readings", return_value=report["decision"]), self.assertRaisesRegex(
+                AssertionError, "Undetected"):
+            prove(16)
+
     def test_only_the_targeted_projection_changes(self):
-        for n in range(1, 16):
+        for n in (*range(1, 16), 17):
             with self.subTest(number=n):
                 report = prove(n)
                 original = report["decision"]
@@ -48,6 +67,8 @@ class Controls(unittest.TestCase):
                     rows[0]["files"]["reference"].pop(1)
                 elif n == 12:
                     rows[0].pop("reference_citation")
+                elif n == 17:
+                    rows[0]["transcriptions"][0]["readings"][0]["id"] = ""
                 else:
                     field = {13: "issuer_stated_total", 14: "observed_at", 15: "bulletin"}[n]
                     rows[0]["reference_snapshot"].pop(field)
@@ -88,6 +109,13 @@ class Controls(unittest.TestCase):
             (15, (0, "reference", "bulletin", "page"), 3),
             (15, (0, "reference", "bulletin", "id"), "Another bulletin"),
             (15, (0, "reference", "citation"), "Another register"),
+            (16, (0, "reference", "rows", 0, "readings", 1, "id"), "NIT-0017"),
+            (16, (0, "reference", "rows", 0, "page"), 1),
+            (17, (0, "reference", "rows", 0, "readings", 0, "id"), "NIT 0034"),
+            (17, (0, "reference", "rows", 0, "readings", 1, "transcriber"), "other"),
+            (17, (0, "reference", "rows", 0, "decision", "id"), "NIT  0034"),
+            (17, (0, "reference", "rows", 0, "decision", "adjudicator"), "other"),
+            (17, (0, "reference", "rows", 0, "decision", "reason"), "Other evidence"),
         )
         for number, path, replacement in changes:
             panel = fixture(number)
@@ -125,19 +153,35 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_fifteen_cases_fourteen_pockets_and_partial_replay(self):
-        for n in range(1, 16):
+    def test_seventeen_cases_sixteen_pockets_and_partial_replay(self):
+        for n in range(1, 18):
             self.invoke("--case", f"P007.{n:02}")
-        for n in range(1, 15):
+        for n in range(1, 17):
             self.invoke("--case", f"C007.{n:02}", "--out", "paired")
         original = self.root / "evidence/audit-baseline"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 15)
-        summary = compare_pockets(original, paired, "C007", 3, range(1, 15))
-        self.assertEqual(summary["matched_cases"], 15)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 17)
+        summary = compare_pockets(original, paired, "C007", 3, range(1, 17))
+        self.assertEqual(summary["matched_cases"], 17)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.16", "C007.15", "P006.01"):
+        for case in ("all", "P007.18", "C007.17", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_transcriptions_round_trip_and_reject_private_or_duplicate_fields(self):
+        request = self.root / "transcriptions.json"
+        panel = dict(transcriptions=[fixture(n)["transcriptions"][0] for n in (16, 17)])
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original)["windows"], [prove(n)["expected"]["windows"][0] for n in (16, 17)])
+        decision = panel["transcriptions"][1]["reference"]["rows"][0]["decision"]
+        decision["reason"] = "Bearer private-marker"
+        for bad in (json.dumps(panel), json.dumps(fixture(17)).replace('"id":', '"id":"private-marker","id":', 1)):
+            request.write_text(bad)
+            result = self.invoke("--input", request, "--out", self.root, expected=1)
+            self.assertNotIn("private-marker", result.stdout + result.stderr)
+            self.assertEqual(path.read_bytes(), original)
 
     def test_snapshot_input_and_private_validation_failure(self):
         request = self.root / "snapshots.json"

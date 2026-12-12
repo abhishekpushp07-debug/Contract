@@ -12,8 +12,10 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 16):
+    if type(number) is not int or number not in range(1, 18):
         raise ValueError("Unknown baseline case")
+    if number >= 16:
+        return _transcription_fixture(number)
     if number >= 13:
         return _snapshot_fixture(number)
     if number >= 11:
@@ -145,3 +147,23 @@ def _snapshot_fixture(number):
     window["reference"].update(citation=f"Harbour register {day}", issuer_stated_total=total,
                                observed_at=observed, bulletin=bulletin)
     return dict(snapshots=[window])
+
+
+def _transcription_fixture(number):
+    def pair(row, first, second, decision=None):
+        return dict(page=3, row=row, readings=[dict(transcriber="t1", id=first), dict(transcriber="t2", id=second)],
+                    decision=decision)
+
+    if number == 16:
+        day, label = "2026-11-19", "Flood gates"
+        entries = [pair(1, "NIT-0017", "NIT-0019"), pair(2, "NIT-0022", "NIT-0022"),
+                   pair(3, "NIT-0026", "NIT-0026")]
+        export = ["NIT-0017", "NIT-0022"]
+    else:
+        day, label = "2026-11-20", "Canal banks"
+        decision = dict(adjudicator="a3", id="NIT  0043", reason="Printed NIT ends in 43 on the signed page")
+        entries = [pair(1, "NIT  0034", "NIT  0043", decision), pair(2, "NIT-0046", "NIT-0046")]
+        export = ["NIT  0034", "NIT-0046"]
+    window = _sample("marsh", "municipality", label, day, day, None, export)
+    window["reference"] = dict(origin="manual", citation=f"Marsh register {day}", rows=entries)
+    return dict(transcriptions=[window])
