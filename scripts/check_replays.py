@@ -96,6 +96,8 @@ GROUPS = (
      "9df95b0989660510ab42a75fd87d292a568c308c2e74a9c42e799730fb55dd8b"),
     ("C042", "documents classify", 15, 26,
      "beed546c83c4a94892d82e364b35bbfbf45dba5165b5d8e2a42d10f611a609fc"),
+    ("C043", "locators resolve", 2, 26,
+     "ae00dc2a326de6148f5d76180ace20806164d373ac0a6dfbc7ca5c79ff7d745e"),
 )
 
 
