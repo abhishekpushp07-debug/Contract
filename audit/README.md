@@ -113,6 +113,46 @@ Use `lifecycles` for a snapshot at the end of each named period. Here the export
 
 In this example H8 appears once in `matched` and once in `lifecycle.open.matched`. The revision appears in `lifecycle.reference.updates` and `lifecycle.events.missing`. The audit checks evidence of the revision. It does not inspect the BOQ file.
 
+## Compare linked documents
+
+Use `documents` when both the register and the export identify files by invitation. In this example the collector captured H8 and its bidder-only drawing but missed an annexure for lot 02.
+
+```json
+{
+  "documents": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Water works",
+    "start": "2026-11-01",
+    "end": "2026-11-07",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill bulletin 45, attachment index, page 7",
+      "invitations": [{"id": "H8", "lots": ["01", "02"]}],
+      "files": [
+        {"invitation": "H8", "lot": "02", "id": "Annexure B", "kind": "annexure", "status": "public"},
+        {"invitation": "H8", "id": "Plan-4", "kind": "drawing", "status": "bidder_only"}
+      ]
+    },
+    "collector": {
+      "citation": "Hill export 45, attachment list",
+      "invitations": ["H8"],
+      "files": [
+        {"invitation": "H8", "id": "Plan-4", "kind": "drawing", "status": "bidder_only"}
+      ]
+    }
+  }]
+}
+```
+
+- Use nonoverlapping windows per source. On each side cite the record covering the invitations and file list. Each file must name an invitation on that side. Omit `lot` for an invitation-wide file. A reference lot must appear in the register for that invitation. Enter collector lot IDs as observed so the report can expose a wrong lot.
+- Supply a stable `id` such as `अनुलग्नक १.pdf`. Start with a letter, number or underscore. Remaining characters may also include combining marks, spaces, dots, hyphens and parentheses. Use a lowercase ASCII `kind` beginning with a letter and containing letters, digits or underscores, such as `boq`.
+- Record the listing status as `public` or `bidder_only`. Neither status grants permission. The audit compares references offline and never requests file contents. Remove links and credentials before transcription. Document panels reject common link and credential markers including `//`, `?`, `=`, `\`, `@`, `data:`, `blob:` and bearer tokens. Review all identifiers and citations yourself.
+- Set `files` to null when the list is unavailable or `[]` for a checked empty list. A missing snapshot or unconfirmed reference population also leaves that side’s file evidence unknown. With unknown evidence, all three file comparisons stay null. Invitation comparisons remain separate.
+- The report lists distinct `files.reference` and `files.collector` records. The same file ID can recur under a different invitation or lot. Conflicting kinds or statuses for one ID on the same invitation and lot within a snapshot fail validation. Across snapshots every field must match exactly. Differences appear in `files.missing` and `files.collector_only`.
+
+For the example above, `matched` contains H8 once, `files.matched` contains Plan-4 with `bidder_only` status and `files.missing` contains Annexure B for lot 02.
+
 ## Run and read the results
 
 ```sh
@@ -125,7 +165,7 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the ten synthetic checks
+## Replay the twelve synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
@@ -137,6 +177,8 @@ Use a fresh output directory for each run. Require a successful exit before usin
 ./tenderctl audit baseline --case C007.07
 ./tenderctl audit baseline --case C007.08
 ./tenderctl audit baseline --case C007.09
+./tenderctl audit baseline --case C007.10
+./tenderctl audit baseline --case C007.11
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
@@ -144,4 +186,6 @@ The first two commands check invitation counts and separate source strata. C007.
 
 C007.06 checks four open invitations and one closed invitation. C007.07 preserves a cancellation order. C007.08 checks a BOQ revision listed against two lots. C007.09 checks an award published after closing.
 
-Run any one case with `--case P007.01` through `--case P007.10`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first nine groups and make no claim about live coverage.
+C007.10 keeps two public annexures and detects the omission of one from the export. C007.11 preserves a bidder-only drawing and rejects a report with the bulletin citation removed.
+
+Run any one case with `--case P007.01` through `--case P007.12`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first eleven groups and make no claim about live coverage.

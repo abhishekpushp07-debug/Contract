@@ -18,7 +18,7 @@ from scripts.compare_runs import compare_pockets
 
 class Controls(unittest.TestCase):
     def test_only_the_targeted_projection_changes(self):
-        for n in range(1, 11):
+        for n in range(1, 13):
             with self.subTest(number=n):
                 report = prove(n)
                 original = report["decision"]
@@ -42,8 +42,12 @@ class Controls(unittest.TestCase):
                     rows[0]["lifecycle"]["reference"]["cancellations"][0]["raw"] = ""
                 elif n == 9:
                     rows[0]["lifecycle"]["reference"]["updates"] *= 2
-                else:
+                elif n == 10:
                     rows[0]["lifecycle"]["reference"].pop("outcomes")
+                elif n == 11:
+                    rows[0]["files"]["reference"].pop(1)
+                else:
+                    rows[0].pop("reference_citation")
                 damaged = corrupt(n, original)
                 self.assertEqual(damaged, expected)
                 with self.assertRaises(AssertionError):
@@ -72,6 +76,10 @@ class Controls(unittest.TestCase):
             (8, (0, "reference", "events", 0, "raw"), "Order 8 · Tender cancelled"),
             (9, (0, "collector", "events"), None),
             (10, (0, "reference", "invitations", 0, "closed_at"), "2026-09-30T17:30:00Z"),
+            (11, (0, "reference", "files", 1, "id"), "Annexure C"),
+            (11, (0, "collector", "files"), []),
+            (12, (0, "reference", "citation"), "Unrelated drawing register"),
+            (12, (0, "reference", "files", 0, "status"), "public"),
         )
         for number, path, replacement in changes:
             panel = fixture(number)
@@ -109,19 +117,35 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_ten_cases_nine_pockets_and_partial_replay(self):
-        for n in range(1, 11):
+    def test_twelve_cases_eleven_pockets_and_partial_replay(self):
+        for n in range(1, 13):
             self.invoke("--case", f"P007.{n:02}")
-        for n in range(1, 10):
+        for n in range(1, 12):
             self.invoke("--case", f"C007.{n:02}", "--out", "paired")
         original = self.root / "evidence/audit-baseline"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 10)
-        summary = compare_pockets(original, paired, "C007", 3, range(1, 10))
-        self.assertEqual(summary["matched_cases"], 10)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 12)
+        summary = compare_pockets(original, paired, "C007", 3, range(1, 12))
+        self.assertEqual(summary["matched_cases"], 12)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.11", "C007.10", "P006.01"):
+        for case in ("all", "P007.13", "C007.12", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_document_input_and_private_validation_failure(self):
+        request = self.root / "documents.json"
+        panel = dict(documents=[fixture(n)["documents"][0] for n in (11, 12)])
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original)["windows"], [prove(n)["expected"]["windows"][0] for n in (11, 12)])
+        self.invoke("--input", request, "--out", self.root)
+        self.assertEqual(path.read_bytes(), original)
+        panel["documents"][1]["reference"]["files"][0]["id"] = "https://private-marker.invalid/plan?key=value"
+        request.write_text(json.dumps(panel))
+        result = self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_lifecycle_input_and_private_validation_failure(self):
         request = self.root / "lifecycle.json"

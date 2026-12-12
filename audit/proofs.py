@@ -19,6 +19,9 @@ _UPDATE = dict(invitation="NIT-6", id="BOQ-2", kind="boq_revision",
 _AWARD = dict(invitation="D4", id="AW-1", kind="award",
               published_at="2026-10-01T00:00:00+05:30", raw="Award · D4")
 _CAPTURED_AWARD = dict(_AWARD, published_at="2026-09-30T18:30:00Z")
+_ANNEX_A = dict(invitation="P3", id="Annexure A", kind="annexure", status="public")
+_ANNEX_B = dict(invitation="P3", lot="02", id="Annexure B", kind="annexure", status="public")
+_DRAWING = dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only")
 
 
 FACTS = {
@@ -146,6 +149,23 @@ FACTS = {
                  open=dict(matched=[], missing=[], collector_only=[], unresolved=[]),
                  events=dict(matched=[_AWARD], missing=[], collector_only=[]))),
     ],
+    11: [
+        dict(source="ridge", stratum="municipality", label="Park paths", start="2026-11-01", end="2026-11-07",
+             reference_citation="ridge bulletin ending 2026-11-07", reference_status="observed", reference_count=1,
+             invitations=[dict(id="P3", lots=["01", "02"])],
+             collector_citation="ridge export ending 2026-11-07", collector_ids=["P3"],
+             matched=["P3"], missing=[], collector_only=[],
+             files=dict(reference=[_ANNEX_A, _ANNEX_B], collector=[_ANNEX_A],
+                        matched=[_ANNEX_A], missing=[_ANNEX_B], collector_only=[])),
+    ],
+    12: [
+        dict(source="ridge", stratum="municipality", label="Reading room", start="2026-11-08", end="2026-11-14",
+             reference_citation="ridge bulletin ending 2026-11-14", reference_status="observed", reference_count=1,
+             invitations=[dict(id="L9", lots=[])],
+             collector_citation="ridge export ending 2026-11-14", collector_ids=["L9"],
+             matched=["L9"], missing=[], collector_only=[],
+             files=dict(reference=[_DRAWING], collector=[_DRAWING], matched=[_DRAWING], missing=[], collector_only=[])),
+    ],
 }
 
 
@@ -189,6 +209,10 @@ def corrupt(number, decision):
         updates.append(dict(updates[0]))
     elif number == 10:
         del windows[0]["lifecycle"]["reference"]["outcomes"]
+    elif number == 11:
+        del windows[0]["files"]["reference"][1]
+    elif number == 12:
+        del windows[0]["reference_citation"]
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -205,6 +229,8 @@ CONTROLS = {
     8: "Cleared the original wording of the cancellation order",
     9: "Counted a second copy of the revised BOQ as another update",
     10: "Removed the award from the outcome report",
+    11: "Removed Annexure B from the file baseline",
+    12: "Detached the bulletin citation while retaining the bidder-only drawing",
 }
 
 

@@ -5,6 +5,7 @@ from datetime import date, timedelta, timezone
 from itertools import pairwise
 from operator import itemgetter
 import re
+from unicodedata import category
 
 from policy.model import fields, instant, require, rows, text
 
@@ -209,18 +210,88 @@ def _lifecycle(row):
         unknown = set(reference["unknown"]) | set(collector["unknown"])
         open_ids = dict(matched=sorted(left & right), missing=sorted(left - right - unknown),
                         collector_only=sorted(right - left - unknown), unresolved=sorted((left | right) & unknown))
-    events = dict(matched=None, missing=None, collector_only=None)
-    if official is not None and observed is not None:
-        events = dict(matched=[official[k] for k in sorted(official.keys() & observed.keys())],
-                      missing=[official[k] for k in sorted(official.keys() - observed.keys())],
-                      collector_only=[observed[k] for k in sorted(observed.keys() - official.keys())])
+    events = _compare_records(official, observed)
     return dict(window, lifecycle=dict(reference=reference, collector=collector, open=open_ids, events=events))
+
+
+def _compare_records(official, observed):
+    if official is None or observed is None:
+        return dict(matched=None, missing=None, collector_only=None)
+    return dict(matched=[official[k] for k in sorted(official.keys() & observed.keys())],
+                missing=[official[k] for k in sorted(official.keys() - observed.keys())],
+                collector_only=[observed[k] for k in sorted(observed.keys() - official.keys())])
+
+
+def _file_snapshot(snapshot):
+    if snapshot is None:
+        return None, None
+    require(isinstance(snapshot, dict) and "files" in snapshot, "Supply file evidence or null")
+    population = dict(snapshot)
+    evidence = population.pop("files")
+    return population, evidence
+
+
+def _check_document_text(value):
+    """Catch common link and credential markers even in citations and lot IDs."""
+    if isinstance(value, str):
+        require(not re.search(r"//|[?=\\@]|\b(?:data|blob):|\bbearer\s", value, re.I),
+                "Use plain identifiers and citations without links or credentials")
+    elif isinstance(value, (dict, list)):
+        for item in value.values() if isinstance(value, dict) else value:
+            _check_document_text(item)
+
+
+def _index_files(evidence, parents):
+    """Use local file IDs only. A collector lot is an independent observation."""
+    if evidence is None:
+        return None
+    files, versions = {}, {}
+    for item in rows(evidence, "files"):
+        fields(item, "invitation id kind status", "lot")
+        key = _identifier(item["invitation"], "parent invitation ID")
+        require(key in parents, "Unknown parent invitation")
+        lot = ""
+        if "lot" in item:
+            lot = _identifier(item["lot"], "lot ID")
+            require(parents[key] is None or lot in parents[key], "Undeclared reference lot")
+        name = _identifier(item["id"], "file ID")
+        require((name[0].isalnum() or name[0] == "_") and
+                all(c.isalnum() or category(c).startswith("M") or c in " _.-()" for c in name),
+                "Use a local file ID without a link or path")
+        kind = _identifier(item["kind"], "file kind")
+        require(re.fullmatch("[a-z][a-z0-9_]*", kind), "Expected a file kind")
+        status = item["status"]
+        require(status in ("public", "bidder_only"), "Expected an explicit file status")
+        identity = key, lot, name
+        require(versions.setdefault(identity, (kind, status)) == (kind, status), "Conflicting file reference")
+        files[identity + (kind, status)] = dict(item)
+    return files
+
+
+def _documents(row):
+    fields(row, "source stratum label start end reference collector")
+    register, reference = _file_snapshot(row["reference"])
+    export, collector = _file_snapshot(row["collector"])
+    window = _window(dict(row, reference=register, collector=export))
+    lots = {item["id"]: set(item["lots"]) for item in window["invitations"] or []}
+    official = _index_files(reference, lots)
+    observed = _index_files(collector, dict.fromkeys(window["collector_ids"] or []))
+    _check_document_text(row)
+    if window["invitations"] is None:  # An unconfirmed empty register proves no file counts.
+        official = None
+    files = _compare_records(official, observed)
+    files["reference"] = None if official is None else [dict(official[k]) for k in sorted(official)]
+    files["collector"] = None if observed is None else [dict(observed[k]) for k in sorted(observed)]
+    return dict(window, files=files)
 
 
 def baseline(panel):
     """Keep every named window. Missing evidence leaves comparisons indeterminate."""
-    if isinstance(panel, dict) and ("batches" in panel or "lifecycles" in panel):
-        if "lifecycles" in panel:
+    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents"}:
+        if "documents" in panel:
+            fields(panel, "documents")
+            windows = [_documents(w) for w in rows(panel["documents"], "documents")]
+        elif "lifecycles" in panel:
             fields(panel, "lifecycles")
             windows = [_lifecycle(w) for w in rows(panel["lifecycles"], "lifecycles")]
         else:

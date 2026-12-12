@@ -12,8 +12,10 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 11):
+    if type(number) is not int or number not in range(1, 13):
         raise ValueError("Unknown baseline case")
+    if number >= 11:
+        return _document_fixture(number)
     if number >= 7:
         return _lifecycle_fixture(number)
     if number == 1:
@@ -98,3 +100,26 @@ def _lifecycle_fixture(number):
     window["reference"]["events"] = official
     window["collector"]["events"] = captured
     return dict(lifecycles=[window])
+
+
+def _document_fixture(number):
+    if number == 11:
+        window = _sample("ridge", "municipality", "Park paths", "2026-11-01", "2026-11-07",
+                         [dict(id="P3", lots=["01", "02"])], ["P3"])
+        window["reference"]["files"] = [
+            dict(invitation="P3", id="Annexure A", kind="annexure", status="public"),
+            dict(invitation="P3", lot="02", id="Annexure B", kind="annexure", status="public"),
+        ]
+        window["collector"]["files"] = [
+            dict(invitation="P3", id="Annexure A", kind="annexure", status="public"),
+        ]
+    else:
+        window = _sample("ridge", "municipality", "Reading room", "2026-11-08", "2026-11-14",
+                         [dict(id="L9")], ["L9"])
+        window["reference"]["files"] = [
+            dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only"),
+        ]
+        window["collector"]["files"] = [
+            dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only"),
+        ]
+    return dict(documents=[window])
