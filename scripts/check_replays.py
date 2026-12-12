@@ -102,6 +102,8 @@ GROUPS = (
      "70d07fcf810b06f59002b0b9eb615534593a6ec06f69ed0edeb9102d116addca"),
     ("C045", "objects reconcile", 1, 26,
      "47b29de3b17f785ed761483f5c1524bd81f64d08461bac721dc3a2139939d966"),
+    ("C046", "inspect document", 10, 26,
+     "23438f3d6bb7bf357fbd50395ee1c5df8f5f2ca1e0aceec7d1a915a45b47ed13"),
 )
 
 
