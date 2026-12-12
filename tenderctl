@@ -5,6 +5,9 @@ import sys
 
 
 def main(argv):
+    if argv and argv[0] == "worksites":
+        from site_roles.cli import main as worksites_main
+        return worksites_main(argv)
     if argv and argv[0] == "normalize":
         from normalize.cli import main as normalize_main
         return normalize_main(argv)
@@ -122,10 +125,10 @@ def main(argv):
     parser = argparse.ArgumentParser(
         prog="tenderctl",
         description="Run a public tender archive query or an offline collection check.",
-        epilog="Use 'tenderctl normalize field --help', 'tenderctl conflicts resolve --help', 'tenderctl rounds trace --help', 'tenderctl amendment apply --help', 'tenderctl lifecycle replay --help', 'tenderctl lots inspect --help', 'tenderctl dedup adjudicate --help', 'tenderctl identity resolve --help', 'tenderctl drift diagnose --help', 'tenderctl detail inspect --help', 'tenderctl pages reconcile --help', 'tenderctl feeds import --help', 'tenderctl district inspect --help', 'tenderctl sector inspect --help', 'tenderctl state inspect --help', 'tenderctl gem inspect --help', 'tenderctl nic inspect --help', 'tenderctl adapter replay --help', 'tenderctl migration reconcile --help', 'tenderctl evidence explain --help', 'tenderctl history import --help', 'tenderctl render inspect --help', 'tenderctl retry simulate --help', 'tenderctl http revalidate --help', 'tenderctl network decide --help', 'tenderctl budget admit --help', 'tenderctl schedule simulate --help', 'tenderctl frontier claim --help', 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl coverage publish --help', 'tenderctl geo resolve --help', "
+        epilog="Use 'tenderctl worksites resolve --help', 'tenderctl normalize field --help', 'tenderctl conflicts resolve --help', 'tenderctl rounds trace --help', 'tenderctl amendment apply --help', 'tenderctl lifecycle replay --help', 'tenderctl lots inspect --help', 'tenderctl dedup adjudicate --help', 'tenderctl identity resolve --help', 'tenderctl drift diagnose --help', 'tenderctl detail inspect --help', 'tenderctl pages reconcile --help', 'tenderctl feeds import --help', 'tenderctl district inspect --help', 'tenderctl sector inspect --help', 'tenderctl state inspect --help', 'tenderctl gem inspect --help', 'tenderctl nic inspect --help', 'tenderctl adapter replay --help', 'tenderctl migration reconcile --help', 'tenderctl evidence explain --help', 'tenderctl history import --help', 'tenderctl render inspect --help', 'tenderctl retry simulate --help', 'tenderctl http revalidate --help', 'tenderctl network decide --help', 'tenderctl budget admit --help', 'tenderctl schedule simulate --help', 'tenderctl frontier claim --help', 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl coverage publish --help', 'tenderctl geo resolve --help', "
                "'tenderctl buyers lookup --help', 'tenderctl sources discover --help', 'tenderctl sources onboard --help' or 'tenderctl rights evaluate --help'.",
     )
-    parser.add_argument("domain", choices=["normalize", "conflicts", "rounds", "amendment", "lifecycle", "lots", "dedup", "identity", "drift", "detail", "pages", "feeds", "district", "sector", "state", "gem", "nic", "adapter", "migration", "evidence", "history", "render", "retry", "coverage", "geo", "buyers", "sources", "rights", "audit", "rollout", "ops", "frontier", "schedule", "budget", "network", "http"])
+    parser.add_argument("domain", choices=["worksites", "normalize", "conflicts", "rounds", "amendment", "lifecycle", "lots", "dedup", "identity", "drift", "detail", "pages", "feeds", "district", "sector", "state", "gem", "nic", "adapter", "migration", "evidence", "history", "render", "retry", "coverage", "geo", "buyers", "sources", "rights", "audit", "rollout", "ops", "frontier", "schedule", "budget", "network", "http"])
     parser.parse_args(argv)
 
 

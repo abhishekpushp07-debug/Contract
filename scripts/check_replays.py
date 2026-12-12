@@ -88,6 +88,8 @@ GROUPS = (
      "bc850dadeebd947cf7ce5949d4b93944ccffdd7e95ff71f0b399155cdc58787f"),
     ("C038", "normalize field", 2, 26,
      "5bc4e3aee4e5203c46bfb7a8243999180f99c18913a38f7f4662c6181fecea9e"),
+    ("C039", "worksites resolve", 13, 26,
+     "835c348634baf65f313a68746bbcd8f189ac40ad3f1b8aa56d121da3b3a12e7f"),
 )
 
 
