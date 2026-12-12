@@ -24,8 +24,8 @@ GROUPS = (
      "7a6579a03233658b8cce08cdf11a429b27ff7964773a8322db1c757e75191080"),
     ("C006", "sources onboard", 12, 26,
      "80dfa072319c99bcc16e4b0be493cdcf9b4b3bb388f85b6a1cabd50b37f9970b"),
-    ("C007", "audit baseline", 3, 12,
-     "f2aaec09a03b6f04019ff2ccd8c0ee17450aa3f983587257e8f6bbe82318debc"),
+    ("C007", "audit baseline", 3, 15,
+     "8331995f944957708f5edb9f831646a8bb6367404890a6f080333fbbf8396724"),
 )
 
 

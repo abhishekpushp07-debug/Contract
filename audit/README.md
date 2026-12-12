@@ -153,6 +153,38 @@ Use `documents` when both the register and the export identify files by invitati
 
 For the example above, `matched` contains H8 once, `files.matched` contains Plan-4 with `bidder_only` status and `files.missing` contains Annexure B for lot 02.
 
+## Record a reference snapshot
+
+Use `snapshots` to keep the issuer’s page total, the time you checked the page and the official bulletin location with a manual sample. In this example the page lists 12 active notices. The reviewer transcribed two invitation IDs and the collector found one of them.
+
+```json
+{
+  "snapshots": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Morning register",
+    "start": "2026-11-18",
+    "end": "2026-11-18",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill register 18 November",
+      "invitations": [{"id": "H1"}, {"id": "H2"}],
+      "issuer_stated_total": {"scope": "active_notices", "count": 12},
+      "observed_at": "2026-11-18T11:07:00+05:30",
+      "bulletin": {"id": "Hill official bulletin 47", "page": 4}
+    },
+    "collector": {"citation": "Hill export 18 November", "invitations": ["H1"]}
+  }]
+}
+```
+
+- Use nonoverlapping windows for each source. Supply all three snapshot fields on the manual reference. Set each unavailable field to `null`. A missing register (`reference: null`) leaves the entire `reference_snapshot` null.
+- Record an issuer’s `active_notices` total as a nonnegative integer. A stated zero alone cannot confirm an empty register. The audit compares only the IDs each side supplies.
+- Enter the instant you observed the page in `observed_at`. Use seconds, up to six fractional digits and a known UTC offset. The audit checks the date in India against the window and retains the original timestamp, including the offset. Keep publication times in a separate `batches` panel.
+- Name the official bulletin issue with a trimmed printable `id` and give the page as a positive integer. Keep both together. The same link and credential checks apply as for document samples. No collector citation can reuse any reference citation or bulletin ID in the panel.
+
+Inspect `windows[0].reference_snapshot` in the report. The example retains 12 active notices, 11:07 IST and page 4 of Hill official bulletin 47. The `reference_count` is 2, `matched` contains H1 and `missing` contains only H2. Coverage remains unknown.
+
 ## Run and read the results
 
 ```sh
@@ -165,7 +197,7 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the twelve synthetic checks
+## Replay the fifteen synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
@@ -179,6 +211,9 @@ Use a fresh output directory for each run. Require a successful exit before usin
 ./tenderctl audit baseline --case C007.09
 ./tenderctl audit baseline --case C007.10
 ./tenderctl audit baseline --case C007.11
+./tenderctl audit baseline --case C007.12
+./tenderctl audit baseline --case C007.13
+./tenderctl audit baseline --case C007.14
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
@@ -188,4 +223,6 @@ C007.06 checks four open invitations and one closed invitation. C007.07 preserve
 
 C007.10 keeps two public annexures and detects the omission of one from the export. C007.11 preserves a bidder-only drawing and rejects a report with the bulletin citation removed.
 
-Run any one case with `--case P007.01` through `--case P007.12`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first eleven groups and make no claim about live coverage.
+C007.12 checks the issuer’s total of 12 active notices. C007.13 checks the exact observation at 11:07 IST. C007.14 checks the bulletin identity and page 4. Each check rejects a report that loses that evidence while the source fixture remains intact.
+
+Run any one case with `--case P007.01` through `--case P007.15`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first fourteen groups and make no claim about live coverage.

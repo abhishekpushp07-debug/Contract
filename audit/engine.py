@@ -231,14 +231,14 @@ def _file_snapshot(snapshot):
     return population, evidence
 
 
-def _check_document_text(value):
+def _check_evidence_text(value):
     """Catch common link and credential markers even in citations and lot IDs."""
     if isinstance(value, str):
         require(not re.search(r"//|[?=\\@]|\b(?:data|blob):|\bbearer\s", value, re.I),
                 "Use plain identifiers and citations without links or credentials")
     elif isinstance(value, (dict, list)):
         for item in value.values() if isinstance(value, dict) else value:
-            _check_document_text(item)
+            _check_evidence_text(item)
 
 
 def _index_files(evidence, parents):
@@ -276,7 +276,7 @@ def _documents(row):
     lots = {item["id"]: set(item["lots"]) for item in window["invitations"] or []}
     official = _index_files(reference, lots)
     observed = _index_files(collector, dict.fromkeys(window["collector_ids"] or []))
-    _check_document_text(row)
+    _check_evidence_text(row)
     if window["invitations"] is None:  # An unconfirmed empty register proves no file counts.
         official = None
     files = _compare_records(official, observed)
@@ -285,10 +285,44 @@ def _documents(row):
     return dict(window, files=files)
 
 
+def _snapshot(row):
+    """Keep a page's claims on the manual side, separate from the ID comparison."""
+    fields(row, "source stratum label start end reference collector")
+    _check_evidence_text(row)
+    reference = row["reference"]
+    if reference is None:
+        return dict(_window(row), reference_snapshot=None)
+
+    fields(reference, "origin citation invitations issuer_stated_total observed_at bulletin", "zero_confirmed")
+    register = dict(reference)
+    total = register.pop("issuer_stated_total")
+    observed = register.pop("observed_at")
+    bulletin = register.pop("bulletin")
+    window = _window(dict(row, reference=register))
+    if total is not None:
+        fields(total, "scope count")
+        require(total["scope"] == "active_notices", "Expected an issuer total for active notices")
+        require(type(total["count"]) is int and total["count"] >= 0, "Expected a nonnegative notice count")
+        total = dict(total)
+    if observed is not None:
+        day = _local_time(observed).date()
+        require(_date(row["start"]) <= day <= _date(row["end"]), "Observation outside the declared window")
+    if bulletin is not None:
+        fields(bulletin, "id page")
+        _identifier(bulletin["id"], "official bulletin ID")
+        require(type(bulletin["page"]) is int and bulletin["page"] > 0, "Expected a positive page number")
+        bulletin = dict(bulletin)
+    metadata = dict(issuer_stated_total=total, observed_at=observed, bulletin=bulletin)
+    return dict(window, reference_snapshot=metadata)
+
+
 def baseline(panel):
     """Keep every named window. Missing evidence leaves comparisons indeterminate."""
-    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents"}:
-        if "documents" in panel:
+    if isinstance(panel, dict) and panel.keys() & {"batches", "lifecycles", "documents", "snapshots"}:
+        if "snapshots" in panel:
+            fields(panel, "snapshots")
+            windows = [_snapshot(w) for w in rows(panel["snapshots"], "snapshots")]
+        elif "documents" in panel:
             fields(panel, "documents")
             windows = [_documents(w) for w in rows(panel["documents"], "documents")]
         elif "lifecycles" in panel:
@@ -307,6 +341,10 @@ def baseline(panel):
         require(len(keys) == len(windows), "Duplicate window for this source and period")
     require(windows, "Supply at least one window")
     citations = {w["reference_citation"] for w in windows if w["reference_citation"]}
+    for window in windows:
+        metadata = window.get("reference_snapshot")
+        if metadata and metadata["bulletin"]:
+            citations.add(metadata["bulletin"]["id"])
     require(all(w["collector_citation"] not in citations for w in windows),
             "A collector snapshot cannot serve as the independent reference")
     return dict(unit="invitation", coverage="unknown", windows=windows)

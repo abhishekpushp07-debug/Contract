@@ -12,8 +12,10 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 13):
+    if type(number) is not int or number not in range(1, 16):
         raise ValueError("Unknown baseline case")
+    if number >= 13:
+        return _snapshot_fixture(number)
     if number >= 11:
         return _document_fixture(number)
     if number >= 7:
@@ -123,3 +125,23 @@ def _document_fixture(number):
             dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only"),
         ]
     return dict(documents=[window])
+
+
+def _snapshot_fixture(number):
+    total = observed = bulletin = None
+    if number == 13:
+        day, label = "2026-11-16", "Active notices"
+        register, export = [dict(id="H1"), dict(id="H2")], ["H1"]
+        total = dict(scope="active_notices", count=12)
+    elif number == 14:
+        day, label = "2026-11-17", "Morning register"
+        register, export = [dict(id="H3"), dict(id="H4")], ["H4"]
+        observed = "2026-11-17T11:07:00+05:30"
+    else:
+        day, label = "2026-11-18", "Harbour improvements"
+        register, export = [dict(id="H5"), dict(id="H6")], ["H5"]
+        bulletin = dict(id="Harbour official bulletin 47", page=4)
+    window = _sample("harbour", "municipality", label, day, day, register, export)
+    window["reference"].update(citation=f"Harbour register {day}", issuer_stated_total=total,
+                               observed_at=observed, bulletin=bulletin)
+    return dict(snapshots=[window])

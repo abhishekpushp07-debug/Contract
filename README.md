@@ -69,7 +69,9 @@ An invitation with three lots contributes one opportunity to its source and peri
 
 For a weekend or month-end sample, supply publication timestamps with explicit offsets. The audit groups each register and collector record by its date in India and retains the original timestamp. Use a lifecycle sample to compare open invitations, cancellations, BOQ revisions and awards.
 
-A collector can capture an invitation and miss a linked annexure. Use a [document sample](audit/README.md#compare-linked-documents) to check each reference against the same invitation and lot. The audit records bidder-only status without retrieving files or granting access. The [audit guide](audit/README.md) covers twelve controlled checks across the first eleven C007 pockets. National coverage remains unknown.
+A collector can capture an invitation and miss a linked annexure. Use a [document sample](audit/README.md#compare-linked-documents) to check each reference against the same invitation and lot. The audit records bidder-only status without retrieving files or granting access.
+
+A [reference snapshot](audit/README.md#record-a-reference-snapshot) keeps the issuer’s active notice total, observation time and bulletin page alongside the IDs each side recorded. The audit guide covers fifteen controlled checks across the first fourteen C007 pockets. National coverage remains unknown.
 
 ### Buyer search
 

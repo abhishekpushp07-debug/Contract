@@ -166,6 +166,33 @@ FACTS = {
              matched=["L9"], missing=[], collector_only=[],
              files=dict(reference=[_DRAWING], collector=[_DRAWING], matched=[_DRAWING], missing=[], collector_only=[])),
     ],
+    13: [
+        dict(source="harbour", stratum="municipality", label="Active notices", start="2026-11-16", end="2026-11-16",
+             reference_citation="Harbour register 2026-11-16", reference_status="observed", reference_count=2,
+             invitations=[dict(id="H1", lots=[]), dict(id="H2", lots=[])],
+             collector_citation="harbour export ending 2026-11-16", collector_ids=["H1"],
+             matched=["H1"], missing=["H2"], collector_only=[],
+             reference_snapshot=dict(issuer_stated_total=dict(scope="active_notices", count=12),
+                                     observed_at=None, bulletin=None)),
+    ],
+    14: [
+        dict(source="harbour", stratum="municipality", label="Morning register", start="2026-11-17", end="2026-11-17",
+             reference_citation="Harbour register 2026-11-17", reference_status="observed", reference_count=2,
+             invitations=[dict(id="H3", lots=[]), dict(id="H4", lots=[])],
+             collector_citation="harbour export ending 2026-11-17", collector_ids=["H4"],
+             matched=["H4"], missing=["H3"], collector_only=[],
+             reference_snapshot=dict(issuer_stated_total=None, observed_at="2026-11-17T11:07:00+05:30", bulletin=None)),
+    ],
+    15: [
+        dict(source="harbour", stratum="municipality", label="Harbour improvements",
+             start="2026-11-18", end="2026-11-18",
+             reference_citation="Harbour register 2026-11-18", reference_status="observed", reference_count=2,
+             invitations=[dict(id="H5", lots=[]), dict(id="H6", lots=[])],
+             collector_citation="harbour export ending 2026-11-18", collector_ids=["H5"],
+             matched=["H5"], missing=["H6"], collector_only=[],
+             reference_snapshot=dict(issuer_stated_total=None, observed_at=None,
+                                     bulletin=dict(id="Harbour official bulletin 47", page=4))),
+    ],
 }
 
 
@@ -213,6 +240,12 @@ def corrupt(number, decision):
         del windows[0]["files"]["reference"][1]
     elif number == 12:
         del windows[0]["reference_citation"]
+    elif number == 13:
+        del windows[0]["reference_snapshot"]["issuer_stated_total"]
+    elif number == 14:
+        del windows[0]["reference_snapshot"]["observed_at"]
+    elif number == 15:
+        del windows[0]["reference_snapshot"]["bulletin"]
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -231,6 +264,9 @@ CONTROLS = {
     10: "Removed the award from the outcome report",
     11: "Removed Annexure B from the file baseline",
     12: "Detached the bulletin citation while retaining the bidder-only drawing",
+    13: "Removed the issuer's total of 12 active notices from the comparison",
+    14: "Removed the 11:07 IST observation instant from the sample",
+    15: "Detached Harbour official bulletin 47 and page 4 while retaining the sample",
 }
 
 
