@@ -1,0 +1,34 @@
+.sources {
+  margin-bottom: 20px;
+  padding-inline: 15px;
+  border-radius: 11px;
+  background: #f0f7f4;
+  color: var(--body);
+}
+.sources summary, .sources a {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  scroll-margin-top: 120px;
+}
+.sources summary {
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 660;
+}
+.sources summary::-webkit-details-marker { display: none; }
+.sources[open] summary svg { transform: rotate(180deg); }
+.body { padding-bottom: 15px; }
+.body p { margin-block: 6px; }
+.sources a {
+  gap: 4px;
+  width: fit-content;
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.sources a:hover, .sources a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.body .limit { margin-bottom: 0; font-size: 13px; }

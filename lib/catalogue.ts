@@ -9,7 +9,14 @@ export type Lot = {
   changes: { from: string; to: string; evidence: Evidence }[];
   evidence: Evidence[]; notes: string[]; aliases?: string[];
 };
+export type SourceTrace = {
+  reference: string; issuedOn: string; noticeUrl: string; noticeObservedAt: string;
+  instructions: string; instructionsUrl: string; instructionsObservedAt: string;
+  destination: string | null; amendmentUrl: string; amendmentObservedAt: string; qualification: string;
+  changes: {lot: string; issuedOn: string; from: string; to: string; url: string; observedAt: string}[];
+};
 export type Tender = {
+  hasSourceTrace?: boolean;
   id: string; reference: string; title: string; buyer: string; category: string;
   source: string; issued?: string; checked?: string; matchedLotId?: string; lots: Lot[]; aliases?: string[];
 };

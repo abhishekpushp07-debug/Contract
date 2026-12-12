@@ -4,6 +4,7 @@ import {
   Archive, ArrowRight, ArrowUpRight, Bookmark, Check, Clock3, FileText, History, Link2, MapPin, X
 } from "lucide-react";
 import type { Lot, Tender } from "../lib/catalogue";
+import NoticeSources from "./notice-sources";
 
 const dates = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
@@ -174,6 +175,8 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
             </ol>
           </section>
         }
+        {tender.hasSourceTrace === true &&
+          <NoticeSources key={tender.id} tender={tender} lotId={lot.id} date={date}/>}
         {lot.notes.length > 0 && <section><h3>What to check</h3>
           <ul className="notes">{lot.notes.map((note, i) => <li key={i}>{note}</li>)}</ul>
         </section>}

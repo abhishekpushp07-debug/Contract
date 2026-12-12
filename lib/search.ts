@@ -1,3 +1,4 @@
+import { sourceTraceFor } from './source-trace.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -168,6 +169,12 @@ export function makeCatalogue(records: Tender[], asOf: string) {
   const worksites = districtIndex();
   const index = records.map((item, position) => {
     validate(item);
+    // Derive this flag locally. An imported listing cannot declare trusted evidence.
+    if (item.hasSourceTrace !== undefined) {
+      item = { ...item };
+      delete item.hasSourceTrace;
+    }
+    if (sourceTraceFor(item)) item = { ...item, hasSourceTrace: true };
     if (byId.has(item.id)) throw new Error('Duplicate tender ID ' + item.id);
     byId.set(item.id, item);
     types.add(item.category);
