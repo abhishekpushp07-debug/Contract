@@ -14,8 +14,14 @@ export type Tender = {
   source: string; issued?: string; checked?: string; matchedLotId?: string; lots: Lot[]; aliases?: string[];
 };
 export type Query = {
-  q?: string; state?: string; district?: string; category?: string; amended?: boolean;
+  q?: string; state?: string; district?: string; category?: string; buyer?: string; amended?: boolean;
   ids?: string[]; sort?: 'relevance' | 'deadline' | 'value'; cursor?: string;
+};
+// A catalogue label can identify a publishing office. It carries no legal ID.
+export const buyerNameLimit = 256;
+export type BuyerQuery = Pick<Query, 'q' | 'cursor'>;
+export type BuyerResults = {
+  items: { name: string; count: number }[]; total: number; asOf: string; next: string | null;
 };
 export type Results = {
   items: Tender[]; total: number; states: string[]; districts: WorksiteDistrict[]; categories: string[];

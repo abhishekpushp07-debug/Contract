@@ -2,6 +2,7 @@
 import os
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -18,6 +19,64 @@ def fits(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Page overflow"
     for dialog in page.locator("dialog[open]").all():
         assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth"), "Dialog overflow"
+
+
+def check_buyers(page, width):
+    """Printed buyer filters work on the same labelled invitations in either catalogue."""
+    page.goto(base + '/', wait_until="networkidle")
+    mobile = width < 700
+    label = "National Law School of India University"
+    if mobile:
+        page.locator(".filter-toggle").click()
+    button = page.locator("#filter-form").get_by_role("button", name=re.compile(r"^Buyer\b"))
+    button.click()
+    chooser = page.get_by_role("dialog", name="Choose buyer")
+    entry = chooser.get_by_label("Search buyer names")
+    entry.fill("school law")
+    choice = chooser.get_by_role("button", name=re.compile(re.escape(label)))
+    expect(choice).to_be_visible()
+    fits(page)
+    capture(page, f"buyer-menu-{width}")
+    page.keyboard.press("Escape")
+    expect(chooser).to_have_count(0)
+    expect(button).to_be_focused()
+    button.click()
+    entry.fill("school law")
+    choice.click()
+    expect(chooser).to_have_count(0)
+    cards = page.locator("[data-tender-id]")
+    expect(cards).to_have_count(2)
+    if mobile and page.locator(".filter-toggle").get_attribute("aria-expanded") == "true":
+        page.get_by_role("button", name="Show results").click()
+    assert parse_qs(urlsplit(page.url).query)["buyer"] == [label]
+    page.reload(wait_until="networkidle")
+    expect(cards).to_have_count(2)
+    assert set(cards.evaluate_all("els => els.map(e => e.dataset.tenderId)")) == {
+        "nlsiu-academic-2025", "nlsiu-walkway-2023"
+    }
+    fits(page)
+    capture(page, f"buyer-results-{width}")
+    target = page.locator('[data-tender-id="nlsiu-academic-2025"]')
+    target.get_by_role("button", name=re.compile("^Save ")).click()
+    page.get_by_role("button", name=re.compile("^Saved")).first.click()
+    expect(cards).to_have_count(1)
+    if mobile:
+        page.locator(".filter-toggle").click()
+    button.click()
+    entry.fill("school law")
+    choice.click()
+    expect(chooser).to_have_count(0)
+    page.reload(wait_until="networkidle")
+    expect(cards).to_have_count(1)
+    target.get_by_role("button", name=re.compile("^View ")).click()
+    page.get_by_role("button", name="View all tenders with this buyer name").click()
+    expect(cards).to_have_count(2)
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    assert parse_qs(urlsplit(page.url).query) == {"buyer": [label]}
+    page.get_by_role("button", name=re.compile("^Remove .*National Law School")).click()
+    expect(cards).to_have_count(12)
+    assert "buyer=" not in page.url
+    fits(page)
 
 
 def check(browser, width):
@@ -113,6 +172,7 @@ def check(browser, width):
     page.goto(base + "/?district=Patna&tender=bsbccl-nit04-2026")
     expect(dialog.get_by_text("This tender is unavailable", exact=True)).to_be_visible()
     expect(dialog.locator('.deadline')).to_have_count(0)
+    check_buyers(page, width)
     assert not errors, errors
     print("Passed",width,"px")
     ctx.close()

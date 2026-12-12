@@ -110,8 +110,8 @@ export function Modal({ title, onDismiss, children, small = false }: {
   </dialog>;
 }
 
-export function TenderDetail({ tender, lotId, onLot, saved, onSave }: ItemProps & {
-  lotId: string; onLot: (id: string) => void;
+export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: ItemProps & {
+  lotId: string; onLot: (id: string) => void; onBuyer: () => void;
 }) {
   const lot = active(tender, lotId || tender.matchedLotId);
   const [copy, setCopy] = useState("");
@@ -137,6 +137,7 @@ export function TenderDetail({ tender, lotId, onLot, saved, onSave }: ItemProps 
       <div className="record-header">
         <div className="card-head"><span className="category">{tender.category}</span><span className="reference">{tender.reference}</span></div>
         <h2>{tender.title}</h2><p className="buyer">{tender.buyer}</p>
+        <button className="text-link buyer-link" onClick={onBuyer}>View all tenders with this buyer name <ArrowRight size={15}/></button>
         <div className="archive-check"><Archive size={15}/>Archived{tender.checked && " · Last checked " + date(tender.checked) + " UTC"}</div>
       </div>
       {tender.lots.length > 1 &&

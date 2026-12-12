@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Results, Tender } from "../lib/catalogue";
+import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
-  Archive, Bookmark, Check, ChevronDown, CircleAlert, Compass, Info, List,
+  Archive, Bookmark, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
   MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
@@ -12,7 +12,7 @@ import Coverage from "./coverage";
 const endpoint = "/api/v1/tenders";
 const storageKey = "contract.saved.v1";
 const empty = {
-  q: "", state: "", district: "", category: "", amended: "", sort: "", view: "", layout: "", tender: "", lot: ""
+  q: "", state: "", district: "", category: "", buyer: "", amended: "", sort: "", view: "", layout: "", tender: "", lot: ""
 };
 type Address = typeof empty;
 
@@ -23,6 +23,7 @@ function address(): Address {
     state: p.get("state")?.trim() || "",
     district: p.get("district")?.trim() || "",
     category: p.get("category") || "",
+    buyer: p.get("buyer")?.trim() || "",
     amended: p.get("amended") === "1" ? "1" : "",
     sort: ["value", "deadline"].includes(p.get("sort") || "") ? p.get("sort")! : "",
     view: p.get("view") === "saved" ? "saved" : "",
@@ -67,6 +68,78 @@ function FilterField({ label, icon: Icon, value, all, options, onChange }: {
   </label>;
 }
 
+function BuyerPicker({ value, onChange }: { value: string; onChange: (buyer: string) => void }) {
+  const [term, setTerm] = useState("");
+  const [pages, setPages] = useState([""]);
+  const [result, setResult] = useState<{ key: string; data?: BuyerResults }>();
+  const [retry, setRetry] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const cursor = pages[pages.length - 1];
+  const key = query({ q: term.trim(), cursor });
+  const data = result?.key === key ? result.data : undefined;
+  const failed = result?.key === key && !data;
+
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) input.current?.focus();
+  }, []);
+  useEffect(() => {
+    list.current?.scrollTo(0, 0);
+    const ctrl = new AbortController();
+    const delay = window.setTimeout(() => {
+      get<BuyerResults>("/api/v1/buyers" + (key ? "?" + key : ""), ctrl.signal)
+        .then(data => { if (!ctrl.signal.aborted) setResult({ key, data }); })
+        .catch(() => { if (!ctrl.signal.aborted) setResult({ key }); });
+    }, !cursor && key ? 180 : 0);
+    return () => { window.clearTimeout(delay); ctrl.abort(); };
+  }, [key, cursor, retry]);
+
+  function changeTerm(text: string) {
+    setTerm(text);
+    setPages([""]);
+  }
+  function turnPage(next: string[]) {
+    setPages(next);
+    list.current?.focus();
+  }
+  return <div className="buyer-picker">
+    <div className="buyer-search">
+      <Search size={18}/>
+      <input ref={input} value={term} aria-label="Search buyer names" placeholder="Search buyer names"
+        autoComplete="off" spellCheck={false} maxLength={buyerNameLimit}
+        onChange={e => changeTerm(e.target.value)} onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Enter" && data?.items.length === 1) onChange(data.items[0].name);
+          else if (e.key === "ArrowDown" || e.key === "Enter") list.current?.querySelector("button")?.focus();
+        }}/>
+      {term && <button className="icon" aria-label="Clear buyer search" onClick={() => {
+        changeTerm(""); input.current?.focus();
+      }}><X size={16}/></button>}
+    </div>
+    <p>Names appear as listed in the archive. A name alone cannot verify legal identity.</p>
+    <div className="buyer-heading">
+      <span role="status">{data ? data.total + (data.total === 1 ? " name" : " names") : failed ? "Search paused" : "Searching…"}</span>
+      {value && <button className="text-link" onClick={() => onChange("")}>Clear buyer</button>}
+      <span>Archive tenders</span>
+    </div>
+    <div className="buyer-list" ref={list} tabIndex={-1}>
+      {failed && <div role="alert">Could not load names. <button className="text-link" onClick={() => {
+        setResult(undefined); setPages([""]); setRetry(retry + 1);
+      }}>Try again</button></div>}
+      {data?.total === 0 && <div>No matching buyer names. Try part of a name.</div>}
+      {data?.items.map(({ name, count }) => <button key={name} aria-label={name} aria-pressed={value === name}
+        aria-description={count + (count === 1 ? " archived tender" : " archived tenders")} onClick={() => onChange(name)}>
+        {value === name && <Check size={16}/>}<span>{name}</span><b className="count">{count}</b>
+      </button>)}
+    </div>
+    {(cursor || data?.next) && <div className="buyer-pages">
+      <button className="icon" aria-label="Previous buyer page" disabled={!cursor} onClick={() => turnPage(pages.slice(0, -1))}><ChevronLeft size={18}/></button>
+      <span>Page {pages.length}</span>
+      <button className="icon" aria-label="Next buyer page" disabled={!data?.next} onClick={() => data?.next && turnPage([...pages, data.next])}><ChevronRight size={18}/></button>
+    </div>}
+  </div>;
+}
+
 export default function Discovery({ initial }: { initial: Results }) {
   const [params, setParams] = useState(empty);
   const [saved, setSaved] = useState<string[]>([]);
@@ -75,24 +148,25 @@ export default function Discovery({ initial }: { initial: Results }) {
   const [detailError, setDetailError] = useState("");
   const [more, setMore] = useState(false);
   const [about, setAbout] = useState(false);
+  const [pickingBuyer, setPickingBuyer] = useState(false);
   const [filters, setFilters] = useState(false);
   const [failed, setFailed] = useState<{ key: string; problem?: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const [feedback, setFeedback] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const moreRequest = useRef<AbortController | null>(null);
-  const { q, state, district, category, amended, sort, view, layout, tender, lot } = params;
+  const { q, state, district, category, buyer, amended, sort, view, layout, tender, lot } = params;
   const inSaved = view === "saved";
   const compact = layout === "compact";
-  const selections = [state, district, category, amended].filter(Boolean).length;
+  const selections = [state, district, category, buyer, amended].filter(Boolean).length;
   const savedEmpty = inSaved && saved.length === 0;
-  const criteria = { q: q.trim(), state, district, category, amended, sort };
+  const criteria = { q: q.trim(), state, district, category, buyer, amended, sort };
   const key = query({ ...criteria, ids: inSaved ? saved.join(",") : "" });
   const loading = !savedEmpty && data.key !== key && failed?.key !== key;
   const results = data.results;
   // A deep link with no explicit lot needs the matching lot even beyond page one.
   // Never show the first lot from stale, unfiltered results while resolving it.
-  const detailSearch = tender && district && !lot ? query({ ...criteria, ids:tender }) : "";
+  const detailSearch = tender && (buyer || (district && !lot)) ? query({ ...criteria, ids:tender }) : "";
   const listed = tender && (!detailSearch || data.key === key) ? results.items.find(t => t.id === tender) : undefined;
   const record = listed ?? (selected?.item.id === tender && (!detailSearch || selected.search === detailSearch)
     ? selected.item : undefined);
@@ -113,6 +187,7 @@ export default function Discovery({ initial }: { initial: Results }) {
       setParams(address());
       setFilters(false);
       setAbout(false);
+      setPickingBuyer(false);
     }
     function syncSaved() { setSaved(readSaved()); }
     function shortcut(e: KeyboardEvent) {
@@ -221,8 +296,8 @@ export default function Discovery({ initial }: { initial: Results }) {
       if (!ctrl.signal.aborted) setFeedback("Could not load more tenders. Please try again.");
     } finally { if (!ctrl.signal.aborted) setMore(false); }
   }
-  function resetFilters() { update({ state: "", district: "", category: "", amended: "" }); }
-  function clear() { update({ q: "", state: "", district: "", category: "", amended: "", sort: "" }); }
+  function resetFilters() { update({ state: "", district: "", category: "", buyer: "", amended: "" }); }
+  function clear() { update({ q: "", state: "", district: "", category: "", buyer: "", amended: "", sort: "" }); }
   function inform() { setAbout(true); }
 
   return <>
@@ -282,6 +357,13 @@ export default function Discovery({ initial }: { initial: Results }) {
               }}/>
             <FilterField label="Category" icon={PanelsTopLeft} value={category} all="All categories"
               options={initial.categories.map(value => ({ value }))} onChange={category => update({ category })}/>
+            <div className="field">
+              <span id="buyer-label">Buyer</span>
+              <button className="select buyer-trigger" aria-haspopup="dialog" aria-labelledby="buyer-label"
+                aria-describedby="buyer-value" title={buyer || "All buyers"} onClick={() => setPickingBuyer(true)}>
+                <Building2 size={16}/><span id="buyer-value">{buyer || "All buyers"}</span><ChevronDown size={15}/>
+              </button>
+            </div>
             <label className="amended">
               Amended only
               <input type="checkbox" checked={!!amended} onChange={e => update({ amended: e.target.checked ? "1" : "" })}/>
@@ -318,11 +400,11 @@ export default function Discovery({ initial }: { initial: Results }) {
             </div>
           </div>
           {selections > 0 && <div className="chips">
-            {(["state","district","category","amended"] as const).map(field => {
+            {(["state","district","category","buyer","amended"] as const).map(field => {
               if (!params[field]) return null;
               const label = field === "amended" ? "Amended only" : params[field] + (field === "district" ? " district" : "");
               return <button key={field} aria-label={"Remove " + label + (field === "state" && district ? " and district" : "")}
-                onClick={() => update({ [field]: "" })}>{label}<X size={13}/></button>;
+                onClick={() => update({ [field]: "" })}>{field === "buyer" && <Building2 size={14}/>}{label}<X size={13}/></button>;
             })}
           </div>}
           {savedEmpty ?
@@ -335,7 +417,8 @@ export default function Discovery({ initial }: { initial: Results }) {
             <div className="message"><CircleAlert/><h3>Search is unavailable</h3><button className="primary" onClick={() => setRetry(retry + 1)}>Try again</button></div>
             : !results.total && !loading ?
             <div className="message"><Search/><h3>No matches in this {inSaved ? 'saved list' : 'archive'}</h3>
-              <p>{district ? "Only recorded worksite districts match this filter. Try another district or remove the filter." :
+              <p>{buyer ? "Buyer names match exactly. Choose another name or remove a filter." :
+                district ? "Only recorded worksite districts match this filter. Try another district or remove the filter." :
                 "Try a reference, district or work description in English or Hindi."}</p>
               <button className="primary" onClick={clear}>Clear search and filters</button><button className="text-link" onClick={inform}>Check coverage</button></div>
             : <>
@@ -356,6 +439,9 @@ export default function Discovery({ initial }: { initial: Results }) {
       <span>Archived public notices · Issuer local times</span>
       <button className="text-link" onClick={inform}>About data</button>
     </footer>
+    {pickingBuyer && <Modal title="Choose buyer" onDismiss={() => setPickingBuyer(false)} small>
+      <BuyerPicker value={buyer} onChange={buyer => { update({ buyer }); setPickingBuyer(false); }}/>
+    </Modal>}
     {about && <Modal title="About this archive" onDismiss={() => setAbout(false)} small>
       <div className="about-content">
         <h2>Indian public tenders</h2>
@@ -363,6 +449,7 @@ export default function Discovery({ initial }: { initial: Results }) {
         <p>This archive contains {initial.total} records as of {date(initial.asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>
         <Coverage records={initial.total} asOf={initial.asOf}/>
         <p>District filters use recorded worksites for the selected lot. Buyer addresses and meeting venues alone do not establish a worksite. A notice may list several districts or leave the location unspecified.</p>
+        <p>The buyer filter groups tenders by the exact name in this archive. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole archive, including when you filter Saved.</p>
         <p>Dates, deposits and estimates apply to the displayed lot. Categories may be inferred from the title. “Amended only” finds deadline changes. Deadline times follow the issuer’s local clock. Source checks use UTC.</p>
         <p>Official links may have changed, and attachments or later orders may be missing. Always confirm current terms with the issuer.</p>
         <p>Saved tenders stay in this browser. Clearing site data removes the list.</p>
@@ -370,6 +457,14 @@ export default function Discovery({ initial }: { initial: Results }) {
     </Modal>}
     {tender && <Modal title="Tender details" onDismiss={closeDetail}>
       {record ? <TenderDetail tender={record} lotId={lot} onLot={id => update({ lot:id })}
+          onBuyer={() => {
+            update({ ...empty, layout, buyer: record.buyer }, true);
+            setFilters(false);
+            requestAnimationFrame(() => {
+              document.getElementById("results")?.focus({ preventScroll: true });
+              window.scrollTo(0, 0);
+            });
+          }}
           saved={saved.includes(record.id)} onSave={() => toggleSave(record)}/>
         : detailError === tender ? <div className="message" role="alert"><h3>This tender is unavailable</h3>
           <button className="primary" onClick={() => setRetry(retry+1)}>Try again</button></div> : <div role="status" className="message">Loading tender…</div>}

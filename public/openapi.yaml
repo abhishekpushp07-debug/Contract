@@ -1,11 +1,54 @@
 openapi: 3.1.0
 info:
   title: contract public tender archive
-  version: 0.2.0
+  version: 0.3.0
   description: Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
 servers:
   - url: /api/v1
 paths:
+  /buyers:
+    get:
+      operationId: searchBuyerNames
+      description: >-
+        Find buyer names as listed in this archive. Counts include each invitation once across
+        the whole archive, independent of tender filters and saved IDs. Names may refer to
+        issuing offices. A shared name does not establish legal identity.
+        Results are ordered by descending count and then by name.
+      parameters:
+        - in: query
+          name: q
+          schema: {type: string, maxLength: 256}
+          example: public works
+          description: >-
+            Match all word fragments in the listed name, in any order, ignoring case and
+            punctuation. Omit to browse all names. Searches with q are private.
+        - in: query
+          name: cursor
+          schema: {type: string, maxLength: 80}
+          description: Pass next with the same name search and archive edition.
+      responses:
+        '200':
+          description: One page of distinct names. Pass an exact name to the buyer filter on /tenders.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, total, items, next]
+                properties:
+                  asOf: {type: string, format: date}
+                  total: {type: integer, minimum: 0, description: Number of matching names across all pages.}
+                  next: {type: [string, 'null']}
+                  items:
+                    type: array
+                    maxItems: 12
+                    items:
+                      type: object
+                      required: [name, count]
+                      properties:
+                        name: {type: string, minLength: 1, maxLength: 256}
+                        count: {type: integer, minimum: 1, description: Archived tenders listed under this exact name.}
+        '304': {description: Unchanged public page.}
+        '400': {$ref: '#/components/responses/Problem'}
   /tenders:
     get:
       operationId: searchTenders
@@ -23,6 +66,13 @@ paths:
             Unknown names or mismatched pairs return zero results. Only explicit lot worksite districts
             with a state qualify. Buyer addresses, city names and opening venues alone do not qualify.
         - {in: query, name: category, schema: {type: string, maxLength: 100}}
+        - in: query
+          name: buyer
+          schema: {type: string, maxLength: 256}
+          example: Indian Institute of Technology Kanpur
+          description: >-
+            Exact name from /buyers. Case, punctuation and internal spacing matter.
+            Unknown names return zero tenders. Office names and legal identities are not reconciled.
         - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
         - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
         - {in: query, name: cursor, schema: {type: string, maxLength: 80}, description: Pass next with the same search and archive edition.}
@@ -133,7 +183,7 @@ components:
         id: {type: string}
         reference: {type: string}
         title: {type: string}
-        buyer: {type: string}
+        buyer: {type: string, minLength: 1, maxLength: 256, description: Buyer name as listed in this archive.}
         category: {type: string}
         source: {type: string, format: uri}
         checked: {type: string, format: date-time}

@@ -19,7 +19,8 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 2. Search for `38/Civil/D3/2026-27` and inspect the single-job workbook and the detailed estimate in the annex. They concern the same work.
 3. Save a tender, reload and open Saved. Saved references stay in browser storage. A saved-list lookup sends their IDs to the same website and uses private, non-cacheable responses. No messages are sent.
 4. Filter Bihar by worksite district. The same museum invitation opens on different lots in Saharsa and Darbhanga. You can also try [a direct district link](http://localhost:3000/?district=Saharsa&tender=bsbccl-nit04-2026).
-5. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
+5. In the Buyer filter, search for `law school`. Both archived university notices share the same buyer label. Open either notice and use its buyer link to return to all notices under that name.
+6. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
 
 ## Run one part at a time
 
@@ -34,6 +35,12 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | Browser checks | `python3 tests/browser_smoke.py` | Run against a local production server. External publisher requests are blocked. |
 
 For the optional browser tests, install Playwright in an isolated Python environment and use its Chromium browser or set `CHROMIUM_BIN` to a local Chromium executable. The script uses port 3000 by default. Set `PORT` for another local server. For the policy suite run `./tenderctl coverage evaluate --case all`. Keep the generated evidence private.
+
+### Buyer search
+
+`GET /api/v1/buyers?q=law` lists matching buyer names and archive-wide counts. Use each returned `name` without changing its spelling in the `buyer` filter on `GET /api/v1/tenders`. The selector works in Discover and Saved. Different offices can share a label. An archive filter is a way to find records, and legal relationships require separate evidence.
+
+[Prepare a buyer review](data/buyer-review.md) to make unlinked notices visible to analysts. The [offline register](buyers/README.md) keeps cited offices separate from legal buyers and checks authority relationships independently of the web selector.
 
 ### District search
 
@@ -65,7 +72,7 @@ python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH
 
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. Both use controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. Each uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 

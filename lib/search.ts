@@ -2,27 +2,36 @@ import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Query, Results, Tender, Lot, WorksiteDistrict } from './catalogue.ts';
+import { buyerNameLimit, type BuyerQuery, type BuyerResults, type Query, type Results,
+  type Tender, type Lot, type WorksiteDistrict } from './catalogue.ts';
 
 const pageSize = 12;
 const digest = (text: string) => createHash('sha256').update(text).digest('base64url').slice(0, 20);
 
 export class QueryError extends Error {}
 
-export function parseQuery(params: URLSearchParams): Query {
-  const keys = ['q', 'state', 'district', 'category', 'amended', 'sort', 'ids', 'cursor'];
+function parameters(params: URLSearchParams, keys: string[]) {
   for (const key of params.keys()) {
     if (!keys.includes(key) || params.getAll(key).length > 1) {
       throw new QueryError('Unexpected or repeated search parameter');
     }
   }
-  function get(name: string, limit: number) {
-    const value = params.get(name)?.trim();
-    if (value && (value.length > limit || /[\u0000-\u001f]/.test(value))) {
+  return (name: string, limit: number) => {
+    const value = params.get(name);
+    if (value && (value.trim().length > limit || /[\u0000-\u001f\u007f]/.test(value))) {
       throw new QueryError('Invalid ' + name);
     }
-    return value || undefined;
-  }
+    return value?.trim() || undefined;
+  };
+}
+
+export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
+  const get = parameters(params, ['q', 'cursor']);
+  return { q: get('q', buyerNameLimit), cursor: get('cursor', 80) };
+}
+
+export function parseQuery(params: URLSearchParams): Query {
+  const get = parameters(params, ['q', 'state', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
   const sort = get('sort', 12) ?? 'relevance';
   if (sort !== 'relevance' && sort !== 'value' && sort !== 'deadline') {
     throw new QueryError('Invalid sort');
@@ -34,7 +43,19 @@ export function parseQuery(params: URLSearchParams): Query {
     throw new QueryError('Invalid saved selection');
   }
   return { q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
-    ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
+    buyer: get('buyer', buyerNameLimit), ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
+}
+
+function page<T>(rows: T[], cursor: string | undefined, criteria: unknown[]) {
+  const fingerprint = digest(JSON.stringify(criteria));
+  const offset = cursor ? Number(cursor.split('.')[0]) : 0;
+  if (cursor && (!Number.isSafeInteger(offset) || offset <= 0 || offset % pageSize ||
+      cursor !== String(offset) + '.' + fingerprint)) {
+    throw new QueryError('This page belongs to a different search or snapshot. Start at the first page.');
+  }
+  if (cursor && offset >= rows.length) throw new QueryError('Page outside current results');
+  const end = offset + pageSize;
+  return { items: rows.slice(offset, end), total: rows.length, next: end < rows.length ? end + '.' + fingerprint : null };
 }
 
 // Preserve Devanagari vowel signs. Keep spelling aliases explicit and auditable.
@@ -105,7 +126,9 @@ const usableUrl = (v: string) => {
   return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password;
 };
 function validate(t: Tender) {
-  if (!/^[a-zA-Z0-9._-]{1,128}$/.test(t.id) || !t.lots.length || !t.title || !t.buyer ||
+  if (!/^[a-zA-Z0-9._-]{1,128}$/.test(t.id) || !t.lots.length || !t.title ||
+      typeof t.buyer !== 'string' || !t.buyer || t.buyer.trim() !== t.buyer ||
+      t.buyer.length > buyerNameLimit || /[\u0000-\u001f\u007f]/.test(t.buyer) ||
       !usableUrl(t.source) || new Set(t.lots.map(l => l.id)).size !== t.lots.length) {
     throw new Error('Invalid or ambiguous tender ' + t.id);
   }
@@ -172,8 +195,29 @@ export function makeCatalogue(records: Tender[], asOf: string) {
   const states = [...places].sort(), categories = [...types].sort();
   const choices = [...worksites.pairs].sort((a, b) =>
     a.district.localeCompare(b.district, 'en') || a.state.localeCompare(b.state, 'en'));
+
+  // Fold text for finding suggestions only. Even names that look identical
+  // after folding retain separate counts and exact filter values.
+  const byBuyer = new Map<string, typeof index>();
+  for (const row of index) {
+    const name = row.item.buyer;
+    const group = byBuyer.get(name) ?? [];
+    group.push(row);
+    byBuyer.set(name, group);
+  }
+  const fold = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  const buyers = [...byBuyer].map(([name, rows]) => ({ name, count: rows.length, text: fold(name) }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en') ||
+      (a.name === b.name ? 0 : a.name < b.name ? -1 : 1));
+  function searchBuyers({ q, cursor }: BuyerQuery): BuyerResults {
+    const tokens = fold(q || '').split(' ').filter(Boolean);
+    const matches = !q ? buyers : buyers.filter(row => tokens.length && tokens.every(t => row.text.includes(t)));
+    const { items, total, next } = page(matches, cursor, [revision, 'buyers', q]);
+    return { items: items.map(({ name, count }) => ({ name, count })), total, next, asOf };
+  }
+
   function search(query: Query): Results {
-    const { state, district, category, amended, ids, cursor, sort = 'relevance' } = query;
+    const { state, district, category, buyer, amended, ids, cursor, sort = 'relevance' } = query;
     const worksite = district ? worksites.resolve(district, state) : undefined;
     const districts = state ? choices.filter(d => d.state === state) : choices;
     const words = normalize(query.q || '');
@@ -182,14 +226,9 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     const refQuery = compact(query.q || '');
     const exactOnly = !!refQuery && /[0-9]/.test(refQuery) && references.has(refQuery);
     const wanted = ids ? new Set(ids) : undefined;
-    const fingerprint = digest(JSON.stringify([revision, words, state, district, category, !!amended, sort, ids]));
-    const offset = cursor ? Number(cursor.split('.')[0]) : 0;
-    if (cursor && (!Number.isSafeInteger(offset) || offset <= 0 || offset % pageSize ||
-        cursor !== String(offset) + '.' + fingerprint)) {
-      throw new QueryError('This page belongs to a different search or snapshot. Start at the first page.');
-    }
     const matches: Match[] = [];
-    for (const { item, lots, ref, position } of index) {
+    const candidates = buyer ? byBuyer.get(buyer) ?? [] : index;
+    for (const { item, lots, ref, position } of candidates) {
       if ((category && item.category !== category) || (wanted && !wanted.has(item.id))) continue;
       const exact = !!refQuery && ref === refQuery;
       if (exactOnly && !exact) continue;
@@ -211,13 +250,14 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     matches.sort((a, b) => compare(a, b, sort) ||
       (!words && sort === 'relevance' ? a.position - b.position :
         (b.item.issued || '').localeCompare(a.item.issued || '') || a.item.id.localeCompare(b.item.id, 'en')));
-    if (cursor && offset >= matches.length) throw new QueryError('Page outside current results');
-    const items = matches.slice(offset, offset + pageSize).map(({item, lot}) =>
-      ({ ...item, matchedLotId: lot.id }));
-    const next = offset + pageSize < matches.length ? String(offset + pageSize) + '.' + fingerprint : null;
-    return { items, total: matches.length, states, districts, categories, asOf, mode: 'archive', next };
+    // Existing cursors for the same snapshot stay usable without a buyer filter.
+    const criteria = [revision, words, state, district, category, !!amended, sort, ids];
+    if (buyer) criteria.push(buyer);
+    const results = page(matches, cursor, criteria);
+    const items = results.items.map(({item, lot}) => ({ ...item, matchedLotId: lot.id }));
+    return { ...results, items, states, districts, categories, asOf, mode: 'archive' };
   }
-  return { revision, search, findTender: (id: string) => byId.get(id) };
+  return { revision, search, searchBuyers, findTender: (id: string) => byId.get(id) };
 }
 
 // Never bundle a local archive into a normal build by accident.
@@ -229,6 +269,6 @@ if (process.env.CONTRACT_SNAPSHOT && createHash('sha256').update(payload).digest
 const data: Tender[] = JSON.parse(payload);
 const snapshot = data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
 if (!snapshot) throw new Error('Archive must have a dated observation');
-export const { search, findTender, revision } = makeCatalogue(data, snapshot);
+export const { search, searchBuyers, findTender, revision } = makeCatalogue(data, snapshot);
 
 export const coverage = coverageOf(data, snapshot);
