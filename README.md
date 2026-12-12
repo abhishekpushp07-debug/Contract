@@ -31,6 +31,8 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | [Publication channels](sources/graph.md) | `./tenderctl sources discover --case C004.17` | Keep distinct portal tenants on shared infrastructure. |
 | [Archive traces](sources/trace.md) | `./tenderctl sources discover --trace` | Check a notice, bidding instructions and amendments. |
 | [Buyers and issuing offices](buyers/README.md) | `./tenderctl buyers lookup --case C003.01` | Reconcile an office with its legal buyer by evidenced ID. |
+| [Permission decisions](rights/README.md) | `./tenderctl rights evaluate --case C005.19` | Check both time boundaries for an action. |
+| [Permission review queue](data/rights-review.md) | `python3 -B scripts/rights_review.py --directory public/portals.json --out private/review-01` | Inventory missing evidence without contacting publishers. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
@@ -45,6 +47,10 @@ For the optional browser tests, install Playwright in an isolated Python environ
 `GET /api/v1/portals?area=India&sector=Railways` uses the directory filters. Only the website's local snapshot is queried. No request to a publisher occurs during a search.
 
 For a tender with `hasSourceTrace`, open **Bidding instructions and corrections**. The website requests `GET /api/v1/tenders/{id}/sources` on demand. The three [archived examples](sources/trace.md) include the Bihar museum and two university projects. The Bihar issuer kept corrections on a separate board. Only lot 02 received the two deadline extensions. Confirm all current deadlines and submission routes on the official publication.
+
+### Collection and reuse
+
+Every endpoint in this edition requires a terms review. The [offline permissions module](rights/README.md) evaluates one action at a time against dated rules for the owner, origin, path and document class. A link grant cannot authorize retrieval, retention or local delivery. A missing grant leaves the action blocked. The website continues to use archived records. Neither this check nor a directory entry activates a collector.
 
 ### Buyer search
 
@@ -82,7 +88,7 @@ python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH
 
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. C005 adds offline permission decisions and a review queue. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 
