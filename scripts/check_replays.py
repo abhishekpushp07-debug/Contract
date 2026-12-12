@@ -36,6 +36,8 @@ GROUPS = (
      "783af4ed9dd728532efa1ed0587381b40a91990b5d353eff003d446655a748b0"),
     ("C012", "schedule simulate", 15, 26,
      "cc821f462552b0a1718157112f3a577edc36a1b3fffc782cb0ea02797a7c4ea5"),
+    ("C013", "budget admit", 10, 26,
+     "6a0a4bcb5655e77ed14e8886ced74f5a6ddc5f091c618677984e0c34e3da1135"),
 )
 
 
@@ -74,6 +76,12 @@ def verify(root, phase, paired, count, baseline):
                     or len(list(folder.iterdir())) != 2
                     or sha256(trace.read_bytes()).hexdigest() != record.get("trace_sha256")):
                 raise ValueError(f"{case} cadence trace missing or changed")
+        if phase == "C013":
+            ledger = folder / "dispatch-ledger.jsonl"
+            if (ledger.is_symlink() or not ledger.is_file() or files[0].name != "budget-decision.json"
+                    or len(list(folder.iterdir())) != 2
+                    or sha256(ledger.read_bytes()).hexdigest() != record.get("ledger_sha256")):
+                raise ValueError(f"{case} dispatch ledger missing or changed")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:
