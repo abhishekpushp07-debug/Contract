@@ -68,6 +68,8 @@ GROUPS = (
      "f8e7c3c7e634c266b50c00c8cd21e49e1047f90f0412c060f66b35077d0bbe02"),
     ("C028", "pages reconcile", 5, 26,
      "afb62ff978e984a0e861dd7136f4eb0b1c6906497e64c1a2a7f5925e2bdfd806"),
+    ("C029", "detail inspect", 8, 26,
+     "a2eef427a3f91dc222afd609658f043b3342a76994e4a17177193999c16e9d6d"),
 )
 
 
