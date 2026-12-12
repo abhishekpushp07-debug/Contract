@@ -1,0 +1,79 @@
+{
+  "bsbccl-nit04-2026": {
+    "reference": "NIT-04/2026-27",
+    "issuedOn": "2026-04-30",
+    "noticeUrl": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+    "noticeObservedAt": "2026-12-11T19:58:20Z",
+    "instructions": "The NIT directed bidders to Bihar eProc2 for forms and submission. Page 2, clauses 13–21 cover the portal and payments. Page 1, item 4 gives the original cutoff for both works.",
+    "instructionsUrl": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/04052026130035.pdf#page=2",
+    "instructionsObservedAt": "2026-12-11T21:00:19Z",
+    "destination": "Bihar eProc2",
+    "amendmentUrl": "https://bsbccl.bihar.gov.in/new_v/NewCorrigendumInfo.aspx?Cor=NewCorrigendumInfo.aspx",
+    "amendmentObservedAt": "2026-12-11T19:58:42Z",
+    "qualification": "Both issuer corrections applied only to Group 02. The archive cannot confirm portal files or current bidding status.",
+    "changes": [
+      {
+        "lot": "02",
+        "issuedOn": "2026-05-26",
+        "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/27052026120705.pdf#page=1",
+        "from": "2026-06-10T15:00",
+        "to": "2026-06-15T15:00",
+        "observedAt": "2026-12-11T21:00:27Z"
+      },
+      {
+        "lot": "02",
+        "issuedOn": "2026-06-13",
+        "url": "https://bsbccl.bihar.gov.in/New_V/UploadedImage/PDF/13062026115809.pdf#page=1",
+        "from": "2026-06-15T15:00",
+        "to": "2026-06-22T15:00",
+        "observedAt": "2026-12-11T20:59:36Z"
+      }
+    ]
+  },
+  "nlsiu-academic-2025": {
+    "reference": "NLSIU/RFP/2024-25/010/BUILDINGS",
+    "issuedOn": "2025-02-28",
+    "noticeUrl": "https://www.nls.ac.in/news-events/request-for-proposals-reconstruction-of-new-academic-block-at-nlsiu/",
+    "noticeObservedAt": "2026-12-11T21:02:18Z",
+    "instructions": "The university required separate sealed envelopes for the technical and commercial bids. Page 2 of the RFP describes the envelopes and lists the original deadline in schedule row 3.",
+    "instructionsUrl": "https://www.nls.ac.in/wp-content/uploads/2025/02/RFP-Redevelopment-of-New-Academic-Block.pdf#page=2",
+    "instructionsObservedAt": "2026-12-11T21:04:47Z",
+    "destination": null,
+    "amendmentUrl": "https://www.nls.ac.in/news-events/request-for-proposals-reconstruction-of-new-academic-block-at-nlsiu/",
+    "amendmentObservedAt": "2026-12-11T21:02:18Z",
+    "qualification": "Addendum 2 extended both deadlines. The university also linked a revised pricing archive without a publication date.",
+    "changes": [
+      {
+        "lot": "works",
+        "issuedOn": "2025-03-18",
+        "url": "https://www.nls.ac.in/wp-content/uploads/2025/03/Addendum-2-Extension-of-Timelines-of-Tender-for-NAB-Reconstruction-1.pdf#page=1",
+        "from": "2025-03-21T17:00",
+        "to": "2025-03-28T17:00",
+        "observedAt": "2026-12-11T21:04:52Z"
+      }
+    ]
+  },
+  "nlsiu-walkway-2023": {
+    "reference": "NLSIU-44044/10/2022-PRMT",
+    "issuedOn": "2023-01-25",
+    "noticeUrl": "https://www.nls.ac.in/news-events/call-for-quotations-construction-of-entry-walk-way-for-library-area-at-the-nlsiu/",
+    "noticeObservedAt": "2026-12-11T20:59:31Z",
+    "instructions": "The RFQ identified Annexure 1 as the price schedule. Page 1, clauses 1 and 4 and the timetable identify the form and the original quotation deadline.",
+    "instructionsUrl": "https://www.nls.ac.in/wp-content/uploads/2023/01/entry-walkway.pdf#page=1",
+    "instructionsObservedAt": "2026-12-11T20:59:46Z",
+    "destination": null,
+    "amendmentUrl": "https://www.nls.ac.in/news-events/call-for-quotations-construction-of-entry-walk-way-for-library-area-at-the-nlsiu/",
+    "amendmentObservedAt": "2026-12-11T20:59:31Z",
+    "qualification": "The university replaced Annexure 1 and extended the quotation period. The archive does not establish a delivery address or an opening date.",
+    "changes": [
+      {
+        "lot": "works",
+        "issuedOn": "2023-02-03",
+        "url": "https://www.nls.ac.in/wp-content/uploads/2023/01/corrigendum-walkway.pdf#page=1",
+        "from": "2023-02-04T17:00",
+        "to": "2023-02-09T17:00",
+        "observedAt": "2026-12-11T21:00:06Z"
+      }
+    ]
+  }
+}

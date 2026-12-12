@@ -5,6 +5,9 @@ import sys
 
 
 def main(argv):
+    if argv and argv[0] == "sources":
+        from sources.cli import main as sources_main
+        return sources_main(argv)
     if argv and argv[0] == "buyers":
         from buyers.cli import main as buyers_main
         return buyers_main(argv)
@@ -16,11 +19,11 @@ def main(argv):
         return coverage_main(argv)
     parser = argparse.ArgumentParser(
         prog="tenderctl",
-        description="Run a local coverage, geography or buyer query.",
-        epilog="Use 'tenderctl coverage evaluate --help', 'tenderctl geo resolve --help' "
-               "or 'tenderctl buyers lookup --help'.",
+        description="Run an offline coverage, geography, buyer or source query.",
+        epilog="Use 'tenderctl coverage evaluate --help', 'tenderctl geo resolve --help', "
+               "'tenderctl buyers lookup --help' or 'tenderctl sources discover --help'.",
     )
-    parser.add_argument("domain", choices=["coverage", "geo", "buyers"])
+    parser.add_argument("domain", choices=["coverage", "geo", "buyers", "sources"])
     parser.parse_args(argv)
 
 
