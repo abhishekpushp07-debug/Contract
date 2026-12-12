@@ -98,6 +98,8 @@ GROUPS = (
      "beed546c83c4a94892d82e364b35bbfbf45dba5165b5d8e2a42d10f611a609fc"),
     ("C043", "locators resolve", 2, 26,
      "ae00dc2a326de6148f5d76180ace20806164d373ac0a6dfbc7ca5c79ff7d745e"),
+    ("C044", "transfers verify", 11, 26,
+     "70d07fcf810b06f59002b0b9eb615534593a6ec06f69ed0edeb9102d116addca"),
 )
 
 
