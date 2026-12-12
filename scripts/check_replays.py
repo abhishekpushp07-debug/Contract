@@ -72,6 +72,8 @@ GROUPS = (
      "a2eef427a3f91dc222afd609658f043b3342a76994e4a17177193999c16e9d6d"),
     ("C030", "drift diagnose", 22, 26,
      "cb4ec79270828cc953dcd414dd2037358281f7359769b5b748c8032e99937256"),
+    ("C031", "identity resolve", 5, 26,
+     "8c9de0daaa6511b0ea2db36cf7cc2f90c5f8f13dddb1d33414395d7ad29dddbd"),
 )
 
 
