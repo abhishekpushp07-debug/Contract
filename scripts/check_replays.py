@@ -82,6 +82,8 @@ GROUPS = (
      "e7c71fbf6b86633aab87361f9dbf250c58cf6fd7d0f333a5950e22b0306a5d56"),
     ("C035", "amendment apply", 16, 26,
      "4565926ddde61203cbb279f94df02dd353d09e01d73d5ee96b5dfef5f43ba51d"),
+    ("C036", "rounds trace", 9, 26,
+     "a45494a16298281a8d705552f1fd16a6f2b7a3a476618e0464fb0a1e55ded414"),
 )
 
 
