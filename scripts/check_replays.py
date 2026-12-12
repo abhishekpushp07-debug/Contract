@@ -108,6 +108,8 @@ GROUPS = (
      "59b746cef4f1843746704414b29114a6d8bdac0c0c57f33ea47c098b7f1b3f8b"),
     ("C048", "availability diagnose", 16, 26,
      "5e890b1dfd3b2eddd13b45768d538d2ee9fb9f63b4c518754daec8a1c0c16ffe"),
+    ("C049", "packs build", 14, 26,
+     "03b5520b80e0aad8334f1625c446afe2dfaba6d8ce5013228287fb2c4c82a5f8"),
 )
 
 
