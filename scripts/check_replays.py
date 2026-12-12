@@ -100,6 +100,8 @@ GROUPS = (
      "ae00dc2a326de6148f5d76180ace20806164d373ac0a6dfbc7ca5c79ff7d745e"),
     ("C044", "transfers verify", 11, 26,
      "70d07fcf810b06f59002b0b9eb615534593a6ec06f69ed0edeb9102d116addca"),
+    ("C045", "objects reconcile", 1, 26,
+     "47b29de3b17f785ed761483f5c1524bd81f64d08461bac721dc3a2139939d966"),
 )
 
 
