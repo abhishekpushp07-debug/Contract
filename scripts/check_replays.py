@@ -90,6 +90,8 @@ GROUPS = (
      "5bc4e3aee4e5203c46bfb7a8243999180f99c18913a38f7f4662c6181fecea9e"),
     ("C039", "worksites resolve", 13, 26,
      "835c348634baf65f313a68746bbcd8f189ac40ad3f1b8aa56d121da3b3a12e7f"),
+    ("C040", "revisions publish", 5, 26,
+     "aee3950705e8e623695402cd61a7464cb532c84231db39d77a34f9ccaf2f0fc7"),
 )
 
 
