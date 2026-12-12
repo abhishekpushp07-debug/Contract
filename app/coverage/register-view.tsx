@@ -22,6 +22,9 @@ function errorLink(message: string) {
 
 function RegisterResults({ register }: {register: Register}) {
   const params = useSearchParams();
+  if (params === null) {
+    return <div id="source-checks" tabIndex={-1} className="message wrap" role="status">Loading coverage filters…</div>;
+  }
   let filters;
   try {
     filters = parseRegisterQuery(register, params);
