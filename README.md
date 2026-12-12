@@ -33,6 +33,7 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | [Buyers and issuing offices](buyers/README.md) | `./tenderctl buyers lookup --case C003.01` | Reconcile an office with its legal buyer by evidenced ID. |
 | [Permission decisions](rights/README.md) | `./tenderctl rights evaluate --case C005.19` | Check both time boundaries for an action. |
 | [Permission review queue](data/rights-review.md) | `python3 -B scripts/rights_review.py --directory public/portals.json --out private/review-01` | Inventory missing evidence without contacting publishers. |
+| [Source identities](sources/onboarding.md) | `./tenderctl sources onboard --case C006.02` | Preserve two independent tenants sharing one homepage. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |

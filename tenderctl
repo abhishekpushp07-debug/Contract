@@ -8,6 +8,9 @@ def main(argv):
     if argv and argv[0] == "rights":
         from rights.cli import main as rights_main
         return rights_main(argv)
+    if argv[:2] == ["sources", "onboard"]:
+        from sources.onboard_cli import main as onboard_main
+        return onboard_main(argv)
     if argv and argv[0] == "sources":
         from sources.cli import main as sources_main
         return sources_main(argv)
@@ -24,7 +27,7 @@ def main(argv):
         prog="tenderctl",
         description="Run an offline coverage, geography, buyer, source or rights query.",
         epilog="Use 'tenderctl coverage evaluate --help', 'tenderctl geo resolve --help', "
-               "'tenderctl buyers lookup --help', 'tenderctl sources discover --help' or 'tenderctl rights evaluate --help'.",
+               "'tenderctl buyers lookup --help', 'tenderctl sources discover --help', 'tenderctl sources onboard --help' or 'tenderctl rights evaluate --help'.",
     )
     parser.add_argument("domain", choices=["coverage", "geo", "buyers", "sources", "rights"])
     parser.parse_args(argv)
