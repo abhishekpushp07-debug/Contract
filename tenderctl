@@ -5,6 +5,9 @@ import sys
 
 
 def main(argv):
+    if argv and argv[0] == "gem":
+        from gem.cli import main as gem_main
+        return gem_main(argv)
     if argv and argv[0] == "nic":
         from nic.cli import main as nic_main
         return nic_main(argv)
@@ -74,10 +77,10 @@ def main(argv):
     parser = argparse.ArgumentParser(
         prog="tenderctl",
         description="Run a public tender archive query or an offline collection check.",
-        epilog="Use 'tenderctl nic inspect --help', 'tenderctl adapter replay --help', 'tenderctl migration reconcile --help', 'tenderctl evidence explain --help', 'tenderctl history import --help', 'tenderctl render inspect --help', 'tenderctl retry simulate --help', 'tenderctl http revalidate --help', 'tenderctl network decide --help', 'tenderctl budget admit --help', 'tenderctl schedule simulate --help', 'tenderctl frontier claim --help', 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl coverage publish --help', 'tenderctl geo resolve --help', "
+        epilog="Use 'tenderctl gem inspect --help', 'tenderctl nic inspect --help', 'tenderctl adapter replay --help', 'tenderctl migration reconcile --help', 'tenderctl evidence explain --help', 'tenderctl history import --help', 'tenderctl render inspect --help', 'tenderctl retry simulate --help', 'tenderctl http revalidate --help', 'tenderctl network decide --help', 'tenderctl budget admit --help', 'tenderctl schedule simulate --help', 'tenderctl frontier claim --help', 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl coverage publish --help', 'tenderctl geo resolve --help', "
                "'tenderctl buyers lookup --help', 'tenderctl sources discover --help', 'tenderctl sources onboard --help' or 'tenderctl rights evaluate --help'.",
     )
-    parser.add_argument("domain", choices=["nic", "adapter", "migration", "evidence", "history", "render", "retry", "coverage", "geo", "buyers", "sources", "rights", "audit", "rollout", "ops", "frontier", "schedule", "budget", "network", "http"])
+    parser.add_argument("domain", choices=["gem", "nic", "adapter", "migration", "evidence", "history", "render", "retry", "coverage", "geo", "buyers", "sources", "rights", "audit", "rollout", "ops", "frontier", "schedule", "budget", "network", "http"])
     parser.parse_args(argv)
 
 
