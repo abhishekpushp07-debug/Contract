@@ -35,6 +35,8 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | [Permission review queue](data/rights-review.md) | `python3 -B scripts/rights_review.py --directory public/portals.json --out private/review-01` | Inventory missing evidence without contacting publishers. |
 | [Source identities](sources/onboarding.md) | `./tenderctl sources onboard --case C006.02` | Preserve two independent tenants sharing one homepage. |
 | [Listing and document routes](sources/navigation.md) | `./tenderctl sources onboard --case C006.10` | Inspect observed filters, details, amendments, awards, archives and file hosts for one tenant. |
+| [Source samples](sources/samples.md) | `./tenderctl sources onboard --case C006.12` | Keep date precision separate from evidence for a time zone. |
+| [Import rehearsal](sources/rehearsal.md) | `./tenderctl sources onboard --case P006.26` | Check a notice and its amendment without enabling collection. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
@@ -53,6 +55,12 @@ For a tender with `hasSourceTrace`, open **Bidding instructions and corrections*
 ### Collection and reuse
 
 Every endpoint in this edition requires a terms review. The [offline permissions module](rights/README.md) evaluates one action at a time against dated rules for the owner, origin, path and document class. A link grant cannot authorize retrieval, retention or local delivery. A missing grant leaves the action blocked. The website continues to use archived records. Neither this check nor a directory entry activates a collector.
+
+### Check a source before collection
+
+Run `./tenderctl sources onboard --case all` to replay the 26 synthetic checks. The two checks in C006.12 prevent an assumed time or zone from changing a contractor’s deadline. Other checks keep an unavailable earnest money deposit separate from zero, distinguish an empty page from a failed request, and identify a missing bill of quantities by notice, lot and source path.
+
+The last case includes a separate rehearsal on a shared homepage. Inspect `phase_check` for the outcome with a complete sample, a missing attachment and a missing amendment. The second tenant has no review and remains disabled. A clean rehearsal makes the sample ready for further review. No decision starts a collector or authorizes publication.
 
 ### Buyer search
 
@@ -101,7 +109,7 @@ python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH
 
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. C005 adds offline permission decisions and a review queue. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. C005 adds offline permission decisions and a review queue. C006 checks source identities, routes, samples and import discrepancies. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 

@@ -22,8 +22,8 @@ GROUPS = (
      "d08260424ebf4628274a19734f3b350b4f0602351b3c55edab981ed223c6cdf9"),
     ("C005", "rights evaluate", 19, 26,
      "7a6579a03233658b8cce08cdf11a429b27ff7964773a8322db1c757e75191080"),
-    ("C006", "sources onboard", 12, 10,
-     "d3c8bd88ab9e72f39541fe30a72858463816b544560ff9a5c75ff4ab24fdc4e2"),
+    ("C006", "sources onboard", 12, 26,
+     "80dfa072319c99bcc16e4b0be493cdcf9b4b3bb388f85b6a1cabd50b37f9970b"),
 )
 
 
