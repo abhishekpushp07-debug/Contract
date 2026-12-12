@@ -26,6 +26,8 @@ GROUPS = (
      "80dfa072319c99bcc16e4b0be493cdcf9b4b3bb388f85b6a1cabd50b37f9970b"),
     ("C007", "audit baseline", 3, 26,
      "0095d419ef897bc476697c6afc0f953495f1fbe4b26ea22fa1065303ecd27dca"),
+    ("C008", "rollout rank", 1, 26,
+     "606dd66ab8642075f4358b71ba9e1f2d5d523147131ff6df3d34ccbb97143557"),
     ("C009", "ops triage", 11, 26,
      "fe14c5b84c7a58fe5d891243439843e4af91a3eb6df14b71f8feb6fed0cedac1"),
 )
@@ -55,6 +57,11 @@ def verify(root, phase, paired, count, baseline):
         fixture = json.dumps(record["fixture"], sort_keys=True, ensure_ascii=False, allow_nan=False)
         if sha256(fixture.encode()).hexdigest() != record.get("input_sha256"):
             raise ValueError(f"{case} input digest mismatch")
+        if phase == "C008":
+            csv = folder / "source-priority.csv"
+            if (csv.is_symlink() or not csv.is_file()
+                    or sha256(csv.read_bytes()).hexdigest() != record.get("csv_sha256")):
+                raise ValueError(f"{case} priority CSV missing or changed")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:

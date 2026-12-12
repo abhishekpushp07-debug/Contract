@@ -40,6 +40,7 @@ Enter a complete reference such as `NIT-04/2026-27` by itself for an exact looku
 | [Source samples](sources/samples.md) | `./tenderctl sources onboard --case C006.12` | Keep date precision separate from evidence for a time zone. |
 | [Import rehearsal](sources/rehearsal.md) | `./tenderctl sources onboard --case P006.26` | Check a notice and its amendment without enabling collection. |
 | [Audit samples](audit/README.md) | `./tenderctl audit baseline --case C007.03` | Check a busy week and a confirmed empty month separately. |
+| [Source priorities](rollout/README.md) | `./tenderctl rollout rank --case P008.26` | Compare district discoveries with duplicate rows and review earlier priorities after access changes. |
 | [Incident triage](ops/README.md) | `./tenderctl ops triage --case P009.09` | Route a document outage to its host owner while listing polls remain healthy. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
