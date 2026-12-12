@@ -76,6 +76,8 @@ GROUPS = (
      "8c9de0daaa6511b0ea2db36cf7cc2f90c5f8f13dddb1d33414395d7ad29dddbd"),
     ("C032", "dedup adjudicate", 19, 26,
      "3beee6ed1978011c881063838d0d2fd768eb4648b5ce9b3b48cd9c147c706aa0"),
+    ("C033", "lots inspect", 14, 26,
+     "a3dde27990d24e2fcb34c7efd402b476bb6f2cfeba673a0ef3dd4dc261c018a0"),
 )
 
 
