@@ -46,6 +46,8 @@ GROUPS = (
      "73de6f3e89f8a16df6bb789391e7f082bdeabfaccca08f4de0073e6dac0d1f96"),
     ("C017", "render inspect", 10, 26,
      "f9528ed94ec4498ec3c4d7b618f66fcffb4a5a1ca8040afaf4b9e571abcae7ee"),
+    ("C018", "history import", 9, 26,
+     "b91700cc2534402c76c8ec9d9df09b5cf795152426516ad3f9771da3352766f2"),
 )
 
 
