@@ -28,6 +28,8 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | --- | --- | --- |
 | [Scope and approval](policy/README.md) | `./tenderctl coverage evaluate --case C001.10` | Paired checks produce separate decisions for P001.10 and P001.11. |
 | [Jurisdiction directory](geo/README.md) | `./tenderctl geo resolve --case C002.09` | Check both endpoints of a dated jurisdiction. |
+| [Publication channels](sources/graph.md) | `./tenderctl sources discover --case C004.17` | Keep distinct portal tenants on shared infrastructure. |
+| [Archive traces](sources/trace.md) | `./tenderctl sources discover --trace` | Check a notice, bidding instructions and amendments. |
 | [Buyers and issuing offices](buyers/README.md) | `./tenderctl buyers lookup --case C003.01` | Reconcile an office with its legal buyer by evidenced ID. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
@@ -35,6 +37,14 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | Browser checks | `python3 tests/browser_smoke.py` | Run against a local production server. External publisher requests are blocked. |
 
 For the optional browser tests, install Playwright in an isolated Python environment and use its Chromium browser or set `CHROMIUM_BIN` to a local Chromium executable. The script uses port 3000 by default. Set `PORT` for another local server. For the policy suite run `./tenderctl coverage evaluate --case all`. Keep the generated evidence private.
+
+### Portal directory and archived instructions
+
+[Browse the portal directory](http://localhost:3000/portals) by jurisdiction, sector or group. Try [Railways](http://localhost:3000/portals?sector=Railways) or [Mining](http://localhost:3000/portals?sector=Mining). The local edition lists 127 routes across India, including all states and union territories. The directory does not measure reachability or tender coverage. A source link can lead to an issuer page or to a supporting government record.
+
+`GET /api/v1/portals?area=India&sector=Railways` uses the directory filters. Only the website's local snapshot is queried. No request to a publisher occurs during a search.
+
+For a tender with `hasSourceTrace`, open **Bidding instructions and corrections**. The website requests `GET /api/v1/tenders/{id}/sources` on demand. The three [archived examples](sources/trace.md) include the Bihar museum and two university projects. The Bihar issuer kept corrections on a separate board. Only lot 02 received the two deadline extensions. Confirm all current deadlines and submission routes on the official publication.
 
 ### Buyer search
 
@@ -72,7 +82,7 @@ python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH
 
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. Each uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 

@@ -1,0 +1,1558 @@
+{
+  "asOf": "2026-12-12",
+  "entries": [
+    {
+      "id": "cppp-eprocure",
+      "name": "Central Public Procurement Portal (CPPP) – eProcure",
+      "area": "India",
+      "kind": "National",
+      "url": "https://eprocure.gov.in/eprocure/app",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Central government",
+        "eProcurement",
+        "GePNIC"
+      ]
+    },
+    {
+      "id": "cppp-epublishing",
+      "name": "Central Public Procurement Portal (CPPP) – ePublishing",
+      "area": "India",
+      "kind": "National",
+      "url": "https://eprocure.gov.in/epublish/app",
+      "evidence": "https://eprocure.gov.in/cppp/sites/default/files/eproc/CPPP-FAQs.pdf",
+      "tags": [
+        "Central government",
+        "Notices",
+        "Awards"
+      ]
+    },
+    {
+      "id": "etenders-india",
+      "name": "Government of India eTenders",
+      "area": "India",
+      "kind": "National",
+      "url": "https://etenders.gov.in/eprocure/app",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Central government",
+        "eProcurement",
+        "GePNIC"
+      ]
+    },
+    {
+      "id": "gem-bids",
+      "name": "Government e Marketplace (GeM) – Bid search",
+      "area": "India",
+      "kind": "National",
+      "url": "https://bidplus.gem.gov.in/all-bids",
+      "evidence": "https://apps.dpiit.gov.in/b-ready/assets/FAQ-MarketCompetition-Procurement.pdf",
+      "tags": [
+        "Central government",
+        "Goods",
+        "Services"
+      ]
+    },
+    {
+      "id": "defproc",
+      "name": "Defence eProcurement Portal (DefProc)",
+      "area": "India",
+      "kind": "National",
+      "url": "https://defproc.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Central government",
+        "GePNIC"
+      ]
+    },
+    {
+      "id": "ireps",
+      "name": "Indian Railways E-Procurement System (IREPS)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://www.ireps.gov.in/",
+      "evidence": "https://cris.org.in/loadpage?page=proEPS",
+      "tags": [
+        "Railways",
+        "Infrastructure",
+        "Transport"
+      ]
+    },
+    {
+      "id": "cil",
+      "name": "Coal India Limited (CIL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://coalindiatenders.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Coal",
+        "Mining",
+        "Energy"
+      ]
+    },
+    {
+      "id": "cpwd",
+      "name": "Central Public Works Department (CPWD) – eTender",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://etender.cpwd.gov.in/",
+      "evidence": "https://www.cpwd.gov.in/WriteReadData/other_cir/50798.pdf",
+      "tags": [
+        "Infrastructure",
+        "Public works",
+        "Construction"
+      ]
+    },
+    {
+      "id": "aai",
+      "name": "Airports Authority of India (AAI)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://www.aai.aero/en/tender/tender-search",
+      "evidence": "https://www.aai.aero/node/686295",
+      "tags": [
+        "Airports",
+        "Infrastructure",
+        "Transport"
+      ]
+    },
+    {
+      "id": "pmgsy-india",
+      "name": "Pradhan Mantri Gram Sadak Yojana (PMGSY) – India",
+      "area": "India",
+      "kind": "Scheme",
+      "url": "https://pmgsytenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "iwai",
+      "name": "Inland Waterways Authority of India (IWAI)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://iwai.gov.in/tenders",
+      "evidence": "https://iwai.gov.in/tenders",
+      "tags": [
+        "Waterways",
+        "Infrastructure",
+        "Transport"
+      ]
+    },
+    {
+      "id": "deendayal-port",
+      "name": "Deendayal Port Authority",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://www.deendayalport.gov.in/tenders/e-tender",
+      "evidence": "https://www.deendayalport.gov.in/tenders/e-tender",
+      "tags": [
+        "Ports",
+        "Infrastructure",
+        "Transport"
+      ]
+    },
+    {
+      "id": "iocl",
+      "name": "Indian Oil Corporation Limited (IOCL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://iocletenders.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Oil and gas",
+        "Energy"
+      ]
+    },
+    {
+      "id": "cpcl",
+      "name": "Chennai Petroleum Corporation Limited (CPCL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://cpcletenders.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Oil and gas",
+        "Energy"
+      ]
+    },
+    {
+      "id": "ntpc",
+      "name": "NTPC Limited",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocurentpc.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Power",
+        "Energy"
+      ]
+    },
+    {
+      "id": "seci",
+      "name": "Solar Energy Corporation of India Limited (SECI)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://www.seci.co.in/tenders/",
+      "evidence": "https://www.seci.co.in/tenders/",
+      "tags": [
+        "Solar",
+        "Renewable energy",
+        "Power"
+      ]
+    },
+    {
+      "id": "bel",
+      "name": "Bharat Electronics Limited (BEL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocurebel.co.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Electronics"
+      ]
+    },
+    {
+      "id": "bhel",
+      "name": "Bharat Heavy Electricals Limited (BHEL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocurebhel.co.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Power",
+        "Engineering"
+      ]
+    },
+    {
+      "id": "grse",
+      "name": "Garden Reach Shipbuilders & Engineers Limited (GRSE)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocuregrse.co.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Shipbuilding"
+      ]
+    },
+    {
+      "id": "gsl",
+      "name": "Goa Shipyard Limited (GSL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocuregsl.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Shipbuilding"
+      ]
+    },
+    {
+      "id": "hsl",
+      "name": "Hindustan Shipyard Limited (HSL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocurehsl.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Shipbuilding"
+      ]
+    },
+    {
+      "id": "mdl",
+      "name": "Mazagon Dock Shipbuilders Limited (MDL)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocuremdl.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Shipbuilding"
+      ]
+    },
+    {
+      "id": "midhani",
+      "name": "Mishra Dhatu Nigam Limited (MIDHANI)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://eprocuremidhani.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "Defence",
+        "Metals"
+      ]
+    },
+    {
+      "id": "sbi",
+      "name": "State Bank of India (SBI) – Procurement news",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://sbi.bank.in/en/web/sbi-in-the-news/procurement-news",
+      "evidence": "https://sbi.bank.in/en/web/sbi-in-the-news/procurement-news",
+      "tags": [
+        "Banking",
+        "Notices"
+      ]
+    },
+    {
+      "id": "fci",
+      "name": "Food Corporation of India (FCI)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://fci.gov.in/tender",
+      "evidence": "https://fci.gov.in/tender",
+      "tags": [
+        "Food",
+        "Storage",
+        "Transport"
+      ]
+    },
+    {
+      "id": "isro",
+      "name": "Indian Space Research Organisation (ISRO)",
+      "area": "India",
+      "kind": "Sector",
+      "url": "https://www.isro.gov.in/ISRO_EN/Tenders.html",
+      "evidence": "https://www.isro.gov.in/ISRO_EN/Tenders.html",
+      "tags": [
+        "Space",
+        "Engineering"
+      ]
+    },
+    {
+      "id": "state-ap",
+      "name": "Andhra Pradesh eProcurement",
+      "area": "Andhra Pradesh",
+      "kind": "State",
+      "url": "https://tender.apeprocurement.gov.in",
+      "evidence": "https://www.apgenco.gov.in/asset/docs/file1/amendmentupload_261014_e2c61965b5e23b47b77d7c51611b6d7f.pdf",
+      "tags": [
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-ar",
+      "name": "Arunachal Pradesh eProcurement",
+      "area": "Arunachal Pradesh",
+      "kind": "State",
+      "url": "https://arunachaltenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-as",
+      "name": "Assam eProcurement",
+      "area": "Assam",
+      "kind": "State",
+      "url": "https://assamtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-br",
+      "name": "Bihar eProc2 – Tender listing",
+      "area": "Bihar",
+      "kind": "State",
+      "url": "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action",
+      "evidence": "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action",
+      "tags": [
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-cg",
+      "name": "Chhattisgarh eProcurement",
+      "area": "Chhattisgarh",
+      "kind": "State",
+      "url": "https://www.cgeproc.cgstate.gov.in/nicgep/app",
+      "evidence": "https://www.cgeproc.cgstate.gov.in/nicgep/app",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-ga",
+      "name": "Goa eProcurement",
+      "area": "Goa",
+      "kind": "State",
+      "url": "https://eprocure.goa.gov.in/nicgep/app",
+      "evidence": "https://infotech.goa.gov.in/offerings/other-services/e-tendering",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-gj",
+      "name": "Gujarat nProcure",
+      "area": "Gujarat",
+      "kind": "State",
+      "url": "https://tender.nprocure.com",
+      "evidence": "https://gbrc.gujarat.gov.in/Images/Upload/Rate-contract-tender-doc_2026.pdf",
+      "tags": [
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-hr",
+      "name": "Haryana eProcurement",
+      "area": "Haryana",
+      "kind": "State",
+      "url": "https://etenders.hry.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-hp",
+      "name": "Himachal Pradesh eProcurement",
+      "area": "Himachal Pradesh",
+      "kind": "State",
+      "url": "https://hptenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-jh",
+      "name": "Jharkhand eProcurement",
+      "area": "Jharkhand",
+      "kind": "State",
+      "url": "https://jharkhandtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-ka",
+      "name": "Karnataka Public Procurement Portal (KPPP)",
+      "area": "Karnataka",
+      "kind": "State",
+      "url": "https://kppp.karnataka.gov.in/",
+      "evidence": "https://negd.gov.in/isl/Directory/statedata/389",
+      "tags": [
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-kl",
+      "name": "Kerala eProcurement",
+      "area": "Kerala",
+      "kind": "State",
+      "url": "https://etenders.kerala.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-mp",
+      "name": "Madhya Pradesh eProcurement",
+      "area": "Madhya Pradesh",
+      "kind": "State",
+      "url": "https://mptenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-mh",
+      "name": "Maharashtra eProcurement",
+      "area": "Maharashtra",
+      "kind": "State",
+      "url": "https://mahatenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-mn",
+      "name": "Manipur eProcurement",
+      "area": "Manipur",
+      "kind": "State",
+      "url": "https://manipurtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-ml",
+      "name": "Meghalaya eProcurement",
+      "area": "Meghalaya",
+      "kind": "State",
+      "url": "https://meghalayatenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-mz",
+      "name": "Mizoram eProcurement",
+      "area": "Mizoram",
+      "kind": "State",
+      "url": "https://mizoramtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-nl",
+      "name": "Nagaland eProcurement",
+      "area": "Nagaland",
+      "kind": "State",
+      "url": "https://nagalandtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-od",
+      "name": "Odisha eProcurement",
+      "area": "Odisha",
+      "kind": "State",
+      "url": "https://tendersodisha.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-pb",
+      "name": "Punjab eProcurement",
+      "area": "Punjab",
+      "kind": "State",
+      "url": "https://eproc.punjab.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-rj",
+      "name": "Rajasthan eProcurement",
+      "area": "Rajasthan",
+      "kind": "State",
+      "url": "https://eproc.rajasthan.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-rj-sppp",
+      "name": "Rajasthan State Public Procurement Portal (SPPP)",
+      "area": "Rajasthan",
+      "kind": "State",
+      "url": "https://sppp.rajasthan.gov.in/",
+      "evidence": "https://negd.gov.in/isl/Directory/statedata/338",
+      "tags": [
+        "Notices",
+        "Awards"
+      ]
+    },
+    {
+      "id": "state-sk",
+      "name": "Sikkim eProcurement",
+      "area": "Sikkim",
+      "kind": "State",
+      "url": "https://sikkimtender.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-tn",
+      "name": "Tamil Nadu eProcurement",
+      "area": "Tamil Nadu",
+      "kind": "State",
+      "url": "https://tntenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-ts",
+      "name": "Telangana State eProcurement",
+      "area": "Telangana",
+      "kind": "State",
+      "url": "https://eprocurement.telangana.gov.in/",
+      "evidence": "https://eprocurement.telangana.gov.in/contact-us.html",
+      "tags": [
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-tr",
+      "name": "Tripura eProcurement",
+      "area": "Tripura",
+      "kind": "State",
+      "url": "https://tripuratenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-up",
+      "name": "Uttar Pradesh eProcurement",
+      "area": "Uttar Pradesh",
+      "kind": "State",
+      "url": "https://etender.up.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-uk",
+      "name": "Uttarakhand eProcurement",
+      "area": "Uttarakhand",
+      "kind": "State",
+      "url": "https://uktenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-wb",
+      "name": "West Bengal eProcurement (WB Tenders)",
+      "area": "West Bengal",
+      "kind": "State",
+      "url": "https://wbtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "state-wb-sdc",
+      "name": "West Bengal SDC eTendering",
+      "area": "West Bengal",
+      "kind": "State",
+      "url": "https://tenders.wb.gov.in/nicgep/app",
+      "evidence": "https://finance.wb.gov.in/writereaddata/772-F(Y).pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-an",
+      "name": "Andaman and Nicobar Islands eProcurement",
+      "area": "Andaman and Nicobar Islands",
+      "kind": "Union territory",
+      "url": "https://eprocure.andamannicobar.gov.in/nicgep/app",
+      "evidence": "https://eprocure.andamannicobar.gov.in/nicgep/app?page=Home&service=page",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-ch",
+      "name": "Chandigarh eProcurement",
+      "area": "Chandigarh",
+      "kind": "Union territory",
+      "url": "https://etenders.chd.nic.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-dh-dnh",
+      "name": "Dadra and Nagar Haveli eProcurement",
+      "area": "Dadra and Nagar Haveli and Daman and Diu",
+      "kind": "Union territory",
+      "url": "https://dnhtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-dh-dd",
+      "name": "Daman and Diu eProcurement",
+      "area": "Dadra and Nagar Haveli and Daman and Diu",
+      "kind": "Union territory",
+      "url": "https://ddtenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-dh-notices",
+      "name": "Dadra and Nagar Haveli and Daman and Diu – Tender notices",
+      "area": "Dadra and Nagar Haveli and Daman and Diu",
+      "kind": "Union territory",
+      "url": "https://ddd.gov.in/notice-category/tenders/",
+      "evidence": "https://ddd.gov.in/notice-category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "ut-dl",
+      "name": "Government of NCT of Delhi eProcurement",
+      "area": "Delhi",
+      "kind": "Union territory",
+      "url": "https://govtprocurement.delhi.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-jk",
+      "name": "Jammu and Kashmir eProcurement",
+      "area": "Jammu and Kashmir",
+      "kind": "Union territory",
+      "url": "https://jktenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-la",
+      "name": "Ladakh eProcurement",
+      "area": "Ladakh",
+      "kind": "Union territory",
+      "url": "https://tenders.ladakh.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-ld",
+      "name": "Lakshadweep eProcurement",
+      "area": "Lakshadweep",
+      "kind": "Union territory",
+      "url": "https://tendersutl.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "ut-py",
+      "name": "Puducherry eProcurement",
+      "area": "Puducherry",
+      "kind": "Union territory",
+      "url": "https://pudutenders.gov.in",
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "tags": [
+        "GePNIC",
+        "eProcurement"
+      ]
+    },
+    {
+      "id": "pmgsy-an",
+      "name": "PMGSY – Andaman and Nicobar Islands",
+      "area": "Andaman and Nicobar Islands",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersani.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ap",
+      "name": "PMGSY – Andhra Pradesh",
+      "area": "Andhra Pradesh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersap.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ar",
+      "name": "PMGSY – Arunachal Pradesh",
+      "area": "Arunachal Pradesh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersarn.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-as",
+      "name": "PMGSY – Assam",
+      "area": "Assam",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersasm.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-br",
+      "name": "PMGSY – Bihar",
+      "area": "Bihar",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersbih.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-cg",
+      "name": "PMGSY – Chhattisgarh",
+      "area": "Chhattisgarh",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderscg.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ga",
+      "name": "PMGSY – Goa",
+      "area": "Goa",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersgoa.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-gj",
+      "name": "PMGSY – Gujarat",
+      "area": "Gujarat",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersguj.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-hr",
+      "name": "PMGSY – Haryana",
+      "area": "Haryana",
+      "kind": "Scheme",
+      "url": "https://pmgsytendershry.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-hp",
+      "name": "PMGSY – Himachal Pradesh",
+      "area": "Himachal Pradesh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendershp.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-jk",
+      "name": "PMGSY – Jammu and Kashmir",
+      "area": "Jammu and Kashmir",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersjk.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-jh",
+      "name": "PMGSY – Jharkhand",
+      "area": "Jharkhand",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersjhr.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ka",
+      "name": "PMGSY – Karnataka",
+      "area": "Karnataka",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderskar.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-kl",
+      "name": "PMGSY – Kerala",
+      "area": "Kerala",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersker.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-la",
+      "name": "PMGSY – Ladakh",
+      "area": "Ladakh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersla.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-mp",
+      "name": "PMGSY – Madhya Pradesh",
+      "area": "Madhya Pradesh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersmp.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-mh",
+      "name": "PMGSY – Maharashtra",
+      "area": "Maharashtra",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersmah.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-mn",
+      "name": "PMGSY – Manipur",
+      "area": "Manipur",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersman.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ml",
+      "name": "PMGSY – Meghalaya",
+      "area": "Meghalaya",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersmeg.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-mz",
+      "name": "PMGSY – Mizoram",
+      "area": "Mizoram",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersmiz.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-nl",
+      "name": "PMGSY – Nagaland",
+      "area": "Nagaland",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersngl.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-od",
+      "name": "PMGSY – Odisha",
+      "area": "Odisha",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersori.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-py",
+      "name": "PMGSY – Puducherry",
+      "area": "Puducherry",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderspy.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-pb",
+      "name": "PMGSY – Punjab",
+      "area": "Punjab",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderspb.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-rj",
+      "name": "PMGSY – Rajasthan",
+      "area": "Rajasthan",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersraj.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-sk",
+      "name": "PMGSY – Sikkim",
+      "area": "Sikkim",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersskm.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-tn",
+      "name": "PMGSY – Tamil Nadu",
+      "area": "Tamil Nadu",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderstn.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-ts",
+      "name": "PMGSY – Telangana",
+      "area": "Telangana",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersts.nic.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-tr",
+      "name": "PMGSY – Tripura",
+      "area": "Tripura",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderstrp.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-up",
+      "name": "PMGSY – Uttar Pradesh",
+      "area": "Uttar Pradesh",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersup.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-uk",
+      "name": "PMGSY – Uttarakhand",
+      "area": "Uttarakhand",
+      "kind": "Scheme",
+      "url": "https://pmgsytendersuk.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "pmgsy-wb",
+      "name": "PMGSY – West Bengal",
+      "area": "West Bengal",
+      "kind": "Scheme",
+      "url": "https://pmgsytenderswb.gov.in",
+      "evidence": "https://www.pmgsytenders.gov.in/nicgep/app?page=FrontEndParticipatingSites&service=page",
+      "tags": [
+        "Rural roads",
+        "Infrastructure",
+        "Construction"
+      ]
+    },
+    {
+      "id": "ap-crda",
+      "name": "Andhra Pradesh Capital Region Development Authority (APCRDA)",
+      "area": "Andhra Pradesh",
+      "kind": "Department",
+      "url": "https://crda.ap.gov.in/Apcrdav2/views/NotificationsView.aspx",
+      "evidence": "https://crda.ap.gov.in/Apcrdav2/views/NotificationsView.aspx",
+      "tags": [
+        "Urban development",
+        "Infrastructure",
+        "Auctions"
+      ]
+    },
+    {
+      "id": "br-brbn",
+      "name": "Bihar Rajya Beej Nigam Limited (BRBN)",
+      "area": "Bihar",
+      "kind": "Department",
+      "url": "https://brbn.bihar.gov.in/Home/Tenders",
+      "evidence": "https://brbn.bihar.gov.in/Home/Tenders",
+      "tags": [
+        "Agriculture",
+        "Seeds"
+      ]
+    },
+    {
+      "id": "ga-notices",
+      "name": "Government of Goa – Tenders and quotations",
+      "area": "Goa",
+      "kind": "Department",
+      "url": "https://www.goa.gov.in/tenders-and-quotations/",
+      "evidence": "https://www.goa.gov.in/tenders-and-quotations/",
+      "tags": [
+        "Notices",
+        "Quotations"
+      ]
+    },
+    {
+      "id": "gj-gil",
+      "name": "Gujarat Informatics Limited (GIL)",
+      "area": "Gujarat",
+      "kind": "Department",
+      "url": "https://gil.gujarat.gov.in/tenders.html",
+      "evidence": "https://gil.gujarat.gov.in/tenders.html",
+      "tags": [
+        "Information technology",
+        "Electronics"
+      ]
+    },
+    {
+      "id": "od-housing",
+      "name": "Odisha Housing & Urban Development Department",
+      "area": "Odisha",
+      "kind": "Department",
+      "url": "https://urban.odisha.gov.in/en/all-tenders",
+      "evidence": "https://urban.odisha.gov.in/en/all-tenders",
+      "tags": [
+        "Housing",
+        "Urban development"
+      ]
+    },
+    {
+      "id": "district-br-darbhanga",
+      "name": "Darbhanga district – Tender notices",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://darbhanga.nic.in/notice_category/tenders/",
+      "evidence": "https://darbhanga.nic.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-br-darbhanga-archive",
+      "name": "Darbhanga district – Tender archive",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://darbhanga.nic.in/past-notices/tenders/",
+      "evidence": "https://darbhanga.nic.in/past-notices/tenders/",
+      "tags": [
+        "Archive"
+      ]
+    },
+    {
+      "id": "district-od-ganjam",
+      "name": "Ganjam district – Tenders and advertisements",
+      "area": "Odisha",
+      "kind": "District",
+      "url": "https://ganjam.odisha.gov.in/tenders-advertisements",
+      "evidence": "https://ganjam.odisha.gov.in/tenders-advertisements",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-ap-guntur",
+      "name": "Guntur district – Tender notices",
+      "area": "Andhra Pradesh",
+      "kind": "District",
+      "url": "https://guntur.ap.gov.in/notice_category/tenders/",
+      "evidence": "https://guntur.ap.gov.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-wb-howrah",
+      "name": "Howrah district – Tenders and quotations",
+      "area": "West Bengal",
+      "kind": "District",
+      "url": "https://howrah.gov.in/notice_category/tender-and-quotation/",
+      "evidence": "https://howrah.gov.in/notice_category/tender-and-quotation/",
+      "tags": [
+        "Notices",
+        "Quotations"
+      ]
+    },
+    {
+      "id": "district-as-kamrup",
+      "name": "Kamrup district – Tender notices",
+      "area": "Assam",
+      "kind": "District",
+      "url": "https://kamrup.assam.gov.in/index.php/document/tenders-0",
+      "evidence": "https://kamrup.assam.gov.in/index.php/document/tenders-0",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-br-madhubani",
+      "name": "Madhubani district – Tender notices",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://madhubani.nic.in/notice_category/tenders/",
+      "evidence": "https://madhubani.nic.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-br-muzaffarpur",
+      "name": "Muzaffarpur district – Tender notices",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://muzaffarpur.nic.in/notice_category/district-tender/",
+      "evidence": "https://muzaffarpur.nic.in/notice_category/district-tender/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-ka-mysuru",
+      "name": "Mysuru district – Tender notices",
+      "area": "Karnataka",
+      "kind": "District",
+      "url": "https://mysore.nic.in/en/notice_category/tenders/",
+      "evidence": "https://mysore.nic.in/en/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-br-patna",
+      "name": "Patna district – Tender notices",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://patna.nic.in/notice_category/tenders/",
+      "evidence": "https://patna.nic.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-mh-pune",
+      "name": "Pune district – Tender notices",
+      "area": "Maharashtra",
+      "kind": "District",
+      "url": "https://pune.gov.in/en/notice_category/tenders/",
+      "evidence": "https://pune.gov.in/en/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-br-samastipur",
+      "name": "Samastipur district – Tender notices",
+      "area": "Bihar",
+      "kind": "District",
+      "url": "https://samastipur.nic.in/notice_category/tenders/",
+      "evidence": "https://samastipur.nic.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "district-up-varanasi",
+      "name": "Varanasi district – Tender notices",
+      "area": "Uttar Pradesh",
+      "kind": "District",
+      "url": "https://varanasi.nic.in/notice_category/tenders/",
+      "evidence": "https://varanasi.nic.in/notice_category/tenders/",
+      "tags": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-od-bhubaneswar",
+      "name": "Bhubaneswar Municipal Corporation",
+      "area": "Odisha",
+      "kind": "Municipal",
+      "url": "https://www.bmc.gov.in/tender",
+      "evidence": "https://www.bmc.gov.in/tender",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-mh-mumbai",
+      "name": "Brihanmumbai Municipal Corporation",
+      "area": "Maharashtra",
+      "kind": "Municipal",
+      "url": "https://mcgm.gov.in/irj/portal/anonymous/qletenders_new",
+      "evidence": "https://mcgm.gov.in/irj/portal/anonymous/qletenders_new",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-tn-chennai",
+      "name": "Greater Chennai Corporation",
+      "area": "Tamil Nadu",
+      "kind": "Municipal",
+      "url": "https://chennaicorporation.gov.in/gcc/tender/",
+      "evidence": "https://chennaicorporation.gov.in/gcc/tender/",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-as-guwahati",
+      "name": "Guwahati Municipal Corporation",
+      "area": "Assam",
+      "kind": "Municipal",
+      "url": "https://gmc.assam.gov.in/resource/tenders-and-notifications",
+      "evidence": "https://gmc.assam.gov.in/resource/tenders-and-notifications",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-mp-indore",
+      "name": "Indore Municipal Corporation",
+      "area": "Madhya Pradesh",
+      "kind": "Municipal",
+      "url": "https://www.imcindore.mp.gov.in/tender",
+      "evidence": "https://www.imcindore.mp.gov.in/tender",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-wb-kolkata",
+      "name": "Kolkata Municipal Corporation",
+      "area": "West Bengal",
+      "kind": "Municipal",
+      "url": "https://www.kmcgov.in/KMCPortal/jsp/KMCOtherTenders.jsp",
+      "evidence": "https://www.kmcgov.in/KMCPortal/jsp/KMCOtherTenders.jsp",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-pb-ludhiana",
+      "name": "Ludhiana Municipal Corporation",
+      "area": "Punjab",
+      "kind": "Municipal",
+      "url": "https://mcludhiana.punjab.gov.in/Home/Tenders?lng=en&mcid=1010",
+      "evidence": "https://mcludhiana.punjab.gov.in/Home/Tenders?lng=en&mcid=1010",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-jh-ranchi",
+      "name": "Ranchi Municipal Corporation",
+      "area": "Jharkhand",
+      "kind": "Municipal",
+      "url": "https://www.ranchimunicipal.com/Tenders.aspx",
+      "evidence": "https://www.ranchimunicipal.com/Tenders.aspx",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-ml-shillong",
+      "name": "Shillong Municipal Board",
+      "area": "Meghalaya",
+      "kind": "Municipal",
+      "url": "https://smb.gov.in/tender/tender.html",
+      "evidence": "https://smb.gov.in/tender/tender.html",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-hp-shimla",
+      "name": "Shimla Municipal Corporation",
+      "area": "Himachal Pradesh",
+      "kind": "Municipal",
+      "url": "https://shimlamc.hp.gov.in/Web/tenders/active",
+      "evidence": "https://shimlamc.hp.gov.in/Web/tenders/active",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    },
+    {
+      "id": "municipal-gj-surat",
+      "name": "Surat Municipal Corporation",
+      "area": "Gujarat",
+      "kind": "Municipal",
+      "url": "https://www.suratmunicipal.gov.in/Information/Tender/tenders",
+      "evidence": "https://www.suratmunicipal.gov.in/Information/Tender/tenders",
+      "tags": [
+        "Local government",
+        "Notices"
+      ]
+    }
+  ]
+}

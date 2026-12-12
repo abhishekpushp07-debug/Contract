@@ -31,7 +31,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .skip:focus { top: 12px; }
 .wrap { width: min(1176px, 90%); margin-inline: auto; }
 .topbar { background: white; border-bottom: 1px solid #163b3110; }
-.nav-row, .brand, nav, nav button, .about-link, footer, .hero p, .search-box, .primary, .icon,
+.nav-row, .brand, nav, nav :is(button,a), .about-link, footer, .hero p, .search-box, .primary, .icon,
 .filter-head, .filter-head h2, .filter-toggle, .amended, .toolbar, .sort, .sort label, .layout,
 .layout button, .chips, .chips button, .save, .card-head, .status, .card-location, .card-foot,
 .details-cta, .panel-head, .panel-foot, .archive-check, .link-copy, .lot-line, .change, .load-more,
@@ -42,11 +42,11 @@ button:disabled { cursor: wait; opacity: .65; }
 .brand { font: 850 30px/1 var(--face); letter-spacing: -.061em; gap: 8px; color: #112926; }
 .brand span { background: center / contain no-repeat url("./icon.svg"); width: 37px; height: 37px; }
 nav { gap: 32px; height: 100%; }
-nav button, .about-link { gap: 7px; color: var(--body); font-weight: 550; }
-nav button { font-size: 14px; position: relative; height: 100%; padding-inline: 3px; }
-nav button[aria-current], nav button:hover, .about-link:hover { color: var(--accent); }
-nav button[aria-current] { font-weight: 660; }
-nav button[aria-current]::after {
+nav :is(button,a), .about-link { gap: 7px; color: var(--body); font-weight: 550; }
+nav :is(button,a) { font-size: 14px; position: relative; height: 100%; padding-inline: 3px; }
+nav [aria-current], nav :is(button,a):hover, .about-link:hover { color: var(--accent); }
+nav [aria-current] { font-weight: 660; }
+nav [aria-current]::after {
   content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent);
   border-radius: 3px 3px 0 0; animation: mark .18s ease-out;
 }
@@ -292,8 +292,8 @@ dialog .toast { bottom: 90px; }
   .hero::before { width: 73vw; right: -7vw; bottom: 0; }
   .search-box { width: 72%; gap: 10px; height: 56px; margin-top: 18px; }
   .search-button { min-width: 88px; min-height: auto; font-size: 14px; }
-  .nav-row { gap: 35px; height: 66px; }
-  nav { gap: 21px; }
+  .nav-row { gap: 24px; height: 66px; }
+  nav { gap: 18px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 17px; padding-top: 22px; }
   .filters { position: static; padding: 0; border: 0; background: transparent; box-shadow: none; }
   .filter-head { display: none; }
@@ -311,7 +311,7 @@ dialog .toast { bottom: 90px; }
   .brand { font-size: 24px; gap: 5px; }
   .brand span { width: 29px; height: 29px; }
   nav { margin-left: auto; gap: 15px; }
-  nav button { font-size: 13px; gap: 5px; padding: 0; }
+  nav :is(button,a) { font-size: 13px; gap: 5px; padding: 0; }
   .about-link { padding: 8px 1px; margin: 0; }
   .about-link span { display: none; }
   h1 { font-size: 32px; }
@@ -363,7 +363,7 @@ dialog .toast { bottom: 90px; }
   .buyer-heading { gap: 6px; }
   .buyer-heading .text-link { font-size: 12px; }
   .buyer-list > button { padding: 12px 5px; }
-  nav button > svg { display: none; }
+  nav :is(button,a) > svg { display: none; }
   .hero::before { width: 412px; right: -71px; bottom: 31px; mask-image: linear-gradient(black 72%, transparent); }
   .hero::after { background: linear-gradient(to right, #ebf7f3 0%, #e8f6f2f0 52%, transparent 94%); }
   .hero p { font-size: 11.5px; }
@@ -391,12 +391,15 @@ dialog .toast { bottom: 90px; }
   .change { font-size: 12px; }
   .about-content { padding: 18px; }
 }
+@media (max-width: 430px) {
+  nav .count { position: absolute; top: 3px; right: 0; padding: 0 4px; font-size: 10px; }
+}
 @media (max-width: 390px) {
   .wrap { width: calc(100% - 26px); }
   .brand { font-size: 22px; }
   .brand span { width: 26px; height: 26px; }
   .nav-row, nav { gap: 12px; }
-  nav button { font-size: 12px; }
+  nav :is(button,a) { font-size: 12px; }
   .sort { right: 0; font-size: 12px; }
   .toolbar .layout { position: static; margin-left: auto; }
   .filter-toggle { gap: 5px; padding-inline: 7px; }
@@ -404,6 +407,10 @@ dialog .toast { bottom: 90px; }
   .search-button { min-width: 62px; font-size: 13px; padding-inline: 9px; }
   .link-copy { font-size: 0; gap: 0; }
   .hero h1 { font-size: 29px; }
+}
+@media (max-width: 349px) {
+  .brand { font-size: 20px; }
+  .nav-row, nav { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

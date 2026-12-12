@@ -82,6 +82,59 @@ def check_buyers(page, width):
     fits(page)
 
 
+def check_portals(page, width):
+    page.goto(base + "/?tender=bsbccl-nit04-2026&lot=02", wait_until="networkidle")
+    dialog = page.get_by_role("dialog")
+    expand = dialog.locator("summary").filter(has_text="Bidding instructions and corrections")
+    expand.click()
+    instructions = dialog.get_by_role("link", name=re.compile("^Original instructions"))
+    expect(instructions).to_have_attribute("href", re.compile(r"#page=2$"))
+    expect(dialog.get_by_text(re.compile("Bihar eProc2")).first).to_be_visible()
+    corrections = dialog.get_by_role("link", name=re.compile("^Correction issued"))
+    expect(corrections).to_have_count(2)
+    expect(corrections.first).to_contain_text("26 May 2026")
+    expect(corrections.last).to_contain_text("13 Jun 2026")
+    expect(dialog.get_by_role("link", name="Issuer’s amendments board")).to_have_attribute(
+        "href", re.compile("NewCorrigendumInfo"))
+    expand.evaluate("el => el.scrollIntoView({block:'start'})")
+    fits(page)
+    capture(page, f"trace-lot-02-{width}")
+    dialog.locator('[data-lot-id="01"]').click()
+    expand.click()
+    expect(instructions).to_be_visible()
+    expect(corrections).to_have_count(0)
+    expect(dialog.get_by_text(re.compile("No correction for this lot"))).to_be_visible()
+    expect(dialog.locator(".timeline")).to_have_count(0)
+    page.keyboard.press("Escape")
+    page.get_by_role("link", name="Portals", exact=True).click()
+    expect(page.get_by_role("heading", name="Tender portals", exact=True)).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    fits(page)
+    entries = page.locator("article[data-portal-id]")
+    expect(entries).to_have_count(127)
+    capture(page, f"portal-directory-{width}")
+    page.get_by_label("Area", exact=True).select_option(label="India")
+    page.get_by_label("Sector", exact=True).select_option(label="Railways")
+    page.get_by_label("Group", exact=True).select_option(label="Sector")
+    page.get_by_label("Search portals", exact=True).fill("IREPS")
+    expect(entries).to_have_count(1)
+    expect(entries.first.get_by_role("link").first).to_have_attribute("href", "https://www.ireps.gov.in/")
+    assert parse_qs(urlsplit(page.url).query) == {
+        "area": ["India"], "sector": ["Railways"], "group": ["Sector"], "q": ["IREPS"]}
+    page.reload(wait_until="networkidle")
+    expect(entries).to_have_count(1)
+    fits(page)
+    capture(page, f"portal-railways-{width}")
+    page.get_by_label("Area", exact=True).select_option(label="Bihar")
+    expect(entries).to_have_count(0)
+    page.get_by_role("button", name="Clear search and filters").click()
+    expect(entries).to_have_count(127)
+    page.get_by_role("link", name="Saved", exact=True).click()
+    expect(page.get_by_role("button", name=re.compile("^Saved")).first).to_have_attribute(
+        "aria-current", "page")
+    fits(page)
+
+
 def check(browser, width):
     mobile = width < 700
     ctx = browser.new_context(viewport={"width": width, "height": 850}, reduced_motion="reduce")
@@ -176,6 +229,7 @@ def check(browser, width):
     expect(dialog.get_by_text("This tender is unavailable", exact=True)).to_be_visible()
     expect(dialog.locator('.deadline')).to_have_count(0)
     check_buyers(page, width)
+    check_portals(page, width)
     assert not errors, errors
     print("Passed",width,"px")
     ctx.close()

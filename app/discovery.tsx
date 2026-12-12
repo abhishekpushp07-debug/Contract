@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
   Archive, Bookmark, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
-  MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
+  Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
 import Coverage from "./coverage";
@@ -312,6 +312,7 @@ export default function Discovery({ initial }: { initial: Results }) {
         <nav aria-label="Main">
           <button aria-current={!inSaved ? "page" : undefined} onClick={() => switchView(false)}><Compass size={18}/>Discover</button>
           <button aria-current={inSaved ? "page" : undefined} onClick={() => switchView(true)}><Bookmark size={17}/>Saved{saved.length > 0 && <span className="count">{saved.length}</span>}</button>
+          <a href="/portals"><Globe size={17}/>Portals</a>
         </nav>
         <button className="about-link" aria-label="About data" onClick={inform}><Info size={17}/><span>About data</span></button>
       </div>

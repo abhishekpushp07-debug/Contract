@@ -1,11 +1,94 @@
 openapi: 3.1.0
 info:
   title: contract public tender archive
-  version: 0.3.0
+  version: 0.4.0
   description: Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
 servers:
   - url: /api/v1
 paths:
+  /portals:
+    get:
+      operationId: searchProcurementPortals
+      description: >-
+        Filter the dated directory of public procurement channels. Inclusion does not establish
+        availability, authority for a specific tender or permission to collect a portal.
+        Filters area, sector and group use case-insensitive exact values. Unknown values give zero matches.
+        Each word in q must occur in the name, domain, area, group or tags.
+      parameters:
+        - {in: query, name: q, schema: {type: string, maxLength: 160}, example: IREPS}
+        - {in: query, name: area, schema: {type: string, maxLength: 100}, example: India}
+        - {in: query, name: sector, schema: {type: string, maxLength: 100}, example: Railways}
+        - {in: query, name: group, schema: {type: string, maxLength: 100}, example: Sector}
+      responses:
+        '200':
+          description: All matching directory entries in publication order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, total, items]
+                properties:
+                  asOf: {type: string, format: date}
+                  total: {type: integer, minimum: 0}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, area, kind, url, evidence, tags]
+                      properties:
+                        id: {type: string}
+                        name: {type: string}
+                        area: {type: string}
+                        kind: {type: string, description: Group for the directory filter.}
+                        tags: {type: array, items: {type: string}}
+                        url: {type: string, format: uri}
+                        evidence: {type: string, format: uri, description: May be the issuer page itself.}
+        '304': {description: Unchanged directory response.}
+        '400': {$ref: '#/components/responses/Problem'}
+  /tenders/{id}/sources:
+    get:
+      operationId: getTenderSources
+      description: >-
+        Read archived instructions, publication references and corrections when hasSourceTrace is true.
+        Use the lot identifier to distinguish deadlines. A destination name is a historical instruction.
+        Current submission availability and requirements must be confirmed with the issuer.
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: A dated record of the notice and the available instructions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reference, issuedOn, noticeUrl, noticeObservedAt, instructions, instructionsUrl,
+                           instructionsObservedAt, destination, amendmentUrl, amendmentObservedAt, qualification, changes]
+                properties:
+                  reference: {type: string}
+                  issuedOn: {type: string, format: date}
+                  noticeUrl: {type: string, format: uri}
+                  noticeObservedAt: {type: string, format: date-time}
+                  instructions: {type: string}
+                  instructionsUrl: {type: string, format: uri}
+                  instructionsObservedAt: {type: string, format: date-time}
+                  destination: {type: [string, 'null']}
+                  amendmentUrl: {type: string, format: uri}
+                  amendmentObservedAt: {type: string, format: date-time}
+                  qualification: {type: string}
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                      required: [lot, issuedOn, from, to, url, observedAt]
+                      properties:
+                        lot: {type: string}
+                        issuedOn: {type: string, format: date}
+                        from: {type: string}
+                        to: {type: string}
+                        url: {type: string, format: uri}
+                        observedAt: {type: string, format: date-time}
+        '304': {description: Unchanged archived instructions.}
+        '404': {$ref: '#/components/responses/Problem'}
   /buyers:
     get:
       operationId: searchBuyerNames
@@ -188,6 +271,7 @@ components:
         source: {type: string, format: uri}
         checked: {type: string, format: date-time}
         issued: {type: string, format: date}
+        hasSourceTrace: {type: boolean, description: True when archived instructions can be read from the sources endpoint.}
         matchedLotId: {type: string, description: Lot satisfying the search and all filters. Other lots are included for context.}
         aliases: {type: array, items: {type: string}}
         lots: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Lot'}}
