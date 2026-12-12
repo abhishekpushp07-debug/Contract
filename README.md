@@ -77,7 +77,7 @@ A [reference snapshot](audit/README.md#record-a-reference-snapshot) keeps the is
 
 When [two transcribers read the same row](audit/README.md#double-enter-invitation-ids), a final-digit discrepancy requires independent review. Keep both readings and the adjudicator’s decision. Confirmed invitations can still reveal omissions while the sample total remains unknown.
 
-Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-files) to distinguish a failed ID parse from a discovery miss and keep public files that returned HTTP 404 separate from missing attachments. The audit guide covers nineteen controlled checks across the first eighteen C007 pockets. National coverage remains unknown.
+Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-files) to distinguish a failed ID parse from a discovery miss and keep public files that returned HTTP 404 separate from missing attachments. [Measure sample recall](audit/README.md#measure-recall-and-attachment-completeness) for notices, amendments and confirmed accessible files. Export matched and missing IDs, retain gaps and [read earlier reviewed revisions](audit/README.md#read-a-reviewed-baseline-revision). Run `./tenderctl audit baseline --case all` for 26 synthetic checks. National coverage remains unknown.
 
 ### Buyer search
 
@@ -126,7 +126,7 @@ python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH
 
 ## Release boundaries
 
-Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. C005 adds offline permission decisions and a review queue. C006 checks source identities, routes, samples and import discrepancies. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
+Phase C001 covers public notice scope, lots, authority relationships, sampled recall and release approval. C002 covers dated geography, worksite resolution and district filtering. C003 covers legal buyers, offices, historical names and buyer searches. C004 adds offline source discovery, the portal directory and three archived publication traces. C005 adds offline permission decisions and a review queue. C006 checks source identities, routes, samples and import discrepancies. C007 compares independent samples with local collector snapshots and retains reviewed corrections. Operators must verify the provenance of the samples and the identity of each reviewer. Each phase uses controlled acceptance examples. The remaining modules are an early integrated preview. National collection across Union, state, UT and local bodies, including defence, railways, infrastructure and mining, remains a coverage target. Every source needs independent permission, revision and completeness checks.
 
 The current read model is an in-memory snapshot for evaluation. The production design separates collection, durable observations, file access and search publication. The million-session target requires an isolated load test, a cost ceiling and a recovery rehearsal. No production capacity is claimed.
 

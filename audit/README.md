@@ -270,6 +270,122 @@ Use `diagnostics` to add row traces and observed HTTP responses to a [document s
 
 In the example, H9 appears in `missing` and its row has the classification `parsing`. H8 appears in `matched`. Its BOQ is inaccessible and `files.missing` is empty.
 
+## Measure recall and attachment completeness
+
+Use `measurements` to check three populations in the same window. Supply nonoverlapping periods for each source and cite the independent register and collection separately. The document sample's link and credential checks apply throughout.
+
+```json
+{
+  "measurements": [{
+    "source": "hill",
+    "stratum": "district site",
+    "label": "Pump repairs",
+    "start": "2026-11-23",
+    "end": "2026-11-23",
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill register 50 and file checks",
+      "invitations": [{"id": "H1", "lots": ["01"]}, {"id": "H2"}],
+      "amendments": [{
+        "invitation": "H1", "id": "M1", "kind": "amendment",
+        "published_at": "2026-11-23T14:30:00+05:30", "raw": "Pump rating corrected"
+      }],
+      "files": [
+        {"invitation": "H1", "id": "Rates", "kind": "boq", "lot": "01", "status": "public", "accessible": true},
+        {"invitation": "H1", "id": "Plan", "kind": "drawing", "status": "bidder_only"}
+      ]
+    },
+    "collector": {
+      "citation": "Hill export 50",
+      "invitations": ["H1", "H3"],
+      "amendments": [],
+      "found_files": []
+    }
+  }]
+}
+```
+
+Open the window's `metrics` object in the JSON result. Each metric divides matched observations by the full eligible reference population, including omissions. Repeated identical observations count once. The report preserves collector-only observations separately.
+
+- `notice_recall` compares distinct invitation IDs. The example gives 1/2.
+- `amendment_recall` compares each amendment by parent invitation, event ID, kind (`amendment` or `boq_revision`), publication instant within the Indian date window and exact wording. Use the lifecycle event format. The example gives 0/1.
+- `attachment_completeness` compares confirmed accessible public files by invitation, lot, file ID and kind. The example gives 0/1. Set `accessible` on each public reference to true for confirmed access to the file contents, false for confirmed failure or null for unknown. An HTTP response alone cannot confirm the contents. Bidder-only references omit the flag. All references survive in `files.reference`. Enter permitted public files actually observed in `found_files`, using the same fields except `accessible`. The audit reads no files from publishers and grants no permission to retrieve or retain them.
+
+Supply separate arrays for each population. Use null for unavailable evidence and an empty array for a checked empty list. A missing side yields `unmeasured` with null counts, rate and uncertainty. A verified empty denominator yields `empty` with zero counts and null rate and uncertainty. Empty invitation registers still require `zero_confirmed`.
+
+A measured result includes `numerator`, `denominator`, fractional `rate` and a two-sided 95% Wilson score interval with sample size and bounds rounded to six decimal places. For two matches in three invitations the interval runs from 0.207660 to 0.938508. These intervals assume independent trials with a common probability of capture. Selected periods and files clustered under one invitation can violate those assumptions. Use the interval to interpret the sample cautiously. Overall coverage remains unknown.
+
+## Retain gaps and export the comparison
+
+Split unavailable dates into separate `measurements` windows. Set the missing side to null and supply a printable `gap_reason` on the window. The other side retains its evidence. In the following example the collector lists H2, but the archive cannot confirm it. The day remains unmeasured.
+
+```json
+{
+  "export": true,
+  "measurements": [{
+    "source": "hill", "stratum": "district site", "label": "Archive check",
+    "start": "2026-11-24", "end": "2026-11-24",
+    "gap_reason": "Archive unavailable at inspection",
+    "reference": null,
+    "collector": {"citation": "Hill export 51", "invitations": ["H2"], "amendments": null, "found_files": null}
+  }]
+}
+```
+
+Add `"export": true` beside `measurements` to store the comparison in each window's `reconciliation` object. Its `notices`, `amendments` and `files` arrays retain IDs and an `outcome` of `matched`, `missing` or `collector_only`. A null array marks an unavailable comparison. In the pump repairs example, the invitation rows show H1 matched, H2 missing and H3 collector-only. The absent BOQ also gets a missing row. Check these rows against independent records before acting on omissions.
+
+## Read a reviewed baseline revision
+
+Keep each original input, the corresponding output and the independent review record in a separate protected location. A correction can change the register or a label. Use a new series if the source periods, strata or collector snapshots change. The audit checks the supplied review fields and ID separation. It cannot authenticate identities or approvals. `identities_verified` stays false and coverage stays unknown.
+
+To read an earlier version after a correction, supply the full release list in order and set `read` to the earlier ID. For example, a reviewer checked the signed register and corrected an invitation number from H12 to H21. The collector snapshot still contains H12.
+
+```json
+{
+  "read": "v1",
+  "releases": [
+    {
+      "id": "v1", "predecessor": null, "prepared_by": "clerk-a",
+      "review": {
+        "reviewer": "reader-b", "approved": true,
+        "reviewed_at": "2026-11-25T09:00:00Z", "reason": "Checked the register copy"
+      },
+      "panel": {"measurements": [{
+        "source": "hill", "stratum": "district site", "label": "Repairs",
+        "start": "2026-11-23", "end": "2026-11-23",
+        "reference": {
+          "origin": "manual", "citation": "Hill register 50",
+          "invitations": [{"id": "H12"}], "amendments": null, "files": null
+        },
+        "collector": {"citation": "Hill export 50", "invitations": ["H12"], "amendments": null, "found_files": null}
+      }]}
+    },
+    {
+      "id": "v2", "predecessor": "v1", "prepared_by": "clerk-a",
+      "review": {
+        "reviewer": "reader-b", "approved": true,
+        "reviewed_at": "2026-11-26T09:00:00Z", "reason": "Signed page 2 confirms H21"
+      },
+      "panel": {"measurements": [{
+        "source": "hill", "stratum": "district site", "label": "Repairs",
+        "start": "2026-11-23", "end": "2026-11-23",
+        "reference": {
+          "origin": "manual", "citation": "Hill register 50",
+          "invitations": [{"id": "H21"}], "amendments": null, "files": null
+        },
+        "collector": {"citation": "Hill export 50", "invitations": ["H12"], "amendments": null, "found_files": null}
+      }]}
+    }
+  ]
+}
+```
+
+- Begin with a null predecessor. Every subsequent release names the immediately preceding ID. Use distinct printable IDs. Unicode compatibility, case and spacing variants cannot identify separate releases. No reviewer may prepare any release in the series.
+- Each panel requires at least one checked comparison. Confirm any empty register and document missing periods. Record a positive approval, the reviewer's reason and a review timestamp with a known offset. Review times must increase and cannot predate any sampled day in India.
+- Run the same `--input` command for each read, always with a fresh `--out` directory. The report's `current` stays v2 and `windows` shows the version requested. Reading v1 shows the earlier match. Reading v2 shows H21 missing and H12 collector-only.
+- Inspect `history` for every version's windows, review, predecessor and digest. The latest version is current. Earlier versions are superseded. Mark a mislabeled release invalid in your records and retain it for investigation. Replaying a historical ID leaves the current version unchanged.
+- Verify that the predecessor digest matches the **separately retained** release before using a correction. Each digest covers its history entry excluding `sha256` and `status`, including its predecessor digest. The calculation uses SHA-256 over UTF-8 bytes of Python's `json.dumps(entry, sort_keys=True, ensure_ascii=False, allow_nan=False)`. The audit recomputes the chain from your input on every run. Anyone who rewrites the entire input could also regenerate its hashes.
+
 ## Run and read the results
 
 ```sh
@@ -282,31 +398,14 @@ In the second example H8 appears in `missing` for Weekend. Friday remains unconf
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the nineteen synthetic checks
+## Replay the 26 synthetic checks
 
 ```sh
-./tenderctl audit baseline --case C007.01
-./tenderctl audit baseline --case C007.02
-./tenderctl audit baseline --case C007.03
-./tenderctl audit baseline --case C007.04
-./tenderctl audit baseline --case C007.05
-./tenderctl audit baseline --case C007.06
-./tenderctl audit baseline --case C007.07
-./tenderctl audit baseline --case C007.08
-./tenderctl audit baseline --case C007.09
-./tenderctl audit baseline --case C007.10
-./tenderctl audit baseline --case C007.11
-./tenderctl audit baseline --case C007.12
-./tenderctl audit baseline --case C007.13
-./tenderctl audit baseline --case C007.14
-./tenderctl audit baseline --case C007.15
-./tenderctl audit baseline --case C007.16
-./tenderctl audit baseline --case C007.17
-./tenderctl audit baseline --case C007.18
+./tenderctl audit baseline --case all
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
-The first two commands check invitation counts and separate source strata. C007.03 checks a busy week and a quiet month. C007.04 checks a missed Saturday invitation. C007.05 checks two publications one microsecond apart across midnight at month end.
+C007.01 and C007.02 check invitation counts and separate source strata. C007.03 checks a busy week and a quiet month. C007.04 checks a missed Saturday invitation. C007.05 checks two publications one microsecond apart across midnight at month end.
 
 C007.06 checks four open invitations and one closed invitation. C007.07 preserves a cancellation order. C007.08 checks a BOQ revision listed against two lots. C007.09 checks an award published after closing.
 
@@ -318,4 +417,10 @@ C007.15 flags a final-digit disagreement and detects the false match caused by m
 
 C007.17 separates a failed ID parse from a discovery miss. C007.18 retains the public BOQ that returned HTTP 404 and matches the other lot’s BOQ. Each check rejects a report with the classification removed while its source evidence stays intact.
 
-Run any one case with `--case P007.01` through `--case P007.19`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first eighteen groups and make no claim about live coverage.
+C007.19 and C007.20 check recall for 18 of 20 invitations and six of eight amendments. C007.21 detects a false perfect score from dropping the missing sixth file. C007.22 checks the uncertainty interval for three invitations.
+
+C007.23 keeps an unavailable day unmeasured. C007.24 preserves the match, the omissions and the collector-only invitation in the export. Run `python3 -B -m unittest audit.tests.test_measurements.PhaseExit -v` to withhold one invitation and one BOQ, then test the effect of substituting a collector-derived register.
+
+C007.25 replays the original release after a reviewer corrects the register. The historical read must fail when the correction loses its predecessor.
+
+Run any one case with `--case P007.01` through `--case P007.26`. The aliases `C007.01` through `C007.25` cover all 26 cases because C007.03 runs P007.03 and P007.04 together. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. Compare separate runs with `python3 -B scripts/compare_runs.py C007 --paired 3 --builder PATH_A --reviewer PATH_B`. Synthetic checks cannot establish live coverage.

@@ -13,7 +13,8 @@ from audit import baseline
 from audit.cli import REPORT
 from audit.fixtures import fixture
 from audit.proofs import corrupt, merge_readings, prove, verify
-from scripts.compare_runs import compare_pockets
+from scripts.check_replays import verify as verify_receipts
+from scripts.compare_runs import compare, compare_pockets
 
 
 class Controls(unittest.TestCase):
@@ -161,7 +162,7 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_nineteen_cases_eighteen_pockets_and_partial_replay(self):
+    def test_original_receipts_all_cases_and_every_pocket_alias(self):
         for n in range(1, 20):
             self.invoke("--case", f"P007.{n:02}")
         for n in range(1, 19):
@@ -172,8 +173,46 @@ class AuditCLI(unittest.TestCase):
         summary = compare_pockets(original, paired, "C007", 3, range(1, 19))
         self.assertEqual(summary["matched_cases"], 19)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.20", "C007.19", "P006.01"):
+        verify_receipts(original, "C007", 3, 19,
+                        "75999627661bc6c01258968881569afedea5fa835888446b3bb1ffc4145f80da")
+        for n in range(20, 27):
+            self.invoke("--case", f"P007.{n:02}")
+            self.invoke("--case", f"C007.{n - 1:02}", "--out", paired)
+        self.invoke("--case", "all", "--out", "full")
+        self.assertEqual(compare(original, paired, "C007", 3)["matched_cases"], 26)
+        self.assertEqual(compare(original, self.root / "full", "C007", 3)["matched_cases"], 26)
+        for case in ("P007.00", "P007.27", "C007.26", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_export_round_trip_with_unmeasured_day_and_both_outcomes(self):
+        request = self.root / "measurements.json"
+        panel = dict(measurements=[fixture(n)["measurements"][0] for n in (24, 25)], export=True)
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        first, second = json.loads(original)["windows"]
+        self.assertIsNone(first["reconciliation"]["notices"])
+        self.assertEqual(second, prove(25)["expected"]["windows"][0])
+        panel["measurements"][0]["gap_reason"] = "https://private-marker.invalid"
+        request.write_text(json.dumps(panel))
+        result = self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_read_historical_release_and_keep_it_when_later_review_fails(self):
+        request = self.root / "releases.json"
+        panel = fixture(26)
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original), prove(26)["expected"])
+        panel["releases"][-1]["review"].update(approved=False, reason="private-marker")
+        request.write_text(json.dumps(panel))
+        result = self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_diagnostics_round_trip_and_reject_private_row_ids(self):
         request = self.root / "diagnostics.json"

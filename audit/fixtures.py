@@ -12,8 +12,12 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in range(1, 20):
+    if type(number) is not int or number not in range(1, 27):
         raise ValueError("Unknown baseline case")
+    if number == 26:
+        return _release_fixture()
+    if number >= 20:
+        return _measurement_fixture(number)
     if number >= 18:
         return _diagnostic_fixture(number)
     if number >= 16:
@@ -192,3 +196,62 @@ def _diagnostic_fixture(number):
             dict(invitation="G4", lot="02", id="Rates", kind="boq", status="public"),
         ])
     return dict(diagnostics=[window])
+
+
+def _measurement(day, label, invitations, collected):
+    window = _sample("terrace", "municipality", label, day, day, invitations, collected)
+    window["reference"].update(amendments=None, files=None)
+    window["collector"].update(amendments=None, found_files=None)
+    return window
+
+
+def _measurement_fixture(number):
+    if number == 20:
+        window = _measurement("2026-11-23", "Water works", [dict(id=f"N{i:02}") for i in range(1, 21)],
+                              [f"N{i:02}" for i in range(18, 0, -1)] + ["N02", "N30"])
+    elif number == 21:
+        def amendment(i):
+            return dict(invitation="T4", id=f"M{i}", kind="amendment",
+                        published_at=f"2026-11-24T0{i}:00:00Z", raw=f"Change order {i}")
+
+        window = _measurement("2026-11-24", "Supply contracts", [dict(id="T4")], ["T4"])
+        window["reference"]["amendments"] = [amendment(i) for i in range(1, 9)]
+        window["collector"]["amendments"] = [amendment(i) for i in (2, 3, 1, 4, 5, 6, 6)]
+    elif number == 22:
+        def schedule(key):
+            return dict(invitation="T6", id=key, lot="01", kind="boq", status="public")
+
+        window = _measurement("2026-11-25", "Pump schedules", [dict(id="T6", lots=["01"])], ["T6"])
+        listed = [dict(schedule(key), accessible=True) for key in "ABCDEF"]
+        listed.extend([dict(schedule("G"), accessible=False), dict(schedule("H"), status="bidder_only"),
+                       dict(schedule("I"), accessible=None)])
+        window["reference"]["files"] = listed
+        window["collector"]["found_files"] = [schedule(key) for key in "DBAECA"]
+    elif number == 23:
+        window = _measurement("2026-11-26", "Culverts", [dict(id=k) for k in ("K1", "K2", "K3")], ["K3", "K1"])
+    elif number == 24:
+        window = _sample("terrace", "municipality", "Night shift", "2026-11-27", "2026-11-27", None, ["V6"])
+        window["collector"].update(amendments=None, found_files=None)
+        window["gap_reason"] = "Archive unavailable during register check"
+    else:
+        window = _measurement("2026-11-28", "Village roads", [dict(id="V8"), dict(id="V7")], ["V9", "V7"])
+        window["reference"]["files"] = [
+            dict(invitation="V7", id="Works", kind="boq", status="public", accessible=True),
+            dict(invitation="V7", id="Rates", kind="boq", status="public", accessible=True),
+        ]
+        window["collector"]["found_files"] = [dict(invitation="V7", id="Works", kind="boq", status="public")]
+        return dict(measurements=[window], export=True)
+    return dict(measurements=[window])
+
+
+def _release_fixture():
+    def release(key, predecessor, stamp, reason, invitation):
+        row = _measurement("2026-11-29", "Reservoir", [dict(id=invitation)], ["R12"])
+        review = dict(reviewer="auditor-b", approved=True, reviewed_at=stamp, reason=reason)
+        return dict(id=key, predecessor=predecessor, prepared_by="clerk-a", review=review,
+                    panel=dict(measurements=[row]))
+
+    return dict(read="r1", releases=[
+        release("r1", None, "2026-11-30T09:00:00Z", "Checked against register copy", "R12"),
+        release("r2", "r1", "2026-12-01T09:00:00Z", "Signed page confirms transposition to R21", "R21"),
+    ])

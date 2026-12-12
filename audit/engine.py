@@ -1,8 +1,12 @@
 """Compare a manual register and a collector snapshot within each declared window."""
 
 from bisect import bisect_right
+from copy import deepcopy
 from datetime import date, timedelta, timezone
+from hashlib import sha256
 from itertools import pairwise
+from math import sqrt
+import json
 from operator import itemgetter
 import re
 from unicodedata import category, normalize
@@ -174,7 +178,7 @@ def _life_snapshot(snapshot, start, end, *, manual):
 _EVENT_GROUPS = {"boq_revision": "updates", "cancellation": "cancellations", "award": "outcomes"}
 
 
-def _index_events(observations, statuses, start, end):
+def _index_events(observations, statuses, start, end, *, kinds=_EVENT_GROUPS):
     """Reject conflicting versions within a side. Require all details to match across sides."""
     events, versions = {}, {}
     for event in observations:
@@ -182,7 +186,7 @@ def _index_events(observations, statuses, start, end):
         key = _identifier(event["invitation"], "parent invitation ID")
         version = _identifier(event["id"], "event ID")
         kind = _identifier(event["kind"], "event kind")
-        require(key in statuses and kind in _EVENT_GROUPS, "Unknown invitation or event kind")
+        require(key in statuses and kind in kinds, "Unknown invitation or event kind")
         state, closed_at = statuses[key]
         stamp = _local_time(event["published_at"])
         require(start <= stamp.date() <= end, "Event outside the declared window")
@@ -241,13 +245,18 @@ def _check_evidence_text(value):
             _check_evidence_text(item)
 
 
-def _index_files(evidence, parents, *, check_http=False):
+def _index_files(evidence, parents, *, check_http=False, check_access=False):
     """Use local file IDs only. A collector lot is an independent observation."""
     if evidence is None:
         return None
     files, versions = {}, {}
+    optional = "lot"
+    if check_http:
+        optional += " http_status"
+    if check_access:
+        optional += " accessible"
     for item in rows(evidence, "files"):
-        fields(item, "invitation id kind status", "lot http_status" if check_http else "lot")
+        fields(item, "invitation id kind status", optional)
         key = _identifier(item["invitation"], "parent invitation ID")
         require(key in parents, "Unknown parent invitation")
         lot = ""
@@ -266,8 +275,13 @@ def _index_files(evidence, parents, *, check_http=False):
         if "http_status" in item:
             require(status == "public" and (code is None or type(code) is int and 100 <= code <= 599),
                     "Use an HTTP status or null for a public reference")
+        access = item.get("accessible")
+        if check_access:
+            require(("accessible" in item) == (status == "public")
+                    and (access is None or type(access) is bool),
+                    "Supply accessible as a boolean or null for each public reference only")
         identity = key, lot, name
-        version = kind, status, code
+        version = kind, status, code, access
         require(versions.setdefault(identity, version) == version, "Conflicting file reference")
         files[identity + (kind, status)] = dict(item)
     return files
@@ -458,13 +472,156 @@ def _diagnostics(row):
                 row_traces=None if traces is None else [dict(t) for t in traces])
 
 
+def _metric(comparison):
+    """Wilson score interval conditional on independently sampled Bernoulli trials."""
+    matches, misses = comparison["matched"], comparison["missing"]
+    if matches is None:
+        return dict(status="unmeasured", numerator=None, denominator=None, rate=None, uncertainty=None)
+    k, n = len(matches), len(matches) + len(misses)
+    if n == 0:
+        return dict(status="empty", numerator=0, denominator=0, rate=None, uncertainty=None)
+    z = 1.959963984540054
+    p = k / n
+    center = (k + z**2 / 2) / (n + z**2)
+    radius = z * sqrt(k * (1 - p) + z**2 / 4) / (n + z**2)
+    return dict(status="measured", numerator=k, denominator=n, rate=p,
+                uncertainty=dict(method="Wilson", confidence=0.95, sample_size=n,
+                                 lower=round(max(0.0, center - radius), 6), upper=round(min(1.0, center + radius), 6)))
+
+
+def _amendments(items, parents, start, end):
+    if items is None:
+        return None
+    statuses = dict.fromkeys(parents, ("unknown", None))
+    return _index_events(rows(items, "amendments"), statuses, start, end, kinds=("amendment", "boq_revision"))
+
+
+def _population(snapshot, file_key):
+    if snapshot is None:
+        return None, None, None
+    require(isinstance(snapshot, dict) and "amendments" in snapshot and file_key in snapshot,
+            "Supply amendments and files or null")
+    population = dict(snapshot)
+    amendments = population.pop("amendments")
+    files = population.pop(file_key)
+    return population, amendments, files
+
+
+def _outcomes(comparison):
+    if comparison["matched"] is None:
+        return None
+    return [dict(item if isinstance(item, dict) else {"id": item}, outcome=outcome)
+            for outcome in ("matched", "missing", "collector_only") for item in comparison[outcome]]
+
+
+def _measured(row, *, export=False):
+    """Reconcile three populations separately, including children of missing invitations."""
+    fields(row, "source stratum label start end reference collector", "gap_reason")
+    _check_evidence_text(row)
+    row = dict(row)
+    gap = row["reference"] is None or row["collector"] is None
+    require(gap == ("gap_reason" in row), "Document a gap only for a missing register or collector snapshot")
+    if gap:
+        reason = _identifier(row.pop("gap_reason"), "gap reason")
+    register, issued, listed = _population(row["reference"], "files")
+    snapshot, captured, found = _population(row["collector"], "found_files")
+    window = _window(dict(row, reference=register, collector=snapshot))
+    if gap:
+        window["gap_reason"] = reason
+    lots = {item["id"]: set(item["lots"]) for item in window["invitations"] or []}
+    parents = dict.fromkeys(window["collector_ids"] or [])
+    start, end = _date(row["start"]), _date(row["end"])
+    updates = _amendments(issued, lots, start, end)
+    recorded = _amendments(captured, parents, start, end)
+    references = _index_files(listed, lots, check_access=True)
+    copies = _index_files(found, parents)
+    require(all(item["status"] == "public" for item in (copies or {}).values()),
+            "Only report found public files")
+    if window["invitations"] is None:
+        updates = references = None
+    amendments = _compare_records(updates, recorded)
+    files = _compare_records(references, copies)
+    if files["matched"] is not None:
+        for outcome in ("matched", "missing"):
+            files[outcome] = [item for item in files[outcome] if item.get("accessible") is True]
+    for comparison, official, observed in ((amendments, updates, recorded), (files, references, copies)):
+        comparison["reference"] = None if official is None else [dict(official[k]) for k in sorted(official)]
+        comparison["collector"] = None if observed is None else [dict(observed[k]) for k in sorted(observed)]
+    if export:
+        window["reconciliation"] = dict(notices=_outcomes(window), amendments=_outcomes(amendments),
+                                        files=_outcomes(files))
+    return dict(window, amendments=amendments, files=files,
+                metrics=dict(notice_recall=_metric(window), amendment_recall=_metric(amendments),
+                             attachment_completeness=_metric(files)))
+
+
+class UnlinkedRelease(ValueError):
+    """A proposed correction cannot be linked to the previous approved baseline."""
+
+
+def _release_history(panel):
+    """Validate a supplied chain of reviewer decisions and replay the requested version."""
+    fields(panel, "releases read")
+    _check_evidence_text(panel)
+    requested = _identifier(panel["read"], "requested release")
+    history, ids, preparers, reviewers = {}, set(), set(), set()
+    previous = previous_hash = last_review = frame = None
+    for release in rows(panel["releases"], "releases"):
+        fields(release, "id predecessor prepared_by review panel")
+        key = _identifier(release["id"], "release ID")
+        require(_identity(key) not in ids, "Duplicate release ID")
+        ids.add(_identity(key))
+        if release["predecessor"] != previous:
+            raise UnlinkedRelease("Expected the immediately preceding release ID")
+        preparers.add(_identity(_identifier(release["prepared_by"], "preparer")))
+        review = release["review"]
+        fields(review, "reviewer approved reviewed_at reason")
+        reviewers.add(_identity(_identifier(review["reviewer"], "reviewer")))
+        require(review["approved"] is True, "Require an explicit approval")
+        _identifier(review["reason"], "review reason")
+        stamp = _local_time(review["reviewed_at"])
+        require(last_review is None or stamp > last_review, "Reviews must be in chronological order")
+
+        sample = release["panel"]
+        fields(sample, "measurements", "export")
+        windows = baseline(sample)["windows"]
+        require(all(_date(w["end"]) <= stamp.date() for w in windows), "Review predates its sample")
+        require(all(w["reference_status"] != "unconfirmed" for w in windows)
+                and any(w["matched"] is not None for w in windows), "Require a checked sample")
+        # Correcting a register or its label cannot change which collector evidence was tested.
+        current_frame = {(w["source"], w["stratum"], w["start"], w["end"]): w["collector"]
+                         for w in sample["measurements"]}
+        require(frame is None or frame == current_frame, "Keep source periods and collector snapshots fixed")
+        frame = current_frame
+        record = dict(id=key, predecessor=previous, predecessor_sha256=previous_hash,
+                      prepared_by=release["prepared_by"], review=dict(review), windows=windows)
+        encoded = json.dumps(record, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()
+        previous_hash = sha256(encoded).hexdigest()
+        history[key] = dict(record, sha256=previous_hash)
+        previous, last_review = key, stamp
+
+    require(preparers.isdisjoint(reviewers), "Use independent reviewers across revisions")
+    require(requested in history, "Unknown baseline release")
+    return dict(unit="invitation", coverage="unknown", identities_verified=False,
+                current=previous, read=requested, windows=deepcopy(history[requested]["windows"]),
+                history=[dict(r, status="current" if k == previous else "superseded") for k, r in history.items()])
+
+
 def baseline(panel):
     """Keep every named window. Missing evidence leaves comparisons indeterminate."""
-    modes = {"batches", "lifecycles", "documents", "snapshots", "transcriptions", "diagnostics"}
+    if isinstance(panel, dict) and "releases" in panel:
+        return _release_history(panel)
+    modes = {"batches", "lifecycles", "documents", "snapshots", "transcriptions", "diagnostics", "measurements"}
     if isinstance(panel, dict) and panel.keys() & modes:
-        if "diagnostics" in panel:
-            fields(panel, "diagnostics")
-            windows = [_diagnostics(w) for w in rows(panel["diagnostics"], "diagnostics")]
+        if "diagnostics" in panel or "measurements" in panel:
+            if "measurements" in panel:
+                fields(panel, "measurements", "export")
+                export = panel.get("export", False)
+                require(type(export) is bool, "Export must be a boolean")
+                windows = [_measured(w, export=export) for w in rows(panel["measurements"], "measurements")]
+            else:
+                fields(panel, "diagnostics")
+                windows = [_diagnostics(w) for w in rows(panel["diagnostics"], "diagnostics")]
             exports = {_identity(w["collector_citation"]) for w in windows if w["collector_citation"]}
             require(all(not w["reference_citation"] or _identity(w["reference_citation"]) not in exports
                         for w in windows), "Use separate register and collector citations")

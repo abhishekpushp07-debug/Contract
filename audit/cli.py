@@ -11,9 +11,10 @@ from . import baseline
 
 REPORT = "independent-sample.json"
 CASES = {
-    **{f"P007.{n:02}": (n,) for n in range(1, 20)},
+    "all": tuple(range(1, 27)),
+    **{f"P007.{n:02}": (n,) for n in range(1, 27)},
     "C007.01": (1,), "C007.02": (2,), "C007.03": (3, 4),
-    **{f"C007.{n:02}": (n + 1,) for n in range(4, 19)},
+    **{f"C007.{n:02}": (n + 1,) for n in range(4, 26)},
 }
 
 
@@ -29,7 +30,7 @@ def main(argv=None):
     parser.add_argument("domain", choices=["audit"])
     parser.add_argument("operation", choices=["baseline"])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--case", choices=CASES, help="Run a synthetic check")
+    mode.add_argument("--case", choices=CASES, metavar="ID", help="P007.nn, C007.nn or all")
     mode.add_argument("--input", type=Path, metavar="FILE", help="Local JSON panel of source windows")
     parser.add_argument("--out", type=Path, default=Path("evidence/audit-baseline"),
                         help="Directory for private reports")

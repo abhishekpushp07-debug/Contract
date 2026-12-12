@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 
 from . import baseline
+from .engine import UnlinkedRelease, _metric
 from .fixtures import fixture
 
 
@@ -24,6 +25,35 @@ _ANNEX_B = dict(invitation="P3", lot="02", id="Annexure B", kind="annexure", sta
 _DRAWING = dict(invitation="L9", id="Plan-4", kind="drawing", status="bidder_only")
 _BROKEN = dict(invitation="G4", lot="01", id="Rates", kind="boq", status="public", http_status=404)
 _LISTED = dict(invitation="G4", lot="02", id="Rates", kind="boq", status="public")
+
+
+_UNMEASURED = dict(status="unmeasured", numerator=None, denominator=None, rate=None, uncertainty=None)
+_NO_CHILDREN = dict(reference=None, collector=None, matched=None, missing=None, collector_only=None)
+
+
+def _score(k, n, rate, lower, upper):
+    return dict(status="measured", numerator=k, denominator=n, rate=rate,
+                uncertainty=dict(method="Wilson", confidence=0.95, sample_size=n, lower=lower, upper=upper))
+
+
+def _observation(day, label, ids, matched, missing, notices, *, extra=(), lots=(),
+                 amendments=_NO_CHILDREN, files=_NO_CHILDREN, updates=_UNMEASURED, attachments=_UNMEASURED):
+    return dict(source="terrace", stratum="municipality", label=label, start=day, end=day,
+                reference_citation=f"terrace bulletin ending {day}", reference_status="observed",
+                reference_count=len(ids), invitations=[dict(id=k, lots=list(lots)) for k in ids],
+                collector_citation=f"terrace export ending {day}", collector_ids=sorted([*matched, *extra]),
+                matched=matched, missing=missing, collector_only=list(extra), amendments=amendments, files=files,
+                metrics=dict(notice_recall=notices, amendment_recall=updates, attachment_completeness=attachments))
+
+
+_NOTICES = [f"N{i:02}" for i in range(1, 21)]
+_CHANGES = [dict(invitation="T4", id=f"M{i}", kind="amendment", raw=f"Change order {i}",
+                 published_at=f"2026-11-24T0{i}:00:00Z") for i in range(1, 9)]
+_SCHEDULES = [dict(invitation="T6", lot="01", id=k, kind="boq", status="public") for k in "ABCDEFGHI"]
+_AVAILABLE = [dict(item, accessible=True) for item in _SCHEDULES[:6]]
+_WORKS = dict(invitation="V7", id="Works", kind="boq", status="public")
+_FOUND = dict(_WORKS, accessible=True)
+_RATES = dict(_FOUND, id="Rates")
 
 
 FACTS = {
@@ -253,10 +283,60 @@ FACTS = {
                             dict(_BROKEN, classification="referenced_inaccessible_file"),
                             dict(_LISTED, http_status=None, classification="unknown")])),
     ],
+    20: [_observation("2026-11-23", "Water works", _NOTICES, _NOTICES[:18], ["N19", "N20"],
+                      _score(18, 20, 0.9, 0.698966, 0.972134), extra=["N30"])],
+    21: [_observation("2026-11-24", "Supply contracts", ["T4"], ["T4"], [],
+                      _score(1, 1, 1.0, 0.206549, 1.0),
+                      amendments=dict(reference=_CHANGES, collector=_CHANGES[:6], matched=_CHANGES[:6],
+                                      missing=_CHANGES[6:], collector_only=[]),
+                      updates=_score(6, 8, 0.75, 0.409275, 0.928521))],
+    22: [_observation("2026-11-25", "Pump schedules", ["T6"], ["T6"], [],
+                      _score(1, 1, 1.0, 0.206549, 1.0), lots=["01"],
+                      files=dict(reference=[*_AVAILABLE, dict(_SCHEDULES[6], accessible=False),
+                                            dict(_SCHEDULES[7], status="bidder_only"),
+                                            dict(_SCHEDULES[8], accessible=None)],
+                                 collector=_SCHEDULES[:5], matched=_AVAILABLE[:5], missing=_AVAILABLE[5:],
+                                 collector_only=[]),
+                      attachments=_score(5, 6, 5 / 6, 0.436497, 0.969947))],
+    23: [_observation("2026-11-26", "Culverts", ["K1", "K2", "K3"], ["K1", "K3"], ["K2"],
+                      _score(2, 3, 2 / 3, 0.20766, 0.938508))],
+    24: [dict(source="terrace", stratum="municipality", label="Night shift",
+              start="2026-11-27", end="2026-11-27", gap_reason="Archive unavailable during register check",
+              reference_citation=None, reference_status="missing", reference_count=None, invitations=None,
+              collector_citation="terrace export ending 2026-11-27", collector_ids=["V6"],
+              matched=None, missing=None, collector_only=None, amendments=_NO_CHILDREN, files=_NO_CHILDREN,
+              metrics=dict(notice_recall=_UNMEASURED, amendment_recall=_UNMEASURED,
+                           attachment_completeness=_UNMEASURED))],
+    25: [dict(_observation("2026-11-28", "Village roads", ["V7", "V8"], ["V7"], ["V8"],
+                           _score(1, 2, 0.5, 0.094531, 0.905469), extra=["V9"],
+                           files=dict(reference=[_RATES, _FOUND], collector=[_WORKS], matched=[_FOUND],
+                                      missing=[_RATES], collector_only=[]),
+                           attachments=_score(1, 2, 0.5, 0.094531, 0.905469)),
+              reconciliation=dict(notices=[dict(id="V7", outcome="matched"), dict(id="V8", outcome="missing"),
+                                           dict(id="V9", outcome="collector_only")], amendments=None,
+                                  files=[dict(_FOUND, outcome="matched"), dict(_RATES, outcome="missing")]))],
 }
 
 
+def _expected_history():
+    original = _observation("2026-11-29", "Reservoir", ["R12"], ["R12"], [], _score(1, 1, 1.0, 0.206549, 1.0))
+    corrected = _observation("2026-11-29", "Reservoir", ["R21"], [], ["R21"],
+                             _score(0, 1, 0.0, 0.0, 0.793451), extra=["R12"])
+    first = dict(id="r1", predecessor=None, predecessor_sha256=None, prepared_by="clerk-a",
+                 review=dict(reviewer="auditor-b", approved=True, reviewed_at="2026-11-30T09:00:00Z",
+                             reason="Checked against register copy"), windows=[original])
+    first_digest = sha256(_freeze(first).encode()).hexdigest()
+    second = dict(id="r2", predecessor="r1", predecessor_sha256=first_digest, prepared_by="clerk-a",
+                  review=dict(reviewer="auditor-b", approved=True, reviewed_at="2026-12-01T09:00:00Z",
+                              reason="Signed page confirms transposition to R21"), windows=[corrected])
+    return dict(unit="invitation", coverage="unknown", identities_verified=False, current="r2", read="r1",
+                windows=[original], history=[dict(first, status="superseded", sha256=first_digest),
+                                             dict(second, status="current", sha256=sha256(_freeze(second).encode()).hexdigest())])
+
+
 def _expected(number):
+    if number == 26:
+        return deepcopy(_expected_history())
     return dict(unit="invitation", coverage="unknown", windows=deepcopy(FACTS[number]))
 
 
@@ -275,6 +355,13 @@ def merge_readings(panel):
     changed = deepcopy(panel)
     readings = changed["transcriptions"][0]["reference"]["rows"][0]["readings"]
     readings[1]["id"] = readings[0]["id"]
+    return baseline(changed)
+
+
+def drop_predecessor(panel):
+    """Retry the same historical read after detaching the correction from its parent."""
+    changed = deepcopy(panel)
+    changed["releases"][-1]["predecessor"] = None
     return baseline(changed)
 
 
@@ -320,6 +407,19 @@ def corrupt(number, decision):
         del windows[0]["misses"][0]["classification"]
     elif number == 19:
         del windows[0]["files"]["availability"][0]["classification"]
+    elif number == 20:
+        del windows[0]["metrics"]["notice_recall"]
+    elif number == 21:
+        del windows[0]["metrics"]["amendment_recall"]
+    elif number == 22:
+        subset = dict(windows[0]["files"], missing=[])
+        windows[0]["metrics"]["attachment_completeness"] = _metric(subset)
+    elif number == 23:
+        del windows[0]["metrics"]["notice_recall"]["uncertainty"]
+    elif number == 24:
+        windows[0]["metrics"]["notice_recall"]["rate"] = 0.0
+    elif number == 25:
+        del windows[0]["reconciliation"]["notices"][1]
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -345,7 +445,29 @@ CONTROLS = {
     17: "Emptied the original transposed NIT reading while retaining the adjudicator's decision",
     18: "Removed the parsing classification while retaining the failed ID trace",
     19: "Removed the inaccessible file classification while retaining the public reference and HTTP 404",
+    20: "Dropped the notice recall calculation while retaining the invitation sample",
+    21: "Dropped amendment recall while retaining the change orders",
+    22: "Divided the found files by the matched subset, falsely reporting a perfect score",
+    23: "Removed the uncertainty interval for the three-invitation sample",
+    24: "Reported zero recall for the day the archive was unavailable",
+    25: "Removed the unmatched invitation from the exported comparison",
+    26: "Detached the corrected release from its predecessor and retried the historical read",
 }
+
+
+def _detect_mutation(number, panel, decision):
+    if number == 26:
+        try:
+            drop_predecessor(panel)
+        except UnlinkedRelease:
+            return CONTROLS[number]
+    else:
+        mutant = merge_readings(panel) if number == 16 else corrupt(number, decision)
+        try:
+            verify(number, mutant)
+        except AssertionError:
+            return CONTROLS[number]
+    raise AssertionError("Undetected baseline mutation")
 
 
 def prove(number):
@@ -355,13 +477,7 @@ def prove(number):
     verify(number, decision)
     if _freeze(panel) != frozen or _freeze(baseline(json.loads(frozen))) != _freeze(decision):
         raise AssertionError("Changed input or failed baseline replay")
-    mutant = merge_readings(panel) if number == 16 else corrupt(number, decision)
-    try:
-        verify(number, mutant)
-    except AssertionError:
-        detected = CONTROLS[number]
-    else:
-        raise AssertionError("Undetected baseline mutation")
+    detected = _detect_mutation(number, panel, decision)
     return dict(kind="synthetic", case=f"P007.{number:02}", pocket=f"C007.{number - (number > 3):02}",
                 fixture=panel, input_sha256=sha256(frozen.encode()).hexdigest(),
                 expected=_expected(number), decision=decision, replay="pass",
