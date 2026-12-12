@@ -14,10 +14,10 @@ from .model import shape
 
 REPORT = "frontier-receipt.json"
 CASES = {
-    **{f"P011.{n:02}": (n,) for n in range(1, 21)},
+    **{f"P011.{n:02}": (n,) for n in range(1, 22)},
     **{f"C011.{n:02}": (n,) for n in range(1, 11)},
     "C011.11": (11, 12),
-    **{f"C011.{n:02}": (n + 1,) for n in range(12, 20)},
+    **{f"C011.{n:02}": (n + 1,) for n in range(12, 21)},
 }
 _OPERATIONS = {
     "enqueue": ("job", ""),
@@ -27,6 +27,7 @@ _OPERATIONS = {
     "renew": ("key worker token", "seconds"),
     "finish": ("key worker token evidence", ""),
     "fail": ("key worker token reason", ""),
+    "terminate": ("key worker token reason", ""),
     "history": ("key", ""),
 }
 

@@ -9,7 +9,7 @@ from frontier.proofs import FACTS, corrupt, prove, verify
 
 class Proofs(unittest.TestCase):
     def test_live_checks_and_exact_control_damage(self):
-        for n in range(1, 21):
+        for n in range(1, 22):
             with self.subTest(n=n):
                 report = prove(n)
                 self.assertEqual(report["fixture"], fixture(n))
@@ -36,6 +36,8 @@ class Proofs(unittest.TestCase):
                     del expected["order"][0]["base" if n == 18 else "score"]
                 elif n == 20:
                     del expected["alerts"][0]["queue_class"]
+                elif n == 21:
+                    del expected["reason"]
                 damaged = corrupt(n, report["fixture"], report["decision"])
                 self.assertEqual(expected, damaged)
                 with self.assertRaises(AssertionError):
@@ -61,6 +63,7 @@ class Proofs(unittest.TestCase):
             (18, ("jobs", 1, "urgency"), "routine"),
             (19, ("check",), "2026-10-01T19:00:00Z"),
             (20, ("bound_seconds",), 61),
+            (21, ("observed",), "2026-10-01T09:00:11Z"),
         ]:
             panel = fixture(n)
             node = panel

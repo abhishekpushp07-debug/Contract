@@ -203,4 +203,19 @@ def _run(n, f, path, detach_previous):
         at_bound = q.starvation_alerts(f["bound_seconds"])
         clock.value = f["check"]
         return dict(at_bound=at_bound, alerts=reopen().starvation_alerts(f["bound_seconds"]))
+    if n == 21:
+        key = q.enqueue(f["job"])["job"]["key"]
+        first, = q.claim("reader", "detail")
+        q.fail(key, "reader", first["token"], f["transient"])
+        retry, = q.claim("reader", "detail")
+        clock.value = f["observed"]
+        q.terminate(key, "reader", retry["token"], f["permanent"])
+        clock.value = f["check"]
+        restarted = reopen()
+        duplicate = restarted.enqueue(f["job"])
+        row, = restarted.snapshot()
+        return dict(state=row["state"], reason=row["reason"], result=row["result"],
+                    inserted=duplicate["inserted"], claims=len(restarted.claim("other", "detail")),
+                    attempts=[{k: r[k] for k in ("attempt", "previous", "outcome", "reason", "ended")}
+                              for r in restarted.history(key)])
     raise ValueError("Unknown frontier case")

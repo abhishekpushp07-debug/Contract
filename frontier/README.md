@@ -60,11 +60,23 @@ Use the same database and a **fresh output directory** for each subsequent comma
 | `renew` | `key`, `worker`, `token` | Returns heartbeat time and deadline. Optional `seconds` defaults to 60. |
 | `finish` | `key`, `worker`, `token`, `evidence` | Validates and stores a result, then closes this reservation. |
 | `fail` | `key`, `worker`, `token`, `reason` | Records a short failure code and immediately releases the job for retry. |
+| `terminate` | `key`, `worker`, `token`, `reason` | Closes the job without evidence. Accepts only `"unavailable"`. Returns `attempt`, `state` and `reason`. |
 | `history` | `key` | Attempts in sequence, including prior attempt number, deadlines, renewals and outcomes. |
 | `snapshot` | None | Stored jobs in insertion order with current state and result. |
 | `starvation_alerts` | `bound_seconds` | One alert per queue class over the wait limit, sorted by class. Supply a positive whole number of seconds that fits in a signed 64-bit integer after conversion to microseconds. |
 
 Use the same names as Python methods and keyword arguments. The CLI accepts a single JSON object per invocation. A database operation can commit before the receipt reaches disk. On an output error, check the snapshot and history before retrying. If a token is lost, let the lease expire. Only its digest is stored in the database.
+
+### Permanently unavailable resource
+
+When the holder of a live lease has established permanent unavailability, call
+`queue.terminate(key, "reader", lease["token"], "unavailable")`. For the CLI, substitute the values from the same claim in a private file.
+
+```json
+{"op":"terminate","key":"KEY","worker":"reader","token":"TOKEN","reason":"unavailable"}
+```
+
+The job and its current attempt close together. The snapshot shows `state="terminal"`, `reason="unavailable"` and a null result. History records the same reason, a `terminal` outcome, the end time and the link to any previous attempt. Repeating the same job returns the stored row. A later window can still run. Use `fail` for transient failures. It always allows retry, even for the code `unavailable`. The queue makes no inference from HTTP status codes.
 
 ## Define a job
 
@@ -91,9 +103,13 @@ Choose `binary` for local file processing. A result needs `kind` equal to the re
 
 Call `queue.starvation_alerts(60)` or submit `{"op":"starvation_alerts","bound_seconds":60}` to check all four classes. The check uses the same start time as priority aging and measures the oldest eligible pending job in each class. Exactly 60 seconds yields no alert. One microsecond later the result for a single overdue detail queue is `[{"queue_class":"detail","oldest_wait_us":60000001}]`. If no queue exceeds the bound, the result is `[]`.
 
-The check applies the normal expiry and lease sweep. A job that lost its lease counts again with its original age. Future, actively leased, completed and expired jobs are excluded. Checking never reserves work or changes priority. Alerts contain no job or worker identifiers and are returned only on request.
+The check applies the normal expiry and lease sweep. A job that lost its lease counts again with its original age. Future, actively leased, completed, terminal and expired jobs are excluded. Checking never reserves work or changes priority. Alerts contain no job or worker identifiers and are returned only on request.
 
-This trial uses one owner-controlled directory and single-link regular database files with owner-only permissions. Keep it separate from other scheduler versions. To roll back, stop dispatch to this trial, allow active leases to finish or lapse, and reconcile pending items from its snapshot before resuming the earlier version. Retain the original database privately. Do not resubmit completed work.
+## Upgrade and rollback
+
+Keep the database in an owner-controlled directory as a single-link regular file with owner-only permissions. Before opening a v1 database with this version, pause dispatch, stop old workers and make a private, consistent SQLite backup. Allow space for a copy of both tables, indexes and the rollback journal. First open upgrades the database to v2 under one write lock, preserving the clock, queue order, history and live leases. Lease deadlines keep running. A failed migration rolls back the transaction. Earlier workers reject v2.
+
+To roll back before any new work, stop workers and restore the v1 backup. After new work, pause dispatch and drain active leases or let them lapse. Retain the v2 database privately and reconcile the snapshot and history by work key. Keep closed keys out of dispatch, including any that were pending in the backup. If necessary, start a separate v1 queue with only the remaining eligible instructions and retain the list of closed keys to prevent rediscovery. Never lower the schema version by hand or blindly restore an older queue over newer decisions.
 
 ## Replay the examples
 
@@ -102,6 +118,10 @@ This trial uses one owner-controlled directory and single-link regular database 
 ./tenderctl frontier claim --case P011.15 --out private/check
 ```
 
-The selectors cover C011.01–19 and P011.01–20 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt.
+The selectors cover C011.01–20 and P011.01–21 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt.
 
-C011.19 runs P011.20. It checks the exact wait limit, reopens the queue a microsecond later and verifies that only the overdue class appears. The control removes the class from a copy of the alert while keeping the input intact. The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. C011 remains pending. Neither the temporary runs nor the output grant release approval.
+C011.19 runs P011.20. It checks the exact wait limit, reopens the queue a microsecond later and verifies that only the overdue class appears. The control removes the class from a copy of the alert while keeping the input intact.
+
+C011.20 runs P011.21. After a timeout, the next worker attempt reports permanent unavailability. The check reopens the queue past the lease deadline, repeats the submission and checks the stored decision, linked attempts and absence of further claims. The control deletes `decision.reason` from a copy while retaining the fixture and attempt history.
+
+The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. C011 remains pending. Neither the temporary runs nor the output grant release approval.

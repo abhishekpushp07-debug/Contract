@@ -43,17 +43,17 @@ class Command(unittest.TestCase):
             return data["result"]
 
     def test_originals_and_pockets_match_without_extra_selectors(self):
-        for n in range(1, 21):
+        for n in range(1, 22):
             self.call("--case", f"P011.{n:02}")
-        for n in range(1, 20):
+        for n in range(1, 21):
             self.call("--case", f"C011.{n:02}", "--out", "paired")
         original = self.root / "evidence/frontier-claim"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 20)
-        result = compare_pockets(original, paired, "C011", 11, range(1, 20))
-        self.assertEqual(result["matched_cases"], 20)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 21)
+        result = compare_pockets(original, paired, "C011", 11, range(1, 21))
+        self.assertEqual(result["matched_cases"], 21)
         self.assertEqual(result["comparison_scope"], "partial")
-        for selector in ("all", "C011.20", "P011.21", "P010.01"):
+        for selector in ("all", "C011.21", "P011.22", "P010.01"):
             self.call("--case", selector, code=2)
         self.call("--case", "P011.01", "--db", "bad", code=2)
         self.call("--input", "bad", code=2)
@@ -103,3 +103,20 @@ class Command(unittest.TestCase):
         self.source.write_text('{"op":"snapshot"}')
         self.call("--db", self.source, "--input", self.source, code=1)
         self.assertEqual(self.source.read_text(), '{"op":"snapshot"}')
+
+    def test_terminal_outcome_across_processes(self):
+        job = dict(JOB, window="2000-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
+        key = self.operate("submit", op="enqueue", job=job)["job"]["key"]
+        claim = dict(op="claim", worker="reader", pool="detail")
+        lease, = self.operate("grant", **claim)
+        request = dict(op="terminate", key=key, worker="reader", token=lease["token"])
+        for fields in ({}, dict(reason="timeout"), dict(reason="unavailable", evidence=RESULT)):
+            self.operate("bad", code=1, **request, **fields)
+            self.assertFalse((self.root / "bad" / REPORT).exists())
+        answer = self.operate("close", **request, reason="unavailable")
+        self.assertEqual(answer, dict(attempt=1, state="terminal", reason="unavailable"))
+        row, = self.operate("rows", op="snapshot")
+        self.assertEqual((row["state"], row["reason"], row["result"]), ("terminal", "unavailable", None))
+        attempt, = self.operate("history", op="history", key=key)
+        self.assertEqual((attempt["outcome"], attempt["reason"]), ("terminal", "unavailable"))
+        self.assertEqual(self.operate("retry", **claim), [])

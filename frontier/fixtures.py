@@ -66,4 +66,7 @@ def fixture(n):
                                        dict(detail, earliest="2026-10-01T09:00:30Z"), archive],
                     bound_seconds=60, boundary="2026-10-01T09:01:00Z",
                     check="2026-10-01T09:01:00.000001Z")
+    if n == 21:
+        return dict(start=start, job=detail, transient="timeout", permanent="unavailable",
+                    observed="2026-10-01T09:00:10Z", check="2026-10-01T09:01:01Z")
     raise ValueError("Unknown frontier case")

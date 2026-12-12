@@ -44,6 +44,9 @@ FACTS = {
     18: dict(order=[_REVISION, dict(target="Archive-2", base=0, score=0)]),
     19: dict(served=["Correction-7"] * 8, order=[dict(target="Archive-2", base=0, score=9), _REVISION]),
     20: dict(at_bound=[], alerts=[dict(queue_class="detail", oldest_wait_us=60_000_001)]),
+    21: dict(state="terminal", reason="unavailable", result=None, inserted=False, claims=0, attempts=[
+        dict(attempt=1, previous=None, outcome="failed", reason="timeout", ended="2026-10-01T09:00:00Z"),
+        dict(attempt=2, previous=1, outcome="terminal", reason="unavailable", ended="2026-10-01T09:00:10Z")]),
 }
 
 CONTROLS = {
@@ -67,6 +70,7 @@ CONTROLS = {
     18: "Removed the correction's configured priority",
     19: "Removed the waiting archive's effective score",
     20: "Removed the queue class from the oldest wait alert",
+    21: "Removed the terminal reason from the persisted job decision",
 }
 
 
@@ -99,7 +103,7 @@ def corrupt(n, panel, decision):
         del out["alerts"][0]["queue_class"]
     else:
         field = {2: "detail_claims", 3: "binary", 6: "entry", 9: "early_claims",
-                 10: "state", 13: "owner_matches", 16: "reserved"}[n]
+                 10: "state", 13: "owner_matches", 16: "reserved", 21: "reason"}[n]
         del out[field]
     return out
 

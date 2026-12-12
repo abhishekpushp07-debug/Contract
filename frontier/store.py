@@ -13,9 +13,7 @@ from policy.model import require
 from .model import PRIORITY, JobClass, identifier, micros, parse_time, prepare, stamp, validate_result
 
 
-_SCHEMA = (
-    "CREATE TABLE clock (last_us INTEGER)",
-    "INSERT INTO clock VALUES (NULL)",
+_TABLES = (
     """CREATE TABLE jobs (
         key TEXT PRIMARY KEY NOT NULL,
         definition TEXT NOT NULL,
@@ -24,12 +22,12 @@ _SCHEMA = (
         priority INTEGER NOT NULL,
         earliest INTEGER NOT NULL,
         expires INTEGER NOT NULL CHECK (expires > earliest),
-        state TEXT NOT NULL CHECK (state IN ('pending', 'leased', 'expired', 'completed')),
-        result TEXT
+        state TEXT NOT NULL CHECK (state IN ('pending', 'leased', 'expired', 'completed', 'terminal')),
+        result TEXT,
+        reason TEXT,
+        CHECK ((state='terminal' AND reason IS 'unavailable' AND result IS NULL)
+               OR (state!='terminal' AND reason IS NULL))
     )""",
-    "CREATE INDEX ready ON jobs(pool, state, earliest)",
-    "CREATE INDEX reserved ON jobs(key) WHERE state='leased'",
-    "CREATE INDEX expiry ON jobs(expires) WHERE state IN ('pending', 'leased')",
     """CREATE TABLE attempts (
         key TEXT NOT NULL REFERENCES jobs(key),
         attempt INTEGER NOT NULL,
@@ -39,12 +37,18 @@ _SCHEMA = (
         started INTEGER NOT NULL,
         deadline INTEGER NOT NULL CHECK(deadline > started),
         renewals TEXT NOT NULL DEFAULT '[]',
-        outcome TEXT NOT NULL CHECK(outcome IN ('leased', 'lost', 'expired', 'completed', 'failed')),
+        outcome TEXT NOT NULL CHECK(outcome IN ('leased', 'lost', 'expired', 'completed', 'failed', 'terminal')),
         ended INTEGER,
         reason TEXT,
+        CHECK (outcome!='terminal' OR (reason IS 'unavailable' AND ended IS NOT NULL)),
         PRIMARY KEY(key, attempt),
         FOREIGN KEY(key, previous) REFERENCES attempts(key, attempt)
     )""",
+)
+_INDEXES = (
+    "CREATE INDEX ready ON jobs(pool, state, earliest)",
+    "CREATE INDEX reserved ON jobs(key) WHERE state='leased'",
+    "CREATE INDEX expiry ON jobs(expires) WHERE state IN ('pending', 'leased')",
     "CREATE UNIQUE INDEX one_owner ON attempts(key) WHERE outcome='leased'",
     "CREATE INDEX reservations ON attempts(worker) WHERE outcome='leased'",
     "CREATE INDEX timeouts ON attempts(deadline) WHERE outcome='leased'",
@@ -52,6 +56,36 @@ _SCHEMA = (
 RESERVATION_CAP = 10
 AGING_INTERVAL_US = 3_600_000_000
 _APPLICATION = 0x54465231
+_VERSION = 2
+
+
+def _install(db, *, upgrade):
+    # SQLite cannot widen the two CHECK constraints in place. Keep foreign
+    # keys enabled and perform the whole replacement inside the writer lock.
+    if upgrade:
+        require(len(db.execute("SELECT last_us FROM clock").fetchall()) == 1, "Invalid frontier clock")
+        db.execute("ALTER TABLE jobs RENAME TO jobs_v1")
+        db.execute("ALTER TABLE attempts RENAME TO attempts_v1")
+    else:
+        db.execute("CREATE TABLE clock (last_us INTEGER)")
+        db.execute("INSERT INTO clock VALUES (NULL)")
+    for statement in _TABLES:
+        db.execute(statement)
+    if upgrade:
+        # rowid breaks ties in claim and orders snapshots.
+        db.execute("""INSERT INTO jobs(rowid, key, definition, pool, created, priority, earliest,
+                                       expires, state, result)
+                      SELECT rowid, key, definition, pool, created, priority, earliest,
+                             expires, state, result FROM jobs_v1""")
+        db.execute("""INSERT INTO attempts
+                      SELECT key, attempt, previous, worker, token_hash, started, deadline,
+                             renewals, outcome, ended, reason FROM attempts_v1""")
+        db.execute("DROP TABLE attempts_v1")
+        db.execute("DROP TABLE jobs_v1")
+    for statement in _INDEXES:
+        db.execute(statement)
+    db.execute(f"PRAGMA application_id={_APPLICATION}")
+    db.execute(f"PRAGMA user_version={_VERSION}")
 
 
 def _private_path(path):
@@ -82,8 +116,11 @@ def _now():
 
 
 def _describe(row):
-    return dict(json.loads(row["definition"]), state=row["state"], created=stamp(row["created"]),
-                result=json.loads(row["result"]) if row["result"] else None)
+    job = dict(json.loads(row["definition"]), state=row["state"], created=stamp(row["created"]),
+               result=json.loads(row["result"]) if row["result"] else None)
+    if row["reason"] is not None:
+        job["reason"] = row["reason"]
+    return job
 
 
 class LeaseLost(ValueError):
@@ -120,14 +157,14 @@ class Frontier:
             db.execute("BEGIN IMMEDIATE")
             # Closing the connection rolls back any exception before the commit.
             application = db.execute("PRAGMA application_id").fetchone()[0]
-            if initialize and not application and not db.execute("SELECT 1 FROM sqlite_master").fetchone():
-                for statement in _SCHEMA:
-                    db.execute(statement)
-                db.execute(f"PRAGMA application_id={_APPLICATION}")
-                db.execute("PRAGMA user_version=1")
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if (initialize and not application and not version
+                    and not db.execute("SELECT 1 FROM sqlite_master").fetchone()):
+                _install(db, upgrade=False)
+            elif initialize and application == _APPLICATION and version == 1:
+                _install(db, upgrade=True)
             else:
-                require(application == _APPLICATION and db.execute("PRAGMA user_version").fetchone()[0] == 1,
-                        "Unrecognized frontier schema")
+                require(application == _APPLICATION and version == _VERSION, "Unrecognized frontier schema")
             yield db
             db.commit()
 
@@ -260,6 +297,15 @@ class Frontier:
                           WHERE key=? AND attempt=?""", (reason, now, key, lease["attempt"]))
             db.execute("UPDATE jobs SET state='pending' WHERE key=?", (key,))
             return dict(attempt=lease["attempt"], reason=reason, state="pending")
+
+    def terminate(self, key, worker, token, reason):
+        """End this window without evidence or retry after explicit permanent unavailability."""
+        require(identifier(reason) == "unavailable", "Invalid terminal reason")
+        with self._lease(key, worker, token) as (db, now, lease):
+            db.execute("""UPDATE attempts SET outcome='terminal', reason=?, ended=?
+                          WHERE key=? AND attempt=?""", (reason, now, key, lease["attempt"]))
+            db.execute("UPDATE jobs SET state='terminal', reason=? WHERE key=?", (reason, key))
+            return dict(attempt=lease["attempt"], reason=reason, state="terminal")
 
     def history(self, key):
         identifier(key)
