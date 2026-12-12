@@ -58,6 +58,37 @@ FACTS = {
              reference_status="missing", reference_count=None, invitations=None,
              collector_ids=[], matched=None, missing=None, collector_only=None),
     ],
+    5: [
+        dict(source="oak", stratum="district site", label="Friday",
+             start="2026-08-07", end="2026-08-07",
+             reference_citation="Oak register 7–9 August", collector_citation="Oak export 7–9 August",
+             reference_status="unconfirmed", reference_count=None, invitations=None,
+             collector_ids=[], matched=None, missing=None, collector_only=None,
+             reference_publications=[], collector_publications=[]),
+        dict(source="oak", stratum="district site", label="Weekend",
+             start="2026-08-08", end="2026-08-09",
+             reference_citation="Oak register 7–9 August", collector_citation="Oak export 7–9 August",
+             reference_status="observed", reference_count=1, invitations=[dict(id="S8", lots=[])],
+             collector_ids=[], matched=[], missing=["S8"], collector_only=[],
+             reference_publications=[dict(id="S8", published_at="2026-08-07T18:30:00Z")],
+             collector_publications=[]),
+    ],
+    6: [
+        dict(source="river", stratum="municipality", label="August",
+             start="2026-08-01", end="2026-08-31",
+             reference_citation="River register August–September", collector_citation="River export August–September",
+             reference_status="observed", reference_count=1, invitations=[dict(id="M1", lots=[])],
+             collector_ids=["M1"], matched=["M1"], missing=[], collector_only=[],
+             reference_publications=[dict(id="M1", published_at="2026-08-31T18:29:59.999999Z")],
+             collector_publications=[dict(id="M1", published_at="2026-08-31T23:59:59.999999+05:30")]),
+        dict(source="river", stratum="municipality", label="September",
+             start="2026-09-01", end="2026-09-30",
+             reference_citation="River register August–September", collector_citation="River export August–September",
+             reference_status="observed", reference_count=1, invitations=[dict(id="M2", lots=[])],
+             collector_ids=["M2"], matched=["M2"], missing=[], collector_only=[],
+             reference_publications=[dict(id="M2", published_at="2026-08-31T18:30:00Z")],
+             collector_publications=[dict(id="M2", published_at="2026-09-01T00:00:00+05:30")]),
+    ],
 }
 
 
@@ -87,6 +118,11 @@ def corrupt(number, decision):
         windows[0]["label"] = " ".join(windows[0]["label"].split())
     elif number == 4:
         del windows[0]
+    elif number == 5:
+        windows[1].update(reference_status="unconfirmed", reference_count=None, invitations=None,
+                          reference_publications=[], matched=None, missing=None, collector_only=None)
+    elif number == 6:
+        windows[1]["reference_publications"][0]["published_at"] = ""
     else:
         raise ValueError("Unknown baseline case")
     return changed
@@ -97,6 +133,8 @@ CONTROLS = {
     2: "Omitted the district window from the report",
     3: "Collapsed whitespace in the busy week label",
     4: "Dropped the independently confirmed zero window",
+    5: "Removed the Saturday invitation from the weekend report",
+    6: "Emptied the preserved publication time at the September boundary",
 }
 
 
@@ -114,7 +152,7 @@ def prove(number):
         detected = CONTROLS[number]
     else:
         raise AssertionError("Undetected baseline mutation")
-    return dict(kind="synthetic", case=f"P007.{number:02}", pocket=f"C007.{min(number, 3):02}",
+    return dict(kind="synthetic", case=f"P007.{number:02}", pocket=f"C007.{number - (number > 3):02}",
                 fixture=panel, input_sha256=sha256(frozen.encode()).hexdigest(),
                 expected=_expected(number), decision=decision, replay="pass",
                 mutation_detected=detected, result="pass")

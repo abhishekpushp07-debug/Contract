@@ -18,7 +18,7 @@ from scripts.compare_runs import compare_pockets
 
 class Controls(unittest.TestCase):
     def test_only_the_targeted_projection_changes(self):
-        for n in range(1, 5):
+        for n in range(1, 7):
             with self.subTest(number=n):
                 report = prove(n)
                 original = report["decision"]
@@ -30,8 +30,12 @@ class Controls(unittest.TestCase):
                     rows.pop()
                 elif n == 3:
                     rows[0]["label"] = "Peak week · road works"
-                else:
+                elif n == 4:
                     rows.pop(0)
+                elif n == 5:
+                    rows[1] = dict(rows[0], label="Weekend", start="2026-08-08", end="2026-08-09")
+                else:
+                    rows[1]["reference_publications"][0]["published_at"] = ""
                 damaged = corrupt(n, original)
                 self.assertEqual(damaged, expected)
                 with self.assertRaises(AssertionError):
@@ -53,10 +57,13 @@ class Controls(unittest.TestCase):
             (3, (0, "collector", "invitations"), ["W1", "W2", "W3", "W4", "W5", "W6"]),
             (4, (0, "end"), "2026-07-01"),
             (4, (0, "reference", "zero_confirmed"), False),
+            (5, (0, "reference", "invitations"), []),
+            (6, (0, "reference", "invitations", 0, "published_at"), "2026-09-01T00:00:00+05:30"),
+            (6, (0, "collector", "invitations", 1, "published_at"), "2026-08-31T23:59:59+05:30"),
         )
         for number, path, replacement in changes:
             panel = fixture(number)
-            node = panel["windows"]
+            node = panel["windows" if number <= 4 else "batches"]
             for key in path[:-1]:
                 node = node[key]
             node[path[-1]] = replacement
@@ -90,19 +97,32 @@ class AuditCLI(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
-    def test_four_cases_three_pockets_and_partial_replay(self):
-        for n in range(1, 5):
+    def test_six_cases_five_pockets_and_partial_replay(self):
+        for n in range(1, 7):
             self.invoke("--case", f"P007.{n:02}")
-        for n in range(1, 4):
+        for n in range(1, 6):
             self.invoke("--case", f"C007.{n:02}", "--out", "paired")
         original = self.root / "evidence/audit-baseline"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 4)
-        summary = compare_pockets(original, paired, "C007", 3, (1, 2, 3))
-        self.assertEqual(summary["matched_cases"], 4)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 6)
+        summary = compare_pockets(original, paired, "C007", 3, (1, 2, 3, 4, 5))
+        self.assertEqual(summary["matched_cases"], 6)
         self.assertEqual(summary["comparison_scope"], "partial")
-        for case in ("all", "P007.05", "C007.04", "P006.01"):
+        for case in ("all", "P007.07", "C007.06", "P006.01"):
             self.invoke("--case", case, expected=2)
+
+    def test_timestamped_input_matches_replay_and_rejects_an_uncovered_publication(self):
+        panel = fixture(6)
+        request = self.root / "private.json"
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original), prove(6)["expected"])
+        panel["batches"][0]["windows"].pop()
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root, expected=1)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_private_panel_error_does_not_leak_or_replace_output(self):
         request = self.root / "private-marker.json"

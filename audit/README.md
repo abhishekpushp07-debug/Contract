@@ -47,23 +47,56 @@ Save a UTF-8 JSON file such as `private/sample.json`. Use only permitted identif
 - Use `reference: null` if the register is missing. An empty reference without explicit confirmation has status `unconfirmed`. In either case `reference_count` is null. Only a cited manual check with an empty list and `zero_confirmed` set to true establishes `confirmed_zero`.
 - Use `collector: null` if no snapshot is available. A cited export with an empty list means there were no collector observations in that window. A collector citation cannot double as a reference citation.
 
+## Sample by publication time
+
+Use a panel of `batches` when the source records span several windows. Each batch names a single source and stratum and cites the register and export covering its periods. In this example the register shows Friday evening in UTC. The invitation belongs to Saturday in India and is missing from the weekend export.
+
+```json
+{
+  "batches": [{
+    "source": "hill",
+    "stratum": "district site",
+    "windows": [
+      {"label": "Friday", "start": "2026-08-07", "end": "2026-08-07"},
+      {"label": "Weekend", "start": "2026-08-08", "end": "2026-08-09"}
+    ],
+    "reference": {
+      "origin": "manual",
+      "citation": "Hill register 7–9 August",
+      "invitations": [{"id": "H8", "published_at": "2026-08-07T18:30:00Z"}]
+    },
+    "collector": {"citation": "Hill export 7–9 August", "invitations": []}
+  }]
+}
+```
+
+- Supply `id` and `published_at` for each observation on both sides. Use publication time with seconds, up to six fractional digits and a known UTC offset (`Z` or `±HH:MM`). Only manual observations may include `lots`.
+- Declare inclusive dates in Indian Standard Time (UTC+05:30). Every observation must fit one window in its own batch. Overlapping windows for a source fail validation, even across batches. For adjacent months, midnight on the first day belongs to the new month.
+- The report follows the declared window order. Within each window, `reference_publications` and `collector_publications` preserve each ID and timestamp in input order, including repeats. An unavailable snapshot produces null. An empty reference window remains unconfirmed unless the entire batch register is empty and explicitly confirmed zero.
+
 ## Run and read the results
 
 ```sh
 ./tenderctl audit baseline --input private/sample.json --out private/run-01
 ```
 
-Open `private/run-01/independent-sample.json`. The example gives Hill two reference invitations. H1 appears in `matched`, H2 in `missing` and H3 in `collector_only`. Review H3 against the original records before drawing conclusions. Bay has zero reference invitations and no collector evidence. All three comparison fields are null when either side lacks evidence. Each window retains its own citations and IDs.
+Open `private/run-01/independent-sample.json`. In the first example Hill has two reference invitations. H1 appears in `matched`, H2 in `missing` and H3 in `collector_only`. Review H3 against the original records before drawing conclusions. Bay has zero reference invitations and no collector evidence.
+
+In the second example H8 appears in `missing` for Weekend. Friday remains unconfirmed. All three comparison fields are null when either side lacks evidence. Each window retains its own citations and IDs.
 
 Use a fresh output directory for each run. Require a successful exit before using a report. Invalid inputs can leave earlier reports in place. If a label or citation was wrong, mark the affected run invalid in your records, preserve the original snapshots and rerun a corrected panel separately.
 
-## Replay the four synthetic checks
+## Replay the six synthetic checks
 
 ```sh
 ./tenderctl audit baseline --case C007.01
 ./tenderctl audit baseline --case C007.02
 ./tenderctl audit baseline --case C007.03
+./tenderctl audit baseline --case C007.04
+./tenderctl audit baseline --case C007.05
 python3 -B -m unittest discover -s audit/tests -v
 ```
 
-The first two commands check invitation counts and separate source strata. C007.03 checks a busy week and a quiet month. Run any one case with `--case P007.01` through `--case P007.04`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover only the first three groups and make no claim about live coverage.
+The first two commands check invitation counts and separate source strata. C007.03 checks a busy week and a quiet month. C007.04 checks a missed Saturday invitation. C007.05 checks two publications one microsecond apart across midnight at month end.
+
+Run any one case with `--case P007.01` through `--case P007.06`. Each receipt at `evidence/audit-baseline/P007.nn/independent-sample.json` records the input digest, expectation, decision, replay and rejected alteration. These checks cover the first five groups and make no claim about live coverage.

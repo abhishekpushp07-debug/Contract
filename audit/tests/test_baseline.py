@@ -96,3 +96,83 @@ class Baseline(unittest.TestCase):
         state["reference"]["citation"] = district["collector"]["citation"]
         with self.assertRaises(ValueError):
             baseline(panel)
+
+
+class TimedBatches(unittest.TestCase):
+    def test_ist_weekend_keeps_every_observation_but_counts_invitations_once(self):
+        panel = fixture(5)
+        batch = panel["batches"][0]
+        register = batch["reference"]["invitations"]
+        register[0]["lots"] = ["02"]
+        register.extend([
+            dict(id="F", published_at="2026-08-07T18:29:59.999999Z"),
+            dict(id="S8", published_at="2026-08-10T03:29:59.987000+09:00", lots=["01"]),
+        ])
+        batch["collector"]["invitations"] = [dict(id="S8", published_at="2026-08-07T14:29:59-04:00")]
+        original = deepcopy(panel)
+        friday, weekend = baseline(panel)["windows"]
+        self.assertEqual(panel, original)
+        self.assertEqual(friday["missing"], ["F"])
+        self.assertEqual(friday["collector_only"], ["S8"])
+        self.assertEqual(weekend["missing"], ["S8"])
+        self.assertEqual(weekend["invitations"], [dict(id="S8", lots=["01", "02"])])
+        self.assertEqual(weekend["reference_count"], 1)
+        self.assertEqual([item["published_at"] for item in weekend["reference_publications"]],
+                         ["2026-08-07T18:30:00Z", "2026-08-10T03:29:59.987000+09:00"])
+
+    def test_same_id_in_another_source_or_month_cannot_cover_an_omission(self):
+        panel = fixture(6)
+        batch = panel["batches"][0]
+        other = dict(deepcopy(batch), source="hill")
+        panel["batches"].append(other)
+        batch["windows"].reverse()
+        batch["collector"]["invitations"][1]["id"] = "M1"
+        september, august, hill_august, hill_september = baseline(panel)["windows"]
+        self.assertEqual(september["missing"], ["M2"])
+        self.assertEqual(september["collector_only"], ["M1"])
+        self.assertEqual(august["matched"], ["M1"])
+        self.assertEqual(hill_august["matched"], ["M1"])
+        self.assertEqual(hill_september["matched"], ["M2"])
+        other["collector"]["citation"] = batch["reference"]["citation"]
+        with self.assertRaises(ValueError):
+            baseline(panel)
+
+    def test_absent_snapshots_and_explicit_zero(self):
+        panel = fixture(5)
+        batch = panel["batches"][0]
+        batch["collector"] = None
+        friday, weekend = baseline(panel)["windows"]
+        self.assertEqual(friday["reference_status"], "unconfirmed")
+        self.assertEqual(weekend["reference_count"], 1)
+        self.assertIsNone(weekend["collector_publications"])
+        self.assertIsNone(weekend["missing"])
+        batch["reference"].update(zero_confirmed=True, invitations=[])
+        self.assertEqual([w["reference_count"] for w in baseline(panel)["windows"]], [0, 0])
+        batch["reference"] = None
+        self.assertIsNone(baseline(panel)["windows"][0]["reference_publications"])
+
+    def test_bad_times_and_uncovered_dates_on_either_side_fail_closed(self):
+        for side in ("reference", "collector"):
+            panel = fixture(6)
+            item = panel["batches"][0][side]["invitations"][0]
+            for stamp in (None, "2026-08-01", "2026-08-31T23:59:59", "2026-08-31T18:30:00-00:00",
+                          "2026-08-31T18:30:00+03:60", "2026-08-31T18:30:00+24:00",
+                          "2026-08-31T18:29:59.9999999Z", "2026-09-31T12:00:00Z",
+                          "2026-07-31T18:29:59Z", "2026-09-30T18:30:00Z"):
+                item["published_at"] = stamp
+                with self.subTest(side=side, stamp=stamp), self.assertRaises(ValueError):
+                    baseline(panel)
+
+    def test_overlaps_gaps_and_ambiguous_inputs_rejected(self):
+        batch = fixture(6)["batches"][0]
+        august, september = batch["windows"]
+        for bad in (
+            dict(batches=[]), dict(batches=[batch], windows=[]), dict(batches=[dict(batch, windows=[])]),
+            dict(batches=[batch, dict(batch, windows=[dict(august, start="2026-08-02"), september])]),
+            dict(batches=[dict(batch, windows=[august, dict(september, start="2026-08-31")])]),
+            dict(batches=[dict(batch, windows=[august, dict(september, start="2026-09-02")])]),
+            dict(batches=[dict(batch, reference=dict(batch["reference"], origin="collector"))]),
+            dict(batches=[dict(batch, collector=dict(batch["collector"], invitations=["M1"]))]),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                baseline(bad)

@@ -12,7 +12,7 @@ def _sample(source, stratum, label, start, end, register, export, *, zero=False)
 
 
 def fixture(number):
-    if type(number) is not int or number not in (1, 2, 3, 4):
+    if type(number) is not int or number not in range(1, 7):
         raise ValueError("Unknown baseline case")
     if number == 1:
         invitation = dict(id="R7", lots=["west", "east", "north"])
@@ -33,7 +33,31 @@ def fixture(number):
                     [dict(id=k) for k in ("W1", "W2", "W3", "W4", "W5", "W6")],
                     ["W1", "W3", "W4", "W5", "W6", "W8"]),
         ])
-    return dict(windows=[
-        _sample("river", "municipality", "Quiet month", "2026-07-01", "2026-07-31", [], [], zero=True),
-        _sample("river", "municipality", "Unreviewed month", "2026-08-01", "2026-08-31", None, []),
-    ])
+    if number == 4:
+        return dict(windows=[
+            _sample("river", "municipality", "Quiet month", "2026-07-01", "2026-07-31", [], [], zero=True),
+            _sample("river", "municipality", "Unreviewed month", "2026-08-01", "2026-08-31", None, []),
+        ])
+    if number == 5:
+        return dict(batches=[dict(
+            source="oak", stratum="district site",
+            windows=[dict(label="Friday", start="2026-08-07", end="2026-08-07"),
+                     dict(label="Weekend", start="2026-08-08", end="2026-08-09")],
+            reference=dict(origin="manual", citation="Oak register 7–9 August", invitations=[
+                dict(id="S8", published_at="2026-08-07T18:30:00Z"),
+            ]),
+            collector=dict(citation="Oak export 7–9 August", invitations=[]),
+        )])
+    return dict(batches=[dict(
+        source="river", stratum="municipality",
+        windows=[dict(label="August", start="2026-08-01", end="2026-08-31"),
+                 dict(label="September", start="2026-09-01", end="2026-09-30")],
+        reference=dict(origin="manual", citation="River register August–September", invitations=[
+            dict(id="M2", published_at="2026-08-31T18:30:00Z"),
+            dict(id="M1", published_at="2026-08-31T18:29:59.999999Z"),
+        ]),
+        collector=dict(citation="River export August–September", invitations=[
+            dict(id="M1", published_at="2026-08-31T23:59:59.999999+05:30"),
+            dict(id="M2", published_at="2026-09-01T00:00:00+05:30"),
+        ]),
+    )])

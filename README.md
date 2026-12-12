@@ -67,7 +67,7 @@ The last case includes a separate rehearsal on a shared homepage. Inspect `phase
 
 An invitation with three lots contributes one opportunity to its source and period. Retain the lot IDs so a later check can trace a missing file to the right lot. Compare a separately transcribed register with the collector’s results for the same period. A confirmed empty register counts as zero. Missing evidence leaves the count unknown.
 
-The first three pockets of C007 cover four controlled checks. Use the [audit guide](audit/README.md) to review a local sample. These checks do not estimate national coverage.
+For a weekend or month-end sample, supply publication timestamps with explicit offsets. The audit groups each register and collector record by its date in India and retains the original timestamp. The [audit guide](audit/README.md) covers local inputs and six controlled checks across the first five C007 pockets. National coverage remains unknown.
 
 ### Buyer search
 
