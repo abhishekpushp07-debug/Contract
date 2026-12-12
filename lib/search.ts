@@ -59,10 +59,13 @@ function page<T>(rows: T[], cursor: string | undefined, criteria: unknown[]) {
   return { items: rows.slice(offset, end), total: rows.length, next: end < rows.length ? end + '.' + fingerprint : null };
 }
 
-// Preserve Devanagari vowel signs. Keep spelling aliases explicit and auditable.
-const normalize = (text: string) => text.normalize('NFKC').toLowerCase()
+// Preserve Devanagari vowel signs and numeric boundaries before choosing a search mode.
+const terms = (text: string) => text.normalize('NFKC').toLowerCase()
   .replace(/[०-९]/g, n => String(n.charCodeAt(0) - 0x966))
-  .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+
+// Keep spelling aliases explicit and auditable.
+const normalize = (text: string) => terms(text)
   .replace(/जहानाबाद|जेहानाबाद/g, 'jehanabad').replace(/अंबेडकर|अम्बेडकर/g, 'ambedkar')
   .replace(/\bveterinary hospital\b/g, 'animal hospital')
   .replace(/\bcompound wall\b/g, 'boundary wall')
@@ -80,9 +83,27 @@ const normalize = (text: string) => text.normalize('NFKC').toLowerCase()
   .replace(/\b(boy|girl) s\b/g, '$1s')
   .replace(/\bbhawan\b/g, 'bhavan').replace(/\bseventh\b/g, '7th')
   .replace(/\bbangalore\b/g, 'bengaluru').replace(/\borissa\b/g, 'odisha');
-// Reference keys intentionally use no subject aliases.
-const compact = (v: string) => v.normalize('NFKC').toLowerCase()
-  .replace(/[०-९]/g, n => String(n.charCodeAt(0) - 0x966)).replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+
+// Reference keys intentionally use no subject aliases. A compact key may hide
+// different serials, e.g. NIT 17 2020 2021 and NIT 1720 2020 21.
+const fiscalPrefixes = new Set(['nit', 'enit', 'niq', 'nib', 'rfp', 'rfq', 'rfb', 'rfi', 'eoi', 'ifb', 'itb']);
+function reference(text: string) {
+  const parts = terms(text);
+  const key = parts.replaceAll(' ', '');
+  const start = key.search(/\d/);
+  if (start < 1 || !fiscalPrefixes.has(key.slice(0, start)) ||
+      !/^\d+(?:19|20)\d{2}(?:19|20)?\d{2}$/.test(key.slice(start))) {
+    return { key, shape: '', complete: false };
+  }
+  const numbers = parts.slice(parts.search(/\d/));
+  if (!numbers.includes(' ')) return { key, shape: '', complete: true };
+  // At least one numeric boundary fixes the width of the final year.
+  if (/^\d+ ?(?:19|20)\d{2} ?\d{2}$/.test(numbers)) return { key, shape: 'YY', complete: true };
+  if (/^\d+ ?(?:19|20)\d{2} ?(?:19|20)\d{2}$/.test(numbers)) return { key, shape: 'YYYY', complete: true };
+  // Other printed groupings can share this key. Retain them for exact lookup
+  // without treating a partial query like "NIT 120 2026" as a complete ID.
+  return { key, shape: numbers, complete: false };
+}
 
 // Administrative names have their own exact lookup. Never use subject synonyms,
 // lot keywords, a buyer, a venue, or a city to infer a worksite.
@@ -196,9 +217,17 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       ].join(' '));
       return { lot, districts, headline, words, site: normalize(location.join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
     });
-    return { item, lots, ref: compact(item.reference), position };
+    return { item, lots, ref: reference(item.reference), position };
   });
-  const references = new Set(index.map(record => record.ref));
+  const references = new Set<string>();
+  const fiscalShapes = new Map<string, Set<string>>();
+  for (const { ref } of index) {
+    references.add(ref.key);
+    if (!ref.shape) continue;
+    const shapes = fiscalShapes.get(ref.key) ?? new Set<string>();
+    shapes.add(ref.shape);
+    fiscalShapes.set(ref.key, shapes);
+  }
   const states = [...places].sort(), categories = [...types].sort();
   const choices = [...worksites.pairs].sort((a, b) =>
     a.district.localeCompare(b.district, 'en') || a.state.localeCompare(b.state, 'en'));
@@ -230,14 +259,22 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     const words = normalize(query.q || '');
     const allTokens = words.split(' ').filter(Boolean);
     const tokens = allTokens.length > 2 ? allTokens.filter(k => !['ka', 'ki', 'ke', 'का', 'के', 'की'].includes(k)) : allTokens;
-    const refQuery = compact(query.q || '');
-    const exactOnly = !!refQuery && /[0-9]/.test(refQuery) && references.has(refQuery);
+    const requested = reference(query.q || '');
+    // Resolve against the full snapshot before filters can hide a collision.
+    const shapes = fiscalShapes.get(requested.key);
+    const ambiguous = (shapes?.size ?? 0) > 1;
+    const compatible = !requested.shape || (shapes ? shapes.has(requested.shape) : requested.complete);
+    const exactOnly = compatible && /\d/.test(requested.key) && references.has(requested.key);
+    const absent = (requested.complete && !exactOnly) || (ambiguous && !requested.shape);
     const wanted = ids ? new Set(ids) : undefined;
     const matches: Match[] = [];
-    const candidates = buyer ? byBuyer.get(buyer) ?? [] : index;
+    // Empty lookups still go through the usual cursor checks and facet response.
+    const candidates = absent ? [] : buyer ? byBuyer.get(buyer) ?? [] : index;
     for (const { item, lots, ref, position } of candidates) {
       if ((category && item.category !== category) || (wanted && !wanted.has(item.id))) continue;
-      const exact = !!refQuery && ref === refQuery;
+      // A partial query can still match other rows by text, never this conflicting ID.
+      if (!compatible && ref.key === requested.key) continue;
+      const exact = !!requested.key && ref.key === requested.key && (!ambiguous || ref.shape === requested.shape);
       if (exactOnly && !exact) continue;
       let hit: Match | undefined;
       for (const { lot, districts: sites, words: text, headline, printed, site } of lots) {

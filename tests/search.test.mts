@@ -87,6 +87,109 @@ test('an exact full ID excludes rows with coincidental number tokens', () => {
   assert.deepEqual(index.search({q:'NIT 04 2026 27'}).items.map(t=>t.id),[nit.id,'same-ref']);
 });
 
+test('an absent fiscal reference cannot match a transposed serial or incidental title digits', () => {
+  const incidental = {...nit, id:'civil', reference:'49/Civil/D3/2026-27', title:'NIT for 40 classrooms'};
+  const requested = {...nit, id:'nit40', reference:'NIT-40/2026-27'};
+  const absent = makeCatalogue([nit, incidental], '2026-12-12');
+  const present = makeCatalogue([nit, incidental, requested], '2026-12-12');
+  const first = absent.search({state:'Bihar'});
+  for (const q of ['NIT-40/2026-27', 'NIT ४० २०२६ २७', 'Nit40202627']) {
+    assert.equal(absent.search({q}).total, 0, q);
+    assert.deepEqual(present.search({q}).items.map(t => t.id), [requested.id], q);
+    const result = absent.search({q, state:'Bihar', buyer:nit.buyer});
+    assert.deepEqual(result.districts, first.districts);
+    assert.deepEqual(result.items, []);
+    assert.equal(result.next, null);
+    assert.throws(() => absent.search({q, cursor:'bad'}), QueryError);
+  }
+  for (const q of [
+    'NIT-80/2025-26', 'N.I.T. ८०/२०२५–२६', 'nit80202526', 'E-NIT 080 2025 26',
+    'Rfp-1/2025-26', 'EOI ००७ २०२५ २६', 'RFQ 105/2025-2026', 'NIQ032025/26',
+  ]) {
+    const decoy = {...nit, id:'incidental', reference:'NIT-08/2025-26', title:'See ' + q};
+    const index = makeCatalogue([decoy], '2026-12-12');
+    assert.equal(index.search({q}).total, 0, q);
+  }
+});
+
+test('different serials can share compact digits without sharing a fiscal reference', () => {
+  const a = {...nit, id:'a', reference:'NIT-17/2020-2021'};
+  const b = {...nit, id:'b', reference:'NIT-1720/2020-21', buyer:'Other buyer'};
+  const copy = {...a, id:'copy', reference:'N.I.T. १७ २०२० २०२१', buyer:'Third buyer'};
+  const joined = {...a, id:'joined', reference:'NIT1720202021'};
+  const both = makeCatalogue([a, b, copy], '2026-12-12');
+  const long = makeCatalogue([a, copy], '2026-12-12');
+  const short = makeCatalogue([b], '2026-12-12');
+  for (const q of [a.reference, copy.reference, 'Nit17/20202021', 'NIT 172020-2021']) {
+    assert.deepEqual(both.search({q}).items.map(t => t.id), [a.id, copy.id], q);
+    assert.equal(short.search({q}).total, 0, q);
+    assert.equal(both.search({q, buyer:b.buyer}).total, 0, q);
+  }
+  for (const q of [b.reference, 'NIT १७२० २०२० २१', 'nit1720/202021', 'NIT 17202020-21']) {
+    assert.deepEqual(both.search({q}).items.map(t => t.id), [b.id], q);
+    assert.equal(long.search({q}).total, 0, q);
+  }
+  for (const q of [joined.reference, 'NIT १७२०२०२०२१']) {
+    assert.equal(both.search({q}).total, 0);
+    assert.equal(both.search({q, ids:[b.id], buyer:b.buyer}).total, 0);
+    assert.deepEqual(long.search({q}).items.map(t => t.id), [a.id, copy.id]);
+    assert.deepEqual(short.search({q}).items.map(t => t.id), [b.id]);
+  }
+  const compactOnly = makeCatalogue([joined], '2026-12-12');
+  assert.equal(compactOnly.search({q:joined.reference}).total, 1);
+  assert.equal(compactOnly.search({q:a.reference}).total, 1);
+});
+
+test('a differently grouped year cannot borrow digits from the serial', () => {
+  const other = {...nit, id:'variant', reference:'NIT-0420/26-27'};
+  const both = makeCatalogue([nit, other], '2026-12-12');
+  for (const [target, wrong] of [[nit, other], [other, nit]]) {
+    const q = target.reference;
+    assert.equal(makeCatalogue([wrong], '2026-12-12').search({q}).total, 0);
+    assert.deepEqual(both.search({q}).items.map(t => t.id), [target.id]);
+  }
+  assert.equal(both.search({q:'nit04202627'}).total, 0);
+  const civil = {...nit, id:'civil', reference:'38/Civil/D3/2026-27'};
+  assert.equal(makeCatalogue([civil], '2026-12-12').search({q:'38civilD3202627'}).total, 1);
+});
+
+test('a compact key collision cannot turn a partial reference into an exact lookup', () => {
+  const target = {...nit, id:'target', reference:'NIT-120/2021-22'};
+  const collision = {...nit, id:'other', reference:'NIT-1/2020-21', title:'120 classrooms in 2021'};
+  const literal = {...nit, id:'literal', reference:'NIT-120/2021'};
+  const alone = makeCatalogue([target], '2026-12-12');
+  const together = makeCatalogue([target, collision], '2026-12-12');
+  const complete = makeCatalogue([target, collision, literal], '2026-12-12');
+  for (const q of ['NIT 120/2021', 'Nit १२० २०२१']) {
+    assert.deepEqual(alone.search({q}).items.map(t => t.id), [target.id]);
+    assert.deepEqual(together.search({q}).items.map(t => t.id), [target.id]);
+    assert.deepEqual(complete.search({q}).items.map(t => t.id), [literal.id]);
+  }
+});
+
+test('complete references keep leading zeros, distinct buyers and lot filters', () => {
+  const a = {...nit, id:'first', reference:'EOI-007/2025-26'};
+  const b = {...a, id:'second', buyer:'Second buyer', reference:'Eoi ००७ २०२५ २६'};
+  const other = {...a, id:'other', reference:'EOI-7/2025-26', title:'007 classrooms'};
+  const index = makeCatalogue([other,b,a], '2026-12-12');
+  for (const q of ['EOI-007/2025-26', 'E.O.I. ००७–२०२५/२६', 'eoi007202526']) {
+    assert.deepEqual(index.search({q}).items.map(t => t.id), [a.id,b.id]);
+    const result = index.search({q, buyer:b.buyer, amended:true, district:'Saharsa', sort:'value'});
+    assert.deepEqual(result.items.map(t => [t.reference, t.matchedLotId]), [[b.reference, '02']]);
+    assert.equal(index.search({q, ids:[other.id]}).total, 0);
+  }
+});
+
+test('partial years, unrelated codes and mixed keyword searches still match text', () => {
+  const row = {...nit, id:'school', reference:'NIT-08/2025-26',
+    title:'School 80, NIT 120/2026, ABC 80/2025-26, RFP 40 20 26 27'};
+  const index = makeCatalogue([row], '2026-12-12');
+  for (const q of ['nit 80 2025 26 school', 'NIT 80', 'NIT-120/2026', 'ABC 80/2025-26', 'RFP 40 20 26 27']) {
+    assert.equal(index.search({q}).total, 1, q);
+  }
+  assert.equal(index.search({q:'nit 80 2025 26'}).total, 0);
+});
+
 test('bilingual and spacing variants preserve the original text', () => {
   const a = {...nit, title:'Pant Bhawan interior 7th floor', id:'bldg'};
   const b = {...nit, title:'Security works in Nalanda', id:'security'};

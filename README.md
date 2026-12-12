@@ -22,6 +22,8 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 5. In the Buyer filter, search for `law school`. Both archived university notices share the same buyer label. Open either notice and use its buyer link to return to all notices under that name.
 6. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
 
+Enter a complete reference such as `NIT-04/2026-27` by itself for an exact lookup. Common NIT, RFP and EOI references with a serial and fiscal year return no results if absent. The lookup accepts different separators, letter case and Devanagari digits while keeping leading zeros. Include the separators between numbers when possible. A compact query like `NIT1720202021` returns no results if the catalogue contains both `NIT-17/2020-2021` and `NIT-1720/2020-21`. Add a subject or place to search by keywords.
+
 ## Run one part at a time
 
 | Area | Entry point | Boundary |
