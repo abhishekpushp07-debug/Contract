@@ -34,6 +34,8 @@ GROUPS = (
      "643b3c1918764c8be5c48819cbc20c7526a277be4db2e4de05dcf6c54e26cdc8"),
     ("C011", "frontier claim", 11, 26,
      "783af4ed9dd728532efa1ed0587381b40a91990b5d353eff003d446655a748b0"),
+    ("C012", "schedule simulate", 15, 26,
+     "cc821f462552b0a1718157112f3a577edc36a1b3fffc782cb0ea02797a7c4ea5"),
 )
 
 
@@ -66,6 +68,12 @@ def verify(root, phase, paired, count, baseline):
             if (csv.is_symlink() or not csv.is_file()
                     or sha256(csv.read_bytes()).hexdigest() != record.get("csv_sha256")):
                 raise ValueError(f"{case} priority CSV missing or changed")
+        if phase == "C012":
+            trace = folder / "cadence-trace.jsonl"
+            if (trace.is_symlink() or not trace.is_file() or files[0].name != "cadence-decision.json"
+                    or len(list(folder.iterdir())) != 2
+                    or sha256(trace.read_bytes()).hexdigest() != record.get("trace_sha256")):
+                raise ValueError(f"{case} cadence trace missing or changed")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:
