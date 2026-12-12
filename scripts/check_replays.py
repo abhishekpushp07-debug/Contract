@@ -74,6 +74,8 @@ GROUPS = (
      "cb4ec79270828cc953dcd414dd2037358281f7359769b5b748c8032e99937256"),
     ("C031", "identity resolve", 5, 26,
      "8c9de0daaa6511b0ea2db36cf7cc2f90c5f8f13dddb1d33414395d7ad29dddbd"),
+    ("C032", "dedup adjudicate", 19, 26,
+     "3beee6ed1978011c881063838d0d2fd768eb4648b5ce9b3b48cd9c147c706aa0"),
 )
 
 
