@@ -61,4 +61,9 @@ def fixture(n):
         return dict(start=start, archive=archive, revision=revision,
                     arrivals=[f"2026-10-01T{h:02}:00:00Z" for h in range(9, 17)],
                     check="2026-10-01T18:00:00Z")
+    if n == 20:
+        return dict(start=start, jobs=[dict(listing, earliest="2026-10-01T09:00:00.000001Z"),
+                                       dict(detail, earliest="2026-10-01T09:00:30Z"), archive],
+                    bound_seconds=60, boundary="2026-10-01T09:01:00Z",
+                    check="2026-10-01T09:01:00.000001Z")
     raise ValueError("Unknown frontier case")

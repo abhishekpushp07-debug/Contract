@@ -62,6 +62,7 @@ Use the same database and a **fresh output directory** for each subsequent comma
 | `fail` | `key`, `worker`, `token`, `reason` | Records a short failure code and immediately releases the job for retry. |
 | `history` | `key` | Attempts in sequence, including prior attempt number, deadlines, renewals and outcomes. |
 | `snapshot` | None | Stored jobs in insertion order with current state and result. |
+| `starvation_alerts` | `bound_seconds` | One alert per queue class over the wait limit, sorted by class. Supply a positive whole number of seconds that fits in a signed 64-bit integer after conversion to microseconds. |
 
 Use the same names as Python methods and keyword arguments. The CLI accepts a single JSON object per invocation. A database operation can commit before the receipt reaches disk. On an output error, check the snapshot and history before retrying. If a token is lost, let the lease expire. Only its digest is stored in the database.
 
@@ -88,6 +89,10 @@ Choose `binary` for local file processing. A result needs `kind` equal to the re
 * A worker ID can hold at most ten active leases across all pools. Treat the worker name and token together as the reservation. Handle `frontier.LeaseLost` by abandoning that attempt. Fence external side effects separately. A process can die after doing work but before reporting it.
 * Optional `urgency` sets the initial score. Archive work (`archive`) starts at 0, default `routine` at 3 and `closing_revision` at 8. Closing revisions require an amendment request. Waiting jobs gain one point per complete hour since the later of insertion and eligibility. Higher scores win, then earlier eligibility in the queue, then original insertion order. Retry attempts retain that age.
 
+Call `queue.starvation_alerts(60)` or submit `{"op":"starvation_alerts","bound_seconds":60}` to check all four classes. The check uses the same start time as priority aging and measures the oldest eligible pending job in each class. Exactly 60 seconds yields no alert. One microsecond later the result for a single overdue detail queue is `[{"queue_class":"detail","oldest_wait_us":60000001}]`. If no queue exceeds the bound, the result is `[]`.
+
+The check applies the normal expiry and lease sweep. A job that lost its lease counts again with its original age. Future, actively leased, completed and expired jobs are excluded. Checking never reserves work or changes priority. Alerts contain no job or worker identifiers and are returned only on request.
+
 This trial uses one owner-controlled directory and single-link regular database files with owner-only permissions. Keep it separate from other scheduler versions. To roll back, stop dispatch to this trial, allow active leases to finish or lapse, and reconcile pending items from its snapshot before resuming the earlier version. Retain the original database privately. Do not resubmit completed work.
 
 ## Replay the examples
@@ -97,4 +102,6 @@ This trial uses one owner-controlled directory and single-link regular database 
 ./tenderctl frontier claim --case P011.15 --out private/check
 ```
 
-The selectors cover C011.01–18 and P011.01–19 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt. The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. Neither the temporary runs nor the output grant release approval.
+The selectors cover C011.01–19 and P011.01–20 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt.
+
+C011.19 runs P011.20. It checks the exact wait limit, reopens the queue a microsecond later and verifies that only the overdue class appears. The control removes the class from a copy of the alert while keeping the input intact. The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. C011 remains pending. Neither the temporary runs nor the output grant release approval.

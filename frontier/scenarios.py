@@ -196,4 +196,11 @@ def _run(n, f, path, detach_previous):
         clock.value = f["check"]
         q.enqueue(dict(f["revision"], window=clock.value))
         return dict(served=served, order=_priority(reopen().claim("reader", "detail", limit=2)))
+    if n == 20:
+        for job in f["jobs"]:
+            q.enqueue(job)
+        clock.value = f["boundary"]
+        at_bound = q.starvation_alerts(f["bound_seconds"])
+        clock.value = f["check"]
+        return dict(at_bound=at_bound, alerts=reopen().starvation_alerts(f["bound_seconds"]))
     raise ValueError("Unknown frontier case")

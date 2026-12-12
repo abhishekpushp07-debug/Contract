@@ -169,6 +169,23 @@ class Frontier:
         with self._transaction() as (db, _):
             return [_describe(row) for row in db.execute("SELECT * FROM jobs ORDER BY rowid")]
 
+    def starvation_alerts(self, bound_seconds):
+        """Report each queue whose oldest claimable job has waited beyond the bound."""
+        require(type(bound_seconds) is int and 0 < bound_seconds <= (2**63 - 1) // 1_000_000,
+                "Expected positive whole seconds representable in SQLite microseconds")
+        bound_us = bound_seconds * 1_000_000
+        with self._transaction() as (db, now):
+            alerts = []
+            # Use the ready index and the same age origin as claim. Only one
+            # aggregate per known class crosses the SQLite boundary.
+            for pool in sorted(JobClass):
+                wait, = db.execute("""SELECT ? - MIN(max(created, earliest)) FROM jobs
+                                      WHERE pool=? AND state='pending' AND earliest <= ?""",
+                                   (now, pool.value, now)).fetchone()
+                if wait is not None and wait > bound_us:
+                    alerts.append(dict(queue_class=pool.value, oldest_wait_us=wait))
+            return alerts
+
     def claim(self, worker, pool, limit=1, seconds=60):
         identifier(worker)
         pool = JobClass(identifier(pool)).value

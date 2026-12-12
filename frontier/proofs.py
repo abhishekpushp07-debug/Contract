@@ -43,6 +43,7 @@ FACTS = {
                        dict(attempt=3, reason="unreadable", outcome="failed")]),
     18: dict(order=[_REVISION, dict(target="Archive-2", base=0, score=0)]),
     19: dict(served=["Correction-7"] * 8, order=[dict(target="Archive-2", base=0, score=9), _REVISION]),
+    20: dict(at_bound=[], alerts=[dict(queue_class="detail", oldest_wait_us=60_000_001)]),
 }
 
 CONTROLS = {
@@ -65,6 +66,7 @@ CONTROLS = {
     17: "Removed the third failed attempt",
     18: "Removed the correction's configured priority",
     19: "Removed the waiting archive's effective score",
+    20: "Removed the queue class from the oldest wait alert",
 }
 
 
@@ -93,6 +95,8 @@ def corrupt(n, panel, decision):
         del out["evidence"]["reference"]
     elif n in (18, 19):
         del out["order"][0]["base" if n == 18 else "score"]
+    elif n == 20:
+        del out["alerts"][0]["queue_class"]
     else:
         field = {2: "detail_claims", 3: "binary", 6: "entry", 9: "early_claims",
                  10: "state", 13: "owner_matches", 16: "reserved"}[n]

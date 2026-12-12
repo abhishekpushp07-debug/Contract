@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 import json
 from pathlib import Path
 import subprocess
@@ -5,6 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from frontier import Frontier
 from frontier.cli import REPORT
 from frontier.tests.test_model import JOB
 from frontier.tests.test_leases import RESULT
@@ -41,20 +43,32 @@ class Command(unittest.TestCase):
             return data["result"]
 
     def test_originals_and_pockets_match_without_extra_selectors(self):
-        for n in range(1, 20):
+        for n in range(1, 21):
             self.call("--case", f"P011.{n:02}")
-        for n in range(1, 19):
+        for n in range(1, 20):
             self.call("--case", f"C011.{n:02}", "--out", "paired")
         original = self.root / "evidence/frontier-claim"
         paired = self.root / "paired"
-        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 19)
-        result = compare_pockets(original, paired, "C011", 11, range(1, 19))
-        self.assertEqual(result["matched_cases"], 19)
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 20)
+        result = compare_pockets(original, paired, "C011", 11, range(1, 20))
+        self.assertEqual(result["matched_cases"], 20)
         self.assertEqual(result["comparison_scope"], "partial")
-        for selector in ("all", "C011.19", "P011.20", "P010.01"):
+        for selector in ("all", "C011.20", "P011.21", "P010.01"):
             self.call("--case", selector, code=2)
         self.call("--case", "P011.01", "--db", "bad", code=2)
         self.call("--input", "bad", code=2)
+
+    def test_starvation_alerts_on_a_persisted_queue(self):
+        queue = Frontier(self.db, clock=lambda: datetime(2000, 1, 1, tzinfo=UTC))
+        queue.enqueue(dict(JOB, target="private-marker", window="2000-01-01T00:00:00Z",
+                           expires="2100-01-01T00:00:00Z"))
+        alert, = self.operate("alert", op="starvation_alerts", bound_seconds=60)
+        self.assertEqual(set(alert), {"queue_class", "oldest_wait_us"})
+        self.assertEqual(alert["queue_class"], "detail")
+        self.assertGreater(alert["oldest_wait_us"], 60_000_000)
+        for fields in ({}, dict(bound_seconds=True), dict(bound_seconds=1, worker="private-marker")):
+            self.operate("bad", code=1, op="starvation_alerts", **fields)
+            self.assertFalse((self.root / "bad" / REPORT).exists())
 
     def test_state_round_trip_across_processes(self):
         job = dict(JOB, window="2000-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
