@@ -1,6 +1,6 @@
 # Legal buyers and issuing offices
 
-Run from the repository root with Python 3.11 or later. Lookup runs offline. This first part of Phase 3 covers two synthetic cases. C003.01 returns one legal buyer for two issuing divisions. C003.02 links a branch to its legal parent.
+Run from the repository root with Python 3.11 or later. Lookup runs offline. The 25 work pockets cover 26 controlled cases. C003.21 runs the registration conflict and approval checks together. C003.25 includes the final test that keeps two similarly named universities and three same-label offices distinct.
 
 ```sh
 ./tenderctl buyers lookup --case P003.01
@@ -38,6 +38,17 @@ Supply one trusted edition with three arrays. The caller must authenticate the c
 | `offices` | Unique `id`, `name` and `evidence` for the office and its link to legal parent `buyer_id` when known. Buyer and office IDs must be distinct. |
 | `observations` | Unique notice `id`, original `printed_name`, `source` and, when known, `office_id`. An optional `buyer_id` checks the parent link. |
 
-Only explicit IDs establish links. Missing, unknown or conflicting IDs leave the observation in `results` with a reason and no assignment. Matched buyers and offices appear once each in first-seen order. Names, aliases and portal accounts cannot create links in this version.
+The simplest lookup uses an explicit office ID. [Cited aliases and dated names](names.md) add tenant-specific portal accounts, state-specific abbreviations and historical names. Check corroborating evidence when a name or account could belong to several offices. An unsupported observation stays in `results` with a reason.
+
+[Organization paths and roles](organization.md) cover controlling bodies, issuing divisions and other parties to a bid. A proposed merge cannot change the published register. Reports count resolved issuers once in the order first observed. Use [the private review queue](../data/buyer-review.md) to prepare observations from an archive.
+
+## Reproduce the phase checks
+
+```sh
+./tenderctl buyers lookup --case C003.21 --out evidence/pair
+./tenderctl buyers lookup --case C003.25 --out evidence/exit
+```
+
+The first command writes P003.21 and P003.22. The second writes P003.26. In its `phase_check`, three offices share a display label. Removing their authority references leaves three unresolved observations. Forcing them into a single buyer fails the ownership check. The university names are real, while these demonstration links, identifiers and notices are synthetic.
 
 Keep reports as private as the input. For a correction, retain the old edition and report, restore the trusted links and replay the same observations into a separate directory.

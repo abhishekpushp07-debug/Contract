@@ -75,6 +75,14 @@ def corrupt(number, decision):
 
 
 def prove(number):
+    if 3 <= number <= 26:
+        from .acceptance import prove as prove_registry
+
+        report = prove_registry(number)
+        if number == 26:
+            from .exit_check import run
+            report["phase_check"] = run()
+        return report
     panel = fixture(number)
     frozen = json.dumps(panel, ensure_ascii=False, sort_keys=True, allow_nan=False)
     decision = evaluate(panel)

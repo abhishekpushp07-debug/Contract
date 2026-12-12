@@ -105,9 +105,27 @@ class Acceptance(unittest.TestCase):
         duplicate["results"].append(duplicate["results"][0])
         with self.assertRaisesRegex(AssertionError, "notice_links"):
             verify(1, duplicate)
-        for invalid in ("P003.03", "C003.00", "../P003.01", "C002.02"):
+        for invalid in ("P003.27", "C003.00", "C003.26", "P003.1", "../P003.01", "C002.02"):
             with self.assertRaises(ValueError):
                 case_numbers(invalid)
+
+    def test_all_work_pockets_preserve_the_order_of_the_26_cases(self):
+        groups = [case_numbers(f"C003.{n:02}") for n in range(1, 26)]
+        self.assertEqual(groups[20], (21, 22))
+        self.assertEqual(tuple(n for group in groups for n in group), case_numbers("all"))
+        self.assertEqual([case_numbers(f"P003.{n:02}") for n in range(1, 27)], [(n,) for n in range(1, 27)])
+
+    def test_phase_exit_rejects_misassignment_even_when_counts_match(self):
+        from buyers.exit_check import run, verify
+        exit_check = run()
+        self.assertEqual(exit_check["result"], "pass")
+        self.assertEqual(exit_check["replay"], "pass")
+        self.assertEqual(exit_check["missing_references"]["legal_buyers"], [])
+        reassigned = deepcopy(exit_check["decision"])
+        reassigned["results"][2]["buyer_id"] = "B1"
+        with self.assertRaisesRegex(AssertionError, "ownership"):
+            verify(reassigned)
+        self.assertEqual(exit_check, run())
 
     def test_cli_defaults_and_local_inputs(self):
         entry = Path(__file__).resolve().parents[2] / "tenderctl"
@@ -118,10 +136,10 @@ class Acceptance(unittest.TestCase):
 
             result = invoke("--case", "all")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("partial", result.stdout.lower())
+            self.assertEqual(len(result.stdout.splitlines()), 26)
             root = Path(folder) / "evidence" / "buyers-lookup"
             paths = sorted(root.glob("P*/buyer-hierarchy.json"))
-            self.assertEqual([p.parent.name for p in paths], ["P003.01", "P003.02"])
+            self.assertEqual([p.parent.name for p in paths], [f"P003.{n:02}" for n in range(1, 27)])
             for number, path in enumerate(paths, 1):
                 self.assertEqual(json.loads(path.read_bytes()), prove(number))
 
