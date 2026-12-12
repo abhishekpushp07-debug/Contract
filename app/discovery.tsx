@@ -108,9 +108,11 @@ function BuyerPicker({ value, onChange }: { value: string; onChange: (buyer: str
       <input ref={input} value={term} aria-label="Search buyer names" placeholder="Search buyer names"
         autoComplete="off" spellCheck={false} maxLength={buyerNameLimit}
         onChange={e => changeTerm(e.target.value)} onKeyDown={e => {
-          if (e.nativeEvent.isComposing) return;
+          if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "ArrowDown")) return;
+          // Suppress native activation before focus moves back to the trigger.
+          e.preventDefault();
           if (e.key === "Enter" && data?.items.length === 1) onChange(data.items[0].name);
-          else if (e.key === "ArrowDown" || e.key === "Enter") list.current?.querySelector("button")?.focus();
+          else list.current?.querySelector("button")?.focus();
         }}/>
       {term && <button className="icon" aria-label="Clear buyer search" onClick={() => {
         changeTerm(""); input.current?.focus();

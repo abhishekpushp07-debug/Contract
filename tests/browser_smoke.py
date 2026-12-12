@@ -42,10 +42,13 @@ def check_buyers(page, width):
     expect(button).to_be_focused()
     button.click()
     entry.fill("school law")
-    choice.click()
+    expect(chooser.get_by_role("status")).to_have_text("1 name")
+    entry.press("Enter")
     expect(chooser).to_have_count(0)
     cards = page.locator("[data-tender-id]")
     expect(cards).to_have_count(2)
+    expect(chooser).to_have_count(0)
+    expect(button).to_be_focused()
     if mobile and page.locator(".filter-toggle").get_attribute("aria-expanded") == "true":
         page.get_by_role("button", name="Show results").click()
     assert parse_qs(urlsplit(page.url).query)["buyer"] == [label]
