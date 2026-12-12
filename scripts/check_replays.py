@@ -1,0 +1,84 @@
+"""Replay the public regression cases once. This does not grant sign-off."""
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Phase, tenderctl command, paired pocket, original cases, compare_runs.py digest.
+GROUPS = (
+    ("C001", "coverage evaluate", 10, 26,
+     "0c2c494978725ac53668539f58b2e45f06b9237d82d1d27d61e55a49aae9b5e1"),
+    ("C002", "geo resolve", 9, 26,
+     "3972a0d8845cbfd5c7d09c8a89ebedf458f2910da71525a14f6adcba19027c31"),
+    ("C003", "buyers lookup", 21, 26,
+     "5711a8f7f8916c8d75172d2a9c48abc36351cb8710f9e0e8d8f4569c1d8c7dd6"),
+    ("C004", "sources discover", 17, 26,
+     "d08260424ebf4628274a19734f3b350b4f0602351b3c55edab981ed223c6cdf9"),
+    ("C005", "rights evaluate", 19, 26,
+     "7a6579a03233658b8cce08cdf11a429b27ff7964773a8322db1c757e75191080"),
+    ("C006", "sources onboard", 12, 3,
+     "bb89f27d421d98bbe5653c0938159356587980183afda813482cb07f063bb2fd"),
+)
+
+
+def verify(root, phase, paired, count, baseline):
+    digest = sha256()
+    for n in range(1, count + 1):
+        case = f"P{phase[1:]}.{n:02}"
+        pocket = f"{phase}.{n - (n > paired):02}"
+        folder = root / case
+        files = list(folder.glob("*.json"))
+        if (folder.is_symlink() or len(files) != 1 or files[0].is_symlink()
+                or not files[0].is_file()):
+            raise ValueError(f"{case} requires one regular JSON decision")
+        payload = files[0].read_bytes()
+        record = json.loads(payload)
+        if not isinstance(record, dict) or record.get("case") != case or record.get("pocket") != pocket:
+            raise ValueError(f"{case} mapping mismatch, expected {pocket}")
+        if record.get("result") != "pass" or record.get("replay") != "pass":
+            raise ValueError(f"{case} missing passing replay")
+        mutation = record.get("mutation_detected")
+        if not isinstance(mutation, str) or not mutation.strip():
+            raise ValueError(f"{case} missing negative control")
+        if not all(record.get(key) for key in ("fixture", "expected", "decision")):
+            raise ValueError(f"{case} incomplete decision")
+        fixture = json.dumps(record["fixture"], sort_keys=True, ensure_ascii=False, allow_nan=False)
+        if sha256(fixture.encode()).hexdigest() != record.get("input_sha256"):
+            raise ValueError(f"{case} input digest mismatch")
+        digest.update(case.encode())
+        digest.update(sha256(payload).digest())
+    if len(list(root.iterdir())) != count:
+        raise ValueError(f"{phase} unexpected output")
+    if digest.hexdigest() != baseline:
+        raise ValueError(f"{phase} decisions changed, got SHA-256 {digest.hexdigest()}")
+
+
+def main():
+    total = 0
+    for phase, command, paired, count, baseline in GROUPS:
+        # Partial phases may only support individual original case selectors.
+        selectors = ("all",) if count == 26 else [f"P{phase[1:]}.{n:02}" for n in range(1, count + 1)]
+        with TemporaryDirectory() as output:
+            for selector in selectors:
+                subprocess.run([sys.executable, "-B", "tenderctl", *command.split(),
+                                "--case", selector, "--out", output],
+                               cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+            verify(Path(output), phase, paired, count, baseline)
+        print(f"{phase}  {count} cases  {baseline}")
+        total += count
+    print(f"Verified {total} public regression cases.")
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.parse_args()
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))

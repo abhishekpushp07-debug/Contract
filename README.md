@@ -71,6 +71,17 @@ After an approved import, use `CONTRACT_ARCHIVE=local npm run build` and `CONTRA
 
 To replay a labelled set of known searches with expected official file URLs, run `CONTRACT_ARCHIVE=local node --experimental-strip-types scripts/check-search.mjs /path/to/references.json`. An expected parent and its linked files must occur within the first five results. The checker does not fetch issuer documents.
 
+## Replay reviewed examples
+
+With Node 24 and Python 3.11 or later, run the following commands in a clean checkout. Neither command needs a package install or a private archive.
+
+```sh
+npm test
+python3 -B scripts/check_replays.py
+```
+
+The replay command checks original case numbers, paired pockets, negative controls, input integrity and the exact output digest for each reviewed group. A changed output requires investigation. Update the affected count and digest only after the independent comparison below and an approved review. A matching baseline cannot approve new behavior.
+
 ## Compare independent runs
 
 The builder and reviewer each run `./tenderctl geo resolve --case all --out PATH` in their own checkout. Supply different private output directories. Once both are available, check case IDs, their pocket mapping, input digests, negative controls and replay results.
