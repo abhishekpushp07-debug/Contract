@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: contract public tender archive
-  version: 0.1.0
+  version: 0.2.0
   description: Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
 servers:
   - url: /api/v1
@@ -12,7 +12,16 @@ paths:
       description: Search terms, worksite and amendment tests must match the same lot. Up to 12 tenders per page.
       parameters:
         - {in: query, name: q, schema: {type: string, maxLength: 160}}
-        - {in: query, name: state, schema: {type: string, maxLength: 100}}
+        - {in: query, name: state, schema: {type: string, maxLength: 100}, description: Exact worksite state or union territory from states.}
+        - in: query
+          name: district
+          schema: {type: string, maxLength: 100}
+          example: Saharsa
+          description: >-
+            Exact worksite district or listed spelling (including Hindi), ignoring Latin accents, case and extra spaces.
+            Include state for names shared by several archive districts. Ambiguous names return 400.
+            Unknown names or mismatched pairs return zero results. Only explicit lot worksite districts
+            with a state qualify. Buyer addresses, city names and opening venues alone do not qualify.
         - {in: query, name: category, schema: {type: string, maxLength: 100}}
         - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
         - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
@@ -30,12 +39,24 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [mode, asOf, items, total, states, categories, next]
+                required: [mode, asOf, items, total, states, districts, categories, next]
                 properties:
                   mode: {const: archive}
                   asOf: {type: string, format: date}
                   total: {type: integer, minimum: 0}
                   states: {type: array, items: {type: string}}
+                  districts:
+                    type: array
+                    description: >-
+                      Distinct recorded worksite pairs across this archive, restricted only by state.
+                      Sorted by district and then state. An empty list means no recorded districts.
+                    items:
+                      type: object
+                      required: [state, district]
+                      properties:
+                        state: {type: string}
+                        district: {type: string}
+                    example: [{state: Bihar, district: Saharsa}]
                   categories: {type: array, items: {type: string}}
                   next: {type: [string, 'null']}
                   items: {type: array, maxItems: 12, items: {$ref: '#/components/schemas/Tender'}}
@@ -64,19 +85,30 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [mode, asOf, nationalRecall, records, recordsWithoutAssignedWorksiteState, jurisdictions]
+                required: [mode, asOf, nationalRecall, records, recordsWithoutAssignedWorksiteState, recordsWithoutAssignedDistrict, directory, jurisdictions]
                 properties:
                   mode: {const: archive}
                   asOf: {type: string, format: date}
                   nationalRecall: {type: 'null'}
                   records: {type: integer}
                   recordsWithoutAssignedWorksiteState: {type: integer}
+                  recordsWithoutAssignedDistrict: {type: integer, minimum: 0}
+                  directory:
+                    type: object
+                    required: [release, asOf, namedDistricts, verifiedDistricts, scope]
+                    properties:
+                      release: {type: string}
+                      asOf: {type: string, format: date}
+                      namedDistricts: {type: integer, minimum: 0}
+                      verifiedDistricts: {type: integer, minimum: 0}
+                      scope: {type: string}
                   jurisdictions:
                     type: array
                     items:
                       type: object
-                      required: [name, kind, recordsWithKnownWorksite, liveCoverage]
+                      required: [key, name, kind, recordsWithKnownWorksite, liveCoverage]
                       properties:
+                        key: {type: string}
                         name: {type: string}
                         kind: {enum: [state, union_territory]}
                         liveCoverage: {const: unverified}
@@ -106,7 +138,7 @@ components:
         source: {type: string, format: uri}
         checked: {type: string, format: date-time}
         issued: {type: string, format: date}
-        matchedLotId: {type: string}
+        matchedLotId: {type: string, description: Lot satisfying the search and all filters. Other lots are included for context.}
         aliases: {type: array, items: {type: string}}
         lots: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Lot'}}
     Lot:
@@ -116,7 +148,15 @@ components:
         id: {type: string}
         title: {type: string}
         state: {type: string}
-        district: {type: string}
+        district: {type: string, description: Single recorded worksite district.}
+        workDistricts:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: {type: string}
+          description: >-
+            Recorded districts for work spanning multiple sites in one state. May be a partial list.
+            Used in place of district. A match in any listed district counts this tender once.
         city: {type: string}
         status: {enum: [withdrawn, cancelled]}
         deadline: {type: string, description: Issuer-local date or local timestamp without inferred zone.}

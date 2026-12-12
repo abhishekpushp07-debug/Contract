@@ -25,6 +25,11 @@ export function active(t: Tender, id = t.matchedLotId) {
   return t.lots.find(l => l.id === id) ?? t.lots[0];
 }
 function where(l: Lot) {
+  if (l.workDistricts?.length) {
+    const names = new Intl.ListFormat("en-IN", {type: "conjunction"}).format(l.workDistricts);
+    const level = l.workDistricts.length > 1 ? "districts" : "district";
+    return [names + " " + level, l.state].filter(Boolean).join(", ");
+  }
   const location = [l.city, l.district && l.district !== l.city ? l.district + " district" : null, l.state];
   return location.filter(Boolean).join(", ") || "Worksite unconfirmed";
 }

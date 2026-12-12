@@ -30,7 +30,8 @@ export default function Coverage({ records, asOf }: { records: number; asOf: str
       : !snapshot ? <p role="status">Checking the archive…</p> :
       <>
         <p>Records with a known worksite can appear in more than one area. A dash means this sample has no identified worksite there. Other tenders may exist.</p>
-        <p>Records without a known state or territory <b>{snapshot.recordsWithoutAssignedWorksiteState}</b></p>
+        <p>Of {snapshot.records} records, {snapshot.recordsWithoutAssignedWorksiteState} lack a confirmed state or territory and {snapshot.recordsWithoutAssignedDistrict} lack a confirmed district. They remain available without location filters.</p>
+        <p>As of {snapshot.directory.asOf}, the directory has evidence for {snapshot.directory.verifiedDistricts} of its {snapshot.directory.namedDistricts} listed districts. This is a partial list. Filters show districts with recorded worksites.</p>
         <table aria-label="Archived records by known worksite">
           <thead><tr><th scope="col">Worksite</th><th scope="col">Records</th></tr></thead>
           <tbody>{snapshot.jurisdictions.map(area =>

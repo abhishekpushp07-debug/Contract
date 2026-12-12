@@ -90,7 +90,7 @@ kbd { border-radius: 5px; padding: 0 7px; border: 1px solid #dce6e2; color: #778
 .filter-head { justify-content: space-between; margin-bottom: 19px; }
 .filter-head h2 { font-size: 18px; gap: 9px; }
 .filter-head svg { color: var(--accent); }
-.filter-toggle, .apply { display: none; }
+.filter-toggle, .filter-actions { display: none; }
 .text-link { font-weight: 620; color: var(--accent); font-size: 13px; }
 .text-link:hover, .timeline a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .field { display: block; color: #3a514e; font-size: 13px; font-weight: 580; margin: 0 0 18px; }
@@ -100,7 +100,8 @@ kbd { border-radius: 5px; padding: 0 7px; border: 1px solid #dce6e2; color: #778
   font-weight: 460; color: #223936; font-size: 13px; border-radius: 9px; border: 1px solid #d7e2df;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.select select:hover { border-color: #93b4ac; }
+.select select:enabled:hover { border-color: #93b4ac; }
+.select select:disabled { opacity: 1; background: var(--paper); color: var(--muted); cursor: default; }
 .select svg { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; color: #5c7370; }
 .select svg:first-child { left: 12px; }
 .select svg:last-child { right: 11px; }
@@ -121,7 +122,7 @@ input:focus-visible + .track, .sort label:focus-within { outline: 3px solid var(
 .layout button { width: 35px; height: 28px; border-radius: 7px; justify-content: center; color: var(--muted); }
 .layout button[aria-pressed=true] { background: white; box-shadow: 0 1px 4px #24413b25; color: var(--accent); }
 .chips { flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-.chips button { gap: 8px; border-radius: 20px; font-size: 13px; font-weight: 550; background: #dcf2ea; color: #075f50; padding: 6px 12px; animation: rise .16s ease-out; }
+.chips button { gap: 8px; border-radius: 20px; font-size: 13px; font-weight: 550; background: #dcf2ea; color: #075f50; padding: 6px 12px; animation: rise .16s ease-out; max-width: 100%; overflow-wrap: anywhere; }
 .chips button:hover { background: #c6eadd; }
 .cards { display: grid; gap: 14px; transition: opacity .15s; }
 .cards[aria-busy=true] { opacity: .43; }
@@ -272,7 +273,7 @@ dialog .toast { bottom: 90px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 17px; padding-top: 22px; }
   .filters { position: static; padding: 0; border: 0; background: transparent; box-shadow: none; }
   .filter-head { display: none; }
-  #filter-form { display: flex; gap: 14px; align-items: flex-end; }
+  #filter-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
   .field { margin: 0; flex: 1; min-width: 0; }
   .select select { background: white; }
   .amended { padding: 0; gap: 10px; border-top: 0; height: 43px; }
@@ -307,8 +308,10 @@ dialog .toast { bottom: 90px; }
   .filter-toggle { display: flex; border: 1px solid #d3dfdb; padding: 0 12px; gap: 7px; font-size: 13px; height: 40px; border-radius: 10px; background: white; font-weight: 570; }
   .filter-toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
   .filters .reset { display: none; }
-  .filters.expanded #filter-form { display: grid; grid-template-columns: 1fr 1fr; background: white; padding: 16px; border: 1px solid var(--rule); border-radius: 14px; margin-top: 12px; }
-  .filters.expanded .apply { display: flex; min-height: 39px; padding: 8px; }
+  .filters.expanded #filter-form { display: grid; background: white; padding: 16px; border: 1px solid var(--rule); border-radius: 14px; margin-top: 12px; }
+  .filter-actions { grid-column: 1/-1; display: flex; gap: 12px; }
+  .filter-actions .primary { flex: 1; }
+  .filter-actions .text-link { padding-inline: 12px; }
   .toolbar { min-height: 24px; margin-bottom: 10px; }
   .toolbar h2 { font-size: 17px; }
   .toolbar .layout { position: absolute; right: 0; top: 18px; }
@@ -338,7 +341,7 @@ dialog .toast { bottom: 90px; }
   .hero p { font-size: 11.5px; }
   .search-box { gap: 7px; padding-left: 12px; }
   .search-box input::placeholder { font-size: 12px; }
-  .field { grid-column: 1/-1; }
+  .field, .amended { grid-column: 1/-1; }
   .amended { font-size: 12px; }
   .track { flex-shrink: 0; }
   .work-name, .card-location { font-size: 12px; }
@@ -366,7 +369,8 @@ dialog .toast { bottom: 90px; }
   .brand span { width: 26px; height: 26px; }
   .nav-row, nav { gap: 12px; }
   nav button { font-size: 12px; }
-  .sort { right: 86px; font-size: 12px; }
+  .sort { right: 0; font-size: 12px; }
+  .toolbar .layout { position: static; margin-left: auto; }
   .filter-toggle { gap: 5px; padding-inline: 7px; }
   .filters.expanded #filter-form { grid-template-columns: 1fr; gap: 9px; }
   .search-button { min-width: 62px; font-size: 13px; padding-inline: 9px; }

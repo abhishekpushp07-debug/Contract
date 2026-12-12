@@ -1,8 +1,8 @@
-import { coverageOf } from './scope.ts';
+import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Query, Results, Tender, Lot } from './catalogue.ts';
+import type { Query, Results, Tender, Lot, WorksiteDistrict } from './catalogue.ts';
 
 const pageSize = 12;
 const digest = (text: string) => createHash('sha256').update(text).digest('base64url').slice(0, 20);
@@ -10,7 +10,7 @@ const digest = (text: string) => createHash('sha256').update(text).digest('base6
 export class QueryError extends Error {}
 
 export function parseQuery(params: URLSearchParams): Query {
-  const keys = ['q', 'state', 'category', 'amended', 'sort', 'ids', 'cursor'];
+  const keys = ['q', 'state', 'district', 'category', 'amended', 'sort', 'ids', 'cursor'];
   for (const key of params.keys()) {
     if (!keys.includes(key) || params.getAll(key).length > 1) {
       throw new QueryError('Unexpected or repeated search parameter');
@@ -33,7 +33,7 @@ export function parseQuery(params: URLSearchParams): Query {
   if (ids && (ids.length > 100 || ids.some(id => !/^[a-zA-Z0-9._-]{1,128}$/.test(id)))) {
     throw new QueryError('Invalid saved selection');
   }
-  return { q: get('q', 160), state: get('state', 100), category: get('category', 100),
+  return { q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
     ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
 }
 
@@ -62,6 +62,44 @@ const normalize = (text: string) => text.normalize('NFKC').toLowerCase()
 const compact = (v: string) => v.normalize('NFKC').toLowerCase()
   .replace(/[०-९]/g, n => String(n.charCodeAt(0) - 0x966)).replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
+// Administrative names have their own exact lookup. Never use subject synonyms,
+// lot keywords, a buyer, a venue, or a city to infer a worksite.
+const placeName = (s: string) => s.toLowerCase().normalize('NFD')
+  .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC').trim().replace(/\s+/gu, ' ');
+
+function districtIndex() {
+  const pairs = new Set<WorksiteDistrict>();
+  const names = new Map<string, Set<WorksiteDistrict>>();
+  function add(pair: WorksiteDistrict, aliases: string[] = []) {
+    for (const spelling of [pair.district, ...aliases]) {
+      const name = placeName(spelling);
+      const matches = names.get(name) ?? new Set<WorksiteDistrict>();
+      matches.add(pair);
+      names.set(name, matches);
+    }
+    return pair;
+  }
+  // Both the printed name and a filter resolve against the same frozen release.
+  // The directory supplies spellings only. A listed place alone never adds a facet.
+  const states = new Map(activeRegions.filter(r => r.kind === 'state' || r.kind === 'ut').map(r => [r.key, r.label]));
+  for (const r of activeRegions) {
+    const state = r.parent && states.get(r.parent);
+    if (state && r.kind === 'district') add({ state, district: r.label }, [r.hi, ...r.aliases].filter(Boolean));
+  }
+  function resolve(district: string, state?: string) {
+    const matches = [...(names.get(placeName(district)) ?? [])].filter(p => !state || p.state === state);
+    if (matches.length > 1) throw new QueryError('This district name is ambiguous. Choose a state or union territory and district.');
+    return matches[0];
+  }
+  function register(state: string, district: string) {
+    // A verified worksite can be outside the partial directory. Keep its literal pair.
+    const pair = resolve(district, state) ?? add({ state, district });
+    pairs.add(pair);
+    return pair;
+  }
+  return { register, resolve, pairs };
+}
+
 const usableUrl = (v: string) => {
   const u = new URL(v);
   return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password;
@@ -74,6 +112,10 @@ function validate(t: Tender) {
   for (const lot of t.lots) {
     const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
     if (!lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
+        (lot.workDistricts !== undefined && (!lot.state?.trim() || lot.district ||
+          !Array.isArray(lot.workDistricts) || !lot.workDistricts.length ||
+          lot.workDistricts.some(d => typeof d !== 'string' || !d.trim()) ||
+          new Set(lot.workDistricts.map(placeName)).size !== lot.workDistricts.length)) ||
         (lot.deadline && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(lot.deadline)) ||
         [lot.emd, lot.estimate].some(v => v != null && (!Number.isFinite(v) || v < 0))) {
       throw new Error('Invalid lot in ' + t.id);
@@ -97,9 +139,10 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
 }
 
 export function makeCatalogue(records: Tender[], asOf: string) {
-  const revision = digest(JSON.stringify([asOf, records]));
+  const revision = digest(JSON.stringify([asOf, records, directory]));
   const byId = new Map<string, Tender>();
   const places = new Set<string>(), types = new Set<string>();
+  const worksites = districtIndex();
   const index = records.map((item, position) => {
     validate(item);
     if (byId.has(item.id)) throw new Error('Duplicate tender ID ' + item.id);
@@ -107,8 +150,12 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     types.add(item.category);
     const common = [item.reference, item.title, item.buyer, item.category, ...(item.aliases || [])];
     const lots = item.lots.map(lot => {
-      if (lot.state) places.add(lot.state);
-      const headline = normalize([lot.title, lot.city, lot.district, lot.state, ...(lot.aliases || [])].join(' '));
+      const state = lot.state;
+      if (state?.trim()) places.add(state);
+      const asserted = lot.workDistricts ?? (lot.district?.trim() ? [lot.district] : []);
+      const districts = state?.trim() ? asserted.map(d => worksites.register(state, d.trim())) : [];
+      const location = [lot.city, ...asserted, lot.state];
+      const headline = normalize([lot.title, ...location, ...(lot.aliases || [])].join(' '));
       const files = lot.evidence.flatMap(e => [
         e.label, e.note || '', new URL(e.url).pathname.split('/').at(-1) || '',
       ]);
@@ -117,21 +164,25 @@ export function makeCatalogue(records: Tender[], asOf: string) {
         lot.emd != null ? 'emd bid deposit' : '',
         ...lot.changes.map(c => c.evidence.label),
       ].join(' '));
-      return { lot, headline, words, site: normalize([lot.city, lot.district, lot.state].join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
+      return { lot, districts, headline, words, site: normalize(location.join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
     });
     return { item, lots, ref: compact(item.reference), position };
   });
   const references = new Set(index.map(record => record.ref));
   const states = [...places].sort(), categories = [...types].sort();
+  const choices = [...worksites.pairs].sort((a, b) =>
+    a.district.localeCompare(b.district, 'en') || a.state.localeCompare(b.state, 'en'));
   function search(query: Query): Results {
-    const { state, category, amended, ids, cursor, sort = 'relevance' } = query;
+    const { state, district, category, amended, ids, cursor, sort = 'relevance' } = query;
+    const worksite = district ? worksites.resolve(district, state) : undefined;
+    const districts = state ? choices.filter(d => d.state === state) : choices;
     const words = normalize(query.q || '');
     const allTokens = words.split(' ').filter(Boolean);
     const tokens = allTokens.length > 2 ? allTokens.filter(k => !['ka', 'ki', 'ke', 'का', 'के', 'की'].includes(k)) : allTokens;
     const refQuery = compact(query.q || '');
     const exactOnly = !!refQuery && /[0-9]/.test(refQuery) && references.has(refQuery);
     const wanted = ids ? new Set(ids) : undefined;
-    const fingerprint = digest(JSON.stringify([revision, words, state, category, !!amended, sort, ids]));
+    const fingerprint = digest(JSON.stringify([revision, words, state, district, category, !!amended, sort, ids]));
     const offset = cursor ? Number(cursor.split('.')[0]) : 0;
     if (cursor && (!Number.isSafeInteger(offset) || offset <= 0 || offset % pageSize ||
         cursor !== String(offset) + '.' + fingerprint)) {
@@ -143,8 +194,9 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       const exact = !!refQuery && ref === refQuery;
       if (exactOnly && !exact) continue;
       let hit: Match | undefined;
-      for (const { lot, words: text, headline, printed, site } of lots) {
+      for (const { lot, districts: sites, words: text, headline, printed, site } of lots) {
         if ((state && lot.state !== state) || (amended && !lot.changes.length)) continue;
+        if (district && (!worksite || !sites.includes(worksite))) continue;
         if (query.q && !tokens.length) continue;
         if (!exact && !tokens.every(token => text.includes(token))) continue;
         // Favor wording in the printed title over an acronym or vocabulary expansion.
@@ -163,7 +215,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     const items = matches.slice(offset, offset + pageSize).map(({item, lot}) =>
       ({ ...item, matchedLotId: lot.id }));
     const next = offset + pageSize < matches.length ? String(offset + pageSize) + '.' + fingerprint : null;
-    return { items, total: matches.length, states, categories, asOf, mode: 'archive', next };
+    return { items, total: matches.length, states, districts, categories, asOf, mode: 'archive', next };
   }
   return { revision, search, findTender: (id: string) => byId.get(id) };
 }

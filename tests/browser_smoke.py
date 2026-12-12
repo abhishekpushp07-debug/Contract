@@ -69,9 +69,29 @@ def check(browser, width):
     expect(page.get_by_role("button",name="Compact view")).to_have_attribute("aria-pressed","true")
     if mobile:
         page.locator(".filter-toggle").click()
-    page.locator("select").first.select_option("Bihar")
+    state = page.get_by_label("State or union territory", exact=True)
+    state.select_option("Bihar")
     expect(page.locator('article.result').first).to_contain_text('Bihar')
     expect(page.locator('.result').filter(has_text='National Law School')).to_have_count(0)
+    district = page.get_by_label("Worksite district", exact=True)
+    district.select_option(label="Saharsa")
+    expect(card).to_contain_text("22 Jun 2026")
+    expect(card).not_to_contain_text("Darbhanga district")
+    assert "district=Saharsa" in page.url
+    fits(page)
+    capture(page, f"district-{width}")
+    if mobile:
+        page.get_by_role("button",name="Show results").click()
+    page.reload(wait_until="networkidle")
+    expect(card).to_contain_text("22 Jun 2026")
+    if mobile:
+        page.locator(".filter-toggle").click()
+    district.select_option(label="Darbhanga")
+    expect(card).to_contain_text("10 Jun 2026")
+    state.select_option("Karnataka")
+    expect(district).to_have_value("")
+    expect(card).to_have_count(0)
+    assert "district=" not in page.url
     if mobile:
         page.get_by_role("button",name="Show results").click()
     page.get_by_label("Search tenders").fill("Zz-987654321-nomatch")
@@ -86,6 +106,12 @@ def check(browser, width):
     page.keyboard.press("Escape")
     page.goto(base + "/?tender=bsbccl-nit04-2026&lot=09")
     expect(page.get_by_text("This lot is unavailable.",exact=False)).to_be_visible()
+    expect(dialog.locator('.deadline')).to_have_count(0)
+    page.goto(base + "/?district=Saharsa&tender=bsbccl-nit04-2026")
+    expect(dialog.locator('.deadline')).to_contain_text('22 Jun 2026')
+    expect(dialog.locator('.timeline li')).to_have_count(2)
+    page.goto(base + "/?district=Patna&tender=bsbccl-nit04-2026")
+    expect(dialog.get_by_text("This tender is unavailable", exact=True)).to_be_visible()
     expect(dialog.locator('.deadline')).to_have_count(0)
     assert not errors, errors
     print("Passed",width,"px")

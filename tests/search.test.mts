@@ -105,3 +105,100 @@ test('same score has repeatable result order across imports', () => {
     catalogue.search({q:'Bihar'}).items.map(v=>v.id);
   assert.deepEqual(ids(makeCatalogue([other, nit],'2026-12-11')),ids(makeCatalogue([nit,other],'2026-12-11')));
 });
+
+test('district choices use the entire archive, limited only by the selected state', () => {
+  const first = Array.from({length: 12}, (_, i) => ({...nit, id:'first-' + i, lots:[nit.lots[0]]}));
+  const catalogue = makeCatalogue([...first, nit, findTender('karaikal-roads-26')!, findTender('iitk-boundary-38')!], '2026-12-12');
+  const bihar = ['Darbhanga', 'Saharsa'].map(district => ({state:'Bihar', district}));
+  const karaikal = {state:'Puducherry', district:'Karaikal'};
+  assert.deepEqual(catalogue.search({}).districts, [bihar[0], karaikal, bihar[1]]);
+  assert.deepEqual(catalogue.search({state:'Bihar', ids:[], district:'Saharsa', amended:true, q:'x'}).districts, bihar);
+  assert.deepEqual(catalogue.search({state:'Puducherry'}).districts, [karaikal]);
+  assert.deepEqual(catalogue.search({state:'Uttar Pradesh'}).districts, []);
+  assert.equal(catalogue.search({state:'Uttar Pradesh'}).total, 1);
+});
+
+test('saved IDs, reference, work, district, amendment and sort all constrain the same matched lot', () => {
+  const pair = {state:'Bihar', district:'Saharsa', ids:[nit.id]};
+  const params = new URLSearchParams('state=Bihar&district=+सहरसा+&ids=' + nit.id + '&amended=1');
+  const result = search(parseQuery(params));
+  assert.equal(result.total, 1);
+  assert.equal(result.items[0].matchedLotId, '02');
+  assert.equal(result.items[0].lots.length, 2);
+  assert.equal(search({...pair, q:nit.reference, sort:'deadline'}).items[0].matchedLotId, '02');
+  assert.equal(search({...pair, q:'madrasa'}).total, 0);
+  assert.equal(search({...pair, district:'Darbhanga', amended:true}).total, 0);
+  assert.equal(search({...pair, district:'Darbhanga', sort:'value'}).items[0].matchedLotId, '01');
+  assert.equal(search({...pair, ids:[]}).total, 0);
+  assert.equal(search({...pair, state:'Puducherry'}).total, 0);
+  assert.equal(search({...pair, district:'Sahar'}).total, 0);
+  assert.equal(search({...pair, district:'Unknown'}).total, 0);
+});
+
+test('buyer, venue, city, text, arbitrary keywords and district without state create no district matches', () => {
+  const venue = {...nit.lots[0], district:undefined, city:'Patna', title:'Meeting in Patna', aliases:['Patna'],
+    evidence:[{label:'Opening venue', note:'Patna', url:nit.source}]};
+  const incomplete = {...nit.lots[1], state:undefined};
+  const index = makeCatalogue([{...nit, buyer:'Patna office', lots:[venue, incomplete]}], '2026-12-12');
+  assert.equal(index.search({q:'Patna'}).total, 1);
+  assert.deepEqual(index.search({}).districts, []);
+  for (const district of ['Patna', 'Saharsa', 'सहरसा', 'Darbhanga']) {
+    assert.equal(index.search({district}).total, 0);
+  }
+  assert.equal(search({district:'museum',ids:[nit.id]}).total, 0);
+});
+
+test('district spellings resolve in either direction while preserving the printed lot', () => {
+  for (const district of ['दरभंगा', 'darbhangā', 'DARBHANGA']) {
+    assert.equal(search({district, ids:[nit.id]}).items[0].matchedLotId, '01');
+  }
+  const original = {...nit.lots[0], district:'Purnea'};
+  const index = makeCatalogue([{...nit, lots:[original]}], '2026-12-12');
+  assert.deepEqual(index.search({}).districts, [{state:'Bihar', district:'Purnia'}]);
+  for (const district of ['Purnia', 'Purnea', 'पूर्णिया', 'पूर्णियाँ']) {
+    assert.equal(index.search({district}).items[0].lots[0].district, 'Purnea');
+  }
+  assert.equal(index.search({district:'पूर्णिय'}).total, 0);
+});
+
+test('a multi-site notice matches any explicitly named work district once, without borrowing from another lot', () => {
+  const sites = {...nit.lots[0], district:undefined, workDistricts:['Araria', 'Siwan', 'Madhubani']};
+  const index = makeCatalogue([{...nit, lots:[sites, nit.lots[1]]}], '2026-12-12');
+  assert.deepEqual(index.search({}).districts.map(p => p.district), ['Araria','Madhubani','Saharsa','Siwan']);
+  for (const district of ['Araria', 'Siwan', 'सीवान', 'Madhubani']) {
+    const results = index.search({district});
+    assert.equal(results.total, 1);
+    assert.equal(results.items[0].matchedLotId, '01');
+    assert.equal(index.search({district, amended:true}).total, 0);
+  }
+  assert.equal(index.search({district:'Darbhanga'}).total, 0);
+  for (const extra of [{district:'Patna'}, {state:undefined}, {workDistricts:[]}, {workDistricts:[' ']},
+    {workDistricts:['Siwan','siwan']}]) {
+    assert.throws(() => makeCatalogue([{...nit, lots:[{...sites, ...extra}]}], '2026-12-12'), /Invalid lot/);
+  }
+});
+
+test('a shared district name requires a state even when saved IDs would hide the collision', () => {
+  const places = ['Chhattisgarh', 'Himachal Pradesh'];
+  const index = makeCatalogue(places.map((state, i) => ({
+    ...nit, id:'row-' + i, lots:[{...nit.lots[0], state, district:'Bilaspur'}],
+  })), '2026-12-12');
+  const district = 'Bilaspur';
+  assert.deepEqual(index.search({}).districts, places.map(state => ({state, district})));
+  assert.throws(() => index.search({district, ids:['row-0']}), QueryError);
+  assert.equal(index.search({district, state:places[1]}).items[0].id, 'row-1');
+  assert.equal(index.search({district, state:'Bihar'}).total, 0);
+});
+
+test('district parameter validation and cursors never silently broaden a query', () => {
+  for (const qs of ['district=a&district=b','district=x%00y','district=' + 'x'.repeat(101)]) {
+    assert.throws(() => parseQuery(new URLSearchParams(qs)), QueryError);
+  }
+  const index = makeCatalogue(Array.from({length:13}, (_, i) => ({...nit, id:'trial-' + i})), '2026-12-12');
+  const district = 'Saharsa';
+  const cursor = index.search({district}).next!;
+  assert.ok(cursor);
+  assert.equal(index.search({district, cursor}).items[0].matchedLotId,'02');
+  assert.throws(() => index.search({district:'Darbhanga', cursor}), QueryError);
+  assert.throws(() => index.search({cursor}), QueryError);
+});
