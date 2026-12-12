@@ -86,6 +86,8 @@ GROUPS = (
      "a45494a16298281a8d705552f1fd16a6f2b7a3a476618e0464fb0a1e55ded414"),
     ("C037", "conflicts resolve", 14, 26,
      "bc850dadeebd947cf7ce5949d4b93944ccffdd7e95ff71f0b399155cdc58787f"),
+    ("C038", "normalize field", 2, 26,
+     "5bc4e3aee4e5203c46bfb7a8243999180f99c18913a38f7f4662c6181fecea9e"),
 )
 
 
