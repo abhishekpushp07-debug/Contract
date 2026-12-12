@@ -8,6 +8,7 @@ from network.rules import identifier
 from policy.model import fields, require, rows
 from rights.schema import canonical_origin
 from . import metadata as http
+from .diagnostics import annotate
 
 
 @dataclass
@@ -213,7 +214,8 @@ class ValidatorStore:
                 return
             variant.accept(event, meta, now, self._limits, body, published)
 
-    def report(self, as_of):
+    def report(self, as_of, *, diagnostics=False):
+        require(type(diagnostics) is bool, "Expected a diagnostics flag")
         now = self._time(as_of)
         summaries = []
         for item in self._variants.values():
@@ -227,4 +229,7 @@ class ValidatorStore:
                     record["publication_age_seconds"] = int(
                         (now - http.utc(current["published_at"])).total_seconds())
             summaries.append(record)
-        return deepcopy(dict(as_of=as_of, checks=self._checks, representations=summaries))
+        report = deepcopy(dict(as_of=as_of, checks=self._checks, representations=summaries))
+        if diagnostics:
+            annotate(report, now)
+        return report

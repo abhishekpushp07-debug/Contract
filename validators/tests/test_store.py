@@ -220,3 +220,88 @@ class StateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.read(event["key"])
         self.assertEqual(repeat(v)["recheck"], "full")
+        self.assertEqual(v.report(B, diagnostics=True)["estimated_avoided_body_bytes"], 0)
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_changes_are_per_variant_and_only_for_nonempty_matching_tags(self):
+        v = ValidatorStore([RULE])
+        put(v)
+        put(v, data=b"ALT", request={"Accept": "text/plain"})
+        put(v, B, b"NIT", head=dict(HEAD, ETag='"v2"'))
+        put(v, B, b"BOQ", head=dict(HEAD, ETag='"v2"'))
+        put(v, C, b"NIT", head=dict(HEAD, ETag='"v3"'))
+        no_tag = {k: val for k, val in HEAD.items() if k != "ETag"}
+        put(v, C, b"NIT", head=no_tag)
+        put(v, C, b"BOQ", head=no_tag)
+        report = v.report(C, diagnostics=True)
+        checks = report["checks"]
+        self.assertEqual([i for i, c in enumerate(checks) if c.get("etag_changed_same_bytes")], [2])
+        self.assertEqual([i for i, c in enumerate(checks) if c.get("validator_conflict")], [3])
+        self.assertEqual([r["byte_revision_count"] for r in report["representations"]], [2, 1])
+        self.assertEqual(report["estimated_avoided_body_bytes"], 0)
+        self.assertNotIn("validator_conflict", v.report(C)["checks"][3])
+        with self.assertRaises(ValueError):
+            v.report(C, diagnostics=1)
+
+    def test_verified_savings_only_and_weak_tag_across_a_reuse(self):
+        v = ValidatorStore([RULE])
+        tag = 'W/"same"'
+        sent = {"If-None-Match": tag}
+        put(v, head=dict(HEAD, ETag=tag))
+        repeat(v, B, sent=sent)
+        put(v, C, b"four", head=dict(HEAD, ETag=tag, **{"Content-Length": "4"}))
+        repeat(v, C, sent=sent)
+        repeat(v, C, sent=sent, head={"Content-Length": "123"})
+        repeat(v, C, sent=sent, head={"Cache-Control": "private"})
+        report = v.report(C, diagnostics=True)
+        self.assertEqual(report["estimated_avoided_body_bytes"], 7)
+        self.assertEqual([e.get("estimated_avoided_body_bytes") for e in report["checks"]],
+                         [None, 3, None, 4, None, None])
+        self.assertEqual(report["checks"][2]["validator_conflict"],
+                         dict(etag=tag, strength="weak", previous_full_at=A))
+        self.assertEqual(report["checks"][-1], dict(result="excluded", status=304, checked_at=C))
+
+    def test_due_boundary_recovery_and_orphan_are_scoped(self):
+        other = dict(TARGET, source_key="tenant-2")
+        v = ValidatorStore([RULE, dict(RULE, **other)], full_seconds=7200)
+        self.assertEqual(repeat(v, A, request={"Accept": "text/plain"})["result"], "orphan")
+        one = put(v)
+        two = put(v, target=other)
+        self.assertEqual(v.report(A, diagnostics=True)["stale_by_source"], {})
+        due = v.report(B, diagnostics=True)["stale_by_source"]
+        self.assertEqual([r["key"] for r in due["tenant-1"]], [one["key"]])
+        self.assertEqual(due["tenant-1"][0]["overdue_seconds"], 0)
+        repeat(v, B)
+        self.assertEqual(list(v.report(B, diagnostics=True)["stale_by_source"]), ["tenant-2"])
+        v.observe(**TARGET, checked_at=B, status=503, headers={})
+        stale = v.report(B, diagnostics=True)["stale_by_source"]
+        self.assertEqual(stale["tenant-1"][0]["reason"], "recovery")
+        self.assertEqual(stale["tenant-2"][0]["key"], two["key"])
+        self.assertEqual(v.report(C, diagnostics=True)["stale_by_source"]["tenant-2"][0]["reason"],
+                         "periodic")
+        put(v, C)
+        self.assertEqual(list(v.report(C, diagnostics=True)["stale_by_source"]), ["tenant-2"])
+
+    def test_workbook_replacement_and_malformed_inputs(self):
+        mime = "application/vnd.ms-excel"
+        v = ValidatorStore([dict(RULE, mime=mime)])
+        sheet = (b'<s:Workbook xmlns:s="urn:schemas-microsoft-com:office:spreadsheet">'
+                 b'<s:Worksheet s:Name="A"><s:Table/></s:Worksheet></s:Workbook>')
+        replacement = sheet.replace(b'"A"', b'"B"')
+
+        def capture(data, at):
+            return put(v, at, data, head={"Content-Type": mime, "Content-Length": str(len(data))})
+
+        first = capture(sheet, A)
+        self.assertEqual(capture(replacement, B)["result"], "changed")
+        for bad in (sheet[:-1], b"PK\x03\x04", b"<Workbook/>", b"<html>Login</html>",
+                    sheet.replace(b's:Name="A"', b""), sheet.replace(b"<s:Table/>", b""),
+                    b'<?xml version="1.0" encoding="UTF-16"?>' + sheet,
+                    b'<!DOCTYPE Workbook [<!ENTITY x "A">]>' + sheet.replace(b'"A"', b'"&x;"'),
+                    sheet.replace(b"<s:Table/>", b"<x>" * 65 + b"</x>" * 65 + b"<s:Table/>")):
+            with self.subTest(bad=bad):
+                self.assertEqual(capture(bad, C)["result"], "content_class_mismatch")
+        self.assertEqual(v.read(first["key"], sha256(sheet).hexdigest()), sheet)
+        self.assertEqual(v.read(first["key"]), replacement)
+        self.assertEqual(v.report(C, diagnostics=True)["representations"][0]["byte_revision_count"], 2)

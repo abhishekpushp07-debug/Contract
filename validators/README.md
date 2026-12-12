@@ -17,6 +17,7 @@ body. The last one supplies a different body.
   ],
   "freshness_seconds": 3600,
   "full_seconds": 86400,
+  "diagnostics": true,
   "steps": [
     {
       "source_key":"ferry","url":"https://bids.example/notice",
@@ -97,7 +98,9 @@ store.observe(**target, checked_at=third["checked_at"], status=200,
 key = event["key"]
 assert store.read(key, event["current_sha256"]) == b"NIT"
 assert store.read(key) == b"BOQ"
-history = store.report(panel["as_of"])
+history = store.report(panel["as_of"], diagnostics=True)
+assert history["representations"][0]["byte_revision_count"] == 2
+assert history["estimated_avoided_body_bytes"] == 3
 ```
 
 Use one serial store per session. It retains approved versions and check
@@ -145,25 +148,57 @@ out of files and logs. Do not supply credentials or signed URLs.
 * Supply complete, identity-encoded bodies up to 32 MiB with decimal
   Content-Length and a matching Content-Type. The class check recognizes
   UTF-8 plain text, common UTF-8 HTML starts and PDF header and EOF markers.
-  It does not parse a PDF or certify the content of a notice. Range,
+  For `application/vnd.ms-excel`, supply a UTF-8 SpreadsheetML 2003 XML
+  workbook with a table in a named worksheet. The class check rejects DTDs,
+  XML deeper than 64 elements, binary XLS and zipped XLSX. It does not
+  evaluate cells, parse a PDF or certify the content of a notice. Range,
   compressed and chunked transfers are unsupported. Use standard padded
   base64 in JSON. The CLI accepts a regular input file up to 48 MiB.
   Header maps accept up to 100 unique fields and 32,768 total name and
   value bytes. Omit framing whitespace. Reject duplicate fields and
   control characters. Bound session length to available memory.
 
-## Replay the implemented cases
+## Inspect diagnostics
+
+Set `"diagnostics": true` in the JSON passed to `--input` or
+`revalidate(panel)`, or call `store.report(as_of, diagnostics=True)`. Omitting
+the flag keeps the original report format. The flag only changes the report.
+
+* Each representation's `byte_revision_count` counts distinct verified
+  SHA-256 digests. A new digest at the same URL adds a capture to `versions`
+  with its size, MIME type and first observation time. Returning to a known
+  digest keeps the earlier capture. Every full check records its own time.
+* Compare the last two accepted responses for the same representation.
+  When both have ETags, a full check marks `etag_changed_same_bytes` for a
+  changed tag with identical bytes. A repeated tag with different bytes adds
+  `validator_conflict` alongside the previous and current hashes. Inspect
+  `strength` before drawing conclusions. A weak tag can legitimately identify
+  different byte sequences. The complete verified body still becomes current.
+* Each successful 304 credits the verified predecessor's size to
+  `estimated_avoided_body_bytes`. The top-level field sums those estimates.
+  The example above avoids three body bytes. Headers, transport overhead and
+  compression are outside this estimate. Failed checks and all 200s earn zero.
+* `stale_by_source` lists cached representations due for another check at
+  `as_of`. Match each `key` to its representation for the request fields.
+  `expired` means the freshness deadline arrived. `periodic` means a full
+  response is due. `recovery` includes failures before expiry, so
+  `overdue_seconds` can be zero. A resource without verified bytes has no
+  cached copy to flag. A successful check under another source cannot clear it.
+
+## Replay the cases
 
 ```sh
 ./tenderctl http revalidate --case C015.01 --out private/pair
-./tenderctl http revalidate --case P015.21 --out private/periodic
+./tenderctl http revalidate --case P015.23 --out private/workbook
+./tenderctl http revalidate --case all --out private/history
 python3 -B -m unittest discover -s validators/tests
 ```
 
-C015.01 runs P015.01 and P015.02 separately. C015.02 through C015.20 map to
-P015.03 through P015.21. Each original produces
+C015.01 runs P015.01 and P015.02 separately. C015.02 through C015.25 map to
+P015.03 through P015.26. Each original produces
 `evidence/http-revalidate/P015.nn/representation-history.json` by default.
 A compact synthetic recipe regenerates the input bytes. Each check compares
 observations with independent expected facts, runs a fresh replay and tests
-a deliberate error. This is partial coverage. The command rejects `all` and
-later selectors. The phase remains pending.
+a deliberate error. P015.22 through P015.26 include diagnostics. P015.24
+uses a 4 MB body (4,000,000 bytes). P015.26 uses two sources sharing one
+URL so the fresh copy and the overdue copy can be inspected together.

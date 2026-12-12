@@ -2,6 +2,17 @@
 from base64 import b64encode
 from copy import deepcopy
 
+from .metadata import EXCEL_XML
+
+
+def _workbook(quantity):
+    return ('<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
+            'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+            '<Worksheet ss:Name="Quantities"><Table><Row>'
+            '<Cell><Data ss:Type="String">Piles</Data></Cell>'
+            f'<Cell><Data ss:Type="Number">{quantity}</Data></Cell>'
+            '</Row></Table></Worksheet></Workbook>').encode()
+
 
 _FIRST = "2026-04-01T00:00:00Z"
 _SECOND = "2026-04-01T01:00:00Z"
@@ -16,6 +27,8 @@ _SAMPLES = {
     "hindi": "सूचना".encode(),
     "denied": b"<html>Denied</html>",
     "empty": b"",
+    "schedule": _workbook(12),
+    "revised-schedule": _workbook(15),
 }
 
 
@@ -33,13 +46,15 @@ def _repeat(tag=_TAG):
 
 
 def fixture(n):
-    if not 1 <= n <= 21:
+    if not 1 <= n <= 26:
         raise ValueError("Unknown case")
     resource = dict(_ROUTE, mime=_PDF, recheck=True, retain=True)
     first = _full("original", _FIRST)
     steps = [first]
     panel = dict(resources=[resource], steps=steps, freshness_seconds=3600,
                  full_seconds=86400, as_of=_SECOND)
+    if n >= 22:
+        panel["diagnostics"] = True
     if n == 1:
         first["headers"]["ETag"] = '"Notice,Rev-007"'
     elif n == 2:
@@ -99,6 +114,27 @@ def fixture(n):
     elif n == 21:
         panel.update(full_seconds=7200, as_of=_THIRD)
         steps.extend([_repeat(), _full("amended", _THIRD)])
+    elif n == 22:
+        steps.extend([_full("original", _SECOND, '"edition-2"'),
+                      _full("original", _THIRD, '"edition-3"')])
+        panel["as_of"] = _THIRD
+    elif n == 23:
+        resource.update(url="https://bids.example/public/quantities.xml", mime=EXCEL_XML)
+        steps[:] = [dict(_full("schedule", _FIRST, '"sheet-1"', EXCEL_XML), url=resource["url"]),
+                    dict(_full("revised-schedule", _SECOND, '"sheet-2"', EXCEL_XML),
+                         url=resource["url"], conditional={"If-None-Match": '"sheet-1"'})]
+    elif n == 24:
+        first["sample"] = "notice-4MB"
+        first["headers"]["Content-Length"] = "4000000"
+        steps.append(_repeat())
+    elif n == 25:
+        steps.append(_full("amended", _SECOND))
+    elif n == 26:
+        # Both sources share a locator. Only the second was revalidated.
+        panel["resources"].append(dict(resource, source_key="harbour"))
+        steps.extend([dict(_full("original", _FIRST), source_key="harbour"),
+                      dict(_repeat(), source_key="harbour", checked_at="2026-04-01T03:30:00Z")])
+        panel["as_of"] = "2026-04-01T04:00:00Z"
     return panel
 
 
@@ -110,6 +146,9 @@ def materialize(recipe):
         sample = step.pop("sample")
         if sample == "partial-800KB":
             data = b"P" * 800_000
+        elif sample == "notice-4MB":
+            end = b"\n%%EOF\n"
+            data = b"%PDF-1.7\n%".ljust(4_000_000 - len(end), b"A") + end
         elif sample == "ephemeral":
             step["headers"]["ETag"] = '"transient-only"'
             data = b"%PDF-1.7\n%Private\n%%EOF\n"

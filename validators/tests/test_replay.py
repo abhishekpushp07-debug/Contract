@@ -19,7 +19,7 @@ class ReplayTests(TestCase):
     def test_each_original_case_replays_and_detects_its_control(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError), \
                 patch("socket.socket.connect", side_effect=AssertionError):
-            for n in range(1, 22):
+            for n in range(1, 27):
                 with self.subTest(n=n):
                     proof = prove(n)
                     self.assertEqual(proof["pocket"], f"C015.{max(1, n-1):02}")
@@ -80,11 +80,13 @@ class ReplayTests(TestCase):
                 self.assertFalse((Path(folder) / REPORT).exists())
 
     def test_exact_selectors_and_limits(self):
-        self.assertEqual(len(CASES), 41)
+        self.assertEqual(len(CASES), 52)
+        self.assertEqual(CASES["all"], tuple(range(1, 27)))
         self.assertEqual(CASES["C015.01"], (1, 2))
-        self.assertEqual(CASES["C015.20"], (21,))
+        for n in range(2, 26):
+            self.assertEqual(CASES[f"C015.{n:02}"], (n+1,))
         with TemporaryDirectory() as folder:
-            for name in ("all", "P015.22", "C015.21", "P015.26", "P015.1", "C015.00"):
+            for name in ("All", "P015.27", "C015.26", "P015.00", "P015.1", "C015.00"):
                 with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                     main(["http", "revalidate", "--case", name, "--out", folder])
             self.assertEqual(list(Path(folder).iterdir()), [])
@@ -92,3 +94,33 @@ class ReplayTests(TestCase):
                 self.assertEqual(main(["http", "revalidate", "--case", "C015.01", "--out", folder]), 0)
             self.assertEqual(sorted(p.parent.name for p in Path(folder).rglob(REPORT)),
                              ["P015.01", "P015.02"])
+
+    def test_cli_diagnostics_match_supplied_input(self):
+        panel = materialize(fixture(26))
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "input.json"
+            source.write_text(json.dumps(panel))
+            with redirect_stdout(StringIO()):
+                self.assertEqual(main(["http", "revalidate", "--input", str(source),
+                                       "--out", folder]), 0)
+            result = json.loads((Path(folder) / REPORT).read_text())
+            self.assertEqual(result, revalidate(panel))
+            self.assertEqual(list(result["stale_by_source"]), ["ferry"])
+            self.assertNotIn("body_b64", json.dumps(result))
+
+    def test_diagnostics_require_evidence_even_with_correct_totals(self):
+        for n in range(22, 27):
+            decision = revalidate(materialize(fixture(n)))
+            with self.subTest(n=n), self.assertRaises(AssertionError):
+                if n == 22:
+                    decision["checks"].append(deepcopy(decision["checks"][-1]))
+                if n == 23:
+                    decision["representations"][0]["versions"][1].pop("first_seen")
+                if n == 24:
+                    decision["checks"][1].pop("estimated_avoided_body_bytes")
+                if n == 25:
+                    decision["checks"][1]["accepted"]["etag"] = '"different"'
+                if n == 26:
+                    stale = decision["stale_by_source"]
+                    stale["harbour"] = stale.pop("ferry")
+                verify(n, decision)

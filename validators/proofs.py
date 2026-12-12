@@ -12,6 +12,10 @@ _ORIGINAL = "629e5cf483235287b24efe9427d78acfb9034194a2ca96b11c06d0dea4bf98fd"
 _AMENDED = "e1e77f48107810b03c56e865768eb087dc0bbea19229c0b71cd8d1b572126759"
 _EN = "65659145569b894bd67d06e685509c2decc5b2ac5e18700c085a253506b0fb75"
 _HI = "8d129819b5d4873fe5c7639adad79452f95838fc5d2c0c5c8a6fe38e809f0a48"
+_SHEET = "37ee7830994a37189ca5cf85e5f81a8abe238112beb2c73c1886cf39de40760b"
+_REVISED = "ab507a27ad97d24c14ff9661b46f140a149e07b3c077fa115b56bcc1173ee947"
+_LARGE = "e18ce29e9011ad5c6d5c267a057163ac7c28025dd40112a23a99aeee81af9b05"
+_FERRY_KEY = "be98ac66bbfbd8f0f3363f63574fd403176842343aaaa4e298849f8c26448277"
 _TAG = '"NIT-007"'
 _INITIAL = "2026-04-01T00:00:00Z"
 _FOLLOW = "2026-04-01T01:00:00Z"
@@ -63,6 +67,33 @@ _FACTS = {
          "checks.2.conditional": {}, "checks.2.result": "changed",
          "checks.2.previous_sha256": _ORIGINAL, "r0.current.sha256": _AMENDED,
          "r0.versions.1.sha256": _AMENDED, "r0.current.etag": _TAG},
+    22: {"checks.0.accepted.etag": _TAG, "checks.1.accepted.etag": '"edition-2"',
+         "checks.2.accepted.etag": '"edition-3"', "checks.1.result": "unchanged",
+         "checks.2.result": "unchanged", "checks.1.etag_changed_same_bytes": True,
+         "checks.2.etag_changed_same_bytes": True, "r0.current.sha256": _ORIGINAL,
+         "r0.byte_revision_count": 1, "r0.versions.0.sha256": _ORIGINAL},
+    23: {"r0.url": "https://bids.example/public/quantities.xml",
+         "checks.0.current_sha256": _SHEET, "checks.1.previous_sha256": _SHEET,
+         "checks.1.result": "changed", "checks.1.current_sha256": _REVISED,
+         "r0.current.sha256": _REVISED, "r0.current.full_at": _FOLLOW,
+         "r0.byte_revision_count": 2,
+         "r0.versions": [dict(sha256=_SHEET, first_seen=_INITIAL, mime="application/vnd.ms-excel", size=293),
+                         dict(sha256=_REVISED, first_seen=_FOLLOW, mime="application/vnd.ms-excel", size=293)]},
+    24: {"checks.0.received_size": 4_000_000, "checks.0.current_sha256": _LARGE,
+         "checks.1.status": 304, "checks.1.result": "reused", "checks.1.current_sha256": _LARGE,
+         "checks.1.estimated_avoided_body_bytes": 4_000_000, "estimated_avoided_body_bytes": 4_000_000},
+    25: {"checks.0.accepted.etag": _TAG, "checks.1.accepted.etag": _TAG,
+         "checks.1.status": 200, "checks.1.result": "changed",
+         "checks.1.previous_sha256": _ORIGINAL, "checks.1.current_sha256": _AMENDED,
+         "checks.1.validator_conflict": dict(etag=_TAG, strength="strong", previous_full_at=_INITIAL),
+         "r0.byte_revision_count": 2, "r0.current.sha256": _AMENDED},
+    26: {"as_of": "2026-04-01T04:00:00Z", "r0.source_key": "ferry", "r0.url": _ROUTE,
+         "r0.key": _FERRY_KEY, "checks.0.key": _FERRY_KEY, "r0.current.checked_at": _INITIAL,
+         "r0.current.sha256": _ORIGINAL, "r0.next.due": True, "r1.source_key": "harbour",
+         "r1.url": _ROUTE, "checks.2.result": "reused", "r1.next.due": False,
+         "stale_by_source": {"ferry": [dict(key=_FERRY_KEY, url=_ROUTE, sha256=_ORIGINAL,
+                                           reason="expired", checked_at=_INITIAL,
+                                           fresh_until=_FOLLOW, overdue_seconds=10800)]}},
 }
 
 _OMIT = {
@@ -70,6 +101,7 @@ _OMIT = {
     8: "checks.0.recheck", 9: "r0.versions.1.sha256", 10: "r0.current.sha256",
     13: "checks.1.result", 14: "checks.0.result", 16: "r0.source_key",
     17: "r0.current.fresh_until", 20: "checks.1.current_sha256",
+    25: "checks.1.validator_conflict", 26: "r0.source_key",
 }
 _REPLACE = {
     2: ("checks.1.conditional.If-None-Match", '"rev-007"'),
@@ -78,6 +110,7 @@ _REPLACE = {
     11: ("checks.1.current_sha256", _AMENDED),
     18: ("r0.current.server_date", ""),
     21: ("r0.current.sha256", _ORIGINAL),
+    23: ("r0.versions.1.sha256", _SHEET),
 }
 
 
@@ -106,8 +139,17 @@ def verify(n, decision):
             raise AssertionError("Coalesced variants")
         if n == 15 and ("transient-only" in _freeze(decision) or "accepted" in decision["checks"][0]):
             raise AssertionError("Retained restricted metadata")
-        if n in (7, 10, 11, 12, 13, 20) and len(variants[0]["versions"]) != 1:
+        if n in (7, 10, 11, 12, 13, 20, 22) and len(variants[0]["versions"]) != 1:
             raise AssertionError("Spurious version")
+        if n >= 22:
+            # Checks must still be bound to the specific reviewed representations.
+            keys = [item["key"] for item in variants]
+            expected_keys = [keys[0]] * (3 if n == 22 else 2)
+            if n == 26:
+                expected_keys = [keys[0], keys[1], keys[1]]
+            if (len(keys) != len(set(expected_keys))
+                    or [c["key"] for c in decision["checks"]] != expected_keys):
+                raise AssertionError("Detached or duplicated observation")
     except (KeyError, IndexError, TypeError) as exc:
         raise AssertionError("Missing history observation") from exc
     return deepcopy(_FACTS[n])
@@ -162,6 +204,14 @@ def corrupt(n, recipe, decision):
         step["published_at"] = step["checked_at"]
         return exercise(n, conflated), "Conflated publication with checking before computing both ages"
     damaged = deepcopy(decision)
+    if n == 22:
+        versions = damaged["representations"][0]["versions"]
+        versions.append(deepcopy(versions[0]))
+        return damaged, "Duplicated the sole byte revision in the version history"
+    if n == 24:
+        del damaged["estimated_avoided_body_bytes"]
+        del damaged["checks"][1]["estimated_avoided_body_bytes"]
+        return damaged, "Removed the avoided byte estimate from the check and total"
     if n in _OMIT:
         path = _OMIT[n]
         obj, key = _parent(damaged, path)

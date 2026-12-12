@@ -2,12 +2,14 @@
 from datetime import datetime, timedelta
 from email.utils import format_datetime, parsedate_to_datetime
 import re
+from xml.parsers import expat
 
 from policy.model import require
 
 NEGOTIATION = {"accept", "accept-language", "accept-encoding"}
 CONDITIONS = {"if-none-match", "if-modified-since"}
-MIMES = {"text/plain", "text/html", "application/pdf"}
+EXCEL_XML = "application/vnd.ms-excel"
+MIMES = {"text/plain", "text/html", "application/pdf", EXCEL_XML}
 MAX_BODY = 32 * 1024 * 1024
 
 
@@ -131,6 +133,42 @@ def deadlines(meta, now, full_at, ceiling, interval):
                 full_due=stamp(full_due))
 
 
+def _workbook(body):
+    """Recognize SpreadsheetML 2003 without retaining a tree or evaluating cells."""
+    ns = "urn:schemas-microsoft-com:office:spreadsheet}"
+    path = []
+    table = False
+
+    def declaration(version, encoding, standalone):
+        require(version == "1.0" and (encoding is None or encoding.lower() == "utf-8"),
+                "Expected UTF-8 XML 1.0")
+
+    def doctype(*args):
+        raise ValueError("Unsupported DTD")
+
+    def start(tag, attrs):
+        nonlocal table
+        require(len(path) < 64, "Excessive XML depth")
+        if not path:
+            require(tag == ns + "Workbook", "Expected SpreadsheetML")
+        if len(path) == 1 and tag == ns + "Worksheet":
+            require(attrs.get(ns + "Name", "").strip(), "Missing sheet name")
+        if len(path) == 2 and path[-1] == ns + "Worksheet" and tag == ns + "Table":
+            table = True
+        path.append(tag)
+
+    parser = expat.ParserCreate("utf-8", "}")
+    parser.XmlDeclHandler = declaration
+    parser.StartDoctypeDeclHandler = doctype
+    parser.StartElementHandler = start
+    parser.EndElementHandler = lambda tag: path.pop()
+    try:
+        parser.Parse(body, True)
+        return table
+    except (expat.ExpatError, ValueError):
+        return False
+
+
 def content_class(body):
     """Conservative class check, independent of the advertised type."""
     if re.match(rb"%PDF-(?:1\.[0-7]|2\.0)[\r\n]", body) and body.rstrip().endswith(b"%%EOF"):
@@ -143,6 +181,8 @@ def content_class(body):
         return None
     if re.match(r"<(?:!doctype\s+html|html|head|body|title|p|div|table)\b", text, re.I):
         return "text/html"
+    if text.startswith("<") and "urn:schemas-microsoft-com:office:spreadsheet" in text and _workbook(body):
+        return EXCEL_XML
     if not text.startswith(("<", "%PDF")):
         return "text/plain"
     return None

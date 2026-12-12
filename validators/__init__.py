@@ -6,7 +6,7 @@ from .store import ValidatorStore
 
 
 def _play(panel, store_type=ValidatorStore):
-    fields(panel, "resources steps as_of", "freshness_seconds full_seconds")
+    fields(panel, "resources steps as_of", "freshness_seconds full_seconds diagnostics")
     options = {k: panel[k] for k in ("freshness_seconds", "full_seconds") if k in panel}
     store = store_type(panel["resources"], **options)
     require(rows(panel["steps"], "steps"), "No observations")
@@ -25,4 +25,4 @@ def _play(panel, store_type=ValidatorStore):
 
 
 def revalidate(panel):
-    return _play(panel).report(panel["as_of"])
+    return _play(panel).report(panel["as_of"], diagnostics=panel.get("diagnostics", False))

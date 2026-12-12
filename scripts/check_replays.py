@@ -40,8 +40,8 @@ GROUPS = (
      "6a0a4bcb5655e77ed14e8886ced74f5a6ddc5f091c618677984e0c34e3da1135"),
     ("C014", "network decide", 24, 26,
      "8a764929c95d314a89f6b228aa43bf7c4df013c72cff2d5f060b61c2eb882717"),
-    ("C015", "http revalidate", 1, 21,
-     "2fafee82afb5d0a2c60e5481b277f0f8a9c7b514da6b7bd4aa8853b2a880e2e6"),
+    ("C015", "http revalidate", 1, 26,
+     "0441055c4aef6e30d6f27629ae72bff2f3cc992132f94c16e693cf74b9b28a97"),
 )
 
 

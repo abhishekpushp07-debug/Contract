@@ -11,9 +11,10 @@ from . import revalidate
 
 REPORT = "representation-history.json"
 CASES = {
-    **{f"P015.{n:02}": (n,) for n in range(1, 22)},
+    "all": tuple(range(1, 27)),
+    **{f"P015.{n:02}": (n,) for n in range(1, 27)},
     "C015.01": (1, 2),
-    **{f"C015.{n:02}": (n+1,) for n in range(2, 21)},
+    **{f"C015.{n:02}": (n+1,) for n in range(2, 26)},
 }
 
 
@@ -28,7 +29,7 @@ def main(argv=None):
     parser.add_argument("domain", choices=["http"])
     parser.add_argument("operation", choices=["revalidate"])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--case", choices=CASES, metavar="ID", help="P015.01–21 or C015.01–20")
+    mode.add_argument("--case", choices=CASES, metavar="ID", help="P015.01–26, C015.01–25 or all")
     mode.add_argument("--input", type=Path, metavar="FILE", help="Offline exchanges as JSON")
     parser.add_argument("--out", type=Path, default=Path("evidence/http-revalidate"))
     args = parser.parse_args(argv)
