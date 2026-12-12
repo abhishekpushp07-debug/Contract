@@ -50,6 +50,8 @@ GROUPS = (
      "b91700cc2534402c76c8ec9d9df09b5cf795152426516ad3f9771da3352766f2"),
     ("C019", "evidence explain", 17, 26,
      "b519573bc8a307c47da0e7256442e003e523aaef4417c881a46667f478886fed"),
+    ("C020", "migration reconcile", 4, 26,
+     "6744449f71608adda394b38ca8b8c0a513632f61bd982c2a302a9da9b2e614d9"),
 )
 
 
@@ -99,6 +101,11 @@ def verify(root, phase, paired, count, baseline):
             if (trace.is_symlink() or not trace.is_file() or len(list(folder.iterdir())) != 2
                     or sha256(trace.read_bytes()).hexdigest() != record.get("trace_sha256")):
                 raise ValueError(f"{case} missing or altered recovery-schedule.jsonl")
+        if phase == "C020":
+            trace = folder / "migration-comparison.csv"
+            if (trace.is_symlink() or not trace.is_file() or len(list(folder.iterdir())) != 2
+                    or sha256(trace.read_bytes()).hexdigest() != record.get("csv_sha256")):
+                raise ValueError(f"{case} missing or altered migration-comparison.csv")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:
