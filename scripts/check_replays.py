@@ -66,6 +66,8 @@ GROUPS = (
      "ee39209ad3efaf8a2b42d39d70ab2e8877037e1895bb9c1099bd5a6cdfef4a6a"),
     ("C027", "feeds import", 5, 26,
      "f8e7c3c7e634c266b50c00c8cd21e49e1047f90f0412c060f66b35077d0bbe02"),
+    ("C028", "pages reconcile", 5, 26,
+     "afb62ff978e984a0e861dd7136f4eb0b1c6906497e64c1a2a7f5925e2bdfd806"),
 )
 
 
