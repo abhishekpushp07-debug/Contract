@@ -62,8 +62,8 @@ GROUPS = (
      "184721d39fba61da3760ed9d61a18ef6aef6e4d25e14da8e3fdc5328375f9009"),
     ("C025", "sector inspect", 2, 26,
      "dec3d86d89cee7274c67831b6c442689354bb842f2a36d28743b19ae59a89be1"),
-    ("C026", "district inspect", 6, 3,
-     "fa11d633c34cbe653c9c7611cb30d77b0625a26b767cd8899c3ce2139bf77345"),
+    ("C026", "district inspect", 6, 26,
+     "ee39209ad3efaf8a2b42d39d70ab2e8877037e1895bb9c1099bd5a6cdfef4a6a"),
 )
 
 

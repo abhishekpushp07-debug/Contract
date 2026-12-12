@@ -4,9 +4,11 @@ from base64 import b64encode
 from sources.onboarding import evaluate
 
 
-def page(url, html, *targets):
+def page(url, html, *targets, municipal=False):
     """Build one test page. Extra URLs represent independent directory citations."""
     scope = dict(buyer="valley-office", source_id="district-board", tenant="north", selector="public")
+    if municipal:
+        scope.update(buyer="valley-corporation", source_id="municipal-board")
     links = [dict(scope, url=address, evidence=dict(kind="official",
                   source="Sample district directory", page=i, observed_at="2026-05-01T09:00:00Z"))
              for i, address in enumerate((url, *targets), 1)]
@@ -50,4 +52,5 @@ def fixture(n):
           <td>2026-04-17</td><td>Office copy</td></tr>
         </tbody></table></main>"""
         return dict(pages=[page(home, menu), page(tenders, current), page(archive, past)])
-    raise ValueError("Unknown example")
+    from .examples import table_fixture
+    return table_fixture(n)

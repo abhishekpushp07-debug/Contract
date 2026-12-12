@@ -1,8 +1,9 @@
-"""Independent expected facts and one omission test per original case."""
+"""Check independent expected facts, deterministic replay and targeted controls."""
 from copy import deepcopy
 from hashlib import sha256
 import json
 
+from .checks import BOARD, DISTRICT, FACTS, mutate
 from .fixtures import fixture
 from .inspection import inspect
 
@@ -53,13 +54,22 @@ class Mismatch(AssertionError):
 
 
 def verify(n, report):
-    expected = dict(_EXPECTED[n], status="parsed", warnings=[], coverage=None,
-                    fetch_allowed=False, publish_allowed=False)
+    if n <= 3:
+        expected = dict(_EXPECTED[n], status="parsed", warnings=[], coverage=None,
+                        fetch_allowed=False, publish_allowed=False)
+    else:
+        expected = dict(FACTS[n], status="parsed", coverage=None, fetch_allowed=False, publish_allowed=False)
+        expected.update({BOARD + "channel": "district", BOARD + "source_key": DISTRICT})
+        if n != 14:
+            expected[BOARD + "warnings"] = []
     for path, value in expected.items():
         item = report
         try:
             for part in path.split("."):
-                item = item[int(part)] if part.isdigit() else item[part]
+                if part == "length" and isinstance(item, list):
+                    item = len(item)
+                else:
+                    item = item[int(part)] if part.isdigit() else item[part]
         except (KeyError, IndexError, TypeError) as exc:
             raise Mismatch(path) from exc
         if _json(item) != _json(value):
@@ -77,20 +87,24 @@ def prove(n):
     baseline = _json(decision)
     if _json(inspect(json.loads(encoded))) != baseline:
         raise AssertionError("Replay changed the decision")
-    damaged = deepcopy(decision)
-    if n == 3:
-        del damaged["archive"]["items"]
+    if n <= 3:
+        damaged = deepcopy(decision)
+        action = "Removed " + _OMIT[n]
+        if n == 3:
+            del damaged["archive"]["items"]
+        else:
+            del damaged[_OMIT[n]]
     else:
-        del damaged[_OMIT[n]]
+        damaged, action = mutate(n, panel, decision)
     try:
         verify(n, damaged)
     except Mismatch as failure:
-        if str(failure) != next(iter(_EXPECTED[n])):
-            raise AssertionError("Unrelated omission failure") from failure
+        if str(failure) != next(iter(expected)):
+            raise AssertionError("Unrelated control failure") from failure
         if _json(panel) != encoded or _json(decision) != baseline:
             raise AssertionError("Source or baseline changed")
-        return dict(case=f"P026.{n:02}", pocket=f"C026.{n:02}", kind="synthetic",
+        return dict(case=f"P026.{n:02}", pocket=f"C026.{n - int(n > 6):02}", kind="synthetic",
                     fixture=panel, input_sha256=sha256(encoded.encode()).hexdigest(),
-                    decision=decision, expected=expected, mutation_detected="Removed " + _OMIT[n],
+                    decision=decision, expected=expected, mutation_detected=action,
                     rejected_field=str(failure), replay="pass", result="pass")
-    raise AssertionError("Removal escaped validation")
+    raise AssertionError("Mutation escaped validation")

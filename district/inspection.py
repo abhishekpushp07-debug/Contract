@@ -174,7 +174,10 @@ def _item(page, row, warnings):
 
 
 def inspect(panel):
-    """Read a home page followed by independently cited saved targets, in any target order."""
+    """Read a navigation panel or a set of scoped, directly cited board captures."""
+    if isinstance(panel, dict) and "boards" in panel:
+        from .boards import inspect_boards
+        return inspect_boards(panel)
     fields(panel, "pages")
     inputs = rows(panel["pages"], "pages")
     require(1 <= len(inputs) <= 16, "Expected 1 to 16 pages")

@@ -1,4 +1,4 @@
-"""Inspect saved public district navigation or run the three offline examples."""
+"""Inspect saved public district navigation or inspect district and municipal tables."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -12,8 +12,11 @@ from policy.model import require
 from .inspection import inspect
 
 
-CASES = {"all": (1, 2, 3),
-         **{f"{prefix}026.{n:02}": (n,) for prefix in "PC" for n in range(1, 4)}}
+CASES = {"all": tuple(range(1, 27))}
+for number in CASES["all"]:
+    CASES[f"P026.{number:02}"] = (number,)
+    pocket = f"C026.{number - int(number > 6):02}"
+    CASES[pocket] = CASES.get(pocket, ()) + (number,)
 REPORT = "district-notice.json"
 LIMIT = 2 * 1024 * 1024
 
@@ -79,7 +82,7 @@ def main(argv=None):
     parser.add_argument("command", choices=("inspect",))
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--input", type=Path, metavar="FILE", help="Private UTF-8 JSON panel")
-    mode.add_argument("--case", choices=CASES, metavar="ID", help="P026.01–03, C026.01–03 or all")
+    mode.add_argument("--case", choices=CASES, metavar="ID", help="P026.01–26, C026.01–25 or all")
     parser.add_argument("--out", type=Path, metavar="DIR", help="Fresh private output directory")
     args = parser.parse_args(argv)
     if args.input and not args.out:

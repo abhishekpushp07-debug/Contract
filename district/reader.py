@@ -103,6 +103,8 @@ class Frame:
 
 
 class _Board(HTMLParser):
+    capture_cells = False
+
     def __init__(self, context, checkpoint):
         super().__init__()
         self.context, self.checkpoint = context, checkpoint
@@ -157,7 +159,7 @@ class _Board(HTMLParser):
                 _check(attributes[attribute] == getattr(self.context, key))
         if tag in ("a", "table"):
             _check(not any(frame.tag in ("head", "title") for frame in self.stack))
-        if tag == "a" and self.table is None:
+        if tag == "a" and (self.table is None or self.capture_cells and self.cell is not None):
             self.link = attributes, []
         elif tag == "table":
             _check(self.table is None and self.link is None)
@@ -280,6 +282,7 @@ class _Board(HTMLParser):
 
 
 class DistrictReader:
+    parser = _Board
     name, release, mime = "district-board", 1, "text/html"
     operations, pagination = ("listing",), False
 
@@ -289,7 +292,7 @@ class DistrictReader:
             if not html.lstrip().startswith("<"):
                 raise UnexpectedContent()
             _check(not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", html))
-            reader = _Board(context, checkpoint)
+            reader = self.parser(context, checkpoint)
             for offset in range(0, len(html), 8192):
                 checkpoint()
                 reader.feed(html[offset:offset + 8192])

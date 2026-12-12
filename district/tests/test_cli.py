@@ -61,13 +61,25 @@ class PrivateOutput(unittest.TestCase):
             self.assertEqual(self.command("--input", self.source, "--out", self.root), 1)
             self.assertFalse((self.root / REPORT).exists())
 
-    def test_only_implemented_cases(self):
+    def test_every_case_and_pocket_alias(self):
         together = self.root / "all"
         self.assertEqual(self.command("--case", "all", "--out", together), 0)
-        self.assertEqual(sorted(p.name for p in together.iterdir()), ["P026.01", "P026.02", "P026.03"])
-        for n in range(1, 4):
-            case, pocket = f"P026.{n:02}", f"C026.{n:02}"
+        self.assertEqual(sorted(p.name for p in together.iterdir()), [f"P026.{n:02}" for n in range(1, 27)])
+        for n in range(1, 26):
+            pocket = f"C026.{n:02}"
             self.assertEqual(self.command("--case", pocket, "--out", self.root), 0)
+        for n in range(1, 27):
+            case = f"P026.{n:02}"
             self.assertEqual((self.root / case / REPORT).read_bytes(), (together / case / REPORT).read_bytes())
-        with self.assertRaises(SystemExit):
-            self.command("--case", "P026.04")
+        for case in ("P026.27", "C026.26"):
+            with self.assertRaises(SystemExit):
+                self.command("--case", case)
+
+    def test_caller_table_input(self):
+        out = self.root / "files"
+        self.source.write_text(json.dumps(fixture(20)), encoding="utf-8")
+        self.assertEqual(self.command("--input", self.source, "--out", out), 0)
+        result = (out / REPORT).read_bytes()
+        self.assertNotIn(b"body_b64", result)
+        self.assertIn(b"04/26", result)
+        self.assertEqual(json.loads(result)["boards"][0]["status"], "parsed")
