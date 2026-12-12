@@ -37,6 +37,7 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | [Listing and document routes](sources/navigation.md) | `./tenderctl sources onboard --case C006.10` | Inspect observed filters, details, amendments, awards, archives and file hosts for one tenant. |
 | [Source samples](sources/samples.md) | `./tenderctl sources onboard --case C006.12` | Keep date precision separate from evidence for a time zone. |
 | [Import rehearsal](sources/rehearsal.md) | `./tenderctl sources onboard --case P006.26` | Check a notice and its amendment without enabling collection. |
+| [Audit samples](audit/README.md) | `./tenderctl audit baseline --case C007.03` | Check a busy week and a confirmed empty month separately. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
@@ -61,6 +62,12 @@ Every endpoint in this edition requires a terms review. The [offline permissions
 Run `./tenderctl sources onboard --case all` to replay the 26 synthetic checks. The two checks in C006.12 prevent an assumed time or zone from changing a contractor’s deadline. Other checks keep an unavailable earnest money deposit separate from zero, distinguish an empty page from a failed request, and identify a missing bill of quantities by notice, lot and source path.
 
 The last case includes a separate rehearsal on a shared homepage. Inspect `phase_check` for the outcome with a complete sample, a missing attachment and a missing amendment. The second tenant has no review and remains disabled. A clean rehearsal makes the sample ready for further review. No decision starts a collector or authorizes publication.
+
+### Count invitations in an independent audit
+
+An invitation with three lots contributes one opportunity to its source and period. Retain the lot IDs so a later check can trace a missing file to the right lot. Compare a separately transcribed register with the collector’s results for the same period. A confirmed empty register counts as zero. Missing evidence leaves the count unknown.
+
+The first three pockets of C007 cover four controlled checks. Use the [audit guide](audit/README.md) to review a local sample. These checks do not estimate national coverage.
 
 ### Buyer search
 

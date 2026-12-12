@@ -1,0 +1,124 @@
+"""Inspect each control and verify receipts through the public command."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from audit import baseline
+from audit.cli import REPORT
+from audit.fixtures import fixture
+from audit.proofs import corrupt, prove, verify
+from scripts.compare_runs import compare_pockets
+
+
+class Controls(unittest.TestCase):
+    def test_only_the_targeted_projection_changes(self):
+        for n in range(1, 5):
+            with self.subTest(number=n):
+                report = prove(n)
+                original = report["decision"]
+                expected = deepcopy(original)
+                rows = expected["windows"]
+                if n == 1:
+                    rows[0]["invitations"] *= 2
+                elif n == 2:
+                    rows.pop()
+                elif n == 3:
+                    rows[0]["label"] = "Peak week · road works"
+                else:
+                    rows.pop(0)
+                damaged = corrupt(n, original)
+                self.assertEqual(damaged, expected)
+                with self.assertRaises(AssertionError):
+                    verify(n, damaged)
+                self.assertEqual(report["fixture"], fixture(n))
+                self.assertEqual(original, baseline(report["fixture"]))
+                self.assertEqual(original, report["expected"])
+
+    def test_changed_fixture_cannot_redefine_expected_windows(self):
+        changes = (
+            (1, (0, "reference", "invitations", 0, "lots", 1), "other"),
+            (1, (0, "reference", "citation"), "Unrelated bulletin"),
+            (2, (1, "stratum"), "state portal"),
+            (2, (1, "source"), "another district"),
+            (2, (0, "collector", "citation"), "Unrelated export"),
+            (2, (0, "reference", "invitations"), [dict(id=k) for k in ("A", "B", "D", "E")]),
+            (3, (0, "label"), "Quiet  month"),
+            (3, (0, "end"), "2026-07-07"),
+            (3, (0, "collector", "invitations"), ["W1", "W2", "W3", "W4", "W5", "W6"]),
+            (4, (0, "end"), "2026-07-01"),
+            (4, (0, "reference", "zero_confirmed"), False),
+        )
+        for number, path, replacement in changes:
+            panel = fixture(number)
+            node = panel["windows"]
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] = replacement
+            with self.subTest(number=number, path=path), patch("audit.proofs.fixture", return_value=panel):
+                with self.assertRaises(AssertionError):
+                    prove(number)
+
+    def test_no_receipt_on_incorrect_result_replay_or_ineffective_control(self):
+        good = baseline(fixture(4))
+        wrong = deepcopy(good)
+        wrong["windows"][0]["reference_count"] = False
+        with patch("audit.proofs.baseline", return_value=wrong), self.assertRaises(AssertionError):
+            prove(4)
+        with patch("audit.proofs.baseline", side_effect=[good, wrong]), self.assertRaisesRegex(AssertionError, "replay"):
+            prove(4)
+        with patch("audit.proofs.corrupt", return_value=good), self.assertRaisesRegex(AssertionError, "Undetected"):
+            prove(4)
+
+
+class AuditCLI(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    def invoke(self, *args, expected=0):
+        entry = Path(__file__).resolve().parents[2] / "tenderctl"
+        result = subprocess.run([sys.executable, "-B", str(entry), "audit", "baseline", *args],
+                                cwd=self.root, text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, expected, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        return result
+
+    def test_four_cases_three_pockets_and_partial_replay(self):
+        for n in range(1, 5):
+            self.invoke("--case", f"P007.{n:02}")
+        for n in range(1, 4):
+            self.invoke("--case", f"C007.{n:02}", "--out", "paired")
+        original = self.root / "evidence/audit-baseline"
+        paired = self.root / "paired"
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 4)
+        summary = compare_pockets(original, paired, "C007", 3, (1, 2, 3))
+        self.assertEqual(summary["matched_cases"], 4)
+        self.assertEqual(summary["comparison_scope"], "partial")
+        for case in ("all", "P007.05", "C007.04", "P006.01"):
+            self.invoke("--case", case, expected=2)
+
+    def test_private_panel_error_does_not_leak_or_replace_output(self):
+        request = self.root / "private-marker.json"
+        self.invoke("--input", request, expected=1)
+        panel = fixture(4)
+        request.write_text(json.dumps(panel))
+        self.invoke("--input", request, "--out", self.root)
+        path = self.root / REPORT
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original), baseline(panel))
+        self.invoke("--input", path, "--out", self.root, expected=1)
+        for invalid in ('{"windows":[],"private-marker":3}', '{"windows":[],"windows":[]}', "null", None):
+            if invalid is None:
+                request.unlink()
+            else:
+                request.write_text(invalid)
+            result = self.invoke("--input", request, "--out", self.root, expected=1)
+            self.assertNotIn("private-marker", result.stdout + result.stderr)
+            self.assertEqual(path.read_bytes(), original)
