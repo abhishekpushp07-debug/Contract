@@ -27,6 +27,7 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 | --- | --- | --- |
 | [Scope and approval](policy/README.md) | `./tenderctl coverage evaluate --case C001.10` | Paired checks produce separate decisions for P001.10 and P001.11. |
 | [Jurisdiction directory](geo/README.md) | `./tenderctl geo resolve --case C002.09` | Check both endpoints of a dated jurisdiction. |
+| [Buyers and issuing offices](buyers/README.md) | `./tenderctl buyers lookup --case C003.01` | Reconcile an office with its legal buyer by evidenced ID. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
@@ -55,6 +56,12 @@ python3 -B scripts/compare_runs.py C002 --paired 9 --builder PATH_A --reviewer P
 ```
 
 C002.09 contains two original cases. Agreement alone cannot approve a release. Independently check the original expected behavior, the phase exit and the application on both the public sample and any authorized private archive.
+
+For a smaller change, select work pocket numbers. A paired pocket includes both original checks automatically. The resulting manifest is explicitly partial. Omitting `--pockets` still requires all 26 decisions.
+
+```sh
+python3 -B scripts/compare_runs.py C003 --paired 21 --pockets 1 2 --builder PATH_A --reviewer PATH_B
+```
 
 ## Release boundaries
 

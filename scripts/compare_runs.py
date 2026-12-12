@@ -12,7 +12,20 @@ def check(condition, message):
 
 
 def compare(builder, reviewer, phase, paired):
-    """Return a reproducible manifest for one phase. The C/P mapping comes from the tracker."""
+    """Require all 26 original cases for a full comparison."""
+    return _compare(builder, reviewer, phase, paired, tuple(range(1, 26)))
+
+
+def compare_pockets(builder, reviewer, phase, paired, pockets):
+    """Compare a subset of work pockets without splitting the two-case pocket."""
+    chosen = tuple(pockets)
+    check(0 < len(chosen) < 25 and all(type(n) is int and 1 <= n <= 25 for n in chosen)
+          and len(chosen) == len(set(chosen)), "Select distinct pocket numbers from 1 to 25, or omit for a full phase")
+    report = _compare(builder, reviewer, phase, paired, chosen)
+    return {**report, "comparison_scope": "partial", "selected_pockets": sorted(chosen)}
+
+
+def _compare(builder, reviewer, phase, paired, chosen):
     check(re.fullmatch(r"C\d{3}", phase) and 1 <= int(phase[1:]) <= 100, "Expected C001 to C100")
     check(type(paired) is int and 1 <= paired <= 25, "Expected the number of the paired pocket")
     builder, reviewer = Path(builder).resolve(), Path(reviewer).resolve()
@@ -21,7 +34,10 @@ def compare(builder, reviewer, phase, paired):
     digest = sha256()
     for n in range(1, 27):
         case = f"P{phase[1:]}.{n:02}"
-        pocket = f"{phase}.{n - int(n > paired):02}"
+        number = n - int(n > paired)
+        if number not in chosen:
+            continue
+        pocket = f"{phase}.{number:02}"
         paths = []
         for root in (builder, reviewer):
             folder = root / case
@@ -59,9 +75,11 @@ if __name__ == "__main__":
     parser.add_argument("--paired", type=int, required=True, help="Pocket with two original cases")
     parser.add_argument("--builder", type=Path, required=True)
     parser.add_argument("--reviewer", type=Path, required=True)
+    parser.add_argument("--pockets", type=int, nargs="+", help="Partial comparison of selected work pocket numbers")
     args = parser.parse_args()
     try:
-        summary = compare(args.builder, args.reviewer, args.phase, args.paired)
+        inputs = args.builder, args.reviewer, args.phase, args.paired
+        summary = compare(*inputs) if args.pockets is None else compare_pockets(*inputs, args.pockets)
     except (ValueError, OSError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(summary, indent=2))

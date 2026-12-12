@@ -5,9 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 if __package__:
-    from .compare_runs import compare
+    from .compare_runs import compare, compare_pockets
 else:
-    from compare_runs import compare
+    from compare_runs import compare, compare_pockets
 
 
 class EvidenceComparison(unittest.TestCase):
@@ -48,3 +48,22 @@ class EvidenceComparison(unittest.TestCase):
             first.write_bytes(second.read_bytes())
             with self.assertRaisesRegex(ValueError, reason):
                 compare(*self.roots, "C002", 9)
+
+    def test_partial_comparison_checks_both_cases_of_a_paired_pocket(self):
+        left = compare_pockets(*self.roots, "C002", 9, [10, 9])
+        self.assertEqual(left, compare_pockets(*self.roots, "C002", 9, [9, 10]))
+        self.assertEqual(left["comparison_scope"], "partial")
+        self.assertEqual(left["selected_pockets"], [9, 10])
+        self.assertEqual(list(left["files"]), ["P002.09", "P002.10", "P002.11"])
+        second = self.roots[1] / "P002.10" / "result.json"
+        second.rename(second.with_suffix(".other"))
+        with self.assertRaisesRegex(ValueError, "P002.10"):
+            compare_pockets(*self.roots, "C002", 9, [9])
+        with self.assertRaisesRegex(ValueError, "P002.10"):
+            compare(*self.roots, "C002", 9)
+        self.assertEqual(compare_pockets(*self.roots, "C002", 9, [1])["matched_cases"], 1)
+
+    def test_partial_selection_validation(self):
+        for group in ([], [2, 2], [True], [0], [26], list(range(1, 26))):
+            with self.subTest(group=group), self.assertRaisesRegex(ValueError, "distinct"):
+                compare_pockets(*self.roots, "C002", 9, group)
