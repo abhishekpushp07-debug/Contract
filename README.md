@@ -42,12 +42,13 @@ Enter a complete reference such as `NIT-04/2026-27` by itself for an exact looku
 | [Audit samples](audit/README.md) | `./tenderctl audit baseline --case C007.03` | Check a busy week and a confirmed empty month separately. |
 | [Source priorities](rollout/README.md) | `./tenderctl rollout rank --case P008.26` | Compare district discoveries with duplicate rows and review earlier priorities after access changes. |
 | [Incident triage](ops/README.md) | `./tenderctl ops triage --case P009.09` | Route a document outage to its host owner while listing polls remain healthy. |
+| [Coverage register](register/README.md) | `./tenderctl coverage publish --case C010.01` | Check public fields and operator access separately. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
 | Browser checks | `python3 tests/browser_smoke.py` | Run against a local production server. External publisher requests are blocked. |
 
-For the optional browser tests, install Playwright in an isolated Python environment and use its Chromium browser or set `CHROMIUM_BIN` to a local Chromium executable. The script uses port 3000 by default. Set `PORT` for another local server. For the policy suite run `./tenderctl coverage evaluate --case all`. Keep the generated evidence private.
+For the optional browser tests, install Playwright in an isolated Python environment and use its Chromium browser or set `CHROMIUM_BIN` to a local Chromium executable. Use `python3 -B tests/browser_register.py` to check the register on the same server. Both scripts use port 3000 by default. Set `PORT` for another local server. For the policy suite run `./tenderctl coverage evaluate --case all`. Keep the generated evidence private.
 
 ### Portal directory and archived instructions
 
@@ -92,6 +93,12 @@ Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-f
 `GET /api/v1/tenders?state=Bihar&district=Saharsa` selects tenders with a matching worksite. Each result points to its matching lot. Hindi spellings and listed alternate names resolve to the same district. Preserve the state when querying a shared district name. Use the returned `districts` to build a selector. A missing district means that no worksite evidence has been indexed there in this archive.
 
 `GET /api/v1/coverage` separates directory coverage from tender counts. The first edition includes India, 28 states, 8 union territories and 54 districts, including all 38 in Bihar. Earlier boundary and name changes require dated records from earlier editions. Coverage and alias tests include synthetic cases.
+
+### Compare publishing sources
+
+Open [Coverage](http://localhost:3000/coverage) for the last recorded attempt, last successful check and known gaps by source and issuing office. The sample contains 18 archived invitations across eight sources. Recall remains unmeasured. A Dumka listing refresh returned HTTP 503 after an earlier check recorded seven invitations across offices. One example is public. Its check date remains unchanged.
+
+[Download the register](http://localhost:3000/api/v1/coverage/register) or query `GET /api/v1/coverage/register?state=Bihar&revision=r1`. Use the optional `buyer` parameter for an exact office ID or printed label. Listing-wide observations still describe the full listing under an office filter. The [offline publisher](register/README.md) uses the same reviewed public sample even in private archive mode.
 
 ### Private archive mode
 

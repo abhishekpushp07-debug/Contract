@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight, BookOpen, Bookmark, Building2, ChevronDown, Compass, Globe, Info, Link2, MapPin,
+  ArrowUpRight, BookOpen, Bookmark, Building2, ChartNoAxesColumn, ChevronDown, Compass, Globe, Info, Link2, MapPin,
   PanelsTopLeft, Search, SlidersHorizontal, X
 } from "lucide-react";
 import {
@@ -113,6 +113,7 @@ export default function Directory() {
           <a href="/"><Compass size={18}/>Discover</a>
           <a href="/?view=saved"><Bookmark size={17}/>Saved</a>
           <a href="/portals" aria-current="page"><Globe size={17}/>Portals</a>
+          <a href="/coverage"><ChartNoAxesColumn size={17}/>Coverage</a>
         </nav>
         <button className="about-link" aria-label="About portals" onClick={() => setAbout(true)}>
           <Info size={17}/><span>About portals</span>

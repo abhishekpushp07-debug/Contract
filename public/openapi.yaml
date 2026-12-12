@@ -208,6 +208,61 @@ paths:
               schema: {$ref: '#/components/schemas/Tender'}
         '304': {description: Unchanged tender.}
         '404': {$ref: '#/components/responses/Problem'}
+  /coverage/register:
+    get:
+      operationId: getCoverageRegister
+      description: >-
+        Read the dated public source register. Filters intersect on the same source and office.
+        Unknown names return zero matches. Empty state and buyer filters are ignored. Selectors cannot enable live checks.
+        The JSON export retains the publication timestamp and revision.
+      parameters:
+        - in: query
+          name: state
+          schema: {type: string, maxLength: 100}
+          example: Bihar
+          description: Exact source jurisdiction (state or union territory), ignoring case.
+        - in: query
+          name: buyer
+          schema: {type: string, maxLength: 256}
+          example: bihar-building
+          description: Exact published buyerId or buyer name. This can identify an issuing office.
+        - in: query
+          name: revision
+          schema: {type: string, maxLength: 128}
+          example: r1
+          description: Require this exact published revision. An unavailable revision returns 404.
+      responses:
+        '200':
+          description: Matching archived evidence and distinct counts. Live coverage remains unknown.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, mode, revision, asOf, sourceCount, buyerCount, authorityCount, recordCount, regions, rows]
+                properties:
+                  schema: {const: 1}
+                  mode: {const: offline}
+                  revision: {type: string}
+                  asOf: {type: string, format: date-time}
+                  sourceCount: {type: integer, minimum: 0, description: Distinct source IDs.}
+                  buyerCount: {type: integer, minimum: 0, description: Distinct buyer IDs including named offices.}
+                  authorityCount: {type: [integer, 'null'], minimum: 0, description: Distinct legal buyers when verified.}
+                  recordCount: {type: integer, minimum: 0, description: Public invitation examples only.}
+                  regions:
+                    type: array
+                    description: Includes empty jurisdictions. Returns an empty list when filtering by buyer.
+                    items:
+                      type: object
+                      required: [state, kind, status, sourceCount]
+                      properties:
+                        state: {type: string}
+                        kind: {enum: [state, ut]}
+                        status: {enum: [empty, mixed, unverified, available, unavailable]}
+                        sourceCount: {type: integer, minimum: 0}
+                  rows: {type: array, items: {$ref: '#/components/schemas/SourceCheck'}}
+        '304': {description: Unchanged register view.}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
   /coverage:
     get:
       operationId: getCoverage
@@ -259,6 +314,59 @@ components:
             properties:
               error: {type: string}
   schemas:
+    SourceCheck:
+      type: object
+      required: [sourceId, source, state, buyerId, buyer, authorityId, roles, stage, permission, official,
+                 checkScope, lastAttempt, lastSuccess, result, httpStatus, retainedCount, gaps, records, freshness, audit]
+      properties:
+        sourceId: {type: string}
+        source: {type: string}
+        state: {type: string}
+        buyerId: {type: string}
+        buyer: {type: string}
+        authorityId: {type: [string, 'null']}
+        roles: {type: array, items: {type: string}}
+        stage: {enum: [candidate, archive, active, unavailable]}
+        permission: {enum: [unreviewed, link-only, mirror]}
+        official: {type: [string, 'null'], format: uri}
+        checkScope:
+          enum: [listing, sample]
+          description: >-
+            Both timestamps and the attempt result refer either to the publisher's listing across offices
+            or to this office's archived sample. Sample checks cannot establish a complete poll.
+        lastAttempt: {type: [string, 'null'], format: date-time}
+        lastSuccess: {type: [string, 'null'], format: date-time}
+        result: {enum: [failed, success, unknown]}
+        httpStatus: {type: [integer, 'null']}
+        retainedCount:
+          type: [integer, 'null']
+          minimum: 0
+          description: Earlier invitations retained across the entire listing, even when filtered by buyer.
+        gaps: {type: array, items: {type: string}}
+        records:
+          type: array
+          items:
+            type: object
+            required: [id, reference, checked]
+            properties:
+              id: {type: string, description: 'Public invitation ID for /tenders/{id}.'}
+              reference: {type: string}
+              checked: {type: string, format: date-time}
+        freshness: {enum: [stale, current, unmeasured], description: Unmeasured if and only if audit is null.}
+        audit:
+          type: [object, 'null']
+          description: Notice checks require from before to, to no later than sampled, and sampled no later than asOf.
+          required: [auditRole, sampled, from, to, matched, total, accessible, sourceLagMinutes, amendmentLagMinutes]
+          properties:
+            auditRole: {const: notices}
+            sampled: {type: string, format: date-time}
+            from: {type: string, format: date-time}
+            to: {type: string, format: date-time}
+            matched: {type: integer, minimum: 0}
+            total: {type: integer, minimum: 1}
+            accessible: {type: [integer, 'null'], minimum: 0}
+            sourceLagMinutes: {type: [number, 'null'], minimum: 0}
+            amendmentLagMinutes: {type: [number, 'null'], minimum: 0}
     Tender:
       type: object
       required: [id, reference, title, buyer, category, source, lots]

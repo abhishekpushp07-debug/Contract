@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
-  Archive, Bookmark, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
+  Archive, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
@@ -313,6 +313,7 @@ export default function Discovery({ initial }: { initial: Results }) {
           <button aria-current={!inSaved ? "page" : undefined} onClick={() => switchView(false)}><Compass size={18}/>Discover</button>
           <button aria-current={inSaved ? "page" : undefined} onClick={() => switchView(true)}><Bookmark size={17}/>Saved{saved.length > 0 && <span className="count">{saved.length}</span>}</button>
           <a href="/portals"><Globe size={17}/>Portals</a>
+          <a href="/coverage"><ChartNoAxesColumn size={17}/>Coverage</a>
         </nav>
         <button className="about-link" aria-label="About data" onClick={inform}><Info size={17}/><span>About data</span></button>
       </div>
@@ -450,6 +451,7 @@ export default function Discovery({ initial }: { initial: Results }) {
         <h2>Indian public tenders</h2>
         <p>Our goal is to cover all publicly advertised government tenders across India, from Union ministries and public enterprises to state, district and local buyers.</p>
         <p>This archive contains {initial.total} records as of {date(initial.asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>
+        <p><a href="/coverage" className="text-link">View source coverage</a> to check the last attempt, successful checks and gaps for each buyer.</p>
         <Coverage records={initial.total} asOf={initial.asOf}/>
         <p>District filters use recorded worksites for the selected lot. Buyer addresses and meeting venues alone do not establish a worksite. A notice may list several districts or leave the location unspecified.</p>
         <p>The buyer filter groups tenders by the exact name in this archive. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole archive, including when you filter Saved.</p>

@@ -30,6 +30,8 @@ GROUPS = (
      "606dd66ab8642075f4358b71ba9e1f2d5d523147131ff6df3d34ccbb97143557"),
     ("C009", "ops triage", 11, 26,
      "fe14c5b84c7a58fe5d891243439843e4af91a3eb6df14b71f8feb6fed0cedac1"),
+    ("C010", "coverage publish", 1, 26,
+     "643b3c1918764c8be5c48819cbc20c7526a277be4db2e4de05dcf6c54e26cdc8"),
 )
 
 

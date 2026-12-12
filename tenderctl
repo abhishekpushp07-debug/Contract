@@ -29,13 +29,16 @@ def main(argv):
     if argv and argv[0] == "geo":
         from geo.cli import main as geo_main
         return geo_main(argv)
+    if argv[:2] == ["coverage", "publish"]:
+        from register.cli import main as publication_main
+        return publication_main(argv)
     if argv and argv[0] == "coverage":
         from policy.cli import main as coverage_main
         return coverage_main(argv)
     parser = argparse.ArgumentParser(
         prog="tenderctl",
         description="Run an offline ranking, incident, audit, coverage, geography, buyer, source or rights query.",
-        epilog="Use 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl geo resolve --help', "
+        epilog="Use 'tenderctl rollout rank --help', 'tenderctl ops triage --help', 'tenderctl audit baseline --help', 'tenderctl coverage evaluate --help', 'tenderctl coverage publish --help', 'tenderctl geo resolve --help', "
                "'tenderctl buyers lookup --help', 'tenderctl sources discover --help', 'tenderctl sources onboard --help' or 'tenderctl rights evaluate --help'.",
     )
     parser.add_argument("domain", choices=["coverage", "geo", "buyers", "sources", "rights", "audit", "rollout", "ops"])

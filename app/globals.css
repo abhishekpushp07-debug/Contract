@@ -182,7 +182,7 @@ input:focus-visible + .track, .sort label:focus-within { outline: 3px solid var(
 .load-more { padding: 11px 17px; border: 1px solid var(--rule); background: white; gap: 10px; border-radius: 10px; font-weight: 610; color: var(--accent); }
 .load-more:hover { border-color: var(--accent); }
 footer { border-top: 1px solid var(--rule); margin-top: 48px; min-height: 88px; gap: 18px; color: var(--muted); font-size: 13px; }
-footer span:first-child { color: var(--ink); font: 800 21px var(--face); letter-spacing: -.04em; }
+footer > span:first-child { color: var(--ink); font: 800 21px var(--face); letter-spacing: -.04em; }
 footer button { margin-left: auto; }
 
 /* The inspector keeps lot selection and the archive link within reach. */
@@ -355,7 +355,7 @@ dialog .toast { bottom: 90px; }
   .facts dd { font-size: 13px; }
   .compact .result { padding: 14px 15px; }
   footer { flex-wrap: wrap; gap: 4px; padding-block: 22px; }
-  footer span:nth-child(2) { order: 3; width: 100%; }
+  footer > span:nth-child(2) { order: 3; width: 100%; }
 }
 @media (max-width: 530px) {
   .nav-row { gap: 16px; }
@@ -431,4 +431,23 @@ dialog .toast { bottom: 90px; }
 .coverage tbody th { font-weight: 460; }
 @media (max-width: 530px) {
   .link-copy span.copy-status { position: absolute; left: 10px; bottom: 74px; background: var(--ink); color: white; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+}
+
+/* Keep all four destinations and the help action reachable at narrow widths. */
+@media (min-width: 701px) and (max-width: 960px) {
+  .nav-row { gap: 21px; }
+  nav { gap: 16px; }
+}
+@media (min-width: 531px) and (max-width: 830px) {
+  nav :is(button,a) > svg { display: none; }
+  .nav-row { gap: 15px; }
+  .about-link span { display: none; }
+}
+@media (max-width: 530px) {
+  .nav-row { flex-wrap: wrap; height: auto; gap: 0; padding-top: 7px; }
+  nav { width: 100%; order: 3; justify-content: space-between; height: 43px; }
+  nav :is(button,a) { font-size: 13px; gap: 3px; }
+  nav .count { position: static; padding: 1px 4px; }
+  .about-link { margin-left: auto; min-height: 40px; }
+  .about-link span { display: inline; }
 }

@@ -1,0 +1,601 @@
+{
+  "asOf": "2026-12-12T00:00:00+00:00",
+  "authorityCount": null,
+  "buyerCount": 10,
+  "mode": "offline",
+  "recordCount": 18,
+  "regions": [
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Andaman and Nicobar Islands",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Andhra Pradesh",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Arunachal Pradesh",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Assam",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Bihar",
+      "status": "unverified"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Chandigarh",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Chhattisgarh",
+      "status": "empty"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 1,
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "status": "unverified"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Delhi",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Goa",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Gujarat",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Haryana",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Himachal Pradesh",
+      "status": "empty"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Jammu and Kashmir",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Jharkhand",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Karnataka",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Kerala",
+      "status": "empty"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Ladakh",
+      "status": "empty"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 0,
+      "state": "Lakshadweep",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Madhya Pradesh",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Maharashtra",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Manipur",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Meghalaya",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Mizoram",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Nagaland",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Odisha",
+      "status": "empty"
+    },
+    {
+      "kind": "ut",
+      "sourceCount": 1,
+      "state": "Puducherry",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Punjab",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Rajasthan",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Sikkim",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Tamil Nadu",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Telangana",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Tripura",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 1,
+      "state": "Uttar Pradesh",
+      "status": "unverified"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "Uttarakhand",
+      "status": "empty"
+    },
+    {
+      "kind": "state",
+      "sourceCount": 0,
+      "state": "West Bengal",
+      "status": "empty"
+    }
+  ],
+  "revision": "r1",
+  "rows": [
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Bihar State Building Construction Corporation Ltd.",
+      "buyerId": "bihar-building",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:00:27.334691+00:00",
+      "lastSuccess": "2026-12-11T21:00:27.334691+00:00",
+      "official": "https://bsbccl.bihar.gov.in/new_v/NewTenderDetails.aspx?TenderD=NewTenderDetails.aspx",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:00:27.334691+00:00",
+          "id": "bsbccl-nit04-2026",
+          "reference": "NIT-04/2026-27"
+        },
+        {
+          "checked": "2026-12-11T19:58:20.341553+00:00",
+          "id": "bsbccl-nit43-2026",
+          "reference": "NIT-43/2026-27"
+        },
+        {
+          "checked": "2026-12-11T21:00:02.412588+00:00",
+          "id": "bsbccl-nit82-2025",
+          "reference": "NIT-82/2025-26"
+        },
+        {
+          "checked": "2026-12-11T19:58:20.341553+00:00",
+          "id": "bsbccl-rfp14-2026",
+          "reference": "RFP-14/2026-27"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "BSBCCL tender board",
+      "sourceId": "bsbccl",
+      "stage": "archive",
+      "state": "Bihar"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Public Works Department, Diu",
+      "buyerId": "diu-pwd",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:00:35.808105+00:00",
+      "lastSuccess": "2026-12-11T21:00:35.808105+00:00",
+      "official": "https://diu.gov.in/notice_category/tenders/",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:00:35.808105+00:00",
+          "id": "diu-heritage-5098",
+          "reference": "2026_DIUDT_5098_1"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Diu district tenders",
+      "sourceId": "diu",
+      "stage": "archive",
+      "state": "Dadra and Nagar Haveli and Daman and Diu"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Office of the District Education Officer, Dumka",
+      "buyerId": "dumka-education",
+      "checkScope": "listing",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Latest refresh failed",
+        "Recall unmeasured"
+      ],
+      "httpStatus": 503,
+      "lastAttempt": "2026-12-11T21:04:10+00:00",
+      "lastSuccess": "2026-12-11T20:59:51.472683+00:00",
+      "official": "https://dumka.nic.in/notice_category/tenders/",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T20:59:51.472683+00:00",
+          "id": "dumka-classrooms-10",
+          "reference": "10/civil/2026"
+        }
+      ],
+      "result": "failed",
+      "retainedCount": 7,
+      "roles": [
+        "notices"
+      ],
+      "source": "Dumka district tenders",
+      "sourceId": "dumka",
+      "stage": "archive",
+      "state": "Jharkhand"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "National Law School of India University",
+      "buyerId": "law-school",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:07:55.992549+00:00",
+      "lastSuccess": "2026-12-11T21:07:55.992549+00:00",
+      "official": null,
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:07:55.992549+00:00",
+          "id": "nlsiu-academic-2025",
+          "reference": "NLSIU/RFP/2024-25/010/BUILDINGS"
+        },
+        {
+          "checked": "2026-12-11T21:00:11.768181+00:00",
+          "id": "nlsiu-walkway-2023",
+          "reference": "NLSIU-44044/10/2022-PRMT"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "NLSIU news and events",
+      "sourceId": "nlsiu",
+      "stage": "archive",
+      "state": "Karnataka"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Meghalaya Information Technology Society",
+      "buyerId": "meghalaya-it",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:04:09+00:00",
+      "lastSuccess": "2026-12-11T21:04:09+00:00",
+      "official": null,
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:04:09+00:00",
+          "id": "mits-shillong-33",
+          "reference": "MITS 33/2026/08"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Meghalaya tenders",
+      "sourceId": "meghalaya",
+      "stage": "archive",
+      "state": "Meghalaya"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Meghalaya Public Works Department, Roads, Central Road Branch",
+      "buyerId": "meghalaya-pwd",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:04:09+00:00",
+      "lastSuccess": "2026-12-11T21:04:09+00:00",
+      "official": null,
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:04:09+00:00",
+          "id": "meghalaya-crif-61",
+          "reference": "PW/CE/CRF/23/2026/9"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Meghalaya tenders",
+      "sourceId": "meghalaya",
+      "stage": "archive",
+      "state": "Meghalaya"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Tourism Department, Government of Meghalaya",
+      "buyerId": "meghalaya-tourism",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:04:09+00:00",
+      "lastSuccess": "2026-12-11T21:04:09+00:00",
+      "official": null,
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:04:09+00:00",
+          "id": "meghalaya-boats-52433",
+          "reference": "Portal 52433"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Meghalaya tenders",
+      "sourceId": "meghalaya",
+      "stage": "archive",
+      "state": "Meghalaya"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Public Works Department, Buildings and Roads, Karaikal",
+      "buyerId": "karaikal-pwd",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:00:24.354350+00:00",
+      "lastSuccess": "2026-12-11T21:00:24.354350+00:00",
+      "official": "https://karaikal.gov.in/past-notices/tenders/",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:00:24.354350+00:00",
+          "id": "karaikal-roads-26",
+          "reference": "26/PW/BRK/2026-27"
+        },
+        {
+          "checked": "2026-12-11T21:00:24.354350+00:00",
+          "id": "karaikal-schools-25",
+          "reference": "25/PW/BRK/2026-27"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Karaikal past tenders",
+      "sourceId": "karaikal",
+      "stage": "archive",
+      "state": "Puducherry"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Tripura Tea Development Corporation Ltd.",
+      "buyerId": "tripura-tea",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:04:09+00:00",
+      "lastSuccess": "2026-12-11T21:04:09+00:00",
+      "official": "https://tripura.gov.in/tenders",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T21:04:09+00:00",
+          "id": "ttdc-vehicle-4489",
+          "reference": "F.TTDC/MISC/7(41)/89/P-1/4489"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "Tripura tenders",
+      "sourceId": "tripura",
+      "stage": "archive",
+      "state": "Tripura"
+    },
+    {
+      "audit": null,
+      "authorityId": null,
+      "buyer": "Indian Institute of Technology Kanpur",
+      "buyerId": "iit-kanpur",
+      "checkScope": "sample",
+      "freshness": "unmeasured",
+      "gaps": [
+        "Archived examples only",
+        "Recall unmeasured"
+      ],
+      "httpStatus": null,
+      "lastAttempt": "2026-12-11T21:05:00.943090+00:00",
+      "lastSuccess": "2026-12-11T21:05:00.943090+00:00",
+      "official": "https://www.iitk.ac.in/iwd/tenderhall.htm",
+      "permission": "unreviewed",
+      "records": [
+        {
+          "checked": "2026-12-11T20:00:46.795335+00:00",
+          "id": "iitk-boundary-38",
+          "reference": "38/Civil/D3/2026-27"
+        },
+        {
+          "checked": "2026-12-11T21:05:00.943090+00:00",
+          "id": "iitk-dec-47",
+          "reference": "47/Civil/D3/2026-27"
+        },
+        {
+          "checked": "2026-12-11T21:04:37.754933+00:00",
+          "id": "iitk-dec-48",
+          "reference": "48/Civil/D3/2026-27"
+        },
+        {
+          "checked": "2026-12-11T21:04:12.812001+00:00",
+          "id": "iitk-dec-49",
+          "reference": "49/Civil/D3/2026-27"
+        }
+      ],
+      "result": "success",
+      "retainedCount": null,
+      "roles": [
+        "notices"
+      ],
+      "source": "IIT Kanpur tender hall",
+      "sourceId": "iitk",
+      "stage": "archive",
+      "state": "Uttar Pradesh"
+    }
+  ],
+  "schema": 1,
+  "sourceCount": 8
+}
