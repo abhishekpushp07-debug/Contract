@@ -41,8 +41,23 @@ class OnboardCLI(unittest.TestCase):
             self.run_cli("--input", request, status=1)
             self.assertEqual(path.read_bytes(), original)
 
+    def test_submitted_routes_and_unverified_link(self):
+        proof = json.loads(self.run_cli("--case", "P006.10").read_bytes())
+        panel = proof["fixture"]
+        request = self.root / "entry.json"
+        request.write_text(json.dumps(panel))
+        path = self.run_cli("--input", request)
+        valid = path.read_bytes()
+        result = json.loads(valid)
+        self.assertEqual(result, proof["decision"])
+        self.assertFalse(result["profiles"][0]["navigation"]["downloader_active"])
+        panel["navigation"][0]["tenant"] = "different"
+        request.write_text(json.dumps(panel))
+        self.run_cli("--input", request, status=1)
+        self.assertEqual(path.read_bytes(), valid)
+
     def test_exact_case_aliases_and_isolation(self):
-        for n in (1, 2, 3):
+        for n in range(1, 11):
             case = f"P006.{n:02}"
             path = self.run_cli("--case", case)
             self.assertEqual(path.parent.name, case)
