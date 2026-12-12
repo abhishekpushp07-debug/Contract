@@ -11,6 +11,12 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import unquote, urlsplit
 
 
+if __package__:
+    from .worksites import enrich
+else:
+    from worksites import enrich
+
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 SOURCES = {
     "india_v3": "notices",
@@ -189,7 +195,7 @@ def prepare(row):
         item["checked"] = stamp
     if host == BIHAR:
         item["aliases"] = ["BSBCCL", "बिहार राज्य भवन निर्माण निगम"]
-    return item
+    return enrich(item, row)
 
 
 def load_archive(root):
