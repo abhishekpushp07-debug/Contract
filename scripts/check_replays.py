@@ -84,6 +84,8 @@ GROUPS = (
      "4565926ddde61203cbb279f94df02dd353d09e01d73d5ee96b5dfef5f43ba51d"),
     ("C036", "rounds trace", 9, 26,
      "a45494a16298281a8d705552f1fd16a6f2b7a3a476618e0464fb0a1e55ded414"),
+    ("C037", "conflicts resolve", 14, 26,
+     "bc850dadeebd947cf7ce5949d4b93944ccffdd7e95ff71f0b399155cdc58787f"),
 )
 
 
