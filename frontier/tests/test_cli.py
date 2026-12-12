@@ -1,0 +1,91 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from frontier.cli import REPORT
+from frontier.tests.test_model import JOB
+from frontier.tests.test_leases import RESULT
+from scripts.compare_runs import compare_pockets
+
+
+class Command(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.db = self.root / "private-marker.sqlite"
+        self.source = self.root / "private-marker.json"
+
+    def call(self, *args, code=0):
+        entry = Path(__file__).resolve().parents[2] / "tenderctl"
+        result = subprocess.run([sys.executable, "-B", str(entry), "frontier", "claim", *args],
+                                cwd=self.root, text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, code, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        return result
+
+    def operate(self, folder, code=0, **request):
+        self.source.write_text(json.dumps(request))
+        result = self.call("--db", self.db, "--input", self.source, "--out", folder, code=code)
+        if code == 0:
+            receipt = self.root / folder / REPORT
+            self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+            data = json.loads(receipt.read_text())
+            self.assertEqual(data["op"], request["op"])
+            for item in data["result"] if request["op"] == "claim" else []:
+                self.assertNotIn(item["token"], result.stdout + result.stderr)
+            return data["result"]
+
+    def test_originals_and_pockets_match_without_extra_selectors(self):
+        for n in range(1, 20):
+            self.call("--case", f"P011.{n:02}")
+        for n in range(1, 19):
+            self.call("--case", f"C011.{n:02}", "--out", "paired")
+        original = self.root / "evidence/frontier-claim"
+        paired = self.root / "paired"
+        self.assertEqual(len(list(paired.glob("P*/" + REPORT))), 19)
+        result = compare_pockets(original, paired, "C011", 11, range(1, 19))
+        self.assertEqual(result["matched_cases"], 19)
+        self.assertEqual(result["comparison_scope"], "partial")
+        for selector in ("all", "C011.19", "P011.20", "P010.01"):
+            self.call("--case", selector, code=2)
+        self.call("--case", "P011.01", "--db", "bad", code=2)
+        self.call("--input", "bad", code=2)
+
+    def test_state_round_trip_across_processes(self):
+        job = dict(JOB, window="2000-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
+        key = self.operate("first", op="enqueue", job=job)["job"]["key"]
+        self.assertFalse(self.operate("again", op="enqueue", job=job)["inserted"])
+        args = dict(op="claim", worker="reader", pool="detail")
+        lease, = self.operate("lease", **args)
+        auth = dict(worker="reader", key=key, token=lease["token"])
+        self.operate("renew", op="renew", seconds=120, **auth)
+        self.operate("failure", op="fail", reason="timeout", **auth)
+        self.operate("lease", code=1, **args)
+        new, = self.operate("new", **args)
+        self.operate("stale", code=1, op="finish", evidence=RESULT, **auth)
+        self.assertFalse((self.root / "stale" / REPORT).exists())
+        auth["token"] = new["token"]
+        self.assertEqual(self.operate("finish", op="finish", evidence=RESULT, **auth), RESULT)
+        attempts = self.operate("attempts", op="history", key=key)
+        self.assertEqual([a["outcome"] for a in attempts], ["failed", "completed"])
+        self.assertEqual(len(attempts[0]["renewals"]), 1)
+        row, = self.operate("rows", op="snapshot")
+        self.assertEqual(row["result"], RESULT)
+        self.assertEqual(self.operate("after", **args), [])
+
+    def test_private_failure_and_duplicate_fields(self):
+        for text in ('{"op":"snapshot","op":"snapshot"}', '{"op":"_transaction"}',
+                     '{"op":"snapshot","private-marker":1}', '{"op":[]}', 'null', '{'):
+            self.source.write_text(text)
+            self.call("--db", self.db, "--input", self.source, "--out", "bad", code=1)
+            self.assertFalse((self.root / "bad" / REPORT).exists())
+        self.operate("bad", code=1, op="enqueue", job=dict(JOB, target="private-marker?key=bad"))
+        self.assertFalse((self.root / "bad" / REPORT).exists())
+        self.source.write_text('{"op":"snapshot"}')
+        self.call("--db", self.source, "--input", self.source, code=1)
+        self.assertEqual(self.source.read_text(), '{"op":"snapshot"}')

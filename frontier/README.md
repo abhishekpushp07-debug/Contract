@@ -1,0 +1,100 @@
+# Schedule local collection work
+
+Use this queue on one Linux host with a trusted local filesystem and Python 3.11 or newer. It stores instructions and result references in SQLite. It never contacts a publisher, processes a file, activates an onboarded profile or authorizes collection. Use synthetic work for the examples below. Keep the database, journals, worker inputs and receipts in a private directory outside the website.
+
+## Try the queue
+
+From the repository root, run this example with a fresh database.
+
+```python
+from frontier import Frontier
+
+queue = Frontier("private/trial/queue.sqlite")
+job = dict(buyer="harbour", source_id="exchange", tenant="north",
+           kind="detail", target="Jetty-7", entry="https://harbour.example/detail/7",
+           request="amendment", urgency="closing_revision",
+           window="2026-01-01T00:00:00Z", expires="2100-01-01T00:00:00Z")
+
+receipt = queue.enqueue(job)
+key = receipt["job"]["key"]
+queue.enqueue(job)
+queue = Frontier("private/trial/queue.sqlite")
+print(len(queue.snapshot()))  # 1
+lease, = queue.claim("reader", "detail", seconds=60)
+queue.finish(key, "reader", lease["token"],
+             dict(kind="amendment", entry=job["entry"], reference="Rev-2"))
+print(queue.history(key)[0]["outcome"])  # completed
+```
+
+Each call opens a separate connection and takes a SQLite write lock before reading the clock. The operation commits before returning. Independent workers can share the same database. Change the path to start a new isolated trial. A completed request stays deduplicated after a restart.
+
+For the command line, save this synthetic request in `private/submit.json`.
+
+```json
+{
+  "op": "enqueue",
+  "job": {
+    "buyer": "harbour",
+    "source_id": "exchange",
+    "tenant": "north",
+    "kind": "detail",
+    "target": "Jetty-7",
+    "entry": "https://harbour.example/detail/7",
+    "request": "amendment",
+    "window": "2026-01-01T00:00:00Z",
+    "expires": "2100-01-01T00:00:00Z"
+  }
+}
+```
+
+```sh
+./tenderctl frontier claim --db private/demo/queue.sqlite --input private/submit.json --out private/demo/01
+```
+
+Use the same database and a **fresh output directory** for each subsequent command. Read `frontier-receipt.json` inside that directory after a zero exit status. The receipt contains `op` and `result`. To claim one item, put `{"op":"claim","worker":"reader","pool":"detail"}` in a new input file. Keep the returned lease token private. Pass it back through a protected input file. Avoid printing it or checking it into version control.
+
+| Operation | Required JSON fields beside `op` | Result and optional fields |
+| --- | --- | --- |
+| `enqueue` | `job` | Returns `inserted` and the persisted job. |
+| `claim` | `worker`, `pool` | List with job, worker, attempt, deadline, token and priorities. Optional positive integer `limit` defaults to 1. Lease `seconds` defaults to 60. |
+| `renew` | `key`, `worker`, `token` | Returns heartbeat time and deadline. Optional `seconds` defaults to 60. |
+| `finish` | `key`, `worker`, `token`, `evidence` | Validates and stores a result, then closes this reservation. |
+| `fail` | `key`, `worker`, `token`, `reason` | Records a short failure code and immediately releases the job for retry. |
+| `history` | `key` | Attempts in sequence, including prior attempt number, deadlines, renewals and outcomes. |
+| `snapshot` | None | Stored jobs in insertion order with current state and result. |
+
+Use the same names as Python methods and keyword arguments. The CLI accepts a single JSON object per invocation. A database operation can commit before the receipt reaches disk. On an output error, check the snapshot and history before retrying. If a token is lost, let the lease expire. Only its digest is stored in the database.
+
+## Define a job
+
+Use the exact `buyer`, `source_id` and `tenant` from the [onboarded source](../sources/onboarding.md). The queue reuses their source key calculation. The caller is responsible for verifying the profile and assigning a stable, tenant-local `target` ID for each distinct item or revision. Identifiers and short codes accept 1–128 ASCII letters, digits, underscores, periods and hyphens, starting with a letter or digit. Use opaque IDs, never credentials or free-form logs. Supply a static public HTTPS `entry` page without any query or fragment. The optional `transient_url` is discarded. Never supply real credentials.
+
+The work key hashes the source key, work class, target and UTC window start. Reobserving those fields gives the same job even while leased or after completion. Conflicting instructions under one key are rejected. Supply a different window for an intentional later observation. Keep changed targets distinguishable even if they share a landing page.
+
+| Class and matching worker pool | Allowed `request` |
+| --- | --- |
+| `listing` | `listing` |
+| `detail` | `notice`, `amendment` |
+| `attachment` | `attachment`, `amendment`, `drawing` |
+| `binary` | `attachment`, `drawing` |
+
+Choose `binary` for local file processing. A result needs `kind` equal to the requested evidence, the exact `entry` page and an opaque `reference` to the captured source record. The association is checked against the job. Verifying the underlying capture remains a separate responsibility.
+
+## Timers and ownership
+
+* Supply `window`, optional `earliest` and mandatory `expires` in full ISO date and time with seconds, up to six fractional digits and `Z` or a known numeric offset such as `+05:30`. The earliest time defaults to the window start and cannot precede it. Work becomes eligible exactly at that time and expires at the hard deadline.
+* The CLI uses the host clock. Tests can inject an aware Python datetime using `Frontier(path, clock=callable)`. Each operation detects regression against the last committed instant. Check clock synchronization before resuming after a clock failure.
+* Lease durations are whole seconds from 1 to 3600, capped at the job expiry. Renew before the existing deadline. A heartbeat must advance it. Attempts after lease loss need a new token, even for the same worker. The next queue operation records any elapsed expiry or lost lease.
+* A worker ID can hold at most ten active leases across all pools. Treat the worker name and token together as the reservation. Handle `frontier.LeaseLost` by abandoning that attempt. Fence external side effects separately. A process can die after doing work but before reporting it.
+* Optional `urgency` sets the initial score. Archive work (`archive`) starts at 0, default `routine` at 3 and `closing_revision` at 8. Closing revisions require an amendment request. Waiting jobs gain one point per complete hour since the later of insertion and eligibility. Higher scores win, then earlier eligibility in the queue, then original insertion order. Retry attempts retain that age.
+
+This trial uses one owner-controlled directory and single-link regular database files with owner-only permissions. Keep it separate from other scheduler versions. To roll back, stop dispatch to this trial, allow active leases to finish or lapse, and reconcile pending items from its snapshot before resuming the earlier version. Retain the original database privately. Do not resubmit completed work.
+
+## Replay the examples
+
+```sh
+./tenderctl frontier claim --case C011.11
+./tenderctl frontier claim --case P011.15 --out private/check
+```
+
+The selectors cover C011.01–18 and P011.01–19 only. C011.11 runs P011.11 and P011.12 separately. Each case runs in fresh temporary databases, compares observations with an independent expectation, repeats the run and checks a deliberately damaged result. P011.11 races ten submissions before reopening and scheduling the following day. P011.15 exercises stale acknowledgements after reassignment and checks the persisted link to the preceding attempt. The default output is `evidence/frontier-claim/P011.nn/frontier-receipt.json`. Neither the temporary runs nor the output grant release approval.

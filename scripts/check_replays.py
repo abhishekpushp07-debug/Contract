@@ -32,6 +32,8 @@ GROUPS = (
      "fe14c5b84c7a58fe5d891243439843e4af91a3eb6df14b71f8feb6fed0cedac1"),
     ("C010", "coverage publish", 1, 26,
      "643b3c1918764c8be5c48819cbc20c7526a277be4db2e4de05dcf6c54e26cdc8"),
+    ("C011", "frontier claim", 11, 19,
+     "f425522250c6f0030684424df7eecec3e1f63b9cffd04e9515e0105425b0c935"),
 )
 
 

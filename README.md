@@ -43,6 +43,7 @@ Enter a complete reference such as `NIT-04/2026-27` by itself for an exact looku
 | [Source priorities](rollout/README.md) | `./tenderctl rollout rank --case P008.26` | Compare district discoveries with duplicate rows and review earlier priorities after access changes. |
 | [Incident triage](ops/README.md) | `./tenderctl ops triage --case P009.09` | Route a document outage to its host owner while listing polls remain healthy. |
 | [Coverage register](register/README.md) | `./tenderctl coverage publish --case C010.01` | Check public fields and operator access separately. |
+| [Local crawl frontier](frontier/README.md) | `./tenderctl frontier claim --case C011.11` | Race duplicate submissions and check rediscovery independently. The local queue never contacts publishers. |
 | [District registers](collector/README.md) | `python3 -B -m collector --help` | Parse captured district HTML offline. Archive navigation is proposed only. |
 | [Archive import](data/README.md) | `python3 scripts/import_archive.py /path/to/approved-export` | Validate local extracts and replace an ignored local snapshot. |
 | [Website API](public/openapi.yaml) | `GET /api/v1/tenders` | Page through one snapshot. Use returned IDs to inspect lot-level records. |
