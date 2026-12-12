@@ -26,6 +26,8 @@ GROUPS = (
      "80dfa072319c99bcc16e4b0be493cdcf9b4b3bb388f85b6a1cabd50b37f9970b"),
     ("C007", "audit baseline", 3, 26,
      "0095d419ef897bc476697c6afc0f953495f1fbe4b26ea22fa1065303ecd27dca"),
+    ("C009", "ops triage", 11, 26,
+     "fe14c5b84c7a58fe5d891243439843e4af91a3eb6df14b71f8feb6fed0cedac1"),
 )
 
 
