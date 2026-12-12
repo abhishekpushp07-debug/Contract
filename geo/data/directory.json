@@ -1,0 +1,1435 @@
+{
+  "release": "v1",
+  "snapshot": "2026-12-12",
+  "source": "Published government directories, procurement deployment records and public issuer notices. Each entry links its source.",
+  "metadata": {
+    "scope": "India, all 28 states and 8 union territories, all 38 Bihar districts and selected other districts. Coverage below state level is partial.",
+    "dates": "The start date is the first day covered by this directory edition, in India. It does not establish a creation date, a historical boundary or current portal availability.",
+    "verification": "Verification covers the English place name and parent in the cited source material. References were reviewed offline. State and union territory classifications follow the published jurisdiction list. A cited procurement portal does not establish a worksite.",
+    "identifiers": "Keys are stable project identifiers. They do not represent government-issued location codes.",
+    "aliases": "Hindi search forms and alternate spellings aid lookup only. They do not establish the historical extent of a jurisdiction or the legal effective date of a rename.",
+    "Bihar": {
+      "districtIndexSha256": "2817e69375990e8744142ac0747c63bd145a19201c7f8ce651abb673ed24af16",
+      "observed": "2026-12-12",
+      "crossCheck": "https://biharfoundation.bihar.gov.in/know-your-bihar/profile-history/districts-of-bihar"
+    }
+  },
+  "regions": [
+    {
+      "key": "IN",
+      "kind": "national",
+      "label": "India",
+      "hi": "भारत",
+      "aliases": [
+        "भारत",
+        "All India",
+        "अखिल भारत"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": null
+    },
+    {
+      "key": "IN-AP",
+      "kind": "state",
+      "label": "Andhra Pradesh",
+      "hi": "आंध्र प्रदेश",
+      "aliases": [
+        "आंध्र प्रदेश",
+        "आन्ध्र प्रदेश"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://www.apgenco.gov.in/asset/docs/file1/amendmentupload_261014_e2c61965b5e23b47b77d7c51611b6d7f.pdf",
+      "state_code": "IN-AP"
+    },
+    {
+      "key": "IN-AR",
+      "kind": "state",
+      "label": "Arunachal Pradesh",
+      "hi": "अरुणाचल प्रदेश",
+      "aliases": [
+        "अरुणाचल प्रदेश"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-AR"
+    },
+    {
+      "key": "IN-AS",
+      "kind": "state",
+      "label": "Assam",
+      "hi": "असम",
+      "aliases": [
+        "असम"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-AS"
+    },
+    {
+      "key": "IN-BR",
+      "kind": "state",
+      "label": "Bihar",
+      "hi": "बिहार",
+      "aliases": [
+        "बिहार"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-CG",
+      "kind": "state",
+      "label": "Chhattisgarh",
+      "hi": "छत्तीसगढ़",
+      "aliases": [
+        "छत्तीसगढ़",
+        "Chattisgarh"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://www.cgeproc.cgstate.gov.in/nicgep/app",
+      "state_code": "IN-CG"
+    },
+    {
+      "key": "IN-GA",
+      "kind": "state",
+      "label": "Goa",
+      "hi": "गोवा",
+      "aliases": [
+        "गोवा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://infotech.goa.gov.in/offerings/other-services/e-tendering",
+      "state_code": "IN-GA"
+    },
+    {
+      "key": "IN-GJ",
+      "kind": "state",
+      "label": "Gujarat",
+      "hi": "गुजरात",
+      "aliases": [
+        "गुजरात"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://gbrc.gujarat.gov.in/Images/Upload/Rate-contract-tender-doc_2026.pdf",
+      "state_code": "IN-GJ"
+    },
+    {
+      "key": "IN-HR",
+      "kind": "state",
+      "label": "Haryana",
+      "hi": "हरियाणा",
+      "aliases": [
+        "हरियाणा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-HR"
+    },
+    {
+      "key": "IN-HP",
+      "kind": "state",
+      "label": "Himachal Pradesh",
+      "hi": "हिमाचल प्रदेश",
+      "aliases": [
+        "हिमाचल प्रदेश"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-HP"
+    },
+    {
+      "key": "IN-JH",
+      "kind": "state",
+      "label": "Jharkhand",
+      "hi": "झारखंड",
+      "aliases": [
+        "झारखंड",
+        "झारखण्ड"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-JH"
+    },
+    {
+      "key": "IN-KA",
+      "kind": "state",
+      "label": "Karnataka",
+      "hi": "कर्नाटक",
+      "aliases": [
+        "कर्नाटक"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://negd.gov.in/isl/Directory/statedata/389",
+      "state_code": "IN-KA"
+    },
+    {
+      "key": "IN-KL",
+      "kind": "state",
+      "label": "Kerala",
+      "hi": "केरल",
+      "aliases": [
+        "केरल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-KL"
+    },
+    {
+      "key": "IN-MP",
+      "kind": "state",
+      "label": "Madhya Pradesh",
+      "hi": "मध्य प्रदेश",
+      "aliases": [
+        "मध्य प्रदेश",
+        "मध्यप्रदेश"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-MP"
+    },
+    {
+      "key": "IN-MH",
+      "kind": "state",
+      "label": "Maharashtra",
+      "hi": "महाराष्ट्र",
+      "aliases": [
+        "महाराष्ट्र"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-MH"
+    },
+    {
+      "key": "IN-MN",
+      "kind": "state",
+      "label": "Manipur",
+      "hi": "मणिपुर",
+      "aliases": [
+        "मणिपुर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-MN"
+    },
+    {
+      "key": "IN-ML",
+      "kind": "state",
+      "label": "Meghalaya",
+      "hi": "मेघालय",
+      "aliases": [
+        "मेघालय"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-MZ",
+      "kind": "state",
+      "label": "Mizoram",
+      "hi": "मिजोरम",
+      "aliases": [
+        "मिजोरम",
+        "मिज़ोरम"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-MZ"
+    },
+    {
+      "key": "IN-NL",
+      "kind": "state",
+      "label": "Nagaland",
+      "hi": "नागालैंड",
+      "aliases": [
+        "नागालैंड",
+        "नगालैंड"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-NL"
+    },
+    {
+      "key": "IN-OD",
+      "kind": "state",
+      "label": "Odisha",
+      "hi": "ओडिशा",
+      "aliases": [
+        "ओडिशा",
+        "Orissa",
+        "उड़ीसा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-OD"
+    },
+    {
+      "key": "IN-PB",
+      "kind": "state",
+      "label": "Punjab",
+      "hi": "पंजाब",
+      "aliases": [
+        "पंजाब"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-PB"
+    },
+    {
+      "key": "IN-RJ",
+      "kind": "state",
+      "label": "Rajasthan",
+      "hi": "राजस्थान",
+      "aliases": [
+        "राजस्थान"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-RJ"
+    },
+    {
+      "key": "IN-SK",
+      "kind": "state",
+      "label": "Sikkim",
+      "hi": "सिक्किम",
+      "aliases": [
+        "सिक्किम"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-SK"
+    },
+    {
+      "key": "IN-TN",
+      "kind": "state",
+      "label": "Tamil Nadu",
+      "hi": "तमिलनाडु",
+      "aliases": [
+        "तमिलनाडु",
+        "Tamilnadu"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-TN"
+    },
+    {
+      "key": "IN-TS",
+      "kind": "state",
+      "label": "Telangana",
+      "hi": "तेलंगाना",
+      "aliases": [
+        "तेलंगाना"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eprocurement.telangana.gov.in/contact-us.html",
+      "state_code": "IN-TS"
+    },
+    {
+      "key": "IN-TR",
+      "kind": "state",
+      "label": "Tripura",
+      "hi": "त्रिपुरा",
+      "aliases": [
+        "त्रिपुरा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-TR"
+    },
+    {
+      "key": "IN-UP",
+      "kind": "state",
+      "label": "Uttar Pradesh",
+      "hi": "उत्तर प्रदेश",
+      "aliases": [
+        "उत्तर प्रदेश",
+        "उत्तरप्रदेश"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-UP"
+    },
+    {
+      "key": "IN-UK",
+      "kind": "state",
+      "label": "Uttarakhand",
+      "hi": "उत्तराखंड",
+      "aliases": [
+        "उत्तराखंड",
+        "उत्तराखण्ड",
+        "Uttaranchal",
+        "उत्तरांचल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-UK"
+    },
+    {
+      "key": "IN-WB",
+      "kind": "state",
+      "label": "West Bengal",
+      "hi": "पश्चिम बंगाल",
+      "aliases": [
+        "पश्चिम बंगाल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-WB"
+    },
+    {
+      "key": "IN-AN",
+      "kind": "ut",
+      "label": "Andaman and Nicobar Islands",
+      "hi": "अंडमान और निकोबार द्वीपसमूह",
+      "aliases": [
+        "अंडमान और निकोबार द्वीपसमूह",
+        "Andaman & Nicobar Islands",
+        "अंडमान व निकोबार द्वीप समूह"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eprocure.andamannicobar.gov.in/nicgep/app?page=Home&service=page",
+      "state_code": "IN-AN"
+    },
+    {
+      "key": "IN-CH",
+      "kind": "ut",
+      "label": "Chandigarh",
+      "hi": "चंडीगढ़",
+      "aliases": [
+        "चंडीगढ़",
+        "चण्डीगढ़"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-CH"
+    },
+    {
+      "key": "IN-DH",
+      "kind": "ut",
+      "label": "Dadra and Nagar Haveli and Daman and Diu",
+      "hi": "दादरा और नगर हवेली और दमन और दीव",
+      "aliases": [
+        "दादरा और नगर हवेली और दमन और दीव",
+        "Dadra & Nagar Haveli and Daman & Diu",
+        "दादरा एवं नगर हवेली और दमन एवं दीव"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-DH"
+    },
+    {
+      "key": "IN-DL",
+      "kind": "ut",
+      "label": "Delhi",
+      "hi": "दिल्ली",
+      "aliases": [
+        "दिल्ली",
+        "NCT of Delhi",
+        "National Capital Territory of Delhi",
+        "राष्ट्रीय राजधानी क्षेत्र दिल्ली"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-DL"
+    },
+    {
+      "key": "IN-JK",
+      "kind": "ut",
+      "label": "Jammu and Kashmir",
+      "hi": "जम्मू और कश्मीर",
+      "aliases": [
+        "जम्मू और कश्मीर",
+        "Jammu & Kashmir",
+        "जम्मू कश्मीर",
+        "जम्मू एवं कश्मीर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-JK"
+    },
+    {
+      "key": "IN-LA",
+      "kind": "ut",
+      "label": "Ladakh",
+      "hi": "लद्दाख",
+      "aliases": [
+        "लद्दाख"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-LA"
+    },
+    {
+      "key": "IN-LD",
+      "kind": "ut",
+      "label": "Lakshadweep",
+      "hi": "लक्षद्वीप",
+      "aliases": [
+        "लक्षद्वीप"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-LD"
+    },
+    {
+      "key": "IN-PY",
+      "kind": "ut",
+      "label": "Puducherry",
+      "hi": "पुदुच्चेरी",
+      "aliases": [
+        "पुदुच्चेरी",
+        "Pondicherry",
+        "पांडिचेरी"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": null,
+      "verified": true,
+      "evidence": "https://eauction.gov.in/eauction/static/img/STQC_Certificate.ca7bd64.pdf",
+      "state_code": "IN-PY"
+    },
+    {
+      "key": "IN-BR-ARARIA",
+      "kind": "district",
+      "label": "Araria",
+      "hi": "अररिया",
+      "aliases": [
+        "अररिया"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-ARWAL",
+      "kind": "district",
+      "label": "Arwal",
+      "hi": "अरवल",
+      "aliases": [
+        "अरवल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-AURANGABAD",
+      "kind": "district",
+      "label": "Aurangabad",
+      "hi": "औरंगाबाद",
+      "aliases": [
+        "औरंगाबाद"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-BANKA",
+      "kind": "district",
+      "label": "Banka",
+      "hi": "बांका",
+      "aliases": [
+        "बांका",
+        "बाँका"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-BEGUSARAI",
+      "kind": "district",
+      "label": "Begusarai",
+      "hi": "बेगूसराय",
+      "aliases": [
+        "बेगूसराय"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-BHAGALPUR",
+      "kind": "district",
+      "label": "Bhagalpur",
+      "hi": "भागलपुर",
+      "aliases": [
+        "भागलपुर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-BHOJPUR",
+      "kind": "district",
+      "label": "Bhojpur",
+      "hi": "भोजपुर",
+      "aliases": [
+        "भोजपुर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-BUXAR",
+      "kind": "district",
+      "label": "Buxar",
+      "hi": "बक्सर",
+      "aliases": [
+        "बक्सर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-DARBHANGA",
+      "kind": "district",
+      "label": "Darbhanga",
+      "hi": "दरभंगा",
+      "aliases": [
+        "दरभंगा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-EAST-CHAMPARAN",
+      "kind": "district",
+      "label": "East Champaran",
+      "hi": "पूर्वी चंपारण",
+      "aliases": [
+        "पूर्वी चंपारण",
+        "Purbi Champaran",
+        "पूर्वी चम्पारण"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-GAYA",
+      "kind": "district",
+      "label": "Gaya",
+      "hi": "गया",
+      "aliases": [
+        "गया"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-GOPALGANJ",
+      "kind": "district",
+      "label": "Gopalganj",
+      "hi": "गोपालगंज",
+      "aliases": [
+        "गोपालगंज"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-JAMUI",
+      "kind": "district",
+      "label": "Jamui",
+      "hi": "जमुई",
+      "aliases": [
+        "जमुई"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-JEHANABAD",
+      "kind": "district",
+      "label": "Jehanabad",
+      "hi": "जहानाबाद",
+      "aliases": [
+        "जहानाबाद",
+        "Jahanabad"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-KAIMUR",
+      "kind": "district",
+      "label": "Kaimur",
+      "hi": "कैमूर",
+      "aliases": [
+        "कैमूर",
+        "Kaimur (Bhabua)",
+        "कैमूर (भभुआ)"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-KATIHAR",
+      "kind": "district",
+      "label": "Katihar",
+      "hi": "कटिहार",
+      "aliases": [
+        "कटिहार"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-KHAGARIA",
+      "kind": "district",
+      "label": "Khagaria",
+      "hi": "खगड़िया",
+      "aliases": [
+        "खगड़िया"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-KISHANGANJ",
+      "kind": "district",
+      "label": "Kishanganj",
+      "hi": "किशनगंज",
+      "aliases": [
+        "किशनगंज"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-LAKHISARAI",
+      "kind": "district",
+      "label": "Lakhisarai",
+      "hi": "लखीसराय",
+      "aliases": [
+        "लखीसराय",
+        "Lakhisaray"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-MADHEPURA",
+      "kind": "district",
+      "label": "Madhepura",
+      "hi": "मधेपुरा",
+      "aliases": [
+        "मधेपुरा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-MADHUBANI",
+      "kind": "district",
+      "label": "Madhubani",
+      "hi": "मधुबनी",
+      "aliases": [
+        "मधुबनी"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-MUNGER",
+      "kind": "district",
+      "label": "Munger",
+      "hi": "मुंगेर",
+      "aliases": [
+        "मुंगेर",
+        "Monghyr"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-MUZAFFARPUR",
+      "kind": "district",
+      "label": "Muzaffarpur",
+      "hi": "मुजफ्फरपुर",
+      "aliases": [
+        "मुजफ्फरपुर",
+        "मुज़फ़्फ़रपुर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-NALANDA",
+      "kind": "district",
+      "label": "Nalanda",
+      "hi": "नालंदा",
+      "aliases": [
+        "नालंदा",
+        "नालन्दा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-NAWADA",
+      "kind": "district",
+      "label": "Nawada",
+      "hi": "नवादा",
+      "aliases": [
+        "नवादा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-PATNA",
+      "kind": "district",
+      "label": "Patna",
+      "hi": "पटना",
+      "aliases": [
+        "पटना"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-PURNIA",
+      "kind": "district",
+      "label": "Purnia",
+      "hi": "पूर्णिया",
+      "aliases": [
+        "पूर्णिया",
+        "Purnea",
+        "पूर्णियाँ"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-ROHTAS",
+      "kind": "district",
+      "label": "Rohtas",
+      "hi": "रोहतास",
+      "aliases": [
+        "रोहतास"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SAHARSA",
+      "kind": "district",
+      "label": "Saharsa",
+      "hi": "सहरसा",
+      "aliases": [
+        "सहरसा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SAMASTIPUR",
+      "kind": "district",
+      "label": "Samastipur",
+      "hi": "समस्तीपुर",
+      "aliases": [
+        "समस्तीपुर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SARAN",
+      "kind": "district",
+      "label": "Saran",
+      "hi": "सारण",
+      "aliases": [
+        "सारण"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SHEIKHPURA",
+      "kind": "district",
+      "label": "Sheikhpura",
+      "hi": "शेखपुरा",
+      "aliases": [
+        "शेखपुरा"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SHEOHAR",
+      "kind": "district",
+      "label": "Sheohar",
+      "hi": "शिवहर",
+      "aliases": [
+        "शिवहर",
+        "Shivhar"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SITAMARHI",
+      "kind": "district",
+      "label": "Sitamarhi",
+      "hi": "सीतामढ़ी",
+      "aliases": [
+        "सीतामढ़ी"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SIWAN",
+      "kind": "district",
+      "label": "Siwan",
+      "hi": "सिवान",
+      "aliases": [
+        "सिवान",
+        "सीवान"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-SUPAUL",
+      "kind": "district",
+      "label": "Supaul",
+      "hi": "सुपौल",
+      "aliases": [
+        "सुपौल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-VAISHALI",
+      "kind": "district",
+      "label": "Vaishali",
+      "hi": "वैशाली",
+      "aliases": [
+        "वैशाली"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-BR-WEST-CHAMPARAN",
+      "kind": "district",
+      "label": "West Champaran",
+      "hi": "पश्चिमी चंपारण",
+      "aliases": [
+        "पश्चिमी चंपारण",
+        "Pashchim Champaran",
+        "Paschim Champaran",
+        "पश्चिमी चम्पारण"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-BR",
+      "verified": true,
+      "evidence": "https://bvm.bihar.gov.in/district/",
+      "state_code": "IN-BR"
+    },
+    {
+      "key": "IN-DH-DIU",
+      "kind": "district",
+      "label": "Diu",
+      "hi": "दीव",
+      "aliases": [
+        "दीव"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-DH",
+      "verified": true,
+      "evidence": "https://diu.gov.in/notice_category/tenders/",
+      "state_code": "IN-DH"
+    },
+    {
+      "key": "IN-JH-DUMKA",
+      "kind": "district",
+      "label": "Dumka",
+      "hi": "दुमका",
+      "aliases": [
+        "दुमका"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-JH",
+      "verified": true,
+      "evidence": "https://dumka.nic.in/notice_category/tenders/",
+      "state_code": "IN-JH"
+    },
+    {
+      "key": "IN-KL-KOLLAM",
+      "kind": "district",
+      "label": "Kollam",
+      "hi": "कोल्लम",
+      "aliases": [
+        "कोल्लम",
+        "Quilon"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-KL",
+      "verified": true,
+      "evidence": "https://kollam.nic.in/en/tehsil/",
+      "state_code": "IN-KL"
+    },
+    {
+      "key": "IN-LA-LEH",
+      "kind": "district",
+      "label": "Leh",
+      "hi": "लेह",
+      "aliases": [
+        "लेह"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-LA",
+      "verified": true,
+      "evidence": "https://leh.nic.in/past-notices/tenders/",
+      "state_code": "IN-LA"
+    },
+    {
+      "key": "IN-MH-PUNE",
+      "kind": "district",
+      "label": "Pune",
+      "hi": "पुणे",
+      "aliases": [
+        "पुणे",
+        "Poona"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-MH",
+      "verified": true,
+      "evidence": "https://pune.gov.in/en/about-pune/",
+      "state_code": "IN-MH"
+    },
+    {
+      "key": "IN-ML-EAST-KHASI-HILLS",
+      "kind": "district",
+      "label": "East Khasi Hills",
+      "hi": "पूर्वी खासी हिल्स",
+      "aliases": [
+        "पूर्वी खासी हिल्स",
+        "पूर्वी खासी पहाड़ियाँ"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://meghalaya.gov.in/tenders/content/52498",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-ML-EASTERN-WEST-KHASI-HILLS",
+      "kind": "district",
+      "label": "Eastern West Khasi Hills",
+      "hi": "ईस्टर्न वेस्ट खासी हिल्स",
+      "aliases": [
+        "ईस्टर्न वेस्ट खासी हिल्स"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://meghalaya.gov.in/tenders/content/52398",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-ML-SOUTH-GARO-HILLS",
+      "kind": "district",
+      "label": "South Garo Hills",
+      "hi": "दक्षिण गारो हिल्स",
+      "aliases": [
+        "दक्षिण गारो हिल्स"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://meghalaya.gov.in/tenders/content/52429",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-ML-SOUTH-WEST-KHASI-HILLS",
+      "kind": "district",
+      "label": "South West Khasi Hills",
+      "hi": "दक्षिण पश्चिम खासी हिल्स",
+      "aliases": [
+        "दक्षिण पश्चिम खासी हिल्स"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://meghalaya.gov.in/tenders/content/52430",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-ML-WEST-GARO-HILLS",
+      "kind": "district",
+      "label": "West Garo Hills",
+      "hi": "पश्चिम गारो हिल्स",
+      "aliases": [
+        "पश्चिम गारो हिल्स"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://westgarohills.gov.in/",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-ML-WEST-JAINTIA-HILLS",
+      "kind": "district",
+      "label": "West Jaintia Hills",
+      "hi": "पश्चिम जयंतिया हिल्स",
+      "aliases": [
+        "पश्चिम जयंतिया हिल्स"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-ML",
+      "verified": true,
+      "evidence": "https://meghalaya.gov.in/tenders/content/52428",
+      "state_code": "IN-ML"
+    },
+    {
+      "key": "IN-MP-INDORE",
+      "kind": "district",
+      "label": "Indore",
+      "hi": "इंदौर",
+      "aliases": [
+        "इंदौर"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-MP",
+      "verified": true,
+      "evidence": "https://indore.nic.in/",
+      "state_code": "IN-MP"
+    },
+    {
+      "key": "IN-OD-GAJAPATI",
+      "kind": "district",
+      "label": "Gajapati",
+      "hi": "गजपति",
+      "aliases": [
+        "गजपति"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-OD",
+      "verified": true,
+      "evidence": "https://gajapati.odisha.gov.in/en/about-district/about-us",
+      "state_code": "IN-OD"
+    },
+    {
+      "key": "IN-OD-GANJAM",
+      "kind": "district",
+      "label": "Ganjam",
+      "hi": "गंजाम",
+      "aliases": [
+        "गंजाम"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-OD",
+      "verified": true,
+      "evidence": "https://www.irel.co.in/oscom",
+      "state_code": "IN-OD"
+    },
+    {
+      "key": "IN-PY-KARAIKAL",
+      "kind": "district",
+      "label": "Karaikal",
+      "hi": "कराईकल",
+      "aliases": [
+        "कराईकल",
+        "कारैकाल"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-PY",
+      "verified": true,
+      "evidence": "https://karaikal.gov.in/past-notices/tenders/",
+      "state_code": "IN-PY"
+    },
+    {
+      "key": "IN-TN-KANYAKUMARI",
+      "kind": "district",
+      "label": "Kanyakumari",
+      "hi": "कन्याकुमारी",
+      "aliases": [
+        "कन्याकुमारी",
+        "Kanniyakumari"
+      ],
+      "start": "2026-12-12",
+      "end": null,
+      "parent": "IN-TN",
+      "verified": true,
+      "evidence": "https://www.irel.co.in/documents/20126/0/FINALTENDER%2B%2826%29.pdf/cbf23d30-969a-b28e-9864-26fd42f4bb5d?t=1741011673495#page=12",
+      "state_code": "IN-TN"
+    }
+  ],
+  "changes": []
+}
