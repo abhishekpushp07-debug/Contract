@@ -124,6 +124,8 @@ GROUPS = (
      "4b14f4e6f3f7fa4c6f71a708ee407ef390f6c0cc187ed00aac795254997740f1"),
     ("C056", "boq read-items", 6, 26,
      "10d57238a5157a9189c2602a6ef78ca3d921c216db46a2a8e1736b0ae2a9917f"),
+    ("C057", "clauses extract-sections", 9, 26,
+     "42de888387bcaeab6822ba6152844b61572fb78cd8cf8e5115533e5f1a1209d2"),
 )
 
 
