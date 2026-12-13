@@ -187,6 +187,8 @@ GROUPS = (
      "a5e41fac770d83cfb6382fe56e37066f0ad6a9922ea70de95ccd1d94a609bffd"),
     ("C078", "watches evaluate", 6, 26,
      "6c7c41cf3b764257945b51c14397710d74d9059d739e07af0086bf926df9f08b"),
+    ("C093", "recall score-matches", 8, 26,
+     "478f2b36e3c7c36baa60ff594311f0140b767d3966b5642981af9d5ad10a38ce"),
 )
 
 
