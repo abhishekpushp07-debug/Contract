@@ -173,6 +173,8 @@ GROUPS = (
      "c595a3286a0d398699cdd95c3420ce4cc3ebadae7b681f4e7aa6e596f1c90dd5"),
     ("C083", "blobs commit-stream", 7, 26,
      "30031b5dcf2f8736eb7e0885d05a2b735286a93f04101cdfb12837a9a48fa22f"),
+    ("C084", "telemetry observe-source-run", 3, 26,
+     "447e9a5332255a181cdebc9e8bdf38fc86feb534789bca9b0e3f0347429bd02b"),
 )
 
 
