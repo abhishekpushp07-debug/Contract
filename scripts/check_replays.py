@@ -145,6 +145,8 @@ GROUPS = (
      "38cd0db8d0d750aca70e60584e0147976c4b3402fb788593363374f82a304b6a"),
     ("C064", "diffing compare", 3, 26,
      "f252e1c7a38510dd97ae61b18db20017596e9c1144ea8e4e06ba2482aa52ef0b"),
+    ("C065", "cancellations apply-cancellation", 7, 26,
+     "69b309361a210608b84c0a812b86922fef367f2c8e1a7f141452a67f67553f19"),
 )
 
 
