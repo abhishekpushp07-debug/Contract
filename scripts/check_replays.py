@@ -112,6 +112,8 @@ GROUPS = (
      "03b5520b80e0aad8334f1625c446afe2dfaba6d8ce5013228287fb2c4c82a5f8"),
     ("C050", "attachments audit", 11, 26,
      "0a7aad8a80561f77475961fea9275f3ac5658e737fccf2e31944ad34adaf20a0"),
+    ("C051", "ingestion classify", 17, 26,
+     "cad3d0a0564f169fc25da0481867ea4cddb88f8982caf55879a176940dd3f334"),
 )
 
 
