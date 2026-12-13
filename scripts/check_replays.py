@@ -195,6 +195,8 @@ GROUPS = (
      "7e077fecb0ea26d5c000758a150f5592e2db1d074195dade049172ed6e0d31cb"),
     ("C087", "access authorize", 16, 26,
      "f242280581ed1aad5319805c0ea35e7c36e7b72c7dd316a8cb285ae0ce2f721b"),
+    ("C095", "freshness measure", 7, 26,
+     "1a43b76b2c6b52bfaf35c647def0ae1d7dcb399f492aea7b317a9a311bc1667b"),
 )
 
 
