@@ -199,6 +199,8 @@ GROUPS = (
      "1a43b76b2c6b52bfaf35c647def0ae1d7dcb399f492aea7b317a9a311bc1667b"),
     ("C086", "recovery restore", 4, 26,
      "85014d431036f16e59e872e06c59d9ea80bacc96f8ada0ed00b6d58f774215f7"),
+    ("C089", "trail reconstruct", 5, 26,
+     "d15be5f1773ca70de36d7476f026d4b604332469bd15299e248f58a5d3874a46"),
 )
 
 
