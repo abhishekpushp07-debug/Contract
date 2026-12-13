@@ -128,6 +128,8 @@ GROUPS = (
      "42de888387bcaeab6822ba6152844b61572fb78cd8cf8e5115533e5f1a1209d2"),
     ("C058", "values normalize", 19, 26,
      "af3314174858056a3be3b71a34213dd9e0d67b1ba487be52f7ee82f6cba6d28e"),
+    ("C059", "drawings inspect-members", 2, 26,
+     "a8a7916d6cff15ad3d7d41f94ce0df687569b73bdcf54cd4ce8f17ff347e5740"),
 )
 
 
