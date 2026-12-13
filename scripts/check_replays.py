@@ -141,6 +141,8 @@ GROUPS = (
      "4616c9bc9944c367267f40a88b4b79df20f937559b9ec35641e78da2224c93e2"),
     ("C062", "linking resolve-parent", 23, 26,
      "085fcee781607b5d31d0546b727f063dda3da3bf0fc8059c14cea1dd205c3c5c"),
+    ("C063", "milestones apply-schedule-change", 5, 26,
+     "38cd0db8d0d750aca70e60584e0147976c4b3402fb788593363374f82a304b6a"),
 )
 
 
