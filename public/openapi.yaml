@@ -258,15 +258,42 @@ paths:
   /tenders/{id}:
     get:
       operationId: getTender
+      description: >-
+        Read one archived invitation by canonical ID. Without a lot selector, this returns
+        the original invitation with every lot. Supply a lot ID to include only that lot,
+        its cited changes and additional detail with source links, access limits and a stable
+        permalink. The portal listing is a historical route. Current bidding status is unknown.
       parameters:
-        - {in: path, name: id, required: true, schema: {type: string}}
+        - {in: path, name: id, required: true, schema: {type: string}, example: bsbccl-nit04-2026}
+        - in: query
+          name: lot
+          schema: {type: string, minLength: 1, maxLength: 128}
+          example: '02'
+          description: Exact single lot ID. Unknown lots return 404. Omit to return every lot.
       responses:
         '200':
-          description: One archived invitation with every known lot.
+          description: Archived invitation with the requested lot or every known lot.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Tender'}
+              schema:
+                anyOf:
+                  - {$ref: '#/components/schemas/Tender'}
+                  - allOf:
+                      - {$ref: '#/components/schemas/Tender'}
+                      - type: object
+                        required: [mode, matchedLotId, lots]
+                        properties:
+                          mode: {const: archive}
+                          lots:
+                            type: array
+                            maxItems: 1
+                            items:
+                              type: object
+                              required: [detail]
+                              properties:
+                                detail: {$ref: '#/components/schemas/LotDetail'}
         '304': {description: Unchanged tender.}
+        '400': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
   /coverage/register:
     get:
@@ -475,6 +502,42 @@ components:
         matchedLotId: {type: string, description: Lot satisfying the search and all filters. Other lots are included for context.}
         aliases: {type: array, items: {type: string}}
         lots: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Lot'}}
+    LotDetail:
+      type: object
+      required: [permalink, deadlineStatus, documents, timeZone, biddingRoute, boq]
+      properties:
+        permalink: {type: string, format: uri-reference}
+        deadlineStatus: {enum: [unknown, recorded, conflict, withdrawn, cancelled]}
+        timeZone: {enum: [IST, null], description: Zone of archived submission deadlines when verified.}
+        documents:
+          type: array
+          description: Official document links and submission start citations. Correction links remain in changes.
+          items:
+            allOf:
+              - {$ref: '#/components/schemas/Evidence'}
+              - type: object
+                required: [access, filename]
+                properties:
+                  access: {const: source-only}
+                  filename: {type: [string, 'null']}
+        biddingRoute:
+          type: [object, 'null']
+          description: Reviewed portal listing and issuer instructions when both are available.
+          required: [destination, listingUrl, instructionsUrl, transactionUrl, scope]
+          properties:
+            destination: {type: string}
+            listingUrl: {type: string, format: uri}
+            instructionsUrl: {type: string, format: uri}
+            transactionUrl: {type: 'null'}
+            scope: {const: listing}
+        boq:
+          type: [object, 'null']
+          description: Explicit gap for a referenced quantity statement. Null carries no completeness claim.
+          required: [status, url, reason]
+          properties:
+            status: {const: unverified}
+            url: {type: 'null'}
+            reason: {type: string}
     Lot:
       type: object
       required: [id, title, evidence, changes, notes]

@@ -1,0 +1,54 @@
+.sourceReference {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+}
+.identity {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.routes {
+  display: flex;
+  column-gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.routes a {
+  color: var(--accent);
+  font-weight: 650;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 42px;
+  scroll-margin-top: 100px;
+}
+.routes a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.access {
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.missing {
+  background: #fff8ec;
+  border-left: 3px solid #b57a32;
+  border-radius: 3px 10px 10px 3px;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+}
+.missing strong {
+  display: block;
+  font-size: 14px;
+  color: #724413;
+  margin-bottom: 2px;
+}
+.file {
+  font-weight: 550;
+  color: var(--muted);
+}
+.history {
+  font-size: 13px;
+  color: var(--muted);
+}

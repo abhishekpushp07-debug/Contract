@@ -183,6 +183,8 @@ GROUPS = (
      "8ee269ce9a4fe8432a52bd1a12676c904ccd9b74695cfa262d13ec8b733888cc"),
     ("C092", "sampling draw", 18, 26,
      "4ffe0c1d9cf8affdcc9243209dcc0422d9c82e2c91046db68674c8b27bde0421"),
+    ("C077", "notices render-detail", 7, 26,
+     "a5e41fac770d83cfb6382fe56e37066f0ad6a9922ea70de95ccd1d94a609bffd"),
 )
 
 

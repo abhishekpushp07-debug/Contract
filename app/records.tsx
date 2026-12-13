@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import type { Lot, Tender } from "../lib/catalogue";
 import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lotPath, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
+import { lotDetail } from "../lib/notices";
+import styles from "./notice-detail.module.css";
 import NoticeSources from "./notice-sources";
 
 const dates = new Intl.DateTimeFormat("en-GB", {
@@ -161,6 +163,9 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
 }) {
   const lot = active(tender, lotId || tender.matchedLotId);
   const warning = checkWarning(tender);
+  const detail = lotDetail(tender, lot.id)!;
+  const route = detail.biddingRoute;
+  const zone = detail.timeZone ?? undefined;
   const [copy, setCopy] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -180,9 +185,13 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
   return <>
     <div className="detail-content" ref={scroller}>
       <div className="record-header">
-        <div className="card-head"><span className="category">{tender.category}</span><span className="reference">{tender.reference}</span></div>
+        <div className="card-head">
+          <span className="category">{tender.category}</span>
+          <span className={styles.sourceReference}>Source reference · <span className="reference">{tender.reference}</span></span>
+        </div>
         <h2>{tender.title}</h2>
-        <p className="buyer"><strong>Department</strong> · {tender.buyer}</p>
+        <p className="buyer"><strong>Department</strong> · {tender.buyer}{tender.division && " · " + tender.division}</p>
+        <p className={styles.identity}>Canonical ID · {tender.id}</p>
         <button className="text-link buyer-link" onClick={onBuyer}>View all tenders from this department <ArrowRight size={15}/></button>
         <p className="issued">Notice issue date · {date(tender.issued)}</p>
         <div className="archive-check"><Archive size={15}/>Archived · <LastCheck tender={tender}/>{warning && " · " + warning}</div>
@@ -203,10 +212,10 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
       <div className="lot-content" key={lot.id}>
         <div className="lot-data" aria-live="polite">
           <div className="lot-line"><MapPin size={16}/>{where(lot)}<Status lot={lot}/></div>
-          {lot.title !== tender.title && <h3>{lot.title}</h3>}
-          <Facts lot={lot} zone={lot.timeZone ?? (tender.hasSourceTrace ? "IST" : undefined)}/>
+          <h3>{lot.title === tender.title ? "Submission and costs" : lot.title}</h3>
+          <Facts lot={lot} zone={zone}/>
           <p className="submission-start">Bid submission start · {lot.submissionStart
-            ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart)}</time> : "Unconfirmed"}</p>
+            ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time> : "Unconfirmed"}</p>
           {lot.status && <p className="status-note">This lot has no active deadline. Earlier dates are shown for reference only.</p>}
         </div>
         {lot.changes.length > 0 &&
@@ -214,7 +223,11 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
             <h3>Deadline history</h3>
             <ol className="timeline">{lot.changes.map((c, i) =>
               <li key={i}>
-                <div className="change"><time dateTime={c.from}>{stamp(c.from)}</time><ArrowRight size={15}/><time dateTime={c.to}>{stamp(c.to)}</time></div>
+                <div className="change">
+                  <time dateTime={c.from}><span className={styles.history}>From </span>{stamp(c.from, zone)}</time>
+                  <ArrowRight size={15} aria-hidden="true"/>
+                  <time dateTime={c.to}><span className={styles.history}>To </span>{stamp(c.to, zone)}</time>
+                </div>
                 <a href={c.evidence.url} target="_blank" rel="noopener noreferrer">
                   {c.evidence.label} <ArrowUpRight size={15}/>
                 </a>
@@ -223,6 +236,19 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
             </ol>
           </section>
         }
+        {route && <section>
+          <h3>Bidding route</h3>
+          <p className={styles.access}>The issuer directed bidders to {route.destination} for forms and submission.
+            {" "}This link opens the portal listing. The archive cannot confirm a submission link or current bidding status.</p>
+          <div className={styles.routes}>
+            <a href={route.listingUrl} target="_blank" rel="noopener noreferrer">
+              {route.destination} listing <ArrowUpRight size={15} aria-hidden="true"/>
+            </a>
+            <a href={route.instructionsUrl} target="_blank" rel="noopener noreferrer">
+              NIT instructions · page 2 <ArrowUpRight size={15} aria-hidden="true"/>
+            </a>
+          </div>
+        </section>}
         {tender.hasSourceTrace === true &&
           <NoticeSources key={tender.id} tender={tender} lotId={lot.id} date={date}/>}
         {lot.notes.length > 0 && <section><h3>What to check</h3>
@@ -230,10 +256,16 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         </section>}
         <section>
           <h3>Official documents</h3>
-          {[...lot.evidence, ...(lot.submissionStartEvidence ? [lot.submissionStartEvidence] : [])].map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
-            <FileText size={19}/><span>{e.label}{e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17}/>
+          {detail.boq && <div className={styles.missing}>
+            <strong>BOQ · Unverified</strong>
+            <p className={styles.access}>{detail.boq.reason}</p>
+          </div>}
+          {detail.documents.map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
+            <FileText size={19} aria-hidden="true"/><span>{e.label}
+              <small className={styles.file}>Source only{e.filename && " · " + e.filename}</small>
+              {e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17} aria-hidden="true"/>
           </a>)}
-          {!lot.evidence.length && !lot.submissionStartEvidence && <p>No document was confirmed in this archive.</p>}
+          {!detail.documents.length && <p>No document was confirmed in this archive.</p>}
           <p className="archive-note"><Clock3 size={16}/>The archive may omit later changes or files. Check the issuer’s site before relying on these terms.</p>
         </section>
       </div>}
