@@ -126,6 +126,8 @@ GROUPS = (
      "10d57238a5157a9189c2602a6ef78ca3d921c216db46a2a8e1736b0ae2a9917f"),
     ("C057", "clauses extract-sections", 9, 26,
      "42de888387bcaeab6822ba6152844b61572fb78cd8cf8e5115533e5f1a1209d2"),
+    ("C058", "values normalize", 19, 26,
+     "af3314174858056a3be3b71a34213dd9e0d67b1ba487be52f7ee82f6cba6d28e"),
 )
 
 
