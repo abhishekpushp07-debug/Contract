@@ -189,6 +189,8 @@ GROUPS = (
      "6c7c41cf3b764257945b51c14397710d74d9059d739e07af0086bf926df9f08b"),
     ("C093", "recall score-matches", 8, 26,
      "478f2b36e3c7c36baa60ff594311f0140b767d3966b5642981af9d5ad10a38ce"),
+    ("C094", "completeness compare-manifest", 1, 26,
+     "b312b225d968deb041884a58ce8e03e30d11d617fe525a997cd81b4e62e081cb"),
 )
 
 
