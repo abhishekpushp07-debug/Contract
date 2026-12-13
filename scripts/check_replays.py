@@ -193,6 +193,8 @@ GROUPS = (
      "b312b225d968deb041884a58ce8e03e30d11d617fe525a997cd81b4e62e081cb"),
     ("C079", "dispatch deliver", 11, 26,
      "7e077fecb0ea26d5c000758a150f5592e2db1d074195dade049172ed6e0d31cb"),
+    ("C087", "access authorize", 16, 26,
+     "f242280581ed1aad5319805c0ea35e7c36e7b72c7dd316a8cb285ae0ce2f721b"),
 )
 
 
