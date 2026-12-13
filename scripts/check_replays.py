@@ -159,6 +159,8 @@ GROUPS = (
      "6556bfeb2f36c0c06673ee41719acb94a4474a5d2af12b75d589c6f98711b75c"),
     ("C071", "gazetteer apply-reference-release", 8, 26,
      "268151152257450057116915e428114f62b4ac119b504e672fdcb8585f9e658c"),
+    ("C072", "geocoder assign-locations", 1, 26,
+     "a5802e7dd326071c4c15072b87bc0e6c8546c078de6390d18d6c5ceb54c3a309"),
 )
 
 
