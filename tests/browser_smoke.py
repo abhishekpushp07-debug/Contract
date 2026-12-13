@@ -28,10 +28,10 @@ def check_buyers(page, width):
     label = "National Law School of India University"
     if mobile:
         page.locator(".filter-toggle").click()
-    button = page.locator("#filter-form").get_by_role("button", name=re.compile(r"^Buyer\b"))
+    button = page.locator("#filter-form").get_by_role("button", name=re.compile(r"^Department\b"))
     button.click()
-    chooser = page.get_by_role("dialog", name="Choose buyer")
-    entry = chooser.get_by_label("Search buyer names")
+    chooser = page.get_by_role("dialog", name="Choose department")
+    entry = chooser.get_by_label("Search department names")
     entry.fill("school law")
     choice = chooser.get_by_role("button", name=re.compile(re.escape(label)))
     expect(choice).to_be_visible()
@@ -72,7 +72,7 @@ def check_buyers(page, width):
     page.reload(wait_until="networkidle")
     expect(cards).to_have_count(1)
     target.get_by_role("button", name=re.compile("^View ")).click()
-    page.get_by_role("button", name="View all tenders with this buyer name").click()
+    page.get_by_role("button", name="View all tenders from this department").click()
     expect(cards).to_have_count(2)
     expect(page.get_by_role("dialog")).to_have_count(0)
     assert parse_qs(urlsplit(page.url).query) == {"buyer": [label]}

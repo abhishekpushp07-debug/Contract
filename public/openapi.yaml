@@ -96,15 +96,21 @@ paths:
         Find buyer names as listed in this archive. Counts include each invitation once across
         the whole archive, independent of tender filters and saved IDs. Names may refer to
         issuing offices. A shared name does not establish legal identity.
-        Results are ordered by descending count and then by name.
+        Results are ordered by descending count and then by name. With scope=national
+        the Department selector also includes reviewed names with zero archive hits.
       parameters:
+        - in: query
+          name: scope
+          schema: {type: string, enum: [national]}
+          description: Browse selected Union departments, institutions and public enterprises.
         - in: query
           name: q
           schema: {type: string, maxLength: 256}
           example: public works
           description: >-
             Match all word fragments in the listed name, in any order, ignoring case and
-            punctuation. Omit to browse all names. Searches with q are private.
+            punctuation. National lookup also recognises selected aliases such as IREPS.
+            Omit to browse all names. Searches with q are private.
         - in: query
           name: cursor
           schema: {type: string, maxLength: 80}
@@ -129,15 +135,24 @@ paths:
                       required: [name, count]
                       properties:
                         name: {type: string, minLength: 1, maxLength: 256}
-                        count: {type: integer, minimum: 1, description: Archived tenders listed under this exact name.}
+                        count: {type: integer, minimum: 0, description: Archived tenders under this exact name. Zero is possible only for National choices.}
         '304': {description: Unchanged public page.}
         '400': {$ref: '#/components/responses/Problem'}
   /tenders:
     get:
       operationId: searchTenders
-      description: Search terms, worksite and amendment tests must match the same lot. Up to 12 tenders per page.
+      description: >-
+        Return at most 12 tenders per page. Terms, worksite, amounts, start and closing dates,
+        document links, lot status and amendments must match one lot. Notice issue dates apply to the invitation.
+        Ranges include both endpoints. Enter amounts in INR without grouping characters and days as YYYY-MM-DD
+        on the issuer's local calendar. Invalid dates, inverted ranges and contradictory missing-value filters
+        return 400. Unknown dates cannot match a range. No date is inferred from a crawl or check time.
       parameters:
         - {in: query, name: q, schema: {type: string, maxLength: 160}}
+        - in: query
+          name: scope
+          schema: {type: string, enum: [national]}
+          description: Select reviewed Union authority labels independently of worksite state and district.
         - {in: query, name: state, schema: {type: string, maxLength: 100}, description: Exact worksite state or union territory from states.}
         - in: query
           name: district
@@ -154,8 +169,29 @@ paths:
           schema: {type: string, maxLength: 256}
           example: Indian Institute of Technology Kanpur
           description: >-
-            Exact name from /buyers. Case, punctuation and internal spacing matter.
+            Exact Department name from /buyers. Case, punctuation and internal spacing matter.
             Unknown names return zero tenders. Office names and legal identities are not reconciled.
+        - {in: query, name: estimateMin, schema: {$ref: '#/components/schemas/Rupees'}, description: Minimum estimated value.}
+        - {in: query, name: estimateMax, schema: {$ref: '#/components/schemas/Rupees'}, description: Maximum estimated value.}
+        - {in: query, name: estimateUnknown, schema: {$ref: '#/components/schemas/UnknownAmount'}, description: Treatment of missing estimates.}
+        - {in: query, name: emdMin, schema: {$ref: '#/components/schemas/Rupees'}, description: Minimum bid deposit.}
+        - {in: query, name: emdMax, schema: {$ref: '#/components/schemas/Rupees'}, description: Maximum bid deposit.}
+        - {in: query, name: emdUnknown, schema: {$ref: '#/components/schemas/UnknownAmount'}, description: Treatment of missing deposits.}
+        - {in: query, name: issuedFrom, schema: {type: string, format: date}, description: Earliest notice issue date.}
+        - {in: query, name: issuedTo, schema: {type: string, format: date}, description: Latest notice issue date.}
+        - {in: query, name: startFrom, schema: {type: string, format: date}, description: Earliest documented bid submission start.}
+        - {in: query, name: startTo, schema: {type: string, format: date}, description: Latest documented bid submission start.}
+        - {in: query, name: closingFrom, schema: {type: string, format: date}, description: Earliest effective submission deadline.}
+        - {in: query, name: closingTo, schema: {type: string, format: date}, description: Latest effective submission deadline.}
+        - {in: query, name: deadline, schema: {type: string, enum: [known, unknown]}, description: Availability of a closing date.}
+        - {in: query, name: publication, schema: {type: string, enum: [known, unknown]}, description: Availability of a notice issue date.}
+        - {in: query, name: documents, schema: {type: string, enum: [linked, missing]}, description: Official document links for this lot.}
+        - {in: query, name: trace, schema: {type: string, enum: [available, missing]}, description: Archived instructions on the sources endpoint.}
+        - {in: query, name: lots, schema: {type: string, enum: [single, multiple]}, description: How many lots the invitation contains.}
+        - in: query
+          name: lotStatus
+          schema: {type: string, enum: [withdrawn, cancelled, unmarked]}
+          description: Unmarked means neither withdrawal nor cancellation was recorded. Current availability is unknown.
         - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
         - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
         - {in: query, name: cursor, schema: {type: string, maxLength: 80}, description: Pass next with the same search and archive edition.}
@@ -172,7 +208,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [mode, asOf, items, total, states, districts, categories, next]
+                required: [mode, asOf, items, total, states, districts, categories, next, hasSubmissionStarts]
                 properties:
                   mode: {const: archive}
                   asOf: {type: string, format: date}
@@ -190,6 +226,16 @@ paths:
                         state: {type: string}
                         district: {type: string}
                     example: [{state: Bihar, district: Saharsa}]
+                  hasSubmissionStarts:
+                    type: boolean
+                    description: At least one lot in the full archive has a documented submission start.
+                  departmentPortal:
+                    type: object
+                    description: Published directory route for the selected Department when available. No live availability check.
+                    required: [name, url]
+                    properties:
+                      name: {type: string}
+                      url: {type: string, format: uri}
                   categories: {type: array, items: {type: string}}
                   next: {type: [string, 'null']}
                   items: {type: array, maxItems: 12, items: {$ref: '#/components/schemas/Tender'}}
@@ -314,6 +360,19 @@ components:
             properties:
               error: {type: string}
   schemas:
+    Rupees:
+      type: number
+      minimum: 0
+      maximum: 9999999999999.99
+      multipleOf: 0.01
+      description: Plain decimal INR with up to 13 digits before the decimal point and at most two after.
+    UnknownAmount:
+      type: string
+      enum: [include, exclude, only]
+      description: >-
+        By default, missing amounts are included for an unbounded search and excluded when a bound is set.
+        Include keeps missing amounts alongside amounts in range. Only requires both bounds to be absent.
+        A recorded zero is a known amount.
     SourceCheck:
       type: object
       required: [sourceId, source, state, buyerId, buyer, authorityId, roles, stage, permission, official,
@@ -378,7 +437,7 @@ components:
         category: {type: string}
         source: {type: string, format: uri}
         checked: {type: string, format: date-time}
-        issued: {type: string, format: date}
+        issued: {type: string, format: date, description: Recorded issue date or matching source trace publication day.}
         hasSourceTrace: {type: boolean, description: True when archived instructions can be read from the sources endpoint.}
         matchedLotId: {type: string, description: Lot satisfying the search and all filters. Other lots are included for context.}
         aliases: {type: array, items: {type: string}}
@@ -386,6 +445,9 @@ components:
     Lot:
       type: object
       required: [id, title, evidence, changes, notes]
+      dependentRequired:
+        submissionStart: [submissionStartEvidence]
+        submissionStartEvidence: [submissionStart]
       properties:
         id: {type: string}
         title: {type: string}
@@ -401,6 +463,10 @@ components:
             Used in place of district. A match in any listed district counts this tender once.
         city: {type: string}
         status: {enum: [withdrawn, cancelled]}
+        submissionStart:
+          type: string
+          description: Explicit bid submission start in issuer-local YYYY-MM-DD or YYYY-MM-DDTHH:mm. Requires a dedicated citation.
+        submissionStartEvidence: {$ref: '#/components/schemas/Evidence'}
         deadline: {type: string, description: Issuer-local date or local timestamp without inferred zone.}
         estimate: {type: number, minimum: 0, description: Amount in Indian rupees.}
         emd: {type: number, minimum: 0, description: Earnest money deposit in Indian rupees.}

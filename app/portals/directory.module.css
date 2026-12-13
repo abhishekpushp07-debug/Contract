@@ -27,7 +27,7 @@
   border: 1px solid var(--rule);
   border-radius: 15px;
   background: white;
-  box-shadow: 0 2px 3px #11292604;
+  box-shadow: 0 2px 3px #43152004;
   overflow-wrap: anywhere;
 }
 .area { font-weight: 510; font-size: 13px; color: var(--body); }
@@ -35,11 +35,11 @@
 .card h3 a { justify-content: space-between; align-items: flex-start; gap: 12px; }
 .card h3 svg { margin-top: 2px; color: var(--accent); }
 .card h3 a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.card:has(a:hover, a:focus-visible) { border-color: #a6c8be; box-shadow: 0 5px 16px #133e340a; }
+.card:has(a:hover, a:focus-visible) { border-color: #d2a7ab; box-shadow: 0 5px 16px #5416280d; }
 .card p { margin-bottom: 15px; color: var(--body); font-size: 13px; }
 .links {
   margin-top: auto;
-  border-top: 1px solid #e9eeec;
+  border-top: 1px solid #eee6e4;
   min-height: 44px;
   padding-block: 3px;
   justify-content: space-between;

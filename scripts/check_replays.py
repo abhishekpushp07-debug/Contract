@@ -165,6 +165,8 @@ GROUPS = (
      "b3085cb5a13e88f3ef29c98aad70579b28abcca8a232f7e0c3478f9d378a8b78"),
     ("C074", "indexing index-projection", 15, 26,
      "34973a8fd1820e68f445474f9a353024001bf041475d8c5930581fc59af6c3ed"),
+    ("C075", "search query", 18, 26,
+     "613dec9694e7dab9219e991ca9c2bbfcd87e4eaae48241d87829950d359e48f2"),
 )
 
 

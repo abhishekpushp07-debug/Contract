@@ -35,7 +35,7 @@ function RegisterResults({ register }: {register: Register}) {
   const { state, buyer, revision } = filters;
   const region = register.regions.find(r => r.state === state);
   const office = register.rows.find(r => r.buyerId === buyer || r.buyer === buyer);
-  if ((state && !region) || (buyer && !office)) return errorLink("The state, territory or buyer is unknown");
+  if ((state && !region) || (buyer && !office)) return errorLink("The state, territory or department is unknown");
   const { rows, sourceCount, buyerCount, authorityCount, recordCount } = selectRegister(register, filters);
   const buyers = new Map(register.rows.map(r => [r.buyerId, r.buyer]));
   const reset = registerPath({ revision });
@@ -61,12 +61,12 @@ function RegisterResults({ register }: {register: Register}) {
             <ChevronDown size={15}/>
           </span>
         </label>
-        <label className="field">Buyer or office
+        <label className="field">Department or office
           <span className="select">
             <Building2 size={16}/>
-            <select aria-label="Buyer or office" name="buyer" title={office?.buyer || "All buyers"}
+            <select aria-label="Department or office" name="buyer" title={office?.buyer || "All departments"}
               value={office?.buyerId ?? ""} onChange={e => update(registerPath({ ...filters, buyer: e.target.value }))}>
-              <option value="">All buyers</option>
+              <option value="">All departments</option>
               {[...buyers].sort((a, b) => a[1].localeCompare(b[1], "en")).map(([id, name]) =>
                 <option key={id} value={id}>{name}</option>)}
             </select>
@@ -81,7 +81,7 @@ function RegisterResults({ register }: {register: Register}) {
         document.querySelector<HTMLSelectElement>('select[name="state"]')?.focus();
       }}>Clear filters</a>}
       <p className={styles.guide}>
-        Each entry covers one buyer name on one source. {authorityCount === null ?
+        Each entry covers one department name on one source. {authorityCount === null ?
           "The number of distinct legal buyers is unknown." :
           <>These names represent {authorityCount} legal {authorityCount === 1 ? "buyer" : "buyers"}.</>}
       </p>
@@ -90,7 +90,7 @@ function RegisterResults({ register }: {register: Register}) {
       <div className={styles.toolbar}>
         <div role="status" aria-atomic="true">
           <h2 id="source-checks" tabIndex={-1}>{sourceCount} {sourceCount === 1 ? "source" : "sources"}</h2>
-          <p>{buyerCount} buyer {buyerCount === 1 ? "name" : "names"} · {recordCount} archived {recordCount === 1 ? "invitation" : "invitations"}</p>
+          <p>{buyerCount} department {buyerCount === 1 ? "name" : "names"} · {recordCount} archived {recordCount === 1 ? "invitation" : "invitations"}</p>
         </div>
         <a href={registerPath({ ...filters, revision: register.revision }, true)}
           className="text-link" aria-label="Download JSON for these filters"
@@ -147,7 +147,7 @@ export default function RegisterView({ register }: {register: Register}) {
         <h2>Reading the register</h2>
         <p>The register lists selected sources by jurisdiction. A state entry can cover just one office. Check the issuer’s current notice and amendments before bidding.</p>
         <p>A sample check records the latest archived invitation check for that office. A listing check covers the publisher’s site across offices. After a failed refresh, the last successful check and earlier examples stay visible.</p>
-        <p>We count a shared site once and list each buyer name separately. Names alone cannot establish legal identity. A gap here tells you what this archive lacks. Other tenders may exist.</p>
+        <p>We count a shared site once and list each department name separately. Names alone cannot establish legal identity. A gap here tells you what this archive lacks. Other tenders may exist.</p>
         <p>Notice recall measures how many invitations matched an independent sample for a given period. Unmeasured means we cannot estimate how many notices we missed.</p>
         <p>Issuer links open in a new tab. Download JSON includes your filtered results as of <CheckTime value={register.asOf}/>.</p>
       </div>

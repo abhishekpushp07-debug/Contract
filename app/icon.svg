@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <path fill="#006d5e" d="M3 11 19 2a3 3 0 0 1 3 0l14 8-9 5-7-4-9 5v9l9 5 7-4 9 5-14 8a3 3 0 0 1-3 0L3 30Z"/>
-  <path fill="#20ae8b" d="m3 11 8 5v9l-8 5z"/>
-  <path fill="#008470" d="m14.5 18 5.5-3 5.5 3v5l-5.5 3-5.5-3z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <defs>
+    <linearGradient id="pearl" x2=".28" y2="1">
+      <stop stop-color="#fbffff"/>
+      <stop offset=".55" stop-color="#e6fbf8"/>
+      <stop offset="1" stop-color="#c5f0ec"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#690f2b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 15a18.5 18.5 0 1 0 0 14l-8.5-3.6a9.3 9.3 0 1 1 0-6.8Z" stroke-width="2.5" fill="url(#pearl)"/>
+    <path d="M6 22A16 16 0 0 1 35.6 13" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="m19 21.5 4 4 12-12" transform="translate(1 2)" stroke-width="3.5" fill="none"/>
+  </g>
 </svg>

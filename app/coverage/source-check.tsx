@@ -54,7 +54,7 @@ export default function SourceCard({ row }: {row: SourceCheck}) {
       target="_blank" rel="noopener noreferrer">{host}<ArrowUpRight size={15}/></a>}
     {listing && row.retainedCount !== null && <p className={styles.retained}>
       <strong>{row.retainedCount} earlier {row.retainedCount === 1 ? "invitation" : "invitations"} retained</strong> across
-      offices on this site. This sample shows {examples} for this buyer.
+      offices on this site. This sample shows {examples} for this department.
     </p>}
     <details className={styles.details}>
       <summary>

@@ -19,7 +19,7 @@ Open [localhost:3000](http://localhost:3000). Development mode is `npm run dev`.
 2. Search for `38/Civil/D3/2026-27` and inspect the single-job workbook and the detailed estimate in the annex. They concern the same work.
 3. Save a tender, reload and open Saved. Saved references stay in browser storage. A saved-list lookup sends their IDs to the same website and uses private, non-cacheable responses. No messages are sent.
 4. Filter Bihar by worksite district. The same museum invitation opens on different lots in Saharsa and Darbhanga. You can also try [a direct district link](http://localhost:3000/?district=Saharsa&tender=bsbccl-nit04-2026).
-5. In the Buyer filter, search for `law school`. Both archived university notices share the same buyer label. Open either notice and use its buyer link to return to all notices under that name.
+5. In the Department filter, search for `law school`. Both archived university notices share the same department name. Open either notice and use its department link to return to all notices under that name.
 6. Open About data to inspect all 28 states and 8 union territories. The breakdown counts known worksites. Unverified live coverage remains visible.
 
 Enter a complete reference such as `NIT-04/2026-27` by itself for an exact lookup. Common NIT, RFP and EOI references with a serial and fiscal year return no results if absent. The lookup accepts different separators, letter case and Devanagari digits while keeping leading zeros. Include the separators between numbers when possible. A compact query like `NIT1720202021` returns no results if the catalogue contains both `NIT-17/2020-2021` and `NIT-1720/2020-21`. Add a subject or place to search by keywords.
@@ -83,11 +83,32 @@ When [two transcribers read the same row](audit/README.md#double-enter-invitatio
 
 Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-files) to distinguish a failed ID parse from a discovery miss and keep public files that returned HTTP 404 separate from missing attachments. [Measure sample recall](audit/README.md#measure-recall-and-attachment-completeness) for notices, amendments and confirmed accessible files. Export matched and missing IDs, retain gaps and [read earlier reviewed revisions](audit/README.md#read-a-reviewed-baseline-revision). Run `./tenderctl audit baseline --case all` for 26 synthetic checks. National coverage remains unknown.
 
-### Buyer search
+### Department and issuing authority
 
 `GET /api/v1/buyers?q=law` lists matching buyer names and archive-wide counts. Use each returned `name` without changing its spelling in the `buyer` filter on `GET /api/v1/tenders`. The selector works in Discover and Saved. Different offices can share a label. An archive filter is a way to find records, and legal relationships require separate evidence.
 
+[National](http://localhost:3000/?scope=national) limits results to selected Union departments, institutions and public enterprises. It uses [reviewed exact labels](lib/national.ts) independently of worksite location. The sample has four IIT Kanpur invitations. The Meghalaya Central Road Branch and National Law School do not qualify. `GET /api/v1/buyers?scope=national` includes zero-count choices such as CPWD and Indian Railways. Selecting one shows a link from the [portal directory](public/portals.json). Zero refers only to the archive. Portal availability and nationwide coverage remain unknown.
+
 [Prepare a buyer review](data/buyer-review.md) to make unlinked notices visible to analysts. The [offline register](buyers/README.md) keeps cited offices separate from legal buyers and checks authority relationships independently of the web selector.
+
+### Value, dates and evidence
+
+Open **Value, dates & more** in Discover or Saved. Use the arrow keys, Home or End to move between tabs. Apply filters updates the URL. Reset more filters clears the draft for all three tabs. The main Reset keeps your search words. A tender can include several lots. All lot-level conditions apply to the same matched lot, while details still show the other lots for comparison.
+
+Try [the museum lot](http://localhost:3000/?estimateMin=100000000&emdMin=2000000&closingFrom=2026-06-22&closingTo=2026-06-22). Its final deadline was 22 June 2026. The 10 June deadline on lot 01 cannot satisfy this query. The [API](public/openapi.yaml) accepts the same criteria at `GET /api/v1/tenders`. Change any filter and start again without the old cursor.
+
+| Criteria | Parameters and meaning |
+| --- | --- |
+| Estimated value and EMD | `estimateMin`, `estimateMax`, `emdMin`, `emdMax` are inclusive INR limits. The form accepts ₹1,25,000. Use 125000 in the URL. |
+| Missing amounts | `estimateUnknown` and `emdUnknown` accept `include`, `exclude` or `only`. By default a range excludes unknown amounts. Use `only` without bounds. Zero is a known amount. |
+| Notice publication | `issuedFrom` and `issuedTo` use the notice issue day or a matched source trace. The sample has three documented issue days. |
+| Bid submission start | `startFrom` and `startTo` require a lot’s explicit `submissionStart` and `submissionStartEvidence` citation. The sample has none. Its controls are disabled and a start range returns no hits. Publication, bid opening and source checks cannot supply this date. |
+| Closing date | `closingFrom` and `closingTo` use the effective lot deadline after corrections. All date ranges include both issuer-local days, use YYYY-MM-DD and skip unknown dates. |
+| Missing dates | `publication` and `deadline` accept `known` or `unknown`. Clear the corresponding range before choosing unknown. |
+| Lots and status | `lots` accepts `single` or `multiple`. `lotStatus` accepts `withdrawn`, `cancelled` or `unmarked`. Unmarked means no withdrawal or cancellation was recorded. Always check current terms. |
+| Evidence | `documents` accepts `linked` or `missing` for the lot. `trace` accepts `available` or `missing` for archived instructions. `amended=1` requires a recorded change to the lot deadline. |
+
+To check the local production sample with Python Playwright, run `python3 tests/browser_discovery.py`, `python3 tests/browser_smoke.py` and `python3 tests/browser_register.py`. Set `PORT` and `CHROMIUM_BIN` if needed. These checks block publisher requests.
 
 ### District search
 

@@ -20,7 +20,7 @@ function stamp(value: string) {
   return date(day) + (clock ? " · " + clock.slice(0, 5) + " local" : "");
 }
 function rupees(value?: number) {
-  return value === undefined ? "Unconfirmed" : "₹" + money.format(value);
+  return value == null ? "Unconfirmed" : "₹" + money.format(value);
 }
 export function active(t: Tender, id = t.matchedLotId) {
   return t.lots.find(l => l.id === id) ?? t.lots[0];
@@ -76,6 +76,7 @@ export function ResultCard({ tender, saved, onSave, onOpen }: ItemProps & { onOp
     {tender.lots.length > 1 && <p className="work-name"><span>{/^works$/i.test(lot.id) ? 'Selected lot' : 'Lot ' + lot.id}</span>{lot.title}</p>}
     <div className="card-location">
       <MapPin size={15}/>{where(lot)}
+      {tender.issued && <span className="issued">· Issued {date(tender.issued)}</span>}
       {tender.lots.length > 1 && <span className="lot-label">{tender.lots.length} lots</span>}
     </div>
     <div className="card-foot">
@@ -137,8 +138,10 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
     <div className="detail-content" ref={scroller}>
       <div className="record-header">
         <div className="card-head"><span className="category">{tender.category}</span><span className="reference">{tender.reference}</span></div>
-        <h2>{tender.title}</h2><p className="buyer">{tender.buyer}</p>
-        <button className="text-link buyer-link" onClick={onBuyer}>View all tenders with this buyer name <ArrowRight size={15}/></button>
+        <h2>{tender.title}</h2>
+        <p className="buyer"><strong>Department</strong> · {tender.buyer}</p>
+        <button className="text-link buyer-link" onClick={onBuyer}>View all tenders from this department <ArrowRight size={15}/></button>
+        <p className="issued">Notice issue date · {date(tender.issued)}</p>
         <div className="archive-check"><Archive size={15}/>Archived{tender.checked && " · Last checked " + date(tender.checked) + " UTC"}</div>
       </div>
       {tender.lots.length > 1 &&
@@ -159,6 +162,8 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
           <div className="lot-line"><MapPin size={16}/>{where(lot)}<Status lot={lot}/></div>
           {lot.title !== tender.title && <h3>{lot.title}</h3>}
           <Facts lot={lot}/>
+          <p className="submission-start">Bid submission start · {lot.submissionStart
+            ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart)}</time> : "Unconfirmed"}</p>
           {lot.status && <p className="status-note">This lot has no active deadline. Earlier dates are shown for reference only.</p>}
         </div>
         {lot.changes.length > 0 &&
@@ -182,10 +187,10 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         </section>}
         <section>
           <h3>Official documents</h3>
-          {lot.evidence.map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
+          {[...lot.evidence, ...(lot.submissionStartEvidence ? [lot.submissionStartEvidence] : [])].map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
             <FileText size={19}/><span>{e.label}{e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17}/>
           </a>)}
-          {!lot.evidence.length && <p>No document was confirmed in this archive.</p>}
+          {!lot.evidence.length && !lot.submissionStartEvidence && <p>No document was confirmed in this archive.</p>}
           <p className="archive-note"><Clock3 size={16}/>The archive may omit later changes or files. Check the issuer’s site before relying on these terms.</p>
         </section>
       </div>}

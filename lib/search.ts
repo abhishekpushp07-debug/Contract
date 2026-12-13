@@ -1,3 +1,5 @@
+import { filterKeys, matchesLot, matchesNotice, parseFilters, QueryError, readFilters, validDay } from './filters.ts';
+import { nationalDepartments } from './national.ts';
 import { sourceTraceFor } from './source-trace.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
@@ -9,7 +11,7 @@ import { buyerNameLimit, type BuyerQuery, type BuyerResults, type Query, type Re
 const pageSize = 12;
 const digest = (text: string) => createHash('sha256').update(text).digest('base64url').slice(0, 20);
 
-export class QueryError extends Error {}
+export { QueryError };
 
 function parameters(params: URLSearchParams, keys: string[]) {
   for (const key of params.keys()) {
@@ -26,13 +28,18 @@ function parameters(params: URLSearchParams, keys: string[]) {
   };
 }
 
+function parseScope(scope?: string): Query['scope'] {
+  if (scope !== undefined && scope !== 'national') throw new QueryError('Invalid issuing authority scope');
+  return scope;
+}
+
 export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
-  const get = parameters(params, ['q', 'cursor']);
-  return { q: get('q', buyerNameLimit), cursor: get('cursor', 80) };
+  const get = parameters(params, ['q', 'cursor', 'scope']);
+  return { scope: parseScope(get('scope', 12)), q: get('q', buyerNameLimit), cursor: get('cursor', 80) };
 }
 
 export function parseQuery(params: URLSearchParams): Query {
-  const get = parameters(params, ['q', 'state', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
+  const get = parameters(params, [...filterKeys, 'scope', 'q', 'state', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
   const sort = get('sort', 12) ?? 'relevance';
   if (sort !== 'relevance' && sort !== 'value' && sort !== 'deadline') {
     throw new QueryError('Invalid sort');
@@ -43,7 +50,8 @@ export function parseQuery(params: URLSearchParams): Query {
   if (ids && (ids.length > 100 || ids.some(id => !/^[a-zA-Z0-9._-]{1,128}$/.test(id)))) {
     throw new QueryError('Invalid saved selection');
   }
-  return { q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
+  const filters = parseFilters(readFilters(key => get(key, 32)));
+  return { ...filters, scope: parseScope(get('scope', 12)), q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
     buyer: get('buyer', buyerNameLimit), ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
 }
 
@@ -147,28 +155,42 @@ const usableUrl = (v: string) => {
   const u = new URL(v);
   return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password;
 };
+function validLocalDate(value: string) {
+  return typeof value === 'string' && validDay(value.slice(0, 10)) &&
+    /^\d{4}-\d{2}-\d{2}(T(?:[01]\d|2[0-3]):[0-5]\d)?$/.test(value);
+}
+
 function validate(t: Tender) {
   if (!/^[a-zA-Z0-9._-]{1,128}$/.test(t.id) || !t.lots.length || !t.title ||
       typeof t.buyer !== 'string' || !t.buyer || t.buyer.trim() !== t.buyer ||
       t.buyer.length > buyerNameLimit || /[\u0000-\u001f\u007f]/.test(t.buyer) ||
-      !usableUrl(t.source) || new Set(t.lots.map(l => l.id)).size !== t.lots.length) {
+      (t.issued !== undefined && !validDay(t.issued)) || !usableUrl(t.source) || new Set(t.lots.map(l => l.id)).size !== t.lots.length) {
     throw new Error('Invalid or ambiguous tender ' + t.id);
   }
   for (const lot of t.lots) {
     const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
+    if (lot.submissionStart !== undefined || lot.submissionStartEvidence !== undefined) {
+      const start = lot.submissionStart;
+      const source = lot.submissionStartEvidence;
+      if (!start || !validLocalDate(start) || !source?.label.trim() || !usableUrl(source.url) ||
+          (lot.deadline && start.slice(0, 10) > lot.deadline.slice(0, 10)) ||
+          (lot.deadline?.includes('T') && start.includes('T') && start > lot.deadline)) {
+        throw new Error('Invalid or uncited submission start in ' + t.id);
+      }
+    }
     if (!lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
         (lot.workDistricts !== undefined && (!lot.state?.trim() || lot.district ||
           !Array.isArray(lot.workDistricts) || !lot.workDistricts.length ||
           lot.workDistricts.some(d => typeof d !== 'string' || !d.trim()) ||
           new Set(lot.workDistricts.map(placeName)).size !== lot.workDistricts.length)) ||
-        (lot.deadline && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(lot.deadline)) ||
+        (lot.deadline !== undefined && !validLocalDate(lot.deadline)) ||
         [lot.emd, lot.estimate].some(v => v != null && (!Number.isFinite(v) || v < 0))) {
       throw new Error('Invalid lot in ' + t.id);
     }
   }
 }
 
-type Match = { item: Tender; lot: Lot; score: number; position: number };
+type Match = { item: Tender; lot: Lot; score: number; position: number; rankIssued: string };
 function compare(a: Match, b: Match, sort: Query['sort']) {
   if (sort === 'deadline') {
     const cmp = (a.lot.deadline || '~').localeCompare(b.lot.deadline || '~', 'en', {numeric:true});
@@ -195,7 +217,11 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       item = { ...item };
       delete item.hasSourceTrace;
     }
-    if (sourceTraceFor(item)) item = { ...item, hasSourceTrace: true };
+    // Keep the archive's original tie-break key for existing cursors. A matched
+    // trace can supply a date for display and filtering without moving a result.
+    const rankIssued = item.issued || '';
+    const trace = sourceTraceFor(item);
+    if (trace) item = { ...item, issued: trace.issuedOn, hasSourceTrace: true };
     if (byId.has(item.id)) throw new Error('Duplicate tender ID ' + item.id);
     byId.set(item.id, item);
     types.add(item.category);
@@ -217,7 +243,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       ].join(' '));
       return { lot, districts, headline, words, site: normalize(location.join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
     });
-    return { item, lots, ref: reference(item.reference), position };
+    return { item, lots, ref: reference(item.reference), position, rankIssued };
   });
   const references = new Set<string>();
   const fiscalShapes = new Map<string, Set<string>>();
@@ -228,6 +254,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     shapes.add(ref.shape);
     fiscalShapes.set(ref.key, shapes);
   }
+  const hasSubmissionStarts = records.some(t => t.lots.some(l => !!l.submissionStart));
   const states = [...places].sort(), categories = [...types].sort();
   const choices = [...worksites.pairs].sort((a, b) =>
     a.district.localeCompare(b.district, 'en') || a.state.localeCompare(b.state, 'en'));
@@ -242,13 +269,20 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     byBuyer.set(name, group);
   }
   const fold = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
-  const buyers = [...byBuyer].map(([name, rows]) => ({ name, count: rows.length, text: fold(name) }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en') ||
-      (a.name === b.name ? 0 : a.name < b.name ? -1 : 1));
-  function searchBuyers({ q, cursor }: BuyerQuery): BuyerResults {
+  const labels = (names: Iterable<string>, national = false) => [...names].map(name => {
+    const alias = national ? nationalDepartments.get(name)?.alias : undefined;
+    return { name, count: byBuyer.get(name)?.length ?? 0, text: fold(name + ' ' + (alias || '')) };
+  }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en') ||
+    (a.name === b.name ? 0 : a.name < b.name ? -1 : 1));
+  const archiveLabels = labels(byBuyer.keys());
+  // An empty choice is useful only when the directory can route the visitor onward.
+  const nationalLabels = labels(nationalDepartments.keys(), true)
+    .filter(row => row.count > 0 || nationalDepartments.get(row.name)?.portal);
+  function searchBuyers({ q, cursor, scope }: BuyerQuery): BuyerResults {
+    const buyers = scope ? nationalLabels : archiveLabels;
     const tokens = fold(q || '').split(' ').filter(Boolean);
     const matches = !q ? buyers : buyers.filter(row => tokens.length && tokens.every(t => row.text.includes(t)));
-    const { items, total, next } = page(matches, cursor, [revision, 'buyers', q]);
+    const { items, total, next } = page(matches, cursor, scope ? [revision, 'buyers', q, scope, nationalLabels] : [revision, 'buyers', q]);
     return { items: items.map(({ name, count }) => ({ name, count })), total, next, asOf };
   }
 
@@ -270,7 +304,9 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     const matches: Match[] = [];
     // Empty lookups still go through the usual cursor checks and facet response.
     const candidates = absent ? [] : buyer ? byBuyer.get(buyer) ?? [] : index;
-    for (const { item, lots, ref, position } of candidates) {
+    for (const { item, lots, ref, position, rankIssued } of candidates) {
+      if (query.scope && !nationalDepartments.has(item.buyer)) continue;
+      if (!matchesNotice(item, query)) continue;
       if ((category && item.category !== category) || (wanted && !wanted.has(item.id))) continue;
       // A partial query can still match other rows by text, never this conflicting ID.
       if (!compatible && ref.key === requested.key) continue;
@@ -278,6 +314,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       if (exactOnly && !exact) continue;
       let hit: Match | undefined;
       for (const { lot, districts: sites, words: text, headline, printed, site } of lots) {
+        if (!matchesLot(lot, query)) continue;
         if ((state && lot.state !== state) || (amended && !lot.changes.length)) continue;
         if (district && (!worksite || !sites.includes(worksite))) continue;
         if (query.q && !tokens.length) continue;
@@ -285,21 +322,27 @@ export function makeCatalogue(records: Tender[], asOf: string) {
         // Favor wording in the printed title over an acronym or vocabulary expansion.
         const score = exact ? 1000 : tokens.reduce((v,k) =>
           v + (site.includes(k) ? 10 : headline.includes(k) ? 4 : 1) + (printed.includes(k) ? 2 : 0), 0);
-        const candidate = { item, lot, score, position };
+        const candidate = { item, lot, score, position, rankIssued };
         if (!hit || compare(candidate, hit, sort) < 0) hit = candidate;
       }
       if (hit) matches.push(hit);
     }
-    // Browse follows the editorial order. Search ties use immutable IDs.
+    // Browse follows editorial order. Search ties use the original issue date then immutable IDs.
     matches.sort((a, b) => compare(a, b, sort) ||
       (!words && sort === 'relevance' ? a.position - b.position :
-        (b.item.issued || '').localeCompare(a.item.issued || '') || a.item.id.localeCompare(b.item.id, 'en')));
+        b.rankIssued.localeCompare(a.rankIssued) || a.item.id.localeCompare(b.item.id, 'en')));
     // Existing cursors for the same snapshot stay usable without a buyer filter.
-    const criteria = [revision, words, state, district, category, !!amended, sort, ids];
+    const criteria: unknown[] = [revision, words, state, district, category, !!amended, sort, ids];
     if (buyer) criteria.push(buyer);
+    if (query.scope) criteria.push([query.scope, nationalLabels]);
+    for (const key of filterKeys) {
+      if (query[key] !== undefined) criteria.push([key, query[key]]);
+    }
     const results = page(matches, cursor, criteria);
     const items = results.items.map(({item, lot}) => ({ ...item, matchedLotId: lot.id }));
-    return { ...results, items, states, districts, categories, asOf, mode: 'archive' };
+    const departmentPortal = buyer ? nationalDepartments.get(buyer)?.portal : undefined;
+    return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode: 'archive',
+      ...(departmentPortal && { departmentPortal }) };
   }
   return { revision, search, searchBuyers, findTender: (id: string) => byId.get(id) };
 }

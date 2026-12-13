@@ -38,13 +38,13 @@ def check(browser, width):
     expect(page.get_by_role("status")).to_contain_text("8 sources")
     check_layout(page, "register", width)
     state = page.get_by_label("State or union territory")
-    buyer = page.get_by_label("Buyer or office")
+    buyer = page.get_by_label("Department or office")
     state.select_option(label="Jharkhand")
     expect(cards).to_have_count(1)
     dumka = cards.first
     expect(dumka).to_contain_text("Refresh failed · HTTP 503")
     expect(dumka).to_contain_text("7 earlier invitations retained across offices")
-    expect(dumka).to_contain_text("This sample shows 1 for this buyer")
+    expect(dumka).to_contain_text("This sample shows 1 for this department")
     expect(dumka.get_by_role("link", name=re.compile("Issuer page"))).to_have_attribute(
         "href", "https://dumka.nic.in/notice_category/tenders/")
     summary = dumka.locator("summary")
