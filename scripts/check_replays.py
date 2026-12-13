@@ -197,6 +197,8 @@ GROUPS = (
      "f242280581ed1aad5319805c0ea35e7c36e7b72c7dd316a8cb285ae0ce2f721b"),
     ("C095", "freshness measure", 7, 26,
      "1a43b76b2c6b52bfaf35c647def0ae1d7dcb399f492aea7b317a9a311bc1667b"),
+    ("C086", "recovery restore", 4, 26,
+     "85014d431036f16e59e872e06c59d9ea80bacc96f8ada0ed00b6d58f774215f7"),
 )
 
 
