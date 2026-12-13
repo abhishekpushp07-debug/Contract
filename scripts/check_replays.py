@@ -7,6 +7,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from .suites import ordered
+else:
+    from suites import ordered
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -130,6 +135,8 @@ GROUPS = (
      "af3314174858056a3be3b71a34213dd9e0d67b1ba487be52f7ee82f6cba6d28e"),
     ("C059", "drawings inspect-members", 2, 26,
      "a8a7916d6cff15ad3d7d41f94ce0df687569b73bdcf54cd4ce8f17ff347e5740"),
+    ("C060", "extraction evaluate", 24, 26,
+     "8ef6115241318b2896182ff0b523af2e7235339cc8e2d0357a471e73c0a50143"),
 )
 
 
@@ -197,18 +204,34 @@ def verify(root, phase, paired, count, baseline):
         raise ValueError(f"{phase} decisions changed, got SHA-256 {digest.hexdigest()}")
 
 
-def main():
-    total = 0
-    for phase, command, paired, count, baseline in GROUPS:
-        # Partial phases may only support individual original case selectors.
-        selectors = ("all",) if count == 26 else [f"P{phase[1:]}.{n:02}" for n in range(1, count + 1)]
+def replay(group):
+    phase, command, paired, count, baseline = group
+    # Partial phases may only support individual original case selectors.
+    selectors = ("all",) if count == 26 else [f"P{phase[1:]}.{n:02}" for n in range(1, count + 1)]
+    diagnostics = bytearray()
+    try:
         with TemporaryDirectory() as output:
             for selector in selectors:
-                subprocess.run([sys.executable, "-B", "tenderctl", *command.split(),
-                                "--case", selector, "--out", output],
-                               cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+                result = subprocess.run([sys.executable, "-B", "tenderctl", *command.split(),
+                                         "--case", selector, "--out", output],
+                                        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                diagnostics.extend(result.stderr)
+                result.check_returncode()
             verify(Path(output), phase, paired, count, baseline)
-        print(f"{phase}  {count} cases  {baseline}")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        # Report the child's diagnostics in phase order even when verification fails.
+        error.stderr = bytes(diagnostics)
+        raise
+    return phase, count, baseline, diagnostics
+
+
+def main():
+    total = 0
+    for phase, count, baseline, diagnostics in ordered(replay, GROUPS):
+        if diagnostics:
+            sys.stderr.buffer.write(diagnostics)
+            sys.stderr.buffer.flush()
+        print(f"{phase}  {count} cases  {baseline}", flush=True)
         total += count
     print(f"Verified {total} public regression cases.")
 
@@ -219,4 +242,6 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        if getattr(error, "stderr", None):
+            sys.stderr.buffer.write(error.stderr)
         parser.error(str(error))
