@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
+import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
@@ -178,6 +179,7 @@ export default function Discovery({ initial, statePaths, landing }: {
   const [more, setMore] = useState(false);
   const [about, setAbout] = useState(false);
   const [pickingBuyer, setPickingBuyer] = useState(false);
+  const [watching, setWatching] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [filters, setFilters] = useState(false);
   const [failed, setFailed] = useState<{ key: string; problem?: string } | null>(null);
@@ -232,6 +234,7 @@ export default function Discovery({ initial, statePaths, landing }: {
       setParams(address(landing));
       setFilters(false);
       setAbout(false);
+      setWatching(false);
       setPickingBuyer(false);
       setAdvanced(false);
     }
@@ -482,6 +485,7 @@ export default function Discovery({ initial, statePaths, landing }: {
         <section className="results" aria-label="Tender results">
           <div className="toolbar">
             <h2 aria-live="polite" aria-atomic="true">{loading ? "Searching…" : failed?.key === key ? "Search paused" : (savedEmpty ? 0 : results.total) + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</h2>
+            <WatchButton onOpen={() => setWatching(true)}/>
             <div className="sort">
               <span>Sort by</span>
               <label>
@@ -550,6 +554,10 @@ export default function Discovery({ initial, statePaths, landing }: {
       <span>Archived public notices · Issuer local times</span>
       <button className="text-link" onClick={inform}>About data</button>
     </footer>
+    {watching && <Modal title="Search watches" onDismiss={() => setWatching(false)} small>
+      <WatchPanel criteria={loading || failed?.key === key ? undefined : criteria}
+        items={loading || failed?.key === key || savedEmpty ? [] : results.items} inSaved={inSaved}/>
+    </Modal>}
     {advanced && <Modal title="More filters" onDismiss={() => setAdvanced(false)} small>
       <AdvancedFilters initial={ranges} hasSubmissionStarts={initial.hasSubmissionStarts} onApply={values => {
         update(values);
@@ -571,7 +579,7 @@ export default function Discovery({ initial, statePaths, landing }: {
         <p>The Department filter groups tenders by the exact name in this archive. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole archive, including when you filter Saved.</p>
         <p>Dates, deposits and estimates apply to the displayed lot. Categories may be inferred from the title. “Amended only” finds deadline changes. Deadline times follow the issuer’s local clock. Card checks use Indian Standard Time. Coverage reports use UTC.</p>
         <p>Official links may have changed, and attachments or later orders may be missing. Always confirm current terms with the issuer.</p>
-        <p>Saved tenders stay in this browser. Clearing site data removes the list.</p>
+        <p>Saved tenders and search watches stay in this browser. Clearing site data removes both.</p>
       </div>
     </Modal>}
     {tender && <Modal title="Tender details" onDismiss={closeDetail}>
