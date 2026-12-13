@@ -110,6 +110,8 @@ GROUPS = (
      "5e890b1dfd3b2eddd13b45768d538d2ee9fb9f63b4c518754daec8a1c0c16ffe"),
     ("C049", "packs build", 14, 26,
      "03b5520b80e0aad8334f1625c446afe2dfaba6d8ce5013228287fb2c4c82a5f8"),
+    ("C050", "attachments audit", 11, 26,
+     "0a7aad8a80561f77475961fea9275f3ac5658e737fccf2e31944ad34adaf20a0"),
 )
 
 
@@ -164,6 +166,11 @@ def verify(root, phase, paired, count, baseline):
             if (trace.is_symlink() or not trace.is_file() or len(list(folder.iterdir())) != 2
                     or sha256(trace.read_bytes()).hexdigest() != record.get("csv_sha256")):
                 raise ValueError(f"{case} missing or altered migration-comparison.csv")
+        if phase == "C050":
+            trace = folder / "attachment-audit.csv"
+            if (trace.is_symlink() or not trace.is_file() or len(list(folder.iterdir())) != 2
+                    or sha256(trace.read_bytes()).hexdigest() != record.get("csv_sha256")):
+                raise ValueError(f"{case} missing or altered attachment-audit.csv")
         digest.update(case.encode())
         digest.update(sha256(payload).digest())
     if len(list(root.iterdir())) != count:
