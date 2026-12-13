@@ -122,6 +122,8 @@ GROUPS = (
      "2edd40254b172d75b34a07a8b1c218971d4a3d112f18c89cb102055420ad7c5f"),
     ("C055", "workbook inspect-sheets", 7, 26,
      "4b14f4e6f3f7fa4c6f71a708ee407ef390f6c0cc187ed00aac795254997740f1"),
+    ("C056", "boq read-items", 6, 26,
+     "10d57238a5157a9189c2602a6ef78ca3d921c216db46a2a8e1736b0ae2a9917f"),
 )
 
 
