@@ -116,6 +116,8 @@ GROUPS = (
      "cad3d0a0564f169fc25da0481867ea4cddb88f8982caf55879a176940dd3f334"),
     ("C052", "pdftext extract-page", 2, 26,
      "eadab1f30b145c8a57b3610e55d6b222d568618214ae991905641b19b75fec7e"),
+    ("C053", "ocr recognise", 6, 26,
+     "ca26fc82c1dd3acfd7fe59e6e3050e3bb9cc02bf230a1ef7262235b3e48aa226"),
 )
 
 
