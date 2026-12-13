@@ -139,6 +139,8 @@ GROUPS = (
      "8ef6115241318b2896182ff0b523af2e7235339cc8e2d0357a471e73c0a50143"),
     ("C061", "amendments discover-amendments", 10, 26,
      "4616c9bc9944c367267f40a88b4b79df20f937559b9ec35641e78da2224c93e2"),
+    ("C062", "linking resolve-parent", 23, 26,
+     "085fcee781607b5d31d0546b727f063dda3da3bf0fc8059c14cea1dd205c3c5c"),
 )
 
 
