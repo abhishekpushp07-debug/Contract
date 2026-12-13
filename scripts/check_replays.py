@@ -163,6 +163,8 @@ GROUPS = (
      "a5802e7dd326071c4c15072b87bc0e6c8546c078de6390d18d6c5ceb54c3a309"),
     ("C073", "taxonomy classify-work", 12, 26,
      "b3085cb5a13e88f3ef29c98aad70579b28abcca8a232f7e0c3478f9d378a8b78"),
+    ("C074", "indexing index-projection", 15, 26,
+     "34973a8fd1820e68f445474f9a353024001bf041475d8c5930581fc59af6c3ed"),
 )
 
 
