@@ -143,6 +143,8 @@ GROUPS = (
      "085fcee781607b5d31d0546b727f063dda3da3bf0fc8059c14cea1dd205c3c5c"),
     ("C063", "milestones apply-schedule-change", 5, 26,
      "38cd0db8d0d750aca70e60584e0147976c4b3402fb788593363374f82a304b6a"),
+    ("C064", "diffing compare", 3, 26,
+     "f252e1c7a38510dd97ae61b18db20017596e9c1144ea8e4e06ba2482aa52ef0b"),
 )
 
 
