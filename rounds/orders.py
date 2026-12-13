@@ -1,8 +1,9 @@
 """Bind explicit, reviewed UTF-8 orders to an exact original invitation."""
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from hashlib import sha256
 import re
+from zoneinfo import ZoneInfo
 
 from identity.model import key
 from lifecycle.window import effective_key, instant
@@ -63,7 +64,12 @@ def _bind(item, tree, headers):
             and len(origin) + 1 < len(receipt["url"]) <= 2048, "Invalid issuer link")
     require(sha256(item["text"].encode()).hexdigest() == receipt["sha256"],
             "Order does not match receipt")
-    require(utc(receipt["observed_at"]) <= utc(item["processed_at"]), "Premature processing")
+    # Issued is an Indian civil day. Its first possible instant is local
+    # midnight, even when the independent UTC capture has the prior date.
+    issued = datetime.fromisoformat(headers["Issued"]).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+    observed = utc(receipt["observed_at"])
+    require(issued <= observed, "Order receipt predates issuance")
+    require(observed <= utc(item["processed_at"]), "Premature processing")
     event = dict(id=headers["Order"], scope=item["scope"], round=parent["round"],
                  issued_on=headers["Issued"], effective_at=headers["Effective"],
                  assertion=headers["Action"], text=item["text"])
@@ -77,7 +83,9 @@ def _bind(item, tree, headers):
     if "Reason" in headers:
         event["reason"] = headers["Reason"]
     if "Published" in headers:
-        require(utc(headers["Published"]) <= utc(receipt["observed_at"]), "Premature receipt")
+        published = utc(headers["Published"])
+        require(issued <= published, "Order publication predates issuance")
+        require(published <= observed, "Premature receipt")
         event["published_at"] = headers["Published"]
     return event
 

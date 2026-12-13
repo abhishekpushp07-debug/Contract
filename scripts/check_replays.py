@@ -147,6 +147,8 @@ GROUPS = (
      "f252e1c7a38510dd97ae61b18db20017596e9c1144ea8e4e06ba2482aa52ef0b"),
     ("C065", "cancellations apply-cancellation", 7, 26,
      "69b309361a210608b84c0a812b86922fef367f2c8e1a7f141452a67f67553f19"),
+    ("C066", "retenders link-successor", 21, 26,
+     "c007b86ee53281a90f59d10c1aedba2851386513a5f7f056614d129934803016"),
 )
 
 
