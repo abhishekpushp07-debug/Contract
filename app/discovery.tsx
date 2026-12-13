@@ -7,6 +7,7 @@ import {
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
+import { getDiscovery as get, InvalidSearch } from "../lib/discovery-read";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
 import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
@@ -53,14 +54,6 @@ function readSaved() {
     const value: unknown = JSON.parse(localStorage.getItem(storageKey) || "[]");
     return Array.isArray(value) ? [...new Set<string>(value.filter((v: unknown) => typeof v === "string"))].slice(0, 100) : [];
   } catch { return []; }
-}
-
-class InvalidSearch extends Error {}
-async function get<T>(url: string, signal: AbortSignal): Promise<T> {
-  const res = await fetch(url, { signal });
-  if (res.status === 400) throw new InvalidSearch((await res.json()).error);
-  if (!res.ok) throw new Error(String(res.status));
-  return res.json();
 }
 
 function FilterField({ label, icon: Icon, value, all, options, onChange }: {

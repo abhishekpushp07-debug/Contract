@@ -1,3 +1,13 @@
+/* Inter's Latin Extended file costs 85 KB just to show ₹ on an English card.
+   Use the 15 KB Manrope face from our heading family for this symbol alone. */
+@font-face {
+  font-family: "Manrope Rupee";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+
 :root {
   --ink: #391322;
   --body: #573e45;
@@ -20,7 +30,7 @@
 body, h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 body {
   color: var(--ink); background: var(--paper);
-  font: 14px/1.5 "Inter Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif;
+  font: 14px/1.5 "Manrope Rupee", "Inter Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 button, input, select { color: inherit; font: inherit; border: none; background: none; padding: 0; margin: 0; }
@@ -533,7 +543,7 @@ dialog .toast { bottom: 90px; }
 .advanced legend { font-weight: 660; color: var(--ink); }
 .advanced input, .advanced select {
   display: block; margin-top: 4px; height: 44px; padding: 7px 10px; width: 100%; min-width: 0;
-  font: 470 14px/1.4 "Inter Variable", sans-serif; color: var(--ink); background: white;
+  font: 470 14px/1.4 "Manrope Rupee", "Inter Variable", sans-serif; color: var(--ink); background: white;
   border: 1px solid #d9c6c6; border-radius: 10px; text-overflow: ellipsis;
 }
 .advanced input[type=date] { padding-inline: 7px; font-size: 13px; }
