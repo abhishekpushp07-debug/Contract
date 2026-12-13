@@ -149,6 +149,8 @@ GROUPS = (
      "69b309361a210608b84c0a812b86922fef367f2c8e1a7f141452a67f67553f19"),
     ("C066", "retenders link-successor", 21, 26,
      "c007b86ee53281a90f59d10c1aedba2851386513a5f7f056614d129934803016"),
+    ("C067", "clarifications parse-minutes", 6, 26,
+     "c860d0436f6f74c8d457eefa7be6c7a80a91c862ad72eb5de6970043d7295d83"),
 )
 
 
