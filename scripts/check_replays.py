@@ -151,6 +151,8 @@ GROUPS = (
      "c007b86ee53281a90f59d10c1aedba2851386513a5f7f056614d129934803016"),
     ("C067", "clarifications parse-minutes", 6, 26,
      "c860d0436f6f74c8d457eefa7be6c7a80a91c862ad72eb5de6970043d7295d83"),
+    ("C068", "awards classify-outcome", 3, 26,
+     "615ef77d4e982797b3c8c5a80c425372e4ab52be0f6d4fe08d04cabc643739ec"),
 )
 
 
