@@ -157,6 +157,8 @@ GROUPS = (
      "34e0267a005fa0569b2accddd470582df41aff963906ada3041714dcd4996613"),
     ("C070", "auditflow replay", 14, 26,
      "6556bfeb2f36c0c06673ee41719acb94a4474a5d2af12b75d589c6f98711b75c"),
+    ("C071", "gazetteer apply-reference-release", 8, 26,
+     "268151152257450057116915e428114f62b4ac119b504e672fdcb8585f9e658c"),
 )
 
 
