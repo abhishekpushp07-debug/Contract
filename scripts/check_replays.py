@@ -191,6 +191,8 @@ GROUPS = (
      "478f2b36e3c7c36baa60ff594311f0140b767d3966b5642981af9d5ad10a38ce"),
     ("C094", "completeness compare-manifest", 1, 26,
      "b312b225d968deb041884a58ce8e03e30d11d617fe525a997cd81b4e62e081cb"),
+    ("C079", "dispatch deliver", 11, 26,
+     "7e077fecb0ea26d5c000758a150f5592e2db1d074195dade049172ed6e0d31cb"),
 )
 
 
