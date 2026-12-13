@@ -161,6 +161,8 @@ GROUPS = (
      "268151152257450057116915e428114f62b4ac119b504e672fdcb8585f9e658c"),
     ("C072", "geocoder assign-locations", 1, 26,
      "a5802e7dd326071c4c15072b87bc0e6c8546c078de6390d18d6c5ceb54c3a309"),
+    ("C073", "taxonomy classify-work", 12, 26,
+     "b3085cb5a13e88f3ef29c98aad70579b28abcca8a232f7e0c3478f9d378a8b78"),
 )
 
 
