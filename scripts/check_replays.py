@@ -181,6 +181,8 @@ GROUPS = (
      "047b1e2fbe1bbc66dc48e35a9daf4688fc7fee670f4546fd31fa520f21a3ae56"),
     ("C088", "incidents handle", 7, 26,
      "8ee269ce9a4fe8432a52bd1a12676c904ccd9b74695cfa262d13ec8b733888cc"),
+    ("C092", "sampling draw", 18, 26,
+     "4ffe0c1d9cf8affdcc9243209dcc0422d9c82e2c91046db68674c8b27bde0421"),
 )
 
 
