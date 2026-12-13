@@ -4,6 +4,7 @@ import {
   Archive, ArrowRight, ArrowUpRight, Bookmark, Check, Clock3, FileText, History, Link2, MapPin, X
 } from "lucide-react";
 import type { Lot, Tender } from "../lib/catalogue";
+import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lotPath, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
 import NoticeSources from "./notice-sources";
 
 const dates = new Intl.DateTimeFormat("en-GB", {
@@ -14,10 +15,6 @@ export function date(value?: string) {
   if (!value) return "Unconfirmed";
   // Lot timestamps are local to the issuer. Do not shift their displayed day.
   return dates.format(new Date(value));
-}
-function stamp(value: string) {
-  const [day, clock] = value.split("T");
-  return date(day) + (clock ? " · " + clock.slice(0, 5) + " local" : "");
 }
 function rupees(value?: number) {
   return value == null ? "Unconfirmed" : "₹" + money.format(value);
@@ -46,42 +43,89 @@ function Save({ tender, saved, onSave, label }: ItemProps & { label?: boolean })
     {label && (saved ? "Saved" : "Save")}
   </button>;
 }
+function Location({ lot, paths }: { lot: Lot; paths: StatePaths }) {
+  const { state, city, district, workDistricts } = lot;
+  if (!state || !Object.hasOwn(paths, state)) return where(lot);
+  function link(kind: "city" | "district", name: string) {
+    const url = worksitePath(paths, { state: state!, [kind]: name });
+    const label = name + " " + kind;
+    return url ? <a key={label} href={url}>{label}</a> : <span key={label}>{label}</span>;
+  }
+  const districts = workDistricts ?? (district ? [district] : []);
+  return <>
+    {city && link("city", city)}
+    {districts.map(d => link("district", d))}
+    <a href={paths[state]}>{state}{!(city || districts.length) && " (state or UT only)"}</a>
+  </>;
+}
+
+function LastCheck({ tender }: { tender: Tender }) {
+  const check = checkedAt(tender.checked);
+  return <>Last checked {check
+    ? <time dateTime={tender.checked}>{check}</time>
+    : "unknown"}</>;
+}
+
 function Status({ lot }: { lot: Lot }) {
-  if (lot.status) return <span className="status withdrawn">{lot.status === "cancelled" ? "Cancelled" : "Withdrawn"}</span>;
+  if (lot.status) return <span className="status withdrawn">
+    {!/^(works|notice)$/i.test(lot.id) && "Lot " + lot.id + " · "}{lot.status === "cancelled" ? "Cancelled" : "Withdrawn"}</span>;
   return lot.changes.length ? <span className="status changed"><History size={13}/>Amended</span> : null;
 }
-function Facts({ lot }: { lot: Lot }) {
+function Facts({ lot, zone }: { lot: Lot; zone?: "IST" }) {
+  const conflict = correction(lot) === null;
   return <dl className="facts">
     <div className="deadline"><dt>Submission deadline</dt>
-      <dd>{lot.status ? 'No active deadline' : lot.deadline ? <time dateTime={lot.deadline}>{stamp(lot.deadline)}</time> : 'Unconfirmed'}</dd>
+      <dd>{lot.status ? 'No active deadline' : conflict ? 'Conflicting dates' : lot.deadline ? <time dateTime={lot.deadline}>{stamp(lot.deadline, zone ?? lot.timeZone)}</time> : 'Unconfirmed'}</dd>
     </div>
     <div><dt>Estimated value</dt><dd>{rupees(lot.estimate)}</dd></div>
-    <div><dt>Bid deposit (EMD)</dt><dd>{rupees(lot.emd)}</dd></div>
+    <div><dt>Bid deposit (EMD)</dt><dd>{lot.emdPercent != null && lot.emd == null ? lot.emdPercent + "% of tender value" : rupees(lot.emd)}</dd></div>
   </dl>;
 }
 
-export function ResultCard({ tender, saved, onSave, onOpen }: ItemProps & { onOpen: () => void }) {
+export function ResultCard({ tender, saved, onSave, onOpen, statePaths }: ItemProps & {
+  onOpen: () => void; statePaths: StatePaths;
+}) {
   const lot = active(tender);
+  const change = correction(lot);
+  const source = sourceFor(tender, lot);
+  const warning = checkWarning(tender);
+  const zone = lot.timeZone ?? (tender.hasSourceTrace ? "IST" : undefined);
+  const code = !/^(works|notice)$/i.test(lot.id);
   return <article className="result" data-tender-id={tender.id}>
     <div className="card-head">
       <span className="category">{tender.category}</span>
       <span className="reference">{tender.reference}</span>
       <Status lot={lot}/>
+      {warning && <span className="status withdrawn">{warning}</span>}
     </div>
     <Save tender={tender} saved={saved} onSave={onSave}/>
-    <h3><button className="open-card" aria-label={'View ' + tender.reference} aria-description={tender.title} onClick={onOpen}>
-      {tender.title}
+    <h3><button className="open-card" aria-label={"View " + tender.reference + " · " + tender.title} onClick={onOpen}>
+      <span>{tender.title}</span>
     </button></h3>
-    <p className="buyer">{tender.buyer}</p>
-    {tender.lots.length > 1 && <p className="work-name"><span>{/^works$/i.test(lot.id) ? 'Selected lot' : 'Lot ' + lot.id}</span>{lot.title}</p>}
+    <p className="buyer">{tender.buyer}{tender.division && " · " + tender.division}</p>
+    {(code || tender.lots.length > 1) && <p className="work-name">
+      <span>{code ? 'Lot ' + lot.id : 'Selected lot'}</span>{" "}{lot.title !== tender.title && lot.title}
+    </p>}
     <div className="card-location">
-      <MapPin size={15}/>{where(lot)}
-      {tender.issued && <span className="issued">· Issued {date(tender.issued)}</span>}
+      <MapPin size={15}/><Location lot={lot} paths={statePaths}/>
       {tender.lots.length > 1 && <span className="lot-label">{tender.lots.length} lots</span>}
     </div>
+    <p className="card-dates">Issued {tender.issued ? date(tender.issued) : "unconfirmed"} · Bid submission start {lot.submissionStart && lot.submissionStartEvidence
+      ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time> : "unconfirmed"}</p>
     <div className="card-foot">
-      <Facts lot={lot}/>
+      <Facts lot={lot} zone={zone}/>
       <span className="details-cta" aria-hidden="true">View details <ArrowRight size={16}/></span>
+    </div>
+    <div className="card-links">
+      <a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer"
+        aria-label={source.label + " · " + tender.reference + " (opens in a new tab)"}>
+        {source.label}<ArrowUpRight size={14}/>
+      </a>
+      {change && <a className="text-link" href={change.url} target="_blank" rel="noopener noreferrer">
+        Latest change · {change.label}<ArrowUpRight size={14}/>
+      </a>}
+      <span>{documents(lot)}</span>
+      <span className="last-check"><LastCheck tender={tender}/></span>
     </div>
   </article>;
 }
@@ -116,6 +160,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
   lotId: string; onLot: (id: string) => void; onBuyer: () => void;
 }) {
   const lot = active(tender, lotId || tender.matchedLotId);
+  const warning = checkWarning(tender);
   const [copy, setCopy] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -124,9 +169,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
     return () => clearTimeout(timer);
   }, [copy]);
   async function copyLink() {
-    const link = new URL(window.location.origin);
-    link.searchParams.set("tender", tender.id);
-    link.searchParams.set("lot", lot.id);
+    const link = new URL(lotPath(tender.id, lot.id), window.location.origin);
     try {
       await navigator.clipboard.writeText(link.toString());
       setCopy("Copied");
@@ -142,7 +185,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         <p className="buyer"><strong>Department</strong> · {tender.buyer}</p>
         <button className="text-link buyer-link" onClick={onBuyer}>View all tenders from this department <ArrowRight size={15}/></button>
         <p className="issued">Notice issue date · {date(tender.issued)}</p>
-        <div className="archive-check"><Archive size={15}/>Archived{tender.checked && " · Last checked " + date(tender.checked) + " UTC"}</div>
+        <div className="archive-check"><Archive size={15}/>Archived · <LastCheck tender={tender}/>{warning && " · " + warning}</div>
       </div>
       {tender.lots.length > 1 &&
         <div className="lot-switch" role="group" aria-label="Select lot">
@@ -161,7 +204,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         <div className="lot-data" aria-live="polite">
           <div className="lot-line"><MapPin size={16}/>{where(lot)}<Status lot={lot}/></div>
           {lot.title !== tender.title && <h3>{lot.title}</h3>}
-          <Facts lot={lot}/>
+          <Facts lot={lot} zone={lot.timeZone ?? (tender.hasSourceTrace ? "IST" : undefined)}/>
           <p className="submission-start">Bid submission start · {lot.submissionStart
             ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart)}</time> : "Unconfirmed"}</p>
           {lot.status && <p className="status-note">This lot has no active deadline. Earlier dates are shown for reference only.</p>}

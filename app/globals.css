@@ -184,7 +184,8 @@ input:focus-visible + .track, .sort label:focus-within { outline: 3px solid var(
 .save[aria-pressed=true] { background: var(--pearl); border-color: var(--warm-edge); }
 .save[aria-pressed=true] svg { animation: pop .2s ease-out; }
 .result h3 { font-size: 20px; margin: 13px 26px 5px 0; }
-.open-card { text-align: left; letter-spacing: -.023em; }
+.open-card { max-width: 100%; text-align: left; letter-spacing: -.023em; }
+.open-card span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .open-card::before { content: ""; position: absolute; inset: 0; border-radius: 15px; }
 .open-card:active { transform: none; color: var(--accent); }
 .open-card:focus-visible { outline: none; }
@@ -205,7 +206,7 @@ input:focus-visible + .track, .sort label:focus-within { outline: 3px solid var(
 .compact { gap: 8px; }
 .compact .result { padding: 15px 20px; border-radius: 12px; }
 .compact .result h3 { font-size: 17px; margin: 6px 29px 0 0; }
-.compact .result .buyer, .compact .details-cta { display: none; }
+.compact .details-cta { display: none; }
 .compact .card-foot { margin-top: 9px; padding-top: 0; border: 0; }
 .compact .card-location, .compact .work-name { margin-top: 5px; }
 .compact .facts :is(dt,dd) { display: inline; font-size: 12px; margin-right: 5px; }
@@ -580,4 +581,26 @@ dialog .toast { bottom: 90px; }
   .scope span { padding-inline: 7px; }
   .track { display: none; }
   .search-box:focus-within, .buyer-search:focus-within { outline: 3px solid Highlight; }
+}
+
+/* Keep the whole card clickable while exposing its own links to keyboard and touch. */
+.result a { position: relative; z-index: 1; max-width: 100%; text-underline-offset: 3px; }
+.card-location a { color: var(--accent); text-decoration: underline; text-decoration-color: #cda3ac; padding-block: 4px; }
+.card-location a:hover { text-decoration-color: currentColor; }
+.card-location a + a { margin-left: 5px; }
+.card-dates, .card-links { font-size: 12px; color: var(--muted); }
+.card-dates { margin-top: 4px; }
+.card-dates time { display: inline-block; max-width: 100%; }
+.card-links { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 15px; margin-top: 10px; }
+.card-links a { padding-block: 6px; }
+.card-links svg { margin-inline-start: 4px; }
+.last-check { margin-left: auto; }
+.restart { margin: 0 0 12px; }
+.compact .card-links, .compact .card-dates { margin-top: 3px; }
+.compact .result .buyer { font-size: 12px; }
+.archive-check { flex-wrap: wrap; }
+.hero h1 { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .card-links { gap: 3px 10px; }
+  .last-check { flex-basis: 100%; }
 }

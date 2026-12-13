@@ -163,6 +163,14 @@ paths:
             Include state for names shared by several archive districts. Ambiguous names return 400.
             Unknown names or mismatched pairs return zero results. Only explicit lot worksite districts
             with a state qualify. Buyer addresses, city names and opening venues alone do not qualify.
+        - in: query
+          name: city
+          schema: {type: string, maxLength: 100}
+          example: Bengaluru
+          description: >-
+            Exact worksite city on the matched lot, including case. A nonempty city requires state
+            or the request returns 400. Missing city evidence and mismatched state or district
+            combinations yield zero results. District names alone cannot establish a city.
         - {in: query, name: category, schema: {type: string, maxLength: 100}}
         - in: query
           name: buyer
@@ -194,7 +202,13 @@ paths:
           description: Unmarked means neither withdrawal nor cancellation was recorded. Current availability is unknown.
         - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
         - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
-        - {in: query, name: cursor, schema: {type: string, maxLength: 80}, description: Pass next with the same search and archive edition.}
+        - in: query
+          name: cursor
+          schema: {type: string, maxLength: 80}
+          description: >-
+            Pass next with the same search, archive edition and saved IDs in the same order.
+            After changing the selection, omit the cursor to restart at the first page.
+            An invalid or mismatched cursor returns 400.
         - in: query
           name: ids
           style: form
@@ -436,7 +450,26 @@ components:
         buyer: {type: string, minLength: 1, maxLength: 256, description: Buyer name as listed in this archive.}
         category: {type: string}
         source: {type: string, format: uri}
-        checked: {type: string, format: date-time}
+        checked: {type: string, format: date-time, description: Last successful record check with an explicit offset.}
+        division: {type: string, minLength: 1, description: Separately recorded issuing division when supplied.}
+        refreshFailed:
+          type: boolean
+          description: >-
+            True when the reviewed listing register reports a failed refresh for this observation.
+            The previous successful check remains unchanged. Failure alone cannot establish staleness.
+        checkPolicy:
+          type: object
+          required: [buyer, source, checked, asOf, maxAgeMinutes]
+          description: >-
+            Optional reviewed age limit for the exact buyer, source URL and checked instant on this record.
+            A record is stale only when its age at asOf exceeds the limit. Without a matching policy
+            the age status is unknown.
+          properties:
+            buyer: {type: string}
+            source: {type: string, format: uri}
+            checked: {type: string, format: date-time}
+            asOf: {type: string, format: date-time}
+            maxAgeMinutes: {type: integer, minimum: 1, maximum: 9007199254740991}
         issued: {type: string, format: date, description: Recorded issue date or matching source trace publication day.}
         hasSourceTrace: {type: boolean, description: True when archived instructions can be read from the sources endpoint.}
         matchedLotId: {type: string, description: Lot satisfying the search and all filters. Other lots are included for context.}
@@ -461,7 +494,8 @@ components:
           description: >-
             Recorded districts for work spanning multiple sites in one state. May be a partial list.
             Used in place of district. A match in any listed district counts this tender once.
-        city: {type: string}
+        city: {type: string, description: Recorded worksite city for this lot.}
+        timeZone: {type: string, enum: [IST], description: Explicit source zone for local submission times when supplied.}
         status: {enum: [withdrawn, cancelled]}
         submissionStart:
           type: string
@@ -470,6 +504,13 @@ components:
         deadline: {type: string, description: Issuer-local date or local timestamp without inferred zone.}
         estimate: {type: number, minimum: 0, description: Amount in Indian rupees.}
         emd: {type: number, minimum: 0, description: Earnest money deposit in Indian rupees.}
+        emdPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: >-
+            Deposit as a percentage of tender value. When the fixed EMD is absent the card displays
+            this basis. Amount range filters still treat the fixed amount as unknown.
         aliases: {type: array, items: {type: string}}
         notes: {type: array, items: {type: string}}
         evidence: {type: array, items: {$ref: '#/components/schemas/Evidence'}}
@@ -489,3 +530,10 @@ components:
         label: {type: string}
         url: {type: string, format: uri}
         note: {type: string}
+        access:
+          type: string
+          enum: [source-only, mirrored]
+          default: source-only
+          description: >-
+            Recorded access state. Missing access is counted as source-only. A mirrored label
+            grants no download or redistribution rights. The URL points to the official citation.

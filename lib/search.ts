@@ -1,5 +1,6 @@
 import { filterKeys, matchesLot, matchesNotice, parseFilters, QueryError, readFilters, validDay } from './filters.ts';
 import { nationalDepartments } from './national.ts';
+import { register } from './register.ts';
 import { sourceTraceFor } from './source-trace.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
@@ -39,7 +40,7 @@ export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
 }
 
 export function parseQuery(params: URLSearchParams): Query {
-  const get = parameters(params, [...filterKeys, 'scope', 'q', 'state', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
+  const get = parameters(params, [...filterKeys, 'scope', 'q', 'state', 'city', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
   const sort = get('sort', 12) ?? 'relevance';
   if (sort !== 'relevance' && sort !== 'value' && sort !== 'deadline') {
     throw new QueryError('Invalid sort');
@@ -50,8 +51,10 @@ export function parseQuery(params: URLSearchParams): Query {
   if (ids && (ids.length > 100 || ids.some(id => !/^[a-zA-Z0-9._-]{1,128}$/.test(id)))) {
     throw new QueryError('Invalid saved selection');
   }
+  const city = get('city', 100);
+  if (city && !get('state', 100)) throw new QueryError('Choose the worksite state for a city.');
   const filters = parseFilters(readFilters(key => get(key, 32)));
-  return { ...filters, scope: parseScope(get('scope', 12)), q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
+  return { ...filters, ...(city && { city }), scope: parseScope(get('scope', 12)), q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
     buyer: get('buyer', buyerNameLimit), ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
 }
 
@@ -167,6 +170,9 @@ function validate(t: Tender) {
       (t.issued !== undefined && !validDay(t.issued)) || !usableUrl(t.source) || new Set(t.lots.map(l => l.id)).size !== t.lots.length) {
     throw new Error('Invalid or ambiguous tender ' + t.id);
   }
+  if (t.division !== undefined && (typeof t.division !== 'string' || !t.division.trim())) {
+    throw new Error('Invalid division');
+  }
   for (const lot of t.lots) {
     const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
     if (lot.submissionStart !== undefined || lot.submissionStartEvidence !== undefined) {
@@ -178,7 +184,9 @@ function validate(t: Tender) {
         throw new Error('Invalid or uncited submission start in ' + t.id);
       }
     }
-    if (!lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
+    if ((lot.emdPercent != null && (!Number.isFinite(lot.emdPercent) || lot.emdPercent < 0 || lot.emdPercent > 100)) ||
+        (lot.timeZone !== undefined && lot.timeZone !== 'IST') ||
+        !lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
         (lot.workDistricts !== undefined && (!lot.state?.trim() || lot.district ||
           !Array.isArray(lot.workDistricts) || !lot.workDistricts.length ||
           lot.workDistricts.some(d => typeof d !== 'string' || !d.trim()) ||
@@ -213,9 +221,16 @@ export function makeCatalogue(records: Tender[], asOf: string) {
   const index = records.map((item, position) => {
     validate(item);
     // Derive this flag locally. An imported listing cannot declare trusted evidence.
-    if (item.hasSourceTrace !== undefined) {
+    if (item.hasSourceTrace !== undefined || item.refreshFailed !== undefined) {
       item = { ...item };
       delete item.hasSourceTrace;
+      delete item.refreshFailed;
+    }
+    // A listing failure is separate from the last successful observation.
+    if (register.rows.some(r => r.result === 'failed' && r.checkScope === 'listing' &&
+      r.official === item.source && r.buyer === item.buyer && r.records.some(t =>
+        t.id === item.id && t.reference === item.reference && t.checked === item.checked))) {
+      item = { ...item, refreshFailed: true };
     }
     // Keep the archive's original tie-break key for existing cursors. A matched
     // trace can supply a date for display and filtering without moving a result.
@@ -288,6 +303,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
 
   function search(query: Query): Results {
     const { state, district, category, buyer, amended, ids, cursor, sort = 'relevance' } = query;
+    if (query.city && !state) throw new QueryError('Choose the worksite state for a city.');
     const worksite = district ? worksites.resolve(district, state) : undefined;
     const districts = state ? choices.filter(d => d.state === state) : choices;
     const words = normalize(query.q || '');
@@ -315,7 +331,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
       let hit: Match | undefined;
       for (const { lot, districts: sites, words: text, headline, printed, site } of lots) {
         if (!matchesLot(lot, query)) continue;
-        if ((state && lot.state !== state) || (amended && !lot.changes.length)) continue;
+        if ((state && lot.state !== state) || (query.city && lot.city !== query.city) || (amended && !lot.changes.length)) continue;
         if (district && (!worksite || !sites.includes(worksite))) continue;
         if (query.q && !tokens.length) continue;
         if (!exact && !tokens.every(token => text.includes(token))) continue;
@@ -334,6 +350,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     // Existing cursors for the same snapshot stay usable without a buyer filter.
     const criteria: unknown[] = [revision, words, state, district, category, !!amended, sort, ids];
     if (buyer) criteria.push(buyer);
+    if (query.city) criteria.push(['city', query.city]);
     if (query.scope) criteria.push([query.scope, nationalLabels]);
     for (const key of filterKeys) {
       if (query[key] !== undefined) criteria.push([key, query[key]]);
@@ -359,3 +376,6 @@ if (!snapshot) throw new Error('Archive must have a dated observation');
 export const { search, searchBuyers, findTender, revision } = makeCatalogue(data, snapshot);
 
 export const coverage = coverageOf(data, snapshot);
+
+export const statePaths = Object.fromEntries(coverage.jurisdictions.map(
+  r => [r.name, '/worksites/' + r.key.toLowerCase()]));

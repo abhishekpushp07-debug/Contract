@@ -6,6 +6,7 @@ import {
   Archive, ArrowUpRight, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
+import type { StatePaths, Landing } from "../lib/cards";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
@@ -13,23 +14,26 @@ import { filterKeys, readFilters } from "../lib/filters";
 
 const endpoint = "/api/v1/tenders";
 const storageKey = "contract.saved.v1";
-const baseKeys = ["scope", "state", "district", "category", "buyer", "amended"] as const;
+const baseKeys = ["scope", "state", "district", "city", "category", "buyer", "amended"] as const;
 const emptyFilters = {
-  scope: "", state: "", district: "", category: "", buyer: "", amended: "", ...readFilters(() => ""),
+  scope: "", state: "", district: "", city: "", category: "", buyer: "", amended: "", ...readFilters(() => ""),
 };
 const empty = {
-  ...emptyFilters, q: "", sort: "", view: "", layout: "", tender: "", lot: ""
+  ...emptyFilters, q: "", sort: "", cursor: "", view: "", layout: "", tender: "", lot: ""
 };
 type Address = typeof empty;
 
-function address(): Address {
+function address(landing?: Landing): Address {
+  const place = window.location.pathname.startsWith("/worksites/") ? landing?.place : undefined;
   const p = new URLSearchParams(window.location.search);
   return {
     ...readFilters(key => p.get(key)?.trim()),
     scope: p.get("scope")?.trim() || "",
     q: (p.get("q") || "").slice(0, 160),
-    state: p.get("state")?.trim() || "",
-    district: p.get("district")?.trim() || "",
+    state: place?.state || p.get("state")?.trim() || "",
+    district: place?.district || p.get("district")?.trim() || "",
+    city: place?.city || p.get("city")?.trim() || "",
+    cursor: p.get("cursor") || "",
     category: p.get("category") || "",
     buyer: p.get("buyer")?.trim() || "",
     amended: p.get("amended") === "1" ? "1" : "",
@@ -162,10 +166,13 @@ function DepartmentPicker({ value, scope, onChange }: {
   </div>;
 }
 
-export default function Discovery({ initial }: { initial: Results }) {
-  const [params, setParams] = useState(empty);
+export default function Discovery({ initial, statePaths, landing }: {
+  initial: Results; statePaths: StatePaths; landing?: Landing;
+}) {
+  const [params, setParams] = useState<Address>({ ...empty, ...landing?.place });
+  const landingKey = landing ? query(landing.place) : "";
   const [saved, setSaved] = useState<string[]>([]);
-  const [data, setData] = useState({ key: "", results: initial });
+  const [data, setData] = useState({ key: landingKey, results: landing?.results ?? initial });
   const [selected, setSelected] = useState<{ item: Tender; search?: string }>();
   const [detailError, setDetailError] = useState("");
   const [more, setMore] = useState(false);
@@ -178,15 +185,16 @@ export default function Discovery({ initial }: { initial: Results }) {
   const [feedback, setFeedback] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const moreRequest = useRef<AbortController | null>(null);
-  const { q, scope, state, district, category, buyer, amended, sort, view, layout, tender, lot } = params;
+  const { q, scope, state, district, city, category, buyer, amended, sort, view, layout, tender, lot, cursor } = params;
   const ranges = readFilters(key => params[key]);
   const inSaved = view === "saved";
   const compact = layout === "compact";
   const extraCount = filterKeys.filter(key => params[key]).length;
   const selections = baseKeys.filter(key => params[key]).length + extraCount;
   const savedEmpty = inSaved && saved.length === 0;
-  const criteria = { q: q.trim(), scope, state, district, category, buyer, amended, sort, ...ranges };
-  const key = query({ ...criteria, ids: inSaved ? saved.join(",") : "" });
+  const criteria = { q: q.trim(), scope, state, district, city, category, buyer, amended, sort, ...ranges };
+  const searchValues = { ...criteria, ids: inSaved ? saved.join(",") : "" };
+  const key = query({ ...searchValues, cursor });
   const loading = !savedEmpty && data.key !== key && failed?.key !== key;
   const results = data.results;
   // A deep link with no explicit lot needs the matching lot even beyond page one.
@@ -207,15 +215,31 @@ export default function Discovery({ initial }: { initial: Results }) {
     });
   }, [initial.districts, state]);
 
+  // The API binds a Saved cursor to the exact ordered list of IDs. Preserve
+  // every other parameter, including an open detail and its Back entry.
+  function restartSavedPage() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("view") !== "saved") return;
+    moreRequest.current?.abort();
+    if (!url.searchParams.has("cursor")) return;
+    url.searchParams.delete("cursor");
+    window.history.replaceState(window.history.state, "", url);
+    setParams(prev => ({ ...prev, cursor: "" }));
+  }
+
   useEffect(() => {
     function syncAddress() {
-      setParams(address());
+      setParams(address(landing));
       setFilters(false);
       setAbout(false);
       setPickingBuyer(false);
       setAdvanced(false);
     }
-    function syncSaved() { setSaved(readSaved()); }
+    function syncSaved(event?: StorageEvent) {
+      if (event && event.key !== storageKey && event.key !== null) return;
+      if (event) restartSavedPage();
+      setSaved(readSaved());
+    }
     function shortcut(e: KeyboardEvent) {
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey &&
         !document.querySelector("dialog[open]") && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
@@ -233,13 +257,22 @@ export default function Discovery({ initial }: { initial: Results }) {
       window.removeEventListener("popstate", syncAddress);
       window.removeEventListener("keydown", shortcut);
     };
-  }, []);
+  }, [landing]);
 
   useEffect(() => {
     setFailed(null);
     setMore(false);
-    if (savedEmpty || !key) {
-      setData({ key, results: savedEmpty ? { ...initial, total: 0, items: [], next: null } : initial });
+    if (savedEmpty) {
+      if (cursor) restartSavedPage();
+      return;
+    }
+    if (key && data.key === key) return;
+    if (landing && key === landingKey) {
+      setData({ key, results: landing.results });
+      return;
+    }
+    if (!key) {
+      setData({ key, results: initial });
       return;
     }
     const ctrl = new AbortController();
@@ -247,11 +280,18 @@ export default function Discovery({ initial }: { initial: Results }) {
       get<Results>(endpoint + "?" + key, ctrl.signal)
         .then(results => { if (!ctrl.signal.aborted) setData({ key, results }); })
         .catch(error => {
-          if (!ctrl.signal.aborted) setFailed({ key, problem: error instanceof InvalidSearch ? error.message : undefined });
+          if (ctrl.signal.aborted) return;
+          // An older Back entry or bookmark may predate the change to Saved.
+          // Retry once without its cursor. Invalid filters still surface on page one.
+          if (inSaved && cursor && error instanceof InvalidSearch) {
+            restartSavedPage();
+            return;
+          }
+          setFailed({ key, problem: error instanceof InvalidSearch ? error.message : undefined });
         });
     }, 180);
     return () => { window.clearTimeout(delay); ctrl.abort(); };
-  }, [key, savedEmpty, initial, retry]);
+  }, [key, inSaved, cursor, savedEmpty, initial, retry, landing, landingKey, data.key]);
 
   useEffect(() => () => moreRequest.current?.abort(), [key, savedEmpty]);
 
@@ -281,8 +321,12 @@ export default function Discovery({ initial }: { initial: Results }) {
   function update(patch: Partial<Address>, push = Object.keys(emptyFilters).some(k => k in patch)) {
     const next = { ...params, ...patch };
     if (next.state !== state && patch.district === undefined) next.district = "";
+    if (next.state !== state && patch.city === undefined) next.city = "";
+    if (Object.keys(searchValues).some(k => k in patch) || "view" in patch) next.cursor = "";
     const path = query(next);
-    const url = window.location.pathname + (path ? "?" + path : "");
+    const stay = landing && next.state === landing.place.state &&
+      next.district === (landing.place.district || "") && next.city === (landing.place.city || "");
+    const url = (stay ? window.location.pathname : "/") + (path ? "?" + path : "");
     if (push && url !== window.location.pathname + window.location.search) window.history.pushState({ detail: !!next.tender }, "", url);
     else window.history.replaceState({ detail: !!next.tender && !!window.history.state?.detail }, "", url);
     setParams(next);
@@ -305,6 +349,7 @@ export default function Discovery({ initial }: { initial: Results }) {
     const next = adding ? [...saved, item.id] : saved.filter(id => id !== item.id);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
+      if (inSaved) restartSavedPage();
       setSaved(next);
       setFeedback(adding ? "Saved on this device" : "Removed from saved");
     } catch { setFeedback("Storage unavailable. Your saved list could not be changed."); }
@@ -315,9 +360,16 @@ export default function Discovery({ initial }: { initial: Results }) {
     moreRequest.current = ctrl;
     setMore(true);
     try {
-      const cursor = query({ cursor: results.next });
-      const next = await get<Results>(endpoint + "?" + (key ? key + "&" : "") + cursor, ctrl.signal);
-      if (!ctrl.signal.aborted) setData({ key, results: { ...next, items: [...results.items, ...next.items] } });
+      const nextCursor = results.next;
+      const nextKey = query({ ...searchValues, cursor: nextCursor });
+      const next = await get<Results>(endpoint + "?" + nextKey, ctrl.signal);
+      if (!ctrl.signal.aborted) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("cursor", nextCursor);
+        window.history.replaceState(window.history.state, "", url);
+        setParams(prev => ({ ...prev, cursor: nextCursor }));
+        setData({ key: nextKey, results: { ...next, items: [...results.items, ...next.items] } });
+      }
     } catch {
       if (!ctrl.signal.aborted) setFeedback("Could not load more tenders. Please try again.");
     } finally { if (!ctrl.signal.aborted) setMore(false); }
@@ -326,6 +378,9 @@ export default function Discovery({ initial }: { initial: Results }) {
   function clear() { update({ ...emptyFilters, q: "", sort: "" }); }
   function inform() { setAbout(true); }
 
+  const atLanding = landing && state === landing.place.state && district === (landing.place.district || "") &&
+    city === (landing.place.city || "");
+  const region = city ? city + " city, " + state : district ? district + " district, " + state : state;
   return <>
     <a href="#results" className="skip">Skip to results</a>
     <header className="topbar">
@@ -345,8 +400,8 @@ export default function Discovery({ initial }: { initial: Results }) {
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>{inSaved ? "Saved tenders" : "Discover tenders"}</h1>
-          <p><Archive size={16}/>{inSaved ? "Saved in this browser · Archived records only" : "Archived sample · " + date(initial.asOf) + " · No live listings"}</p>
+          <h1>{inSaved ? "Saved tenders" : atLanding ? "Tenders in " + region : "Discover tenders"}</h1>
+          <p><Archive size={16}/>{inSaved ? "Saved in this browser · Archived records only" : "Archived sample · " + date(initial.asOf) + " UTC · No live listings"}</p>
           <noscript><p>Showing the first archive page. Search opens the JSON archive. Enable JavaScript for filters and Saved.</p></noscript>
           <form action={endpoint} role="search" className="search-box" onSubmit={e => {
             e.preventDefault();
@@ -450,11 +505,12 @@ export default function Discovery({ initial }: { initial: Results }) {
               const label = field in ranges ? filterLabel(field as keyof typeof ranges, params[field]) :
                 field === "amended" ? "Amended only" :
                 field === "scope" && scope === "national" ? "National" :
-                params[field] + (field === "district" ? " district" : "");
-              return <button key={field} aria-label={"Remove " + label + (field === "state" && district ? " and district" : "")}
+                params[field] + (field === "district" ? " district" : field === "city" ? " city" : "");
+              return <button key={field} aria-label={"Remove " + label + (field === "state" && (district || city) ? " and worksite" : "")}
                 onClick={() => update({ [field]: "" })}>{field === "buyer" && <Building2 size={14}/>}{label}<X size={13}/></button>;
             })}
           </div>}
+          {cursor && !loading && <button className="text-link restart" onClick={() => update({ cursor: "" })}>Back to first page</button>}
           {savedEmpty ?
             <div className="message"><Bookmark/><h3>No saved tenders yet</h3><p>Use the bookmark on a tender to save it in this browser.</p>
               <button className="primary" onClick={() => switchView(false)}>Discover tenders</button></div>
@@ -478,7 +534,7 @@ export default function Discovery({ initial }: { initial: Results }) {
               <button className="primary" onClick={clear}>Clear search and filters</button><button className="text-link" onClick={inform}>Check coverage</button></div>
             : <>
               <div aria-busy={loading} inert={loading} className={"cards" + (compact ? " compact" : "")}>
-                {results.items.map(item => <ResultCard key={item.id} tender={item} saved={saved.includes(item.id)} onSave={() => toggleSave(item)}
+                {results.items.map(item => <ResultCard key={item.id} tender={item} statePaths={statePaths} saved={saved.includes(item.id)} onSave={() => toggleSave(item)}
                   onOpen={() => {
                     setSelected({ item });
                     update({ tender:item.id, lot:active(item).id }, true);
@@ -513,7 +569,7 @@ export default function Discovery({ initial }: { initial: Results }) {
         <p>National includes selected Union departments, institutions and public enterprises. The Department list includes national portals with zero archived tenders. Current availability is unknown.</p>
         <p>District filters use recorded worksites for the selected lot. Office addresses and meeting venues alone do not establish a worksite. A notice may list several districts or leave the location unspecified.</p>
         <p>The Department filter groups tenders by the exact name in this archive. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole archive, including when you filter Saved.</p>
-        <p>Dates, deposits and estimates apply to the displayed lot. Categories may be inferred from the title. “Amended only” finds deadline changes. Deadline times follow the issuer’s local clock. Source checks use UTC.</p>
+        <p>Dates, deposits and estimates apply to the displayed lot. Categories may be inferred from the title. “Amended only” finds deadline changes. Deadline times follow the issuer’s local clock. Card checks use Indian Standard Time. Coverage reports use UTC.</p>
         <p>Official links may have changed, and attachments or later orders may be missing. Always confirm current terms with the issuer.</p>
         <p>Saved tenders stay in this browser. Clearing site data removes the list.</p>
       </div>

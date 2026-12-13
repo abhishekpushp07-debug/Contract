@@ -177,6 +177,8 @@ GROUPS = (
      "447e9a5332255a181cdebc9e8bdf38fc86feb534789bca9b0e3f0347429bd02b"),
     ("C091", "registry publish-scope", 9, 26,
      "64effe5a936f51746d7d341880d038f54534372e9aa3b7052bb55e07d28a9d50"),
+    ("C076", "cards render-card", 7, 26,
+     "047b1e2fbe1bbc66dc48e35a9daf4688fc7fee670f4546fd31fa520f21a3ae56"),
 )
 
 

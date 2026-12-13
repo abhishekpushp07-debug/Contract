@@ -1,0 +1,24 @@
+import { notFound } from "next/navigation";
+import Discovery from "../../discovery";
+import { worksitePath, type Place } from "../../../lib/cards";
+import { QueryError, search, statePaths } from "../../../lib/search";
+
+export default async function Worksite({ params }: { params: Promise<{ place: string[] }> }) {
+  const { place: parts } = await params;
+  const [key, kind, name] = parts;
+  const state = Object.keys(statePaths).find(s => statePaths[s] === "/worksites/" + key);
+  if (!state || !(parts.length === 1 || (parts.length === 3 && ["district", "city"].includes(kind)))) notFound();
+  const place: Place = { state, ...(kind && { [kind]: name }) };
+  if (!worksitePath(statePaths, place)) notFound();
+  const initial = search({});
+  // Only canonical district labels from the worksite facet get landing pages.
+  if (place.district && !initial.districts.some(p => p.district === name && p.state === state)) notFound();
+  try {
+    const results = search(place);
+    if (!results.total) notFound();
+    return <Discovery initial={initial} statePaths={statePaths} landing={{ place, results }}/>;
+  } catch (error) {
+    if (error instanceof QueryError) notFound();
+    throw error;
+  }
+}
