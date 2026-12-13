@@ -137,6 +137,8 @@ GROUPS = (
      "a8a7916d6cff15ad3d7d41f94ce0df687569b73bdcf54cd4ce8f17ff347e5740"),
     ("C060", "extraction evaluate", 24, 26,
      "8ef6115241318b2896182ff0b523af2e7235339cc8e2d0357a471e73c0a50143"),
+    ("C061", "amendments discover-amendments", 10, 26,
+     "4616c9bc9944c367267f40a88b4b79df20f937559b9ec35641e78da2224c93e2"),
 )
 
 
