@@ -118,6 +118,8 @@ GROUPS = (
      "eadab1f30b145c8a57b3610e55d6b222d568618214ae991905641b19b75fec7e"),
     ("C053", "ocr recognise", 6, 26,
      "ca26fc82c1dd3acfd7fe59e6e3050e3bb9cc02bf230a1ef7262235b3e48aa226"),
+    ("C054", "tables build-table", 5, 26,
+     "2edd40254b172d75b34a07a8b1c218971d4a3d112f18c89cb102055420ad7c5f"),
 )
 
 
