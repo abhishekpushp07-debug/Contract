@@ -171,6 +171,8 @@ GROUPS = (
      "ff64a6b9d275e245756819e335653ab124b3a19a0ec6416db7ae999db396053e"),
     ("C082", "schemas apply-revision", 16, 26,
      "c595a3286a0d398699cdd95c3420ce4cc3ebadae7b681f4e7aa6e596f1c90dd5"),
+    ("C083", "blobs commit-stream", 7, 26,
+     "30031b5dcf2f8736eb7e0885d05a2b735286a93f04101cdfb12837a9a48fa22f"),
 )
 
 
