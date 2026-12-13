@@ -169,6 +169,8 @@ GROUPS = (
      "613dec9694e7dab9219e991ca9c2bbfcd87e4eaae48241d87829950d359e48f2"),
     ("C081", "scheduler claim-next", 9, 26,
      "ff64a6b9d275e245756819e335653ab124b3a19a0ec6416db7ae999db396053e"),
+    ("C082", "schemas apply-revision", 16, 26,
+     "c595a3286a0d398699cdd95c3420ce4cc3ebadae7b681f4e7aa6e596f1c90dd5"),
 )
 
 
