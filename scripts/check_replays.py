@@ -179,6 +179,8 @@ GROUPS = (
      "64effe5a936f51746d7d341880d038f54534372e9aa3b7052bb55e07d28a9d50"),
     ("C076", "cards render-card", 7, 26,
      "047b1e2fbe1bbc66dc48e35a9daf4688fc7fee670f4546fd31fa520f21a3ae56"),
+    ("C088", "incidents handle", 7, 26,
+     "8ee269ce9a4fe8432a52bd1a12676c904ccd9b74695cfa262d13ec8b733888cc"),
 )
 
 
