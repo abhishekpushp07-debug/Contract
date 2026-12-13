@@ -153,6 +153,8 @@ GROUPS = (
      "c860d0436f6f74c8d457eefa7be6c7a80a91c862ad72eb5de6970043d7295d83"),
     ("C068", "awards classify-outcome", 3, 26,
      "615ef77d4e982797b3c8c5a80c425372e4ab52be0f6d4fe08d04cabc643739ec"),
+    ("C069", "timeline project", 3, 26,
+     "34e0267a005fa0569b2accddd470582df41aff963906ada3041714dcd4996613"),
 )
 
 
