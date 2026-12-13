@@ -114,6 +114,8 @@ GROUPS = (
      "0a7aad8a80561f77475961fea9275f3ac5658e737fccf2e31944ad34adaf20a0"),
     ("C051", "ingestion classify", 17, 26,
      "cad3d0a0564f169fc25da0481867ea4cddb88f8982caf55879a176940dd3f334"),
+    ("C052", "pdftext extract-page", 2, 26,
+     "eadab1f30b145c8a57b3610e55d6b222d568618214ae991905641b19b75fec7e"),
 )
 
 
