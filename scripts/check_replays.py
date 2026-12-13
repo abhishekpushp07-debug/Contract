@@ -175,6 +175,8 @@ GROUPS = (
      "30031b5dcf2f8736eb7e0885d05a2b735286a93f04101cdfb12837a9a48fa22f"),
     ("C084", "telemetry observe-source-run", 3, 26,
      "447e9a5332255a181cdebc9e8bdf38fc86feb534789bca9b0e3f0347429bd02b"),
+    ("C091", "registry publish-scope", 9, 26,
+     "64effe5a936f51746d7d341880d038f54534372e9aa3b7052bb55e07d28a9d50"),
 )
 
 
