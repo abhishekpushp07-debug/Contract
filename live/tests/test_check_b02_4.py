@@ -35,6 +35,157 @@ AWARD_PHRASES = (
 NOTICE_TYPES = ("", "Tender", "NIT", "e-Tender", "Award", "Result", "निविदा", "EOI")
 PREFIXES = ("", "NIT-11/2026-27: ", "e-Tender ", "Tenders are invited - ", "निविदा सूचना: ")
 
+# Every title from the second review, pinned to its decision: (kind, reasons) -> titles.
+# Precision first: an award, closure, sale or stage word never opens a notice.
+REVIEW_REPROS = {
+    ("award", "submission_unstated"): (
+        "Award of Contract for Construction of Road at XYZ", "AWARD OF CONTRACT: Supply of cement",
+        "Notification of award - Supply of laptops", "Rate contract concluded for supply of cement",
+        "Rate Contract for Supply of Cement - Finalised", "Karyadesh jari - Construction of road",
+        "Karyadesh Construction of Road", "Work Order issued for Construction of Road",
+        "Work Order No 45 for Repairs", "LOA issued to M/s ABC for Supply of Cement",
+        "LOA - Repair of Road", "Letter of Acceptance - Construction of road", "AOC Supply of Pumps",
+        "Contract awarded to M/s Example Constructions", "Tender awarded : Construction of Road",
+        "Result of Tender: Supply of cement", "Tender Result - Road",
+        "Tender Results Construction of Road", "कार्यादेश जारी - सड़क निर्माण",
+        "निविदा का परिणाम - सड़क निर्माण", "निविदा परिणाम सड़क निर्माण", "ठेका आवंटित - सड़क निर्माण",
+        "कार्य आदेश सड़क निर्माण", "स्वीकृति पत्र सड़क निर्माण",
+        "कार्यादेश (Work Order) Construction of road",
+        "Selected bidder: M/s XYZ for Construction of road", "L1 bidder: Supply of cement",
+    ),
+    ("cancellation", "submission_unstated"): (
+        "Tender cancelled for Repair works", "Tender No. 5 Cancelled - Repairs of School",
+        "निविदा निरस्त - सड़क निर्माण", "निविदा रद्द की गई",
+        "Tender for Construction of Road - Cancelled", "Tender for Road - Closed",
+        "Tender for Road - Closed/Cancelled", "Tender for Road - Terminated",
+        "Tender for Road - Scrapped", "Tender for Road - Dropped", "Tender for Road - Abandoned",
+        "Tender for Road - Tender withdrawn", "Tender for Road - Tender rejected",
+        "Tender for Road - Rejected", "Tender for Road - Stayed", "Tender for Road - Annulled",
+        "Tender for Road - Void", "Tender for Road - Revoked", "Tender for Road - Cancellation",
+        "Tender for Road - रद्द", "Tender for Road - निविदा खारिज", "Tender for Road - अस्वीकृत",
+        "NIT - Cancelled", "NIT 12 - Bid closed", "NIT 12 - Tender closed", "NIT 12 - Bid rejected",
+        "निविदा निरस्तीकरण NIT 5", "NIT 5 निरस्त", "NIT 5 रद्द", "NIT 5 रद", "NIT 5 निविदा खारिज",
+        "NIT 5 निविदा वापस", "NIT 5 निविदा समाप्त", "NIT 5 withdrawn", "NIT 5 Withdrawal",
+        "NIT 5 Cancelled", "NIT 5 Cancelation", "NIT 5 Cancled", "NIT 5 Canceled", "NIT 5 Annulled",
+        "NIT 5 Scrapped", "NIT 5 Dropped", "NIT 5 Closed", "NIT 5 Expired", "NIT 5 Inactive",
+        "NIT 5 Archived",
+    ),
+    ("invitation", "submission_unstated"): (
+        "Re-tender for Construction of Road", "Re-Tender: Repair of Building",
+        "Re-tender Repairs of School Building",
+        "Tenders are invited from eligible contractors for Construction of road",
+        "Tenders are invited from registered bidders",
+        "Applications are invited from eligible contractors for repair",
+        "Bids invited for construction of road", "Invites tenders for construction of road",
+        "Quotations are invited for supply of stationery", "Short term tender for supply of cement",
+        "NIT 45/2026 Road", "Tender Notice No. 45 Road", "निविदा आमंत्रण - सड़क निर्माण",
+        "ई निविदा सड़क निर्माण", "निविदा सूचना सड़क", "निविदाएं आमंत्रित सड़क",
+    ),
+    ("corrigendum", "parent_unmatched submission_unstated"): (
+        "Corrigendum-2 to NIT No. 45 Construction of Road", "Corrigendum 2 to NIT 45",
+        "Tender for Road - Date extended", "Tender for Road - Extension of last date",
+        "Tender for Road - Postponed", "Tender for Road - स्थगित", "NIT 5 शुद्धिपत्र",
+        "NIT 5 corrigendum", "NIT 5 Corrigendum-2", "NIT 5 Addendum", "NIT 5 Amendment",
+        "NIT 5 date extended", "NIT 5 last date extension", "NIT 5 Revised", "NIT 5 Revised NIT",
+        "NIT 5 Re-issued", "NIT 5 Reissue", "NIT 5 Reissued", "NIT 5 Re-published",
+    ),
+    ("unknown_review", "no_invitation_cue submission_unstated"): (
+        "Selection of Agency for Construction of road", "Tender Document for Construction of Road",
+        "निविदा सड़क निर्माण", "Construction of Road", "Tender", "Bid",
+    ),
+    ("auction_sale", "submission_unstated"): (
+        "Highest bidder sale of scrap", "Sale to highest bidder of old vehicles",
+        "Scrap disposal tender", "Auction of old furniture", "E-Auction of land",
+    ),
+    ("unknown_review", "cue_conflict submission_unstated"): (
+        "Tender for sale of scrap material", "Tender for Construction of Road - Award of work",
+        "Tender for Construction of Road - Work Awarded", "Tender for Construction of Road - Awarded",
+        "Tender for Road - Technical bid opened", "Tender for Road - Shortlisted firms",
+        "Tender for Road - Qualified firms", "Tender for Road: Final Result",
+        "Tender for Road: Result declared", "Tender for Road - Not awarded",
+        "Tender for Road - Contract signed", "Tender for Road - Order placed",
+        "Tender for Road - PO issued", "Tender for Road - Supply order",
+        "Tender for Road - Purchase Order", "Tender for Road - Intent to award",
+        "Tender for Road - Notice of Intent", "Tender for Road - Contract Award",
+        "Tender for Road - Contract Awards", "Tender for Road - Award",
+        "Tender for Road - Awarded to ABC", "Tender for Road - Contractor appointed",
+        "Tender for Road - Negotiations with L1", "Tender for Road - Rate approved",
+        "Tender for Road - Work allotted", "Tender for Road - Sold", "Tender for Road - Sold to ABC",
+        "Tender for Road - Bid accepted", "Tender for Road - ठेका दिया गया",
+        "Tender for Road - कार्य सौंपा गया", "NIT No 1 - Award", "Tender for Road \u2013 Awarded",
+        "TENDER FOR ROAD \u2013 AWARDED", "Tender for Road - A\u200bwarded",
+        "Tender for Road - Award\u00a0ed", "Tender for Road - Awa\u200brded",
+        "Tender for Road !!! AWARDED !!!", "Tender for Road - Work\u00a0Order issued",
+        "Tender for Road - W.O. issued", "Tender for Road - W/O issued",
+        "Tender for Road - Work-order issued", "Tender for Road - Workorder",
+        "Tender for Road - Order issued", "Tender for Road - Letter of Acceptance issued",
+        "Tender for Road - Letter of Allotment", "Tender for Road - Award letter",
+        "Tender for Road - LoA", "Tender for Road - L.O.A.", "Tender for Road - Letter of Intent",
+        "Tender for Road - Work Awarded to", "Tender for Road - Work Allotted",
+        "Tender for Road - Contract Executed", "Tender for Road - Contract Concluded",
+        "NIT - Contract Agreement signed", "NIT - Award", "NIT Result", "NIT Result declared",
+        "Tender for Road - declared successful", "Tender for Road - Winner",
+        "Tender for Road - Winning bidder", "Tender for Road - Selected agency",
+        "Tender for Road - Lowest bidder", "Tender for Road - Lowest bidder is ABC",
+        "Tender for Road - L1 is ABC", "Tender for Road - Price bid opened",
+        "Tender for Road - Financial bids opened", "Tender for Road - Technical evaluation",
+        "Tender for Road - Pre-qualified", "Tender for Road - Qualified bidders list",
+        "Tender for Road - Order Issued", "NIT 12 - Work allotted to M/s X",
+        "NIT 12 - Contract given to M/s X", "NIT 12 - Work given to M/s X", "NIT 12 - Agency finalised",
+        "NIT 12 - Agency selected", "NIT 12 - Vendor finalized", "NIT 12 - Firm appointed",
+        "NIT 12 - Letter of Intent", "NIT 12 - LOI", "NIT 12 - L1 declared",
+        "NIT 12 - Tender finalised", "NIT 12 - Not Awarded", "NIT 12 - Technically qualified firms",
+        "NIT 12 - Qualified agencies", "NIT 12 - Pre-Qualification Result", "NIT 12 - Prequalified",
+        "NIT 12 - Prequalified contractors list", "NIT 12 - EOI result", "NIT 12 - Sold",
+        "NIT 12 - Sale", "NIT 12 - Sale to highest bidder", "NIT 12 - Highest bidder",
+        "NIT for sale of trees", "NIT for sale of old furniture by tender", "Tender for sale of scrap",
+        "सूचना निविदा परिणाम NIT 5", "कार्य आदेश जारी NIT 5", "NIT 5 कार्य सौंपा", "NIT 5 कार्यादेश",
+        "NIT 5 वर्कऑर्डर", "NIT 5 वर्क ऑर्डर", "NIT 5 वर्क ऑर्डर जारी", "NIT 5 निविदा स्वीकृत",
+        "NIT 5 अवार्ड", "NIT 5 एवार्ड", "NIT 5 अवार्ड ऑफ कॉन्ट्रैक्ट", "NIT 5 नीलामी", "NIT 5 बिक्री",
+    ),
+    ("unknown_review", "revenue_contract submission_unstated"): (
+        "Tender for lease of shop", "Notice inviting tender for lease of shops",
+        "NIT for disposal of old vehicles",
+    ),
+    ("invitation", ""): (
+        "Sealed tenders are invited for supply of cement", "Online bids are invited for Road works",
+        "E-Tender for repairs", "e-tender notice for Road Works", "ई-निविदा सड़क निर्माण",
+    ),
+    ("unknown_review", "status_suffix submission_unstated"): (
+        "Tender for Road - Opened", "Tender for Road - Selection", "Tender for Road - Selected",
+        "Tender for Road - Finalized", "Tender for Road - Finalised", "Tender for Road - Retendered",
+        "Tender for Road - Agreement", "Tender for Road - Work started",
+        "Tender for Road - Appointment of agency", "Tender for Road - Empanelled",
+        "Tender for Road - Negotiation", "Tender for Road - Handover", "Tender for Road - Completion",
+        "Tender for Road - Completion certificate", "Tender for Road - Payment",
+        "Tender for Road - Rescheduled", "Tender for Road - Stay order",
+        "Tender for Road - Court order", "Tender for Road - Scrap", "Tender for Road - Accepted",
+        "Tender for Road - अनुबंध", "Tender for Road - समाप्त", "Tender for Road - बंद",
+        "Tender for Road - Concluded", "Tender for Road - Evaluation",
+        "Tender for Road - Evaluation report", "Tender for Road - Qualified",
+        "Tender for Road - List of bidders", "Tender for Road - Participating bidders",
+        "Tender for Road - Bidders list", "Tender for Road - Bid summary",
+        "Tender for Road - Summary of bids", "Tender for Road - Tabulation",
+        "Tender for Road - Tender tabulation", "Tender for Road - Comparative", "NIT 12 - Retendered",
+        "NIT 12 - Re-invited", "NIT 12 - Re-tender (2nd call)", "NIT 12 - Re-NIT",
+        "NIT 12 - No bids received", "NIT 12 - No bidder", "NIT 12 - Single bid",
+        "Notice Inviting Tender - Scrap",
+    ),
+    ("unknown_review", "submission_unstated veto_district_result veto_state_lifecycle"): (
+        "Tender for Road: Results", "Tender for Road: Result", "Tender for Road (Result)",
+        "NIT - Result",
+    ),
+    ("unknown_review", "conflicting_kinds submission_unstated"): (
+        "Tender for Road - Closed without award",
+    ),
+    ("unknown_review", "ambiguous_cue submission_unstated"): (
+        "Tender for Road - Financial bid opening", "Tender for Road - Bid opening summary",
+    ),
+    ("unknown_review", "cue_conflict"): (
+        "e-Tender for Road: Work Order No. 5 dated 1-1-2026",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class ListingRow:
@@ -101,7 +252,9 @@ class AwardLetterGroupCheck(unittest.TestCase):
         self.assertEqual(dict(title=ROW["title"], reference=ROW["reference_number"]),
                          from_listing_row(unresolved))
         for bad in (dict(ROW, page=2), dict(ROW, title_truncated="yes"), dict(ROW, detail="x"),
-                    {k: v for k, v in ROW.items() if k != "title"}, "NIT for community hall"):
+                    {k: v for k, v in ROW.items() if k != "title"}, "NIT for community hall",
+                    dict(ROW, title=""), dict(ROW, title="   "), dict(ROW, title=7), dict(ROW, title=None),
+                    dict(ROW, title="NIT\x00 for hall")):
             with self.subTest(row=bad), self.assertRaises(ValueError):
                 from_listing_row(bad)
         self.assertEqual(1, len(register))
@@ -131,6 +284,18 @@ class AwardLetterGroupCheck(unittest.TestCase):
         self.assertIn("award", sector_notice._STAGES.values())
         self.assertIs(layer.state_label, listings._category)
         self.assertEqual("lifecycle", listings._category("result of tender"))
+
+    def test_every_review_repro_is_pinned(self):
+        register, opened = {}, 0
+        for (kind, reasons), titles in REVIEW_REPROS.items():
+            for title in titles:
+                with self.subTest(title=title):
+                    decision = classify(item(title))
+                    self.assertEqual((kind, reasons.split()), (decision["kind"], decision["reasons"]))
+                    self.assertEqual("added" if kind in OPEN else "excluded", admit(register, item(title)))
+                    opened += kind in OPEN
+        self.assertEqual((286, 21), (sum(map(len, REVIEW_REPROS.values())), opened))
+        self.assertEqual(opened, len(register))
 
     def test_replay_is_byte_identical(self):
         notices = [item(prefix + phrase, notice_type="Tender") for phrase in AWARD_PHRASES
