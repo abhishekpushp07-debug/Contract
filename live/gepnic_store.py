@@ -60,8 +60,8 @@ def _validate(kind, data):
     """Sealed does not mean sane: every file must also fit its kind, or it is Corrupt."""
     for code, inner in data.items():
         if kind == "hosts":
-            _need(isinstance(code, str) and isinstance(inner, dict) and set(inner) == {"last", "until", "strikes"}
-                  and _num(inner["last"]) and _num(inner["until"]) and type(inner["strikes"]) is int)
+            _need(isinstance(code, str) and isinstance(inner, dict) and {"last", "until", "strikes"} <= set(inner) <= {"last", "until", "strikes", "delay"}
+                  and all(_num(v) for k, v in inner.items() if k != "strikes") and type(inner["strikes"]) is int)
             continue
         if kind == "portals":
             _need(code in ("origins", "start") and (type(inner) is int if code == "start" else isinstance(inner, dict)))

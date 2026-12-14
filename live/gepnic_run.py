@@ -8,9 +8,11 @@ import fcntl
 import http.client
 import json
 import math
+import os
 from pathlib import Path
 import re
 import ssl
+import stat
 import sys
 import time
 import urllib.error
@@ -25,7 +27,7 @@ MAX_WAIT = 300.0  # a planned time further ahead than this is not a plan
 TOKEN = "contract-l03"  # our robots.txt product token and User-Agent product
 KILL = "STOP"  # a file of this name in the state directory stops everything before any request
 HOMES = ("/", "/nicgep/app", "/eprocure/app")  # where a portal's home page (with warName) lives
-BACKOFF, BACKOFF_CAP, DELAY_CAP = 1800.0, 86400.0, 120.0
+BACKOFF, BACKOFF_MIN, BACKOFF_CAP, DELAY_CAP, STRIKES = 1800.0, 60.0, 86400.0, 120.0, 10
 Reply = namedtuple("Reply", "status body refusal")  # refusal is None or a short reason
 
 
@@ -50,7 +52,7 @@ def _read(response, deadline, mono):
     while len(data) <= g.MAX_BODY:
         if mono() > deadline:
             raise TimeoutError("response too slow")
-        chunk = response.read(min(65536, g.MAX_BODY + 1 - len(data)))
+        chunk = response.read1(min(65536, g.MAX_BODY + 1 - len(data)))  # returns what has arrived
         if not chunk:
             break
         data += chunk
@@ -77,15 +79,15 @@ def default_transport(method, url, headers, body, timeout=TIMEOUT, *, opener=Non
 
 
 def _retry_after(value, now):
-    """Seconds from a Retry-After of whole seconds or an HTTP date, else None."""
+    """Seconds from a Retry-After of 1-9 digits or a valid HTTP date; anything else is None."""
+    if not isinstance(value, str) or len(value) > 100:
+        return None
+    if re.fullmatch(r"[0-9]{1,9}", value):
+        return min(BACKOFF_CAP, float(value))
     try:
-        seconds = float(int(value))
-    except (TypeError, ValueError):
-        try:
-            seconds = parsedate_to_datetime(value).timestamp() - now
-        except (TypeError, ValueError, IndexError, OverflowError):
-            return None
-    return max(0.0, min(BACKOFF_CAP, seconds))
+        return max(0.0, min(BACKOFF_CAP, parsedate_to_datetime(value).timestamp() - now))
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
 
 
 class Executor:
@@ -97,17 +99,24 @@ class Executor:
     def __init__(self, transport=default_transport, clock=time.time, sleep=time.sleep, mono=None):
         self.transport, self.clock, self.sleep = transport, clock, sleep
         self.mono = mono or (time.monotonic if clock is time.time else clock)
-        self.pace, self.hosts, self.delay, self.count = g.Pace(), {}, {}, 0
+        self.pace, self.hosts, self.down, self.count = g.Pace(), {}, set(), 0  # down: hosts failing in this run
         self.guard = self.persist = lambda: None  # called after the wait / after each send
         self.timeout = lambda: TIMEOUT
 
     def free_at(self, host):
         """Earliest time any request to `host` may leave: our spacing (or its Crawl-delay) after the last."""
-        last = self.hosts.get(host, {}).get("last", 0.0)
-        return last + max(g.SPACING, self.delay.get(host, 0.0)) if last else 0.0
+        entry = self.hosts.get(host, {})
+        return entry["last"] + max(g.SPACING, entry.get("delay", 0.0)) if entry.get("last") else 0.0
+
+    def entry(self, host):
+        return self.hosts.setdefault(host, {"last": 0.0, "until": 0.0, "strikes": 0})
+
+    def set_delay(self, host, delay):
+        if delay:
+            self.entry(host)["delay"] = delay
 
     def _wait(self, host, planned):
-        if self.hosts.get(host, {}).get("until", 0.0) > self.clock():
+        if host in self.down or self.hosts.get(host, {}).get("until", 0.0) > self.clock():
             raise HostDown(host)
         target = max(planned, self.free_at(host))
         if (remaining := target - self.clock()) > 0:
@@ -118,9 +127,10 @@ class Executor:
         return max(self.clock(), target)
 
     def _call(self, host, at, args):
-        entry = self.hosts.setdefault(host, {"last": 0.0, "until": 0.0, "strikes": 0})
+        entry = self.entry(host)
         entry["last"] = at
         self.count += 1
+        self.persist()  # the send time is kept even if this process dies mid-request
         hint, trouble = {}, False
         try:
             got = self.transport(*args, self.timeout())
@@ -140,10 +150,11 @@ class Executor:
             if type(status) is int and (status < 300 or status == 404):
                 entry["strikes"], entry["until"] = 0, 0.0
         if trouble:
-            entry["strikes"] += 1
+            self.down.add(host)  # whatever Retry-After says, nothing more goes there in this run
+            entry["strikes"] = min(entry["strikes"] + 1, STRIKES)
             wait = _retry_after(hint.get("Retry-After"), at) if isinstance(hint, dict) else None
-            entry["until"] = at + (BACKOFF * 2 ** (entry["strikes"] - 1) if wait is None else wait)
-            entry["until"] = min(entry["until"], at + BACKOFF_CAP)
+            wait = BACKOFF * 2 ** (entry["strikes"] - 1) if wait is None else wait
+            entry["until"] = at + min(BACKOFF_CAP, max(BACKOFF_MIN, wait))
         self.persist()
         return reply
 
@@ -208,15 +219,15 @@ def robots_rules(text):
         if key == "user-agent" and sep:
             if fresh:
                 groups.append(([], [], []))
-            groups[-1][0].append(value.lower())
+            groups[-1][0].append(value.lower().split("/")[0].strip())
             fresh = False
         elif key in ("allow", "disallow", "crawl-delay") and sep and groups:
             if key == "crawl-delay":
-                try:
+                try:  # unreadable or negative means none; huge or non-finite means the cap
                     delay = float(value)
+                    groups[-1][2].append(DELAY_CAP if not math.isfinite(delay) else max(0.0, delay))
                 except ValueError:
-                    delay = 0.0
-                groups[-1][2].append(delay if math.isfinite(delay) and delay > 0 else 0.0)
+                    pass
             else:
                 groups[-1][1].append((key == "allow", value))
             fresh = True
@@ -243,6 +254,15 @@ class Run:
         self.t0 = executor.mono()
         for name in ("registry", "cursor", "store", "portals", "hosts"):
             setattr(self, {"portals": "meta"}.get(name, name), st.load(self.dir / f"{name}.json", name))
+        if not (self.dir / "hosts.json").exists() and any(
+                (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals")):
+            raise st.Corrupt("hosts.json is missing while other state exists; refusing to start fresh")
+        now = executor.clock()
+        for entry in self.hosts.values():  # a saved clock or back-off must never lock a host out for long
+            entry["last"], entry["until"] = min(entry["last"], now), min(entry["until"], now + BACKOFF_CAP)
+            entry["strikes"] = max(0, min(entry["strikes"], STRIKES))
+            if "delay" in entry:
+                entry["delay"] = max(0.0, min(entry["delay"], DELAY_CAP))
         executor.hosts = self.hosts
         executor.guard, executor.timeout = self.check, lambda: max(1.0, min(TIMEOUT, self.left()))
         executor.persist = lambda: st.save(self.dir / "hosts.json", "hosts", self.hosts)
@@ -259,12 +279,14 @@ class Run:
     def left(self):
         return self.wall - (self.ex.mono() - self.t0)
 
-    def check(self, planned=None):
+    def check(self, planned=None, host=None):
         """Stop for the kill switch, the request budget or the wall cap; `planned` is a send time."""
         if (self.dir / KILL).exists():
             raise Stop("kill-switch")
         if self.ex.count >= self.budget:
             raise Stop("budget")
+        if host and planned is not None and planned - self.ex.clock() > MAX_WAIT:
+            raise HostDown(host)  # this host is not ready for a long while: let the others go
         if self.left() <= 0 or (planned is not None and planned - self.ex.clock() >= self.left()):
             raise Stop("wall")
 
@@ -275,7 +297,7 @@ class Run:
 
 
 def _get(run, origin, path):
-    run.check(run.ex.free_at(origin[len("https://"):]))
+    run.check(run.ex.free_at(origin[len("https://"):]), origin[len("https://"):])
     if path != "/robots.txt" and not run.allows(origin + path):
         return Reply(None, b"", "robots-disallow")
     return run.ex.get_page(origin, path)
@@ -295,7 +317,7 @@ def _robots_open(run, origin):
                 pass
         run.robots[origin] = known
         if known:
-            run.ex.delay[origin[len("https://"):]] = known[1]
+            run.ex.set_delay(origin[len("https://"):], known[1])
     return run.robots[origin] is not None
 
 
@@ -305,7 +327,7 @@ def _ask(run, make):
     request = make(run.ex.clock())
     if request is None:
         return None, Reply(None, b"", "nothing-to-ask")
-    run.check(max(request.not_before, run.ex.free_at(request.host)))
+    run.check(max(request.not_before, run.ex.free_at(request.host)), request.host)
     if not run.allows(request.url):
         return request, Reply(None, b"", "robots-disallow")
     return request, run.ex.send(request)
@@ -477,13 +499,25 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     except (OSError, ValueError):
         _emit(dict(status="refused", reasons=["portals-invalid"]))
         return 2
-    state.mkdir(parents=True, exist_ok=True)
-    with open(state / "lock", "a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            _emit(dict(status="locked", stopped=None, requests=0, portals={}))
-            return 0
+    try:
+        state.mkdir(parents=True, exist_ok=True)
+        fd = os.open(state / "lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    except OSError:
+        _emit(dict(status="refused", reasons=["state-dir-unusable"]))
+        return 3
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("lock is not a regular file")
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        _emit(dict(status="locked", stopped=None, requests=0, portals={}))
+        return 0
+    except OSError:
+        os.close(fd)
+        _emit(dict(status="refused", reasons=["state-dir-unusable"]))
+        return 3
+    try:
         if transport is None:
             opener, agent = make_opener(args.use_proxy), TOKEN + "/1" + (f" (+{args.contact})" if args.contact else "")
             transport = lambda *call: default_transport(*call, opener=opener, agent=agent)  # noqa: E731
@@ -504,8 +538,13 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
         except Stop as stop:
             stopped = stop.args[0]
         finally:
-            run.meta = run.meta | {"start": (first + (ran if stopped else 1)) % max(len(names), 1)}
-            run.save()
+            run.meta = run.meta | {"start": (first + ran + 1) % max(len(names), 1)}  # a cut-off portal yields its turn
+            try:
+                run.save()
+            except OSError:
+                stopped = stopped or "save-failed"
+    finally:
+        os.close(fd)
     _emit(summary(run, stopped))
     return 0
 
