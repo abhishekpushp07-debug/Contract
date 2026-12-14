@@ -1,0 +1,499 @@
+{
+ "phase": "B25",
+ "pockets": [
+  {
+   "id": "B25.01",
+   "status": "field-pending",
+   "control": "v3/b25/karnataka.py:route_matrix",
+   "test": "v3.b25.tests.test_b25_g1.TestB25_01",
+   "predict": {
+    "A": "KPPP routes for KA-PWD and KA-RDPR and the BWSSB department system credited by dated invitations; legacy archive legacy-only",
+    "B": "KA-R1 landing page gives no credit (application-shell-only); KA-PWD drops to legacy-only despite a complete archive; other rows unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "current [KA-BWSSB, KA-PWD, KA-RDPR]; KA-R3 legacy-only through 2024-03-31",
+    "B": "KA-R1 credit none, reason application-shell-only; current [KA-BWSSB, KA-RDPR], legacy_only [KA-PWD]; KA-R2..R4 rows identical; out-of-window invitation not credited; legacy system marked current rejected period-system-mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real dated KPPP invitations, the legacy Karnataka archive and department-specific systems captured observed through a permitted route in the independent audit window (route rights per B04); the per-department route list from the private per-area register (KA01-10 contents are private).",
+   "review": ""
+  },
+  {
+   "id": "B25.02",
+   "status": "field-pending",
+   "control": "v3/b25/karnataka.py:kppp_match",
+   "test": "v3.b25.tests.test_b25_g1.TestB25_02",
+   "predict": {
+    "A": "both permitted KPPP rows match buyer, literal package and IST close",
+    "B": "PWD package 07 vs 007 -> mismatch [package]; RDPR row unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "matched [SYN-KPPP-2026-PWD-0418, SYN-KPPP-2026-RDPR-0233]",
+    "B": "0418 status mismatch [package] (PWD/HSN/2026-27/07 vs /007); RDPR row identical; UTC close rejected non-local-close; unpermitted row rejected extract-not-permitted",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A permitted KPPP listing extract (rights grant for the listing action) and its matching invitation observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.03",
+   "status": "field-pending",
+   "control": "v3/b25/karnataka.py:depot_contract",
+   "test": "v3.b25.tests.test_b25_g1.TestB25_03",
+   "predict": {
+    "A": "depot contract buyer KA-TRANSPORT; utility KA-WATER-HSN and depot as roles",
+    "B": "utility becomes KA-WATER-KUWS; buyer stays KA-TRANSPORT; water board's own notice unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "buyer KA-TRANSPORT (transport), roles depot SYN-DEPOT-HSN-07, utility KA-WATER-HSN; sibling buyer KA-WATER-HSN",
+    "B": "buyer KA-TRANSPORT, utility KA-WATER-KUWS, depot same; sibling identical; blank contracting party rejected no-contracting-party",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Karnataka transport depot notice and the official agency register for water and transport bodies observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.04",
+   "status": "field-pending",
+   "control": "v3/b25/karnataka.py:civic_index",
+   "test": "v3.b25.tests.test_b25_g1.TestB25_04",
+   "predict": {
+    "A": "BLR civic counts 2, MYS 1; ref 45 has one Tumakuru copy",
+    "B": "Mandya repost (Kannada headline and digits) attaches to ref 45; counts unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "counts {KA-BLR-CIVIC: 2, KA-MYS-CIVIC: 1}; 45 copies [district-tumakuru]",
+    "B": "45 copies [district-mandya, district-tumakuru]; counts identical; refs 46 and MYS 09 identical; unverified copy held unverified-copy",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Bengaluru civic notices and verified district-board reposts observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.05",
+   "status": "field-pending",
+   "control": "v3/b25/karnataka.py:extension_status",
+   "test": "v3.b25.tests.test_b25_g1.TestB25_05",
+   "predict": {
+    "A": "verified KPPP revision applies: 0418 closes 2026-12-02 confirmed",
+    "B": "archive-only extension: 0418 stays 2026-11-25, unconfirmed, pending legacy-archive-only; RDPR unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "0418 deadline 2026-12-02T17:00+05:30 confirmed, applied [SYN-CORR-0418-1]",
+    "B": "0418 deadline 2026-11-25T17:00+05:30 unconfirmed, pending SYN-EXT-0418 legacy-archive-only; RDPR identical; proposal for a non-current tender rejected not-current-tender",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real KPPP tender with a verified issuer revision, and the legacy archive copy, observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.06",
+   "status": "field-pending",
+   "control": "v3/b25/andhra.py:ap_host",
+   "test": "v3.b25.tests.test_b25_g2.TestB25_06",
+   "predict": {
+    "A": "993206 control fixes host ap-eproc.invalid; unseen sample SYN-AP-1041877 pairs with its amendment; listing unverified",
+    "B": "control substituted as sample -> rejected control-as-sample",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "host ap-eproc.invalid via 993206, sample SYN-AP-1041877 + C1, listing_access unverified",
+    "B": "rejected control-as-sample {id: 993206}; original run unchanged; listing evidence derived from the control stays unverified; independent dated listing observation gives observed",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "The private APGENCO 993206 signed amendment (AP01-10/E33 contents are private), a real previously unseen AP transaction and amendment, and an independent public-listing observation observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.07",
+   "status": "field-pending",
+   "control": "v3/b25/andhra.py:namespace_packages",
+   "test": "v3.b25.tests.test_b25_g2.TestB25_07",
+   "predict": {
+    "A": "two AP packages; the division-board copy merges with SYN-AP-PKG-1",
+    "B": "TS job with IRR/PKG-23/2008 becomes a third package; AP groups unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "count 2; [SYN-AP-PKG-1, SYN-AP-PKG-1-COPY] one key; no shared codes",
+    "B": "count 3; AP groups identical; TS key differs; shared_codes {IRR/PKG-23/2008: [AP, TS]}; missing division rejected unscoped-legacy-number",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Andhra irrigation or road package and a Telangana project carrying the same legacy code observed through a permitted route in the independent audit window (route rights per B04), with official division and issue-year data.",
+   "review": ""
+  },
+  {
+   "id": "B25.08",
+   "status": "field-pending",
+   "control": "v3/b25/andhra.py:supply_order",
+   "test": "v3.b25.tests.test_b25_g2.TestB25_08",
+   "predict": {
+    "A": "buyer AP-SCHOOL-SUPPLY from signature; two recipient schools",
+    "B": "third school added as recipient; buyer and first two rows unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "buyer AP-SCHOOL-SUPPLY (education-supply), 2 recipients",
+    "B": "buyer AP-SCHOOL-SUPPLY, 3 recipients, first two identical, SYN-SCH-2803 added; uncoded recipient rejected recipient-without-code",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real AP school supplies invitation with its signed order and delivery annex observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.09",
+   "status": "field-pending",
+   "control": "v3/b25/andhra.py:district_copy",
+   "test": "v3.b25.tests.test_b25_g2.TestB25_09",
+   "predict": {
+    "A": "municipal terms kept; both district copies consistent",
+    "B": "NTR copy EMD differs -> differs-held [emd]; municipal terms and Krishna copy unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "SYN-VJA-MC/ENG/2026-27/18 emd 150000; copies consistent",
+    "B": "district-ntr diffs [emd] differs-held; terms emd 150000; district-krishna identical; renumbered copy rejected copy-local-id-mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A permitted real AP municipal invitation and its district copy observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.10",
+   "status": "field-pending",
+   "control": "v3/b25/andhra.py:amendment_chain",
+   "test": "v3.b25.tests.test_b25_g2.TestB25_10",
+   "predict": {
+    "A": "C1-C3 linked, complete, verified through C3",
+    "B": "C2 removed: C3 latest but break cites C2, verified through C1, missing seq [2]; other tender unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "latest C3, verified_through C3, complete",
+    "B": "latest SYN-AP-1041877-C3, verified_through C1, complete False, break {cites C2, missing_seq [2]}; sibling chain identical; duplicate sequence rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real official Andhra amendment history with issuer sequence numbers observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.11",
+   "status": "field-pending",
+   "control": "v3/b25/telangana.py:host_listing_rights (rights.evaluate)",
+   "test": "v3.b25.tests.test_b25_g3.TestB25_11",
+   "predict": {
+    "A": "directory link names ts-eproc.invalid; reuse granted under R-TS-REUSE",
+    "B": "grant removed: host unchanged, reuse pending no_grant (info-site grant not borrowed)",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "host ts-eproc.invalid via ts-info.invalid 2026-11-10; reuse allow/granted [R-TS-REUSE]",
+    "B": "host and basis identical; reuse pending no_grant, rules []; info-site grant on '/' present but unused; undated link rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "The real Telangana state directory link to the transaction host and a real dated listing-reuse rights grant for that host observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.12",
+   "status": "field-pending",
+   "control": "v3/b25/telangana.py:service_intervals",
+   "test": "v3.b25.tests.test_b25_g3.TestB25_12",
+   "predict": {
+    "A": "performance 2027-01-01..2027-12-31 (365 d); bid window 12-26 Nov",
+    "B": "commencement 2026-12-01 -> 396 d; bid window unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "performance 365 days; submission opens 2026-11-12T10:00, closes 2026-11-26T17:00",
+    "B": "performance 2026-12-01..2027-12-31 (396 days); submission identical; sibling contract identical; missing bid close rejected no-submission-window",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A permitted real Telangana service contract with its work schedule and submission table observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.13",
+   "status": "field-pending",
+   "control": "v3/b25/telangana.py:industrial_buyer",
+   "test": "v3.b25.tests.test_b25_g3.TestB25_13",
+   "predict": {
+    "A": "buyer TS-IIC from signatory; operator TS-HMWB",
+    "B": "operator TS-RWB; buyer TS-IIC",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "buyer TS-IIC (infrastructure), operator TS-HMWB (water)",
+    "B": "buyer TS-IIC, operator TS-RWB; original re-run identical; unknown signatory rejected unregistered-signatory",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Telangana industrial water works order and the official infrastructure buyer roster observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.14",
+   "status": "field-pending",
+   "control": "v3/b25/telangana.py:hyderabad_repost",
+   "test": "v3.b25.tests.test_b25_g3.TestB25_14",
+   "predict": {
+    "A": "authority TS-HDA, worksite TS-D-RRD; Rangareddy repost in district",
+    "B": "repost moves to Nalgonda: authority and worksite unchanged, in_work_district False",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "TS-HDA, worksite [TS-D-RRD], reposts rangareddy True, hyderabad-civic False",
+    "B": "authority/worksite identical; district-nalgonda in_work_district False; hyderabad-civic row identical; unknown site place rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Hyderabad authority notice, its site schedule and district-board reposts observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.15",
+   "status": "field-pending",
+   "control": "v3/b25/telangana.py:filing_revision",
+   "test": "v3.b25.tests.test_b25_g3.TestB25_15",
+   "predict": {
+    "A": "address revision amends address only; postal channel and close carried",
+    "B": "online revision changes channel; close 2026-11-28 carried forward",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "postal, Room 12, closes 2026-11-28T15:00+05:30 carried-forward, amended [address]",
+    "B": "channel online, closes carried-forward, amended [channel]; original record untouched; sibling tender unchanged; unflagged close change rejected; explicit extension applied",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Telangana revision of submission instructions observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.16",
+   "status": "field-pending",
+   "control": "v3/b25/goa.py:department_total",
+   "test": "v3.b25.tests.test_b25_g4.TestB25_16",
+   "predict": {
+    "A": "3 state departments",
+    "B": "port joins roster as union body; state total stays 3, port outside",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[GA-PWD, GA-TOUR, GA-WRD], total 3",
+    "B": "total 3, outside_state [IN-PORT-MRM union]; unrostered entry held",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "The real Goa tender and department directories and the official roster of controlling authorities observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.17",
+   "status": "field-pending",
+   "control": "v3/b25/goa.py:works_division",
+   "test": "v3.b25.tests.test_b25_g4.TestB25_17",
+   "predict": {
+    "A": "division GA-PWD-WD-VI; site Calangute (North)",
+    "B": "beach renamed Colva: division unchanged, site Colva (South); sibling notice unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "GA-PWD-WD-VI / GA-PWD; site GA-PL-CLG",
+    "B": "division identical; sites [Colva GA-PL-CLV GA-D-SOUTH]; WD-XI sibling identical; blank inviting rejected no-inviting-division",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "An authorised real Goa state works invitation observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.18",
+   "status": "field-pending",
+   "control": "v3/b25/goa.py:agency_project",
+   "test": "v3.b25.tests.test_b25_g4.TestB25_18",
+   "predict": {
+    "A": "buyer GA-WRD, beneficiary GA-CCP, tourism-infrastructure",
+    "B": "beneficiary GA-TOUR; buyer GA-WRD",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "GA-WRD (water), beneficiary GA-CCP, tourism-infrastructure",
+    "B": "GA-WRD, beneficiary GA-TOUR, purpose unchanged; missing purchaser rejected no-purchaser",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Goa water-agency order for tourism infrastructure and the official agency list observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.19",
+   "status": "field-pending",
+   "control": "v3/b25/goa.py:district_coverage",
+   "test": "v3.b25.tests.test_b25_g4.TestB25_19",
+   "predict": {
+    "A": "North and South each verified on own channel",
+    "B": "South observation removed: South unverified though its notice appears on North; North unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "GA-D-NORTH verified 2026-11-11, GA-D-SOUTH verified 2026-11-12",
+    "B": "GA-D-SOUTH unverified, found_elsewhere [SYN-SG/COL/2026-27/07], observed_on None; North identical; undated observation rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Dated real observations of the North Goa and South Goa district channels with a sampled notice each observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.20",
+   "status": "field-pending",
+   "control": "v3/b25/goa.py:apply_corrigendum",
+   "test": "v3.b25.tests.test_b25_g4.TestB25_20",
+   "predict": {
+    "A": "corrigendum to /33 applies: closes 2026-12-07",
+    "B": "link resolves to /34: not applied, mismatch [ref], /33 and /34 terms unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "applied, terms closes 2026-12-07T15:00+05:30, emd 45000",
+    "B": "applied False, mismatch [ref], target /34; terms equal parent; neighbour terms identical; dangling link rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real linked Goa corrigendum and its parent invitation observed through a permitted route in the independent audit window (route rights per B04).",
+   "review": ""
+  },
+  {
+   "id": "B25.21",
+   "status": "offline-pass",
+   "control": "v3/b25/regional.py:alias_index",
+   "test": "v3.b25.tests.test_b25_g5.TestB25_21",
+   "predict": {
+    "A": "3 verified offices; unverified Telugu alias pending review",
+    "B": "Hassan and Mysuru offices share a transliteration: still 3 offices, pair pending review",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "offices KA-PWD-HSN (2 spellings), KA-PWD-MYS, AP-RNB-VJA; pending [AP-RNB-VJA, unverified Telugu]",
+    "B": "offices identical, count 3; pending adds [KA-PWD-HSN, KA-PWD-MYS]; earlier pending entry unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B25.22",
+   "status": "offline-pass",
+   "control": "v3/b25/regional.py:permitted_streams (rights.evaluate)",
+   "test": "v3.b25.tests.test_b25_g5.TestB25_22",
+   "predict": {
+    "A": "AP, TS and KPPP feeds allowed and parsed",
+    "B": "AP grant expired: AP withheld before parsing; TS (same format) and KPPP unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "available [ap-eproc-feed, kppp-feed, ts-eproc-feed]; AP 2 rows",
+    "B": "withheld {ap-eproc-feed: expired}, rows None; TS row identical with same shared-eproc-v1 format; malformed AP payload not parsed when withheld, rejected when allowed",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B25.23",
+   "status": "offline-pass",
+   "control": "v3/b25/regional.py:lot_schedules",
+   "test": "v3.b25.tests.test_b25_g5.TestB25_23",
+   "predict": {
+    "A": "two KA lots; lot 2 has one schedule change",
+    "B": "TS reuse of PRJ-118 lot 2 is a third key; KA lots unchanged (still one change)",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "keys KA|..|PRJ-118|1 and |2; lot 2 change 2026-11-25 -> 2026-12-02",
+    "B": "count 3; KA lots identical; TS|TS-RNB|PRJ-118|2 no changes; incomplete key rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B25.24",
+   "status": "offline-pass",
+   "control": "v3/b25/regional.py:service_sample",
+   "test": "v3.b25.tests.test_b25_g5.TestB25_24",
+   "predict": {
+    "A": "security and catering services qualify; ward repairs are works",
+    "B": "cleaning at the repair facility qualifies; works and other facility unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "qualified [SRV/12, TS SRV/03], works [WRK/07]",
+    "B": "qualified adds SYN-KA-HSN-DH/SRV/15; works and FAC-TS-HYD-GH identical; mixed scope held unclassified-scope; service reusing the works reference held shares-works-reference",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B25.25",
+   "status": "field-pending",
+   "control": "v3/b25/regional.py:state_completeness",
+   "test": "v3.b25.tests.test_b25_g5.TestB25_25",
+   "predict": {
+    "A": "KA 0.82, TS 0.75; TS-HMWB result unmatched",
+    "B": "KA-PWD result removed: KA 0.37 with 0.50 weight missing (not renormalised); TS unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "KA weighted 0.8200 covered 1.0000; TS 0.7500; unmatched [TS:TS-HMWB]",
+    "B": "KA 0.3700, covered 0.5000, missing [KA-PWD] weight 0.5000, reconciles True; TS identical; weights not summing to one rejected",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Each state's real frozen buyer sample weights and buyer results from the private per-area register and local sample; offline proves only the left join and that missing buyers keep their weight.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B25-1",
+   "status": "offline-pass",
+   "test": "v3.b25.tests.test_b25_g1.TestGroupB25_1",
+   "evidence_need": "Offline: with a portal shell on KA-R1 and an extension only in the legacy archive, current service is [KA-BWSSB, KA-RDPR], KA-PWD legacy-only, archive never credited current, 0418 deadline 2026-11-25 unconfirmed; restoring the dated KPPP invitation restores KA-PWD. Karnataka pockets B25.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B25-2",
+   "status": "offline-pass",
+   "test": "v3.b25.tests.test_b25_g2.TestGroupB25_2",
+   "evidence_need": "Offline: IRR/PKG-23/2008 in AP and TS gives 3 packages; AP chain C1-C2 and TS chain C1 stay separate and complete; a TS revision with no TS package is rejected rather than attached to AP. Andhra pockets B25.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B25-3",
+   "status": "offline-pass",
+   "test": "v3.b25.tests.test_b25_g3.TestGroupB25_3",
+   "evidence_need": "Offline: AP and TS feeds share shared-eproc-v1; without a TS grant the TS feed is pending no_grant and unparsed while AP stays allowed and parsed; a TS grant enables only TS. Telangana pockets B25.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B25-4",
+   "status": "offline-pass",
+   "test": "v3.b25.tests.test_b25_g4.TestGroupB25_4",
+   "evidence_need": "Offline: port IN-PORT-MRM (union) stays outside the Goa total of 3, is refused as a PWD division at the same Calangute site, and its correction to the same serial does not apply (mismatch [issuer]). Goa pockets B25.16-20 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B25-5",
+   "status": "offline-pass",
+   "test": "v3.b25.tests.test_b25_g5.TestGroupB25_5",
+   "evidence_need": "Offline: PRJ-118 lot 2 in KA and TS stays two keys (KA keeps one change), IRR/PKG-23/2008 stays AP and TS packages, equal transliterations go to review not merge, KA and TS totals 0.8200/0.7500 stay separate. B25.25 stays field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B25-exit",
+  "status": "field-pending",
+  "test": "v3.b25.tests.test_b25_exit.TestExitB25",
+  "evidence_need": "Offline on synthetic inputs: KA, AP, TS and GA each credit a distinct current host only from a dated invitation (a Goa shell fails the check), union bodies stay outside each state total, PRJ-118/2 stays separate in KA and TS, every package buyer matches its signatory in that state's roster (a cross-state signatory is held with its row digest), and a fingerprint change on the AP adapter pauses only that adapter while TS on the same platform keeps running. Field: the private per-area register, local sample and gap log for Karnataka, Andhra Pradesh, Telangana and Goa; real dated observations of each state system and institution roster through permitted routes; historical references C021, C024, C026, C033; and the independent V3 reviewer.",
+  "review": ""
+ }
+}

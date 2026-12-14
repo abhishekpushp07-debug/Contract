@@ -1,0 +1,499 @@
+{
+ "phase": "B11",
+ "pockets": [
+  {
+   "id": "B11.01",
+   "status": "field-pending",
+   "control": "v3/b11/census.py:reconcile_menu",
+   "test": "v3.b11.tests.test_b11_g1.TestB11_01",
+   "predict": {
+    "A": "48 menu links resolve to 46 legal departments; Excise, Prohibition Excise and Registration (M46-M48) resolve to one department PER via the allocation order and grant head; without the PER grant head all three stay pending",
+    "B": "Pointing the second Excise label at a different government URL leaves one legal department with two Excise URLs; ENERGY and RCD unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "legal_count 46, PER links [M46, M47, M48] with grant head SYN-DEMAND-46, no pending links; with PER grant head dropped: 45 departments, M46-M48 pending (no-grant-head), candidate PER, not split",
+    "B": "legal_count still 46, M46 and M47 both -> PER, PER urls now 3 (excise.bihar.invalid added); ENERGY and RCD rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 51914567..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "BR01 (private capture) with the real beta-menu labels and links, the current dated business-allocation order and the budget grant heads. Whether the real Excise and Registration links resolve to one legal department is not checked here; the 48-item menu, allocation order SYN-ALLOCATION-2026-01 and grant heads are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.02",
+   "status": "field-pending",
+   "control": "v3/b11/census.py:mandates",
+   "test": "v3.b11.tests.test_b11_g1.TestB11_02",
+   "predict": {
+    "A": "59 entries: 58 cite a purchase-assigning order, ORG-59 unresolved; ORG-13 links to SYN Dairy Federation from 2026-04-01 via succession order plus board and spending records",
+    "B": "ORG-12 observed under a new name with no succession order: old name and both history notices kept, new name listed as unlinked; ORG-13 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "59 entries, cited 58, unresolved [ORG-59]; ORG-13 successor {SYN Dairy Federation, from 2026-04-01, SYN-SUCC-13, confirmed_by [SYN-BOARD-13, SYN-SPEND-0413]}; ORG-12 history 2 notices",
+    "B": "ORG-12 keeps name SYN Fisheries Board, successor None, history unchanged; unlinked [ORG-12 -> SYN Matsya Vikas Nigam, no-succession-order]; ORG-13 identical; cited 58",
+    "A2": "untouched original replayed on fresh state: equal digest d1c5737e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "BR02 (private) with the real 59 organisation entries, the order assigning purchases to each, and dated current board sites and spending records for any successor. Entries, orders, the succession order and spending rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.03",
+   "status": "offline-pass",
+   "control": "v3/b11/census.py:apply_correction",
+   "test": "v3.b11.tests.test_b11_g1.TestB11_03",
+   "predict": {
+    "A": "BSPTCL order extends BSPTCL NIT 46 lots 01 and 02 from 2026-12-04T15:00 to 2026-12-21T15:00 with history; BSPGCL NIT 46 untouched; utility notices map to company via purchasing division",
+    "B": "Same correction labelled BSPGCL is rejected order-scope-mismatch; BSPGCL NIT 46 and all inputs unchanged; correction without lots rejected",
+    "A2": "same digest, no duplicate receipt; re-applying the same correction adds no second history row"
+   },
+   "observed": {
+    "A": "NIT 46 lots 01/02 close 2026-12-21T15:00, one history row each (from 2026-12-04T15:00, order SYN-BSPTCL-ORD-46-EXT); GEN46 identical to input; register BSPTCL [UN-1, UN-5], BSPGCL [UN-2]",
+    "B": "BSPGCL correction rejected order-scope-mismatch (order_company BSPTCL, correction_company BSPGCL); inputs unchanged, BSPGCL 46 close 2026-12-10T15:00; empty lots -> lot-scope-missing; header/division swap -> company-division-mismatch; NIT 35 unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 93ae848b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.04",
+   "status": "offline-pass",
+   "control": "v3/b11/census.py:works_identities",
+   "test": "v3.b11.tests.test_b11_g1.TestB11_04",
+   "predict": {
+    "A": "Five works notices all numbered 07/2026-27 or 11/2026-27 keep agency|division|district identities: Nalanda 2 issuers, Gaya 2, Patna 1",
+    "B": "Moving bridge and rural-road works into Nalanda gives Nalanda four identities (road, rural-road, bridge, building) and still 5 invitations; Patna unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "Nalanda [BCD, RCD], Gaya [BRPNN, RWD], Patna [RCD]; 5 invitations",
+    "B": "Nalanda has 4 identities BCD/BRPNN/RCD/RWD with kinds bridge, building, road, rural-road; Gaya gone; 5 invitations; Patna identical; unknown division rejected division-not-on-roster",
+    "A2": "untouched original replayed on fresh state: equal digest e1303e05..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.05",
+   "status": "offline-pass",
+   "control": "v3/b11/census.py:delegated_invitations",
+   "test": "v3.b11.tests.test_b11_g1.TestB11_05",
+   "predict": {
+    "A": "BMSICL central purchase for 3 hospitals is one invitation under delegation SYN-DEL-HEALTH-01; 4 invitations, 4 buyers, 7 delivery sites",
+    "B": "Adding a fourth hospital adds a delivery site only: still 4 invitations and the same buyers; school invitation unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BMSICL invitation: buyer BMSICL, delegation SYN-DEL-HEALTH-01, 3 sites; buyers [BEPC Patna, BMSICL, Gaya Municipal Corporation, SYN Gram Panchayat Bodh Gaya]; 4 invitations, 7 sites",
+    "B": "BMSICL invitation has 4 sites incl. SYN Sub-divisional Hospital Benipur; 4 invitations, buyers unchanged, 8 sites; BEPC invitation identical; a notice dated before the delegation rejected no-delegation-in-force",
+    "A2": "untouched original replayed on fresh state: equal digest fe027ef6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.06",
+   "status": "field-pending",
+   "control": "v3/b11/eproc2.py:entry_check",
+   "test": "v3.b11.tests.test_b11_g2.TestB11_06",
+   "predict": {
+    "A": "A 200 check at 2026-12-14T10:00 is logged beside the 2026-12-01 check with four search controls; state reachable",
+    "B": "A 503 at 11:00 opens one access gap with retest date; records, controls and earlier checks unchanged",
+    "A2": "same digest, no duplicate receipt; re-logging the same check adds no row"
+   },
+   "observed": {
+    "A": "2 checks, controls [date-range, department, tender-id, tender-stage], 20 records, no gaps; a route not named in the instructions rejected route-not-named",
+    "B": "state access-gap, gap {opened 2026-12-14T11:00, http-503, retest 2026-12-15T10:00, open}; records, controls and first two checks identical; failed check stores no controls",
+    "A2": "untouched original replayed on fresh state: equal digest 08853817..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.07",
+   "status": "field-pending",
+   "control": "v3/b11/eproc2.py:read_list",
+   "test": "v3.b11.tests.test_b11_g2.TestB11_07",
+   "predict": {
+    "A": "Three pages (10, 10, 4 rows) with saved edges match the 24-ID same-window export",
+    "B": "Truncating page 3 after its first entry leaves the window incomplete with three named tail rows and no cancellations; pages 1-2 edges unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "state matched; edges p1 3001-3010 (10), p2 3011-3020 (10), p3 3021-3024 (4); no missing, extra or cancelled IDs",
+    "B": "state incomplete, missing_tail [3022, 3023, 3024], missing_inner [], cancelled []; page 3 edge 3021-3021 (1 row); pages 1-2 edges identical; export for another window rejected export-window-mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest fb8bfc06..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted eProc2 list read for a real department, stage and date window and an independent permitted same-window export to match against (live observation and rights). Window, IDs, pages and export here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.08",
+   "status": "offline-pass",
+   "control": "v3/b11/eproc2.py:key_details",
+   "test": "v3.b11.tests.test_b11_g2.TestB11_08",
+   "predict": {
+    "A": "Two detail pages match their list rows and key as (authority, PR, FY, package, round): BCD PR 004512 and RCD PR 004513",
+    "B": "PR No. 004512 reused under RWD with the same FY, package and round becomes a third distinct invitation; earlier bids unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "count 2: (BCD, PR No. 004512), (RCD, PR No. 004513)",
+    "B": "count 3, PR No. 004512 held by BCD and RWD; original two bids identical; same reuse under BCD rejected key-collision; detail not in list rejected list-detail-mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest 56a2d2d1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.09",
+   "status": "offline-pass",
+   "control": "v3/b11/eproc2.py:file_pack",
+   "test": "v3.b11.tests.test_b11_g2.TestB11_09",
+   "predict": {
+    "A": "Manifest from the NIT 46 file list gives five files (instruction, schedule, 2 BOQs, amendment) each public and retrieved; pack complete",
+    "B": "BOQ-02 set to restricted leaves the pack incomplete with one named gap; other files unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "complete True, gaps [], unlisted []; kinds instruction, schedule, boq, boq, amendment",
+    "B": "complete False, gaps [BOQ-02.xls:restricted/not-permitted]; the other four manifest rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 5d767b0d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.10",
+   "status": "field-pending",
+   "control": "v3/b11/eproc2.py:amendment_freshness",
+   "test": "v3.b11.tests.test_b11_g2.TestB11_10",
+   "predict": {
+    "A": "NIT names eProc2 as change route; eProc2 last checked 240 minutes ago against a 120-minute limit, so not fresh; a 12:30 eProc2 check would certify",
+    "B": "Advancing only the BSPTCL board check to 12:55 leaves freshness uncertified; eProc2 check time unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "route eproc2, designated_age 240, fresh False, certified_by None; with eProc2 at 12:30: age 30, fresh, certified_by eproc2",
+    "B": "checks {eproc2 09:00, bsptcl-board 12:55}; fresh False, certified_by None, age 240; eProc2 time identical",
+    "A2": "untouched original replayed on fresh state: equal digest 84d1d0f0..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "E21 clause 4 (private capture) confirming eProc2 as the designated change route for BSPTCL NIT 46, and real dated eProc2 and BSPTCL board check times. Clause text, times and the 120-minute limit here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.11",
+   "status": "field-pending",
+   "control": "v3/b11/boards.py:district_checklist",
+   "test": "v3.b11.tests.test_b11_g3.TestB11_11",
+   "predict": {
+    "A": "38 districts x 3 categories = 114 cells: 112 covered, Arwal and Sheohar archives missing",
+    "B": "Madhubani archive redirected to an unchecked board is held with its old locator and successor recorded; 111 covered; Darbhanga unchanged; once the successor is checked the cell moves to it",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "total 114, covered 112, held 0, missing 2 [Arwal|archive, Sheohar|archive]",
+    "B": "Madhubani|archive held, locator old madhubani.bihar.invalid/archive, successor madhubani-new..., checked_on 2026-12-01; counts 111/1/2; Darbhanga|archive and Madhubani|active identical; with a checked successor row: covered at the new locator, 2026-12-13",
+    "A2": "untouched original replayed on fresh state: equal digest 079035da..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "E28 (private) and a dated real check of each of the 38 districts' active, archive and general public-notice paths in an audit window. Locators, dates, the two missing archives and the Madhubani redirect are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.12",
+   "status": "offline-pass",
+   "control": "v3/b11/boards.py:apply_board_orders",
+   "test": "v3.b11.tests.test_b11_g3.TestB11_12",
+   "predict": {
+    "A": "Order SYN-BSBCCL-ORD-77 naming Darbhanga and Saharsa moves listed works W-01 and W-02 to 2026-12-26T15:00; unlisted Saharsa W-03 stays 2026-12-18",
+    "B": "Narrowing the order to Saharsa changes only W-02; Darbhanga W-01 keeps its date and the skip is recorded; W-03 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "W-01 and W-02 close 2026-12-26T15:00; W-03 2026-12-18T15:00 with no orders; nothing skipped",
+    "B": "W-02 moved by SYN-BSBCCL-ORD-77; W-01 2026-12-18T15:00 with no orders; skipped [W-01 district-not-named]; W-03 identical; unknown work rejected unknown-work",
+    "A2": "untouched original replayed on fresh state: equal digest 3f98bd15..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.13",
+   "status": "offline-pass",
+   "control": "v3/b11/boards.py:submission_mode",
+   "test": "v3.b11.tests.test_b11_g3.TestB11_13",
+   "predict": {
+    "A": "BRLPS receipt clause (sealed, by hand or speed post) gives physical mode and sealed queue; eProc2 notice electronic",
+    "B": "Adding a download URL to the BRLPS proposal records the link but keeps physical/sealed; eProc2 notice unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BRLPS-SYN-EOI-07 physical/sealed with no download; EP2-2026-0451 electronic/electronic",
+    "B": "BRLPS physical/sealed, download brlps.bihar.invalid/eoi-07.pdf stored separately; EP2 row identical; a clause naming both sealed and online goes to review",
+    "A2": "untouched original replayed on fresh state: equal digest e6bfe0ce..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.14",
+   "status": "offline-pass",
+   "control": "v3/b11/boards.py:local_authorities",
+   "test": "v3.b11.tests.test_b11_g3.TestB11_14",
+   "predict": {
+    "A": "Three dated codes give three authorities: municipal Patna Municipal Corporation, companies Patna Smart City Limited and BUIDCO",
+    "B": "Giving the smart city company the corporation's address keeps three authorities and the company distinct; PMC and BUIDCO unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "authorities: company BUIDCO, company Patna Smart City Limited, municipal Patna Municipal Corporation",
+    "B": "PSCL notice shares PMC address yet stays Patna Smart City Limited (company); 3 authorities; PMC authority and BUIDCO notice identical; signing block naming PMC on the company code rejected signing-code-mismatch; company code in the municipal LB- range rejected code-kind-mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest 3ff4f5c1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.15",
+   "status": "offline-pass",
+   "control": "v3/b11/boards.py:merge_editions",
+   "test": "v3.b11.tests.test_b11_g3.TestB11_15",
+   "predict": {
+    "A": "Hindi PR with Devanagari digits normalises to 012345|2026-27; English edition for lot 01 adds a citation to lot 01; lots keep 12500000 and 8000000",
+    "B": "A translated ad for lot 02 adds a citation to lot 02 only; lot 01 and both amounts unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "pr_key 012345|2026-27; lot 01 amount 12500000 citations [IPRD-SYN-HI-1, IPRD-SYN-EN-1]; lot 02 8000000 [IPRD-SYN-HI-1]; nothing unmatched",
+    "B": "lot 02 citations [IPRD-SYN-HI-1, IPRD-SYN-EN-2], amount 8000000; lot 01 identical; a translated ad for absent lot 03 left unmatched",
+    "A2": "untouched original replayed on fresh state: equal digest f99deb7e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.16",
+   "status": "field-pending",
+   "control": "v3/b11/records.py:late_change",
+   "test": "v3.b11.tests.test_b11_g4.TestB11_16",
+   "predict": {
+    "A": "Publication 13:45, discovery 14:05, alert 14:12 against the 4 December 15:00 close: lead 75 min, discovery lag 20, alert lag 27, alert 48 min before close, not late",
+    "B": "Alert moved to 15:01 is flagged late (+1 min) though the notice was found; publication and discovery unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "order publication/discovery/alert; lead 75, discovery 20, alert 27, alert_minus_close -48, late_alert False",
+    "B": "alert_minus_close 1, late_alert True, found True; publication/discovery rows and lags identical; alert before discovery rejected timeline-out-of-order",
+    "A2": "untouched original replayed on fresh state: equal digest c04bf7b2..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "E20 and E21 (private captures) with the real publication time of the BSPTCL NIT 46 extension and the real discovery and alert times. The spec states only the 4 December close, the 21 December extension and the 75-minute lead; the 15:00 close time and all three clocks here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.17",
+   "status": "field-pending",
+   "control": "v3/b11/records.py:board_cancellation",
+   "test": "v3.b11.tests.test_b11_g4.TestB11_17",
+   "predict": {
+    "A": "Board notice printing GEM/2026/B/7987573 cancels only that bid; marketplace state confirmed-cancelled kept apart; prefix-similar bids stay active",
+    "B": "Without marketplace confirmation the bid stays cancelled by the board with marketplace unresolved; sibling bids unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GEM/2026/B/7987573 status cancelled, cancelled_by BSPTCL-SYN-CANC-1, marketplace confirmed-cancelled; GEM/2026/B/798757 active",
+    "B": "status cancelled, marketplace unresolved; GEM/2026/B/798757 and GEM/2026/B/7987574 identical; a notice printing two bid IDs rejected bid-id-not-unique",
+    "A2": "untouched original replayed on fresh state: equal digest 2af17386..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "E22 (private) BSPTCL board cancellation of GEM/2026/B/7987573 with its date, and a permitted GeM marketplace status observation. Notice text and marketplace state here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B11.18",
+   "status": "field-pending",
+   "control": "v3/b11/records.py:deadline_view",
+   "test": "v3.b11.tests.test_b11_g4.TestB11_18",
+   "predict": {
+    "A": "Signed clause 22.12.2026 15:00 equals the Muzaffarpur display end, so countdown from now is shown",
+    "B": "Display end moved five days later creates a conflict: countdown suppressed, both facts kept with scan page 1 and listing URL",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "state agreed, deadline 2026-12-22T15:00, countdown 11820 min",
+    "B": "state conflict, deadline None, countdown None; signed-scan fact (page 1) identical; listing fact 2026-12-27T15:00 with URL",
+    "A2": "untouched original replayed on fresh state: equal digest 6e5bf03a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "E19 page 1 (private signed scan) submission clause and the real Muzaffarpur district display end. Both dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.19",
+   "status": "offline-pass",
+   "control": "v3/b11/records.py:attachment_buyer",
+   "test": "v3.b11.tests.test_b11_g4.TestB11_19",
+   "predict": {
+    "A": "MDB-SYN-01 letterhead and signature identify RWD-MDB; MDB-SYN-02 identifies the collectorate itself",
+    "B": "Stripping the issuer from MDB-SYN-01 leaves no buyer (issuer-unresolved), never the collector of the hosting domain; MDB-SYN-02 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "MDB-SYN-01 -> RWD-MDB, MDB-SYN-02 -> DM-MDB",
+    "B": "MDB-SYN-01 buyer None, issuer-unresolved, host madhubani.bihar.invalid; MDB-SYN-02 identical; letterhead and signature naming different bodies -> issuer-conflict",
+    "A2": "untouched original replayed on fresh state: equal digest ca9e85aa..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.20",
+   "status": "offline-pass",
+   "control": "v3/b11/records.py:samastipur_results",
+   "test": "v3.b11.tests.test_b11_g4.TestB11_20",
+   "predict": {
+    "A": "Two files with the NIT 12 invitation group into one opportunity (one content); NIT 13 separate; supplier rates letter excluded",
+    "B": "Renaming the supplier letter to look like a tender notice keeps it excluded; opportunities unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "NIT 12 opportunity files [NIT_12_2026.pdf, Tender_notice_copy.pdf], 1 content; NIT 13 separate; excluded [rates_letter.pdf no-invitation-clause]",
+    "B": "excluded [NIT_12_2026_tender_notice.pdf no-invitation-clause]; opportunities identical (NIT 12 and NIT 13)",
+    "A2": "untouched original replayed on fresh state: equal digest 9f170804..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.21",
+   "status": "field-pending",
+   "control": "v3/b11/holdout.py:freeze_holdout",
+   "test": "v3.b11.tests.test_b11_g5.TestB11_21",
+   "predict": {
+    "A": "Nine divisions each give a dated urban and rural draw (18 draws) from seed 1111 starting 2026-12-15; nothing missing",
+    "B": "Removing Kosi's rural candidates replaces only the Kosi rural draw with a dated missing-evidence item; every other draw unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "18 draws, missing []; Bhagalpur urban ULB Bhagalpur 2026-12-15, rural Block HQ Banka 2026-12-16; all 9 divisions present",
+    "B": "missing [Kosi rural 2026-12-20 no-candidates]; 17 draws; only Kosi rural Block HQ Supaul dropped; Kosi urban identical",
+    "A2": "untouched original replayed on fresh state: equal digest b3cc7bdd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated checks of the drawn offices in an audit window so that each division contributes a real dated check or a missing-evidence item. The office candidates and the draw are synthetic (seed 1111).",
+   "review": ""
+  },
+  {
+   "id": "B11.22",
+   "status": "offline-pass",
+   "control": "v3/b11/holdout.py:credit_channels",
+   "test": "v3.b11.tests.test_b11_g5.TestB11_22",
+   "predict": {
+    "A": "Frozen channel results credit 6 official PR IDs: eproc2 3/6, district 2/6, utility 1/6, offline 1/6; 012350 missed",
+    "B": "Adding 012348 to eProc2 after the press comparison is logged as an uncredited repair; recall and found_by unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "recall district 2/6, eproc2 3/6, offline 1/6, utility 1/6; 012348 found by district only; missed [012350|PKG-01]",
+    "B": "recall and found_by identical; repairs [eproc2 012348 at 2026-12-11T12:00, credited False, after_comparison True]; a channel frozen after the comparison rejected not-frozen-before-review",
+    "A2": "untouched original replayed on fresh state: equal digest 2f28f627..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.23",
+   "status": "offline-pass",
+   "control": "v3/b11/holdout.py:correction_elapsed",
+   "test": "v3.b11.tests.test_b11_g5.TestB11_23",
+   "predict": {
+    "A": "Minute-level elapsed per channel: eProc2 [20, 90], BSPTCL board [20]",
+    "B": "Stripping the time from C-EP2-35-1 shows local-day bounds [0, 750] and no minute value; other rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "eproc2 minute_level [20, 90], bsptcl-board [20], nothing bounded",
+    "B": "C-EP2-35-1 precision date, minutes None, bounds [0, 750]; eproc2 minute_level [20], bounded [C-EP2-35-1]; C-EP2-46-1 and board rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 510db875..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11.24",
+   "status": "field-pending",
+   "control": "v3/b11/holdout.py:scan_window",
+   "test": "v3.b11.tests.test_b11_g5.TestB11_24",
+   "predict": {
+    "A": "Complete 4-page scan alerts the 4 new IDs once; next full scan loses nothing",
+    "B": "Interrupt after page 2: window partial, resume from page 2, one alert, no cancellations; resume with overlap completes with the same 4 alerts and no lost IDs; middle page missing behaves the same",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "alerts [A05, A12, A17, A18], W2 complete; compare_full lost [], duplicate_alerts 0, cancelled []",
+    "B": "partial, resume_from 2, alerts [A05], cancelled [], lost before resume [A12, A17, A18]; W1 identical; after resume: complete, alerts [A05, A12, A17, A18], lost [], no duplicates; pages 1,2,4 then resume: same 4 alerts; resume without overlap rejected",
+    "A2": "untouched original replayed on fresh state: equal digest bd23a606..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A controlled interrupted scan and a real subsequent successful window on a permitted route (restart of an authorised runner). Pages and IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B11.25",
+   "status": "field-pending",
+   "control": "v3/b11/holdout.py:department_table",
+   "test": "v3.b11.tests.test_b11_g5.TestB11_25",
+   "predict": {
+    "A": "Table over 46 departments: ENERGY full (eProc2 call + revision + local check), BCD and RWD limited, 43 no evidence; phase chain true",
+    "B": "Removing the direct ENERGY revision while keeping the district copy makes ENERGY limited with missing-eproc2-revision; phase chain false; BCD and RCD unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "full [ENERGY], limited [BCD, RWD], 43 no-evidence, phase_chain True; RCD missed file BOQ-02.xls; 46 rows",
+    "B": "ENERGY limited, flags [missing-eproc2-revision], district copy REV-46-1-D kept; full [], phase_chain False; BCD and RCD rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 3dfa0d14..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "One real direct eProc2 chain (invitation plus revision, e.g. BSPTCL NIT 46) observed through a permitted route and independent real local checks, joined to every BR01 department (private). All calls, revisions, local checks and missed files here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B11-1",
+   "status": "offline-pass",
+   "test": "v3.b11.tests.test_b11_g1.TestGroupB11_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11-2",
+   "status": "offline-pass",
+   "test": "v3.b11.tests.test_b11_g2.TestGroupB11_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11-3",
+   "status": "offline-pass",
+   "test": "v3.b11.tests.test_b11_g3.TestGroupB11_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B11-4",
+   "status": "field-pending",
+   "test": "v3.b11.tests.test_b11_g4.TestGroupB11_4",
+   "evidence_need": "Offline scenario on synthetic replicas: the extension changes only BSPTCL NIT 46 lots 01 and 02 (or only 02 when scoped), NIT 35 and BSPGCL 46 keep their values, lead 75 min, only GEM/2026/B/7987573 cancelled, a correction without lot scope is rejected (lot-scope-missing). Field: the real BSPTCL NIT 46 extension order with its lot scope, the E20-E21 publication, discovery and alert times, the E22 cancellation and the E19 scan to reconstruct the real late extension.",
+   "review": ""
+  },
+  {
+   "id": "B11-5",
+   "status": "field-pending",
+   "test": "v3.b11.tests.test_b11_g5.TestGroupB11_5",
+   "evidence_need": "Offline scenario: drawn offices outside the first sample give city HR-U-05 (ULB Bhagalpur, found by district) and rural HR-R-03 (Block HQ Banka, found offline); widening the first sample picks unverified ULB Madhubani and Block HQ Supaul; no rural office left gives a missing-evidence item. Field: one real rural and one real city record outside the first sample, checked in an audit window against frozen real channel results.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B11-exit",
+  "status": "field-pending",
+  "test": "v3.b11.tests.test_b11_exit.TestExitB11",
+  "evidence_need": "Offline on synthetic inputs: direct eProc2 chain for ENERGY (call CALL-46 plus revision REV-46-1 plus local check), BSPTCL NIT 46 lots 01/02 extended with a 75-minute lead, only GEM/2026/B/7987573 cancelled, 112 of 114 district cells covered (Arwal and Sheohar archives missing), three municipal/company authorities distinct, and a register accounting for 46 departments, 59 units and 115 routes with each exception listed once; dropping the direct revision or an eProc2 503 makes the verdict limited. Field: a real direct eProc2 invitation and change observed through a permitted route, the real BSPTCL records (E20-E22), district and municipal cross-checks (E19, E28), the BR01/BR02 office map with dated orders, and the mandated V3 reviewer.",
+  "review": ""
+ }
+}

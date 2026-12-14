@@ -1,0 +1,499 @@
+{
+ "phase": "B08",
+ "pockets": [
+  {
+   "id": "B08.01",
+   "status": "offline-pass",
+   "control": "v3/b08/roads.py:map_morth",
+   "test": "v3.b08.tests.test_b08_g1.TestB08_01",
+   "predict": {
+    "A": "N-01 NHIDCL-signed -> AG-NHIDCL, published on NHIDCL board, linked to MORTH-RO-GHY by dated delegation; N-02 MORTH-HQ; unsigned N-03 unknown",
+    "B": "listing N-01 only on the ministry board changes publisher only; contracting authority stays AG-NHIDCL",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "N-01 (AG-NHIDCL, board:NHIDCL), N-02 (MORTH-HQ, board:MoRTH), N-03 (unknown, board:MoRTH); office link MORTH-RO-GHY via synthetic order D-14/2025",
+    "B": "N-01 -> (AG-NHIDCL, board:MoRTH), same clause basis and office link; N-02/N-03 identical; undated delegation rejected undated-delegation",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 872576cd..., ledger b08-01 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.02",
+   "status": "offline-pass",
+   "control": "v3/b08/roads.py:corridor_roles",
+   "test": "v3.b08.tests.test_b08_g1.TestB08_02",
+   "predict": {
+    "A": "on 2025-01-15 and 2026-01-15: project-office PIU Agra, subsidiary IHMCL, concessionaire CONC-A; chain PIU>RO>HQ",
+    "B": "concession switch on 1 Jul 2025 changes only the concessionaire on the later date",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "both dates: project-office [NHAI-PIU-AGR], subsidiary [SUB-IHMCL], concessionaire [CONC-A]; office chain NHAI-PIU-AGR>NHAI-RO-LKO>NHAI-HQ; 3 history rows",
+    "B": "2025-01-15 CONC-A, 2026-01-15 CONC-B; office and subsidiary unchanged on both dates; history CONC-A to 2025-06-30 then CONC-B; sibling corridor COR-NH27-KJ identical; overlapping concession and one party in two roles rejected",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 63deda80..., ledger b08-02 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.03",
+   "status": "offline-pass",
+   "control": "v3/b08/roads.py:agency_routes",
+   "test": "v3.b08.tests.test_b08_g1.TestB08_03",
+   "predict": {
+    "A": "NHIDCL invitation, corrigendum and result routes verified on the shared portal; corrigendum cites the separate amendment instruction",
+    "B": "unfiltering NHIDCL corrections leaves the portal reachable but marks the NHIDCL correction route missing and holds invitations",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "all three NHIDCL events verified; corrigendum instruction synthetic NIT clause 5.3; shared route r-nhai-cor listed but not used; watch-ready true",
+    "B": "corrigendum route None, missing-own-route/no-agency-filter, shared routes [r-nhai-cor, r-nhidcl-cor]; invitations_watch_ready false, hold correction-route-missing; invitation row and NHAI result identical; instruction equal to listing page rejected instruction-not-separate",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 65fc7e56..., ledger b08-03 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.04",
+   "status": "offline-pass",
+   "control": "v3/b08/roads.py:read_pwd_nit",
+   "test": "v3.b08.tests.test_b08_g1.TestB08_04",
+   "predict": {
+    "A": "PWD-NIT-17 buyer PWD-STA-RD2 on SH-12 (state owner); PWD-NIT-18 PWD-STA-RD5 on MDR-41",
+    "B": "re-designating SH-12 as NH-327A changes road fields only; buyer stays PWD-STA-RD2",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "[(PWD-STA-RD2, SH-12, state), (PWD-STA-RD5, MDR-41, state)]",
+    "B": "PWD-NIT-17 buyer PWD-STA-RD2, project {NH-327A, NH, national:MoRTH}; PWD-NIT-18 identical; NH NIT without a contracting party rejected no-contracting-party",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest a526ba30..., ledger b08-04 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.05",
+   "status": "offline-pass",
+   "control": "v3/b08/roads.py:join_bid_link",
+   "test": "v3.b08.tests.test_b08_g1.TestB08_05",
+   "predict": {
+    "A": "AN-III joins detail 2026_NHAI_900301_1 (synthetic) after issuer, package, road and scope match; AN-II homepage link stays unverified",
+    "B": "link to neighbouring Package-IV on NH-19 rejected; homepage sibling and prior receipt unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "AN-III joined, transaction_verified true; AN-II link-unmatched/homepage-only, transaction_verified false",
+    "B": "package-mismatch (found Package-IV, 2026_NHAI_900302_1); AN-II result identical; ledger bytes unchanged",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 8c7fa410..., ledger b08-05 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.06",
+   "status": "field-pending",
+   "control": "v3/b08/nhai.py:attribute_issuers",
+   "test": "v3.b08.tests.test_b08_g2.TestB08_06",
+   "predict": {
+    "A": "NIT-NHAI-1 -> LEGAL-NHAI via PIU Agra signature; IHMCL file -> LEGAL-IHMCL via its own signature; separately evidenced",
+    "B": "IHMCL file with NHAI portal prefix and no signature stays unresolved, never NHAI",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "NIT-NHAI-1 (LEGAL-NHAI, NHAI-PIU-AGR, code NHAI), NIT-IHMCL-1 (LEGAL-IHMCL, IHMCL-HO); separately_evidenced true; resolved through buyers.evaluate",
+    "B": "NIT-IHMCL-1 portal 2026_NHAI_295749_1: issuer None, unresolved/missing_office; issuers [LEGAL-NHAI]; shared code NHAI -> [LEGAL-NHAI, unresolved]; NHAI row identical; with signature kept the NHAI prefix still resolves LEGAL-IHMCL",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest b59fa7f2..., ledger b08-06 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to verify one real direct NHAI record and one real separately attributed IHMCL package: needs a real NHAI NIT and a real IHMCL package with their issuing signatures (private captures E10-E12, E32), observed through a permitted route. Offline proof is on synthetic signatures only.",
+   "review": ""
+  },
+  {
+   "id": "B08.07",
+   "status": "offline-pass",
+   "control": "v3/b08/nhai.py:read_chainage",
+   "test": "v3.b08.tests.test_b08_g2.TestB08_07",
+   "predict": {
+    "A": "Section 1 km 0.000-10.000, quoted 10 km consistent; Section 2 km 52.000-61.500",
+    "B": "10 km section from km 42 to km 52 keeps from_km 42.000; quoted length stored beside",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "Section 1 from 0.000 to 10.000 ascending, span 10.000, quoted 10.000 consistent; Section 2 52.000-61.500",
+    "B": "Section 1 42.000-52.000, span 10.000, quoted 10.000; Section 2 identical; quoted 12 km keeps from_km 42.000 and flags differs; text without chainage rejected no-chainage",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 53e197f6..., ledger b08-07 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.08",
+   "status": "field-pending",
+   "control": "v3/b08/nhai.py:corridor_packages",
+   "test": "v3.b08.tests.test_b08_g2.TestB08_08",
+   "predict": {
+    "A": "DDE keeps three cited synthetic spans; packages DDE-01, DDE-02, JK-01, JK-02",
+    "B": "JK-01 and JK-02 with one title and opening date stay two packages; spans unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "DDE spans [DDE-S1, DDE-S2, DDE-S3]; by_corridor DDE [DDE-01, DDE-02], JK [JK-01, JK-02]",
+    "B": "JK [JK-01, JK-02] with notices JK-N1/JK-N2, identical titles, opening 2026-12-20; spans and DDE packages identical; bare 'JK' rejected package-suffix-missing; uncited span rejected uncited-span",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 019a6ed7..., ledger b08-08 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Pass line names the evidenced Delhi-Dehradun spans and the real JK-01/JK-02 packages: needs the real cited span schedule and both real JK package notices (private NHAI captures E10-E12, E32). Spans here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B08.09",
+   "status": "offline-pass",
+   "control": "v3/b08/nhai.py:classify_contracts",
+   "test": "v3.b08.tests.test_b08_g2.TestB08_09",
+   "predict": {
+    "A": "C-R1-2019 HAM from 40% construction support plus annuities; C-R2-2021 EPC from lump sum plus design-construct",
+    "B": "operations-only call on R1 classified O&M with HAM kept as project history",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "C-R1-2019 HAM, C-R2-2021 EPC",
+    "B": "C-R1-2026 O&M, project_history [C-R1-2019 HAM]; C-R1-2019 and C-R2-2021 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest c5cae492..., ledger b08-09 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.10",
+   "status": "field-pending",
+   "control": "v3/b08/nhai.py:channel_roles+route_checks",
+   "test": "v3.b08.tests.test_b08_g2.TestB08_10",
+   "predict": {
+    "A": "clause 6.7(b) (synthetic wording) assigns amendments to ihmcl.invalid and submissions to etenders.invalid",
+    "B": "IHMCL-only clause change found by the amendment check; submission check unchanged on eTenders",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "amendment host ihmcl.invalid, submission host etenders.invalid; amendment check found [] no-amendment; submission listing listing-dl05-v1",
+    "B": "amendment check found [ADD-1] amended; submission check and roles identical; a portal-only amendment check finds []; RFP without 6.7(b) rejected clause-missing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d7a61999..., ledger b08-10 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs the real DL-05 RFP clause 6.7(b) text and a real IHMCL clause change observed on its board (private captures E10-E12, E32). Clause wording here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B08.11",
+   "status": "offline-pass",
+   "control": "v3/b08/corridors.py:work_states",
+   "test": "v3.b08.tests.test_b08_g3.TestB08_11",
+   "predict": {
+    "A": "work states Delhi, Uttar Pradesh, Uttarakhand from schedule and cited endpoints; uncited Haryana marker ignored; office in UP",
+    "B": "office moved to Haryana adds no work state",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "work_states [Delhi, Uttar Pradesh, Uttarakhand]; uncited_endpoints [DDE-S2:uncited roadside marker]; office in_work_states true",
+    "B": "work_states identical, Haryana absent; office Haryana in_work_states false; stretches identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest bed7e36c..., ledger b08-11 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.12",
+   "status": "offline-pass",
+   "control": "v3/b08/corridors.py:package_deadlines",
+   "test": "v3.b08.tests.test_b08_g3.TestB08_12",
+   "predict": {
+    "A": "COR-1 names only JK-01: JK-01 moves 1 to 8 Dec 15:00, JK-02 keeps 1 Dec (through lots.inspect)",
+    "B": "later JK-02-only correction moves JK-02 to 11 Dec; JK-01 keeps its extension",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "JK-01 2026-12-08T15:00 with history [original, COR-1]; JK-02 2026-12-01T15:00 with one entry",
+    "B": "JK-02 2026-12-11T15:00 via COR-2; JK-01 identical; a third JK-01 correction chains from COR-1; unscoped correction rejected unscoped-correction; JK-03 rejected unknown-package",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 931b7f7e..., ledger b08-12 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.13",
+   "status": "offline-pass",
+   "control": "v3/b08/corridors.py:project_value",
+   "test": "v3.b08.tests.test_b08_g3.TestB08_13",
+   "predict": {
+    "A": "HW-1 fee 25000 and bid security 25000000 leave value unknown; HW-2 estimated project cost 12500000000 (values.normalize)",
+    "B": "bid security of 5,000 crore still leaves HW-1 value unknown",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "HW-1 project_value None/unknown, roles fee 25000, bid_security 25000000; HW-2 stated 12500000000",
+    "B": "HW-1 None/unknown, bid_security 50000000000 (larger than HW-2's estimate); HW-2 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 83b16e7b..., ledger b08-13 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.14",
+   "status": "field-pending",
+   "control": "v3/b08/corridors.py:archive_review",
+   "test": "v3.b08.tests.test_b08_g3.TestB08_14",
+   "predict": {
+    "A": "timeline for 2025_NHAI_244273_1 continues past the 13 Aug 2025 close and finds the 20 Aug annulment",
+    "B": "window stopped on 19 Aug leaves the outcome unknown and flags the gap",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "status annulment-after-close, outcome annulment 2025-08-20 (7 days after close); timeline published, clarification, clause-revision, close, annulment",
+    "B": "outcome None, status closed-outcome-unknown, window_short true, gap after 2025-08-19 continue-issuer-archive; sibling 2025_NHAI_900512_1 identical (award-after-close)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 72127324..., ledger b08-14 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs the real issuer archive record showing the 13 August 2025 close and the 20 August 2025 annulment of 2025_NHAI_244273_1 (private NHAI captures E10-E12, E32). Clarification and clause-revision dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B08.15",
+   "status": "field-pending",
+   "control": "v3/b08/corridors.py:join_corrigendum",
+   "test": "v3.b08.tests.test_b08_g3.TestB08_15",
+   "predict": {
+    "A": "IHMCL Corrigendum 1 joins 2026_NHAI_295749_1 by ID and package; cutoff 10 Dec to 17 Dec 2026 17:00 IST",
+    "B": "a replay of the original 10 Dec portal listing after the correction is logged stale; cutoff stays 17 Dec",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "history [2026-12-10T17:00+05:30 portal, 2026-12-17T17:00+05:30 IHMCL Corrigendum 1]; current UTC 2026-12-17T11:30:00Z; issuer LEGAL-IHMCL; no stale copies",
+    "B": "current and history identical; stale_portal [seen 2026-12-06, 10 Dec, stale-portal-copy]; other package rejected package-mismatch; other ID rejected id-mismatch",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 60b6b2aa..., ledger b08-15 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs the real 2026_NHAI_295749_1 portal record and the real IHMCL Corrigendum 1 (private captures E10-E12, E32); the 10 Dec original time of 17:00 and the package label are synthetic assumptions. No live observation was made.",
+   "review": ""
+  },
+  {
+   "id": "B08.16",
+   "status": "field-pending",
+   "control": "v3/b08/airwater.py:board_accountability",
+   "test": "v3.b08.tests.test_b08_g4.TestB08_16",
+   "predict": {
+    "A": "AAI board 2 dated records, operator board 1; no cross-issuer similarity",
+    "B": "operator's own runway job counts on the operator board only and is listed as similar but separate",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "LEGAL-AAI (2, 2026-11-15), LEGAL-OPX (1, 2026-11-03); similar []",
+    "B": "LEGAL-OPX (2, 2026-11-20) incl. OPX/2026/11; LEGAL-AAI identical; pair [AAI/ENGG/2026/31, OPX/2026/11] separate-issuers; undated record rejected undated-board-record",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 4e802f39..., ledger b08-16 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to verify the real AAI board and an airport operator's own board: needs dated records from both real boards, observed through a permitted route.",
+   "review": ""
+  },
+  {
+   "id": "B08.17",
+   "status": "field-pending",
+   "control": "v3/b08/airwater.py:resolve_airport_notice",
+   "test": "v3.b08.tests.test_b08_g4.TestB08_17",
+   "predict": {
+    "A": "Darbhanga resolves through its permitted work description to 2026_AAI_270815_1; district Darbhanga from a cited schedule row",
+    "B": "schedule with only the airport name keeps the tender ID but leaves district unattributed",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "tender 2026_AAI_270815_1, rights.evaluate extract allow, district Darbhanga cited (synthetic schedule p2 row 1)",
+    "B": "tender 2026_AAI_270815_1, district None, unattributed; sibling Kappa notice identical (district Lambda); no extract grant rejected not-permitted/no_grant",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d5d89f9f..., ledger b08-17 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs the real 2026_AAI_270815_1 notice with its official work description and a real location citation, read under a real permission grant. Notice text and schedule here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B08.18",
+   "status": "offline-pass",
+   "control": "v3/b08/airwater.py:map_port_listings",
+   "test": "v3.b08.tests.test_b08_g4.TestB08_18",
+   "predict": {
+    "A": "PP-1 PA-ALPHA and PP-2 PA-BETA from the dated directory by signatory and port code; PP-3 mismatch unresolved; platform kept as host",
+    "B": "identical titles leave both authorities and keys unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "PP-1 PA-ALPHA, PP-2 PA-BETA, PP-3 None signatory-code-mismatch; hosts [ports-platform.invalid]",
+    "B": "titles equal; by_authority identical; PP-2 authority and key unchanged; PP-1 and PP-2 keys distinct; PP-3 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 56024491..., ledger b08-18 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.19",
+   "status": "offline-pass",
+   "control": "v3/b08/airwater.py:read_waterway_notice",
+   "test": "v3.b08.tests.test_b08_g4.TestB08_19",
+   "predict": {
+    "A": "IW-1 LEGAL-IWAI, Regional Office Patna, NW-1, reach Barh to Mokama from the schedule",
+    "B": "reach moved upstream to Buxar-Ballia; authority, office and waterway unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "IW-1 (LEGAL-IWAI, Regional Office Patna, NW-1, Barh-Mokama); IW-2 NW-2 Dhubri-Jogighopa",
+    "B": "IW-1 reach Buxar-Ballia, authority/office/waterway identical; IW-2 identical; schedule without reach rejected reach-missing (office not substituted)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 75d61711..., ledger b08-19 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.20",
+   "status": "offline-pass",
+   "control": "v3/b08/airwater.py:separate_opportunities",
+   "test": "v3.b08.tests.test_b08_g4.TestB08_20",
+   "predict": {
+    "A": "charter SH-1 shipping, quay repair PT-1 port-maintenance, two vessel assets",
+    "B": "same ship on both keeps two opportunities and one shared asset link",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "SH-1 shipping, PT-1 port-maintenance; assets IMO 9000001 [SH-1], IMO 9000002 [PT-1]",
+    "B": "count 2, opportunities identical; assets {IMO 9000001: [PT-1, SH-1]}",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 50c77961..., ledger b08-20 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.21",
+   "status": "offline-pass",
+   "control": "v3/b08/urban.py:metro_issuers",
+   "test": "v3.b08.tests.test_b08_g5.TestB08_21",
+   "predict": {
+    "A": "MRC-A-UG03 issuer LEGAL-MRC-A from its RFP signature, central funding true; RTC-B-P2 LEGAL-RTC-B",
+    "B": "swapping the loan body to a central lender leaves the issuer",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "MRC-A-UG03 (LEGAL-MRC-A, central true), RTC-B-P2 (LEGAL-RTC-B, central false); resolved through buyers.evaluate",
+    "B": "issuer LEGAL-MRC-A; financing row 3 now central sub-debt, rows 1-2 identical; RTC-B-P2 identical; unsigned co-funded package unresolved, never the funder",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest ea96dc6b..., ledger b08-21 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.22",
+   "status": "offline-pass",
+   "control": "v3/b08/urban.py:handling_roles",
+   "test": "v3.b08.tests.test_b08_g5.TestB08_22",
+   "predict": {
+    "A": "procurer LEGAL-PWC-A, depot 7, operator X from the handling schedule",
+    "B": "later schedule names operator Y; procurer and depot unchanged; history keeps X",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "procurer LEGAL-PWC-A, depot 'Depot 7, Town P (synthetic)', operator X Logistics",
+    "B": "operator Y Freight; procurer/depot identical; history X from 2026-04-01, Y from 2026-10-01; depot change rejected buyer-or-depot-changed; no procurer rejected procurer-missing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d658bd1b..., ledger b08-22 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08.23",
+   "status": "field-pending",
+   "control": "v3/b08/urban.py:accept_second_example",
+   "test": "v3.b08.tests.test_b08_g5.TestB08_23",
+   "predict": {
+    "A": "AAI example accepted: distinct issuer, own dated notice, reference, clause and official host",
+    "B": "rebranded mirror of the first NHAI invitation rejected",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "accepted LEGAL-AAI, 2026_AAI_270815_1, host aai.invalid",
+    "B": "mirror-of-first (Transport Tenders Hub); fresh-bytes mirror rejected not-official-host; same issuer rejected same-issuer; first example unchanged",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 93f86818..., ledger b08-23 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to collect a real second transport issuer example: needs a real dated notice, reference and issuing clause from a second legal issuer, independently traced to its official site.",
+   "review": ""
+  },
+  {
+   "id": "B08.24",
+   "status": "field-pending",
+   "control": "v3/b08/urban.py:compare_channels",
+   "test": "v3.b08.tests.test_b08_g5.TestB08_24",
+   "predict": {
+    "A": "IHMCL Addendum 1 and NHAI Corrigendum 1 deadline-only, mirrored on the portal",
+    "B": "IHMCL Addendum 2 alters clause 4.1 with deadline unchanged: recorded clause-only, agency-only",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "IHMCL/DL-05 [Addendum 1 deadline-only mirrored]; NHAI/AN-III [Corrigendum 1 deadline-only mirrored]",
+    "B": "Addendum 2 clause-only, changed [4.1], deadline 2026-12-08T15:00, portal agency-only; earlier rows and NHAI identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 3acd2ee2..., ledger b08-24 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Pass line names IHMCL's real clause revision that left the deadline unchanged: needs the real IHMCL revision and the matching bidding-portal record (private captures E10-E12, E32). Clause texts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B08.25",
+   "status": "offline-pass",
+   "control": "v3/b08/urban.py:gap_list",
+   "test": "v3.b08.tests.test_b08_g5.TestB08_25",
+   "predict": {
+    "A": "covered RO-LKO, PIU-AGR, PIU-KNP, RO-JMU; gap PIU-JMU with JK corridor and packages",
+    "B": "dropping PIU Agra's last verified link lists it with region, corridor and packages; RO-LKO stays covered",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "covered [NHAI-PIU-AGR, NHAI-PIU-KNP, NHAI-RO-JMU, NHAI-RO-LKO]; gaps [NHAI-PIU-JMU]",
+    "B": "gap NHAI-PIU-AGR (region NHAI-RO-LKO, COR-NH19-AE, Package-II/III, no-verified-route); RO-LKO covered; PIU-JMU row identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 4f78dbc7..., ledger b08-25 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B08-1",
+   "status": "offline-pass",
+   "test": "v3.b08.tests.test_b08_g1.TestGroupB08_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08-2",
+   "status": "offline-pass",
+   "test": "v3.b08.tests.test_b08_g2.TestGroupB08_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08-3",
+   "status": "offline-pass",
+   "test": "v3.b08.tests.test_b08_g3.TestGroupB08_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08-4",
+   "status": "offline-pass",
+   "test": "v3.b08.tests.test_b08_g4.TestGroupB08_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B08-5",
+   "status": "offline-pass",
+   "test": "v3.b08.tests.test_b08_g5.TestGroupB08_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B08-exit",
+  "status": "field-pending",
+  "test": "v3.b08.tests.test_b08_exit.TestExitB08",
+  "evidence_need": "Offline on synthetic inputs: direct NHAI chain PIU Agra>RO Lucknow>HQ joined to detail 2026_NHAI_900301_1; IHMCL case attributed by its own signature with amendments on its own board; 2026_NHAI_295749_1 moved 10 to 17 Dec 2026 17:00 by IHMCL Corrigendum 1 while portal copies stayed unchanged; 2025_NHAI_244273_1 annulled 20 Aug 2025 after its 13 Aug close; AAI accepted as the other authority via 2026_AAI_270815_1; an unsigned IHMCL file, a missing district citation or a short archive window withholds the channel or geography claim. Field: a real direct NHAI invitation and event, a real separate IHMCL record, the real IHMCL corrigendum and issuer-archive annulment for the named IDs, and a real AAI notice with location evidence (private captures E10-E12, E32), observed through permitted routes; the mandated V3 reviewer has not reviewed this.",
+  "review": ""
+ }
+}

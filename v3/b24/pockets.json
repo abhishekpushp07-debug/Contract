@@ -1,0 +1,505 @@
+{
+ "phase": "B24",
+ "pockets": [
+  {
+   "id": "B24.01",
+   "status": "field-pending",
+   "control": "v3/b24/jharkhand.py:verify_claim",
+   "test": "v3.b24.tests.test_b24_g1.TestB24_01",
+   "predict": {
+    "A": "RCD (Nov 1-30) and DWSD (Nov 1-15) claims verified from two receipts keyed by office and dates; failed Dumka query refused",
+    "B": "claim stretched to Dec 31 becomes partial: Nov verified, Dec 1-31 unverified; DWSD claim and receipts unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "both claims verified; receipt keys B24-JHQ-...; Dumka access-error rejected query-not-successful",
+    "B": "status partial, verified [2026-11-01..2026-11-30], unverified [2026-12-01..2026-12-31], same receipt; DWSD claim identical; same reference under the DWSD office stays unverified",
+    "A2": "untouched original replayed on fresh state: equal digest 8273f7d5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a successful Jharkhand department query (office ID, dated start/end, matched notice reference). Synthetic offices and references prove only the code.",
+   "review": ""
+  },
+  {
+   "id": "B24.02",
+   "status": "field-pending",
+   "control": "v3/b24/jharkhand.py:read_construction",
+   "test": "v3.b24.tests.test_b24_g1.TestB24_02",
+   "predict": {
+    "A": "sites Khunti and Gumla from the schedule; division postal district Ranchi from the signature",
+    "B": "postal district Hazaribagh changes only the division block; sites and schedule digest unchanged; blank site district refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "sites [Gumla, Khunti], rows (1 Khunti/Murhu, 2 Gumla/Basia), division Ranchi 834001",
+    "B": "division postal_district Hazaribagh; sites, schedule rows and schedule_digest identical; blank row-2 district rejected site-district-missing row 2",
+    "A2": "untouched original replayed on fresh state: equal digest fb93a1eb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted Jharkhand construction invitation with a works schedule and signed division address.",
+   "review": ""
+  },
+  {
+   "id": "B24.03",
+   "status": "field-pending",
+   "control": "v3/b24/jharkhand.py:build_roster",
+   "test": "v3.b24.tests.test_b24_g1.TestB24_03",
+   "predict": {
+    "A": "3 state-controlled mineral/rural bodies on the roster, 1 unverified (no parent record)",
+    "B": "coal subsidiary Ranchi area office (address JH, parent chain central) excluded; roster unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "roster DMF-RANCHI, MINCORP, RURAL-SOC (count 3); NEWBODY unverified parent-record-missing",
+    "B": "roster identical (count 3); SYN-COALSUB-RANCHI-AREA excluded not-state-controlled, controller central:coal-ministry, address_state JH",
+    "A2": "untouched original replayed on fresh state: equal digest 0110e452..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real parent/controlling-authority records of Jharkhand mineral and rural bodies and of a central coal subsidiary's local branch (dated official list).",
+   "review": ""
+  },
+  {
+   "id": "B24.04",
+   "status": "field-pending",
+   "control": "v3/b24/jharkhand.py:sample_register",
+   "test": "v3.b24.tests.test_b24_g1.TestB24_04",
+   "predict": {
+    "A": "sample grouped by publication quarter: FY2026-27-Q2 1, Q3 3; list+archive copy counted once",
+    "B": "prior-quarter Palamu notice found in December archive counts in Q2 (2), Q3 stays 3, logged as late found",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "Q2 [DHN/11], Q3 [RNC/45, RNC/51, DHN/19]; late_found empty; total 4",
+    "B": "Q2 count 2 incl. PLM/08; Q3 identical; late_found PLM/08 published Q2 found Q3; total 5; missing publication date rejected",
+    "A2": "untouched original replayed on fresh state: equal digest d940f421..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real sample of Jharkhand district procurement registers and archives with original publication dates (local sample, gap log).",
+   "review": ""
+  },
+  {
+   "id": "B24.05",
+   "status": "field-pending",
+   "control": "v3/b24/jharkhand.py:amendment_availability",
+   "test": "v3.b24.tests.test_b24_g1.TestB24_05",
+   "predict": {
+    "A": "both known changes traced to their cited originals; list checks kept separately",
+    "B": "change link serving the original invitation leaves RCD amendments unresolved; invitation link still listed",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "amendments RCD and DWSD available (change 1 issued 2026-11-18 / 2026-11-09); invitation links listed",
+    "B": "RCD unresolved change-link-returned-invitation; DWSD trace identical; invitation_links and list evidence digests unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest a26afcfc..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a known real Jharkhand change (corrigendum) with its cited original ID and saved amendment-access evidence.",
+   "review": ""
+  },
+  {
+   "id": "B24.06",
+   "status": "field-pending",
+   "control": "v3/b24/odisha.py:compare_samples",
+   "test": "v3.b24.tests.test_b24_g2.TestB24_06",
+   "predict": {
+    "A": "WRD and HUDD frozen samples all found in the November window; statewide 4 records",
+    "B": "replacing sampled WRD/14 with a newer HUDD bid: statewide still 4 records (latest Nov 28) but WRD shows WRD/14 missing; tampered frozen set refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "missing_total 0; statewide {records 4, latest 2026-11-12}",
+    "B": "statewide {4, 2026-11-28}; WRD missing [WRD-OD/14], found [WRD-OD/15]; HUDD identical; post-freeze edit rejected sample-changed-after-freeze",
+    "A2": "untouched original replayed on fresh state: equal digest 3b59ddb3..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: frozen Odisha department reference sets compared with real Odisha e-procurement records for the same window.",
+   "review": ""
+  },
+  {
+   "id": "B24.07",
+   "status": "field-pending",
+   "control": "v3/b24/odisha.py:read_water_schedule",
+   "test": "v3.b24.tests.test_b24_g2.TestB24_07",
+   "predict": {
+    "A": "rows keep locality, quantity and unit (Odia digit quantity folded to 1); contact town Cuttack",
+    "B": "engineer moved to Sambalpur changes only the contact; rows digest unchanged; blank locality refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "rows (Banki 4850 Rmt, Baramba 1 No); contact Cuttack",
+    "B": "contact town Sambalpur; rows and rows_digest identical; blank row-2 locality rejected row-locality-missing",
+    "A2": "untouched original replayed on fresh state: equal digest e4b4aecc..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha water or works notice with its schedule rows and engineer contact block.",
+   "review": ""
+  },
+  {
+   "id": "B24.08",
+   "status": "field-pending",
+   "control": "v3/b24/odisha.py:read_equipment_buyer",
+   "test": "v3.b24.tests.test_b24_g2.TestB24_08",
+   "predict": {
+    "A": "mining corporation is buyer with supervising department as parent link; industrial corporation separate",
+    "B": "department countersignature recorded as an endorsement only; buyer and parent link unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "buyer SYN-OD-MINCORP (state-mining-corporation), parent_link SYN-OD-STEEL-MINES-DEPT, no endorsements",
+    "B": "buyer unchanged, endorsements [SYN-OD-STEEL-MINES-DEPT], industrial invitation identical; countersign-only invitation rejected issuer-signature-unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest a092d393..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha mining or industrial corporation equipment invitation and its supervising-department record.",
+   "review": ""
+  },
+  {
+   "id": "B24.09",
+   "status": "field-pending",
+   "control": "v3/b24/odisha.py:merge_board_copies",
+   "test": "v3.b24.tests.test_b24_g2.TestB24_09",
+   "predict": {
+    "A": "municipal notice and district copy merge into one invitation with two URLs under the municipal buyer; 2025 same-number notice separate",
+    "B": "shortened municipal title on the district copy keeps one invitation, same key, both URLs",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "3 invitations; CMC/ENGG/112 2026 has district+municipal sources, buyer SYN-OD-CUTTACK-MC",
+    "B": "same key and sources; titles [SYN CMC, SYN Cuttack Municipal Corporation]; 2025 and district items identical",
+    "A2": "untouched original replayed on fresh state: equal digest 1aefb321..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha municipal notice and its district-board copy (signature, reference, issue year, both URLs).",
+   "review": ""
+  },
+  {
+   "id": "B24.10",
+   "status": "field-pending",
+   "control": "v3/b24/odisha.py:observe_listing",
+   "test": "v3.b24.tests.test_b24_g2.TestB24_10",
+   "predict": {
+    "A": "Odia annexure (page 2) moves effective date 2026-12-01 to 2026-12-15, revision linked to listing OD-L1, glyphs kept",
+    "B": "listing refreshed after the annexure still shows Dec 1: logged stale, current stays Dec 15, original kept",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "current effective 2026-12-15, original 2026-12-01, revision 1 with source glyphs and takes_effect 2026-11-20; reapply is a no-op",
+    "B": "current 2026-12-15; revisions identical; stale_listings [OD-L2 shows 2026-12-01]; closing date unchanged; missing page rejected page-evidence-missing",
+    "A2": "untouched original replayed on fresh state: equal digest d9116112..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odia-language annexure with its dated clause and page, and the earlier and refreshed Odisha listings.",
+   "review": ""
+  },
+  {
+   "id": "B24.11",
+   "status": "field-pending",
+   "control": "v3/b24/bengal.py:check_hosts",
+   "test": "v3.b24.tests.test_b24_g3.TestB24_11",
+   "predict": {
+    "A": "order moves DEVAUTH (Nov 1) and PWD (Nov 15) only; PWD Nov 10 on legacy consistent, PWD Nov 22 on legacy mismatch",
+    "B": "fisheries agency on the old host outside the order stays expected on legacy; named moves unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "N1-N4, N6 consistent; N5 host-mismatch; moves only DEVAUTH and PWD",
+    "B": "N7 legacy outside-order consistent, N8 new-host outside-order host-mismatch; original notices and counts identical; unknown authority host rejected",
+    "A2": "untouched original replayed on fresh state: equal digest aded00ce..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real dated West Bengal migration order naming authorities and cutovers, and dated notices on both publishing systems.",
+   "review": ""
+  },
+  {
+   "id": "B24.12",
+   "status": "field-pending",
+   "control": "v3/b24/bengal.py:cite_invitation",
+   "test": "v3.b24.tests.test_b24_g3.TestB24_12",
+   "predict": {
+    "A": "printed PWD reference is the citation; two host record IDs in a linked table",
+    "B": "renumbering on the second host changes only its linked row; citation and key unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "citation SYN-PWD/WB/NIT-14/2026-27; host rows eproc 884410_1, legacy WBL-2026-004410",
+    "B": "eproc row 884977_1, legacy row and citation/key identical; sibling NIT-15 distinct; conflicting printed refs rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 84bc9563..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted signed West Bengal departmental invitation captured on both hosts with each host's record ID.",
+   "review": ""
+  },
+  {
+   "id": "B24.13",
+   "status": "field-pending",
+   "control": "v3/b24/bengal.py:irrigation_buyer",
+   "test": "v3.b24.tests.test_b24_g3.TestB24_13",
+   "predict": {
+    "A": "local gram panchayat signatory is buyer; irrigation sponsor recorded separately",
+    "B": "programme-name prefix in title leaves buyer and sponsor unchanged; unsigned invitation refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "buyer SYN-WB-GP-KHARIBARI (gram-panchayat), sponsor SYN-WB-IWD; division buyer SYN-WB-IWD-DIV-MALDA",
+    "B": "buyer unchanged with prefixed title; division item identical; unsigned rejected signatory-missing",
+    "A2": "untouched original replayed on fresh state: equal digest be5701c1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed local-body irrigation invitation in West Bengal and the scheme sponsor record.",
+   "review": ""
+  },
+  {
+   "id": "B24.14",
+   "status": "field-pending",
+   "control": "v3/b24/bengal.py:join_copies",
+   "test": "v3.b24.tests.test_b24_g3.TestB24_14",
+   "predict": {
+    "A": "copies join by organisation and full ID: DA and CC each one copy; unrelated ZP copy unjoined",
+    "B": "identical titles for DA and CC keep two notices and two buyers",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "WB-S-CC <- WB-C2, WB-S-DA <- WB-C1, unjoined [WB-C3], buyers CITYCORP and DEVAUTH",
+    "B": "same joins, buyers and unjoined; single shared title; title_matches true after the join",
+    "A2": "untouched original replayed on fresh state: equal digest 3bd7ddbf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real district and city corporation postings with signed notices of a development authority and a city corporation.",
+   "review": ""
+  },
+  {
+   "id": "B24.15",
+   "status": "field-pending",
+   "control": "v3/b24/bengal.py:merge_language_copies",
+   "test": "v3.b24.tests.test_b24_g3.TestB24_15",
+   "predict": {
+    "A": "Bengali and English copies of amendment 1 form one change dated 2026-11-18; amendment 2 separate",
+    "B": "English upload a day late still one change dated by the printed issue date",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "changes (1, 2026-11-18, bn+en), (2, 2026-11-26, bn); Bengali glyphs kept",
+    "B": "two changes; amendment 1 dated 2026-11-18 with both files, en uploaded 2026-11-19; Bengali file and amendment 2 identical",
+    "A2": "untouched original replayed on fresh state: equal digest ee5020e4..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real West Bengal correction published in Bengali and English with printed amendment number and issue date.",
+   "review": ""
+  },
+  {
+   "id": "B24.16",
+   "status": "field-pending",
+   "control": "v3/b24/islands.py:qualify_route",
+   "test": "v3.b24.tests.test_b24_g4.TestB24_16",
+   "predict": {
+    "A": "legacy UT link 301->302->listing with a dated AN row verifies access; district board verified",
+    "B": "redirect ending on a login screen leaves access unverified with the full path logged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "admin path [301, 302, 200], legacy_redirect true, evidence APWD/SVP/NIT-33 2026-11-12; district verified",
+    "B": "admin unverified login-screen, path ends /login on the new host, no evidence; district identical; undated rows give no-dated-area-result",
+    "A2": "untouched original replayed on fresh state: equal digest 2cc7d7e1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real Andaman and Nicobar administration tender route (legacy address, redirect path, public listing with a dated UT result).",
+   "review": ""
+  },
+  {
+   "id": "B24.17",
+   "status": "field-pending",
+   "control": "v3/b24/islands.py:read_supply_schedule",
+   "test": "v3.b24.tests.test_b24_g4.TestB24_17",
+   "predict": {
+    "A": "deliver-to and ship-from read by column label per consignment with row citations",
+    "B": "mainland depot column first yields identical consignments; blank deliver-to refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "CN-1 Sri Vijaya Puram/South Andaman from Chennai depot; CN-2 Car Nicobar from Kolkata depot; cites row-1, row-2",
+    "B": "output identical to A; blank deliver-to for CN-2 rejected deliver-to-missing",
+    "A2": "untouched original replayed on fresh state: equal digest 8d2a1274..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: an allowed real island supply notice with its delivery schedule.",
+   "review": ""
+  },
+  {
+   "id": "B24.18",
+   "status": "field-pending",
+   "control": "v3/b24/islands.py:link_port_bid",
+   "test": "v3.b24.tests.test_b24_g4.TestB24_18",
+   "predict": {
+    "A": "port repair bid linked to the signing harbour works division; one route",
+    "B": "shipping department republication adds a second route; buyer unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "buyer SYN-APWD-HARBOUR-DIV (works-division), routes [apwd-works]",
+    "B": "buyer unchanged; routes apwd-works and shipping-dept (shipping masthead); unsigned copy rejected signing-division-unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest af241ec0..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed Andaman port repair bid and the shipping department's republished copy.",
+   "review": ""
+  },
+  {
+   "id": "B24.19",
+   "status": "field-pending",
+   "control": "v3/b24/islands.py:civic_records",
+   "test": "v3.b24.tests.test_b24_g4.TestB24_19",
+   "predict": {
+    "A": "Sri Vijaya Puram civic bid keeps the municipal issuer with its district-board repeat as second source",
+    "B": "generic District Tenders heading on the repeat leaves the issuer municipal",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "civic SYN-AN-SVP-MC municipal with 2 sources; district's own bid stays district",
+    "B": "heading District Tenders recorded; issuer and sources identical; district item identical",
+    "A2": "untouched original replayed on fresh state: equal digest 96659104..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Sri Vijaya Puram municipal invitation and its repeat on a district board.",
+   "review": ""
+  },
+  {
+   "id": "B24.20",
+   "status": "field-pending",
+   "control": "v3/b24/islands.py:apply_schedule_revision",
+   "test": "v3.b24.tests.test_b24_g4.TestB24_20",
+   "predict": {
+    "A": "restated revision adds no versions; deadline and submission events unchanged",
+    "B": "extending CN-2 adds version 2 for CN-2 only; deadline preserved",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "CN-1 and CN-2 one version each; deadline 2026-12-22T15:00+05:30; events [published]",
+    "B": "CN-2 v2 to 2027-02-15; CN-1 identical; submission identical; wrong island rejected consignment-not-found; revision deadline ignored as not-a-submission-event",
+    "A2": "untouched original replayed on fresh state: equal digest 53656a6c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real updated island delivery schedule with consignment IDs, islands and the bid deadline.",
+   "review": ""
+  },
+  {
+   "id": "B24.21",
+   "status": "offline-pass",
+   "control": "v3/b24/regional.py:reconcile_refs",
+   "test": "v3.b24.tests.test_b24_g5.TestB24_21",
+   "predict": {
+    "A": "Odia and Bengali refs match the feed on folded digits with glyphs kept; one genuinely absent ref",
+    "B": "last Odia digit 7->8 queues a page review; missing count unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "L-OD-1 and L-BN-1 present (scripts ASCII+ODIA / ASCII+BENGALI); missing [L-OD-2]; no review",
+    "B": "review item L-OD-1 (local 148 vs feed 147, page od-register-p3-line4); missing still [L-OD-2], review_open [L-OD-1]; Bengali entry identical; counted missing only after a 'different' ruling",
+    "A2": "untouched original replayed on fresh state: equal digest 343109c0..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B24.22",
+   "status": "offline-pass",
+   "control": "v3/b24/regional.py:buyer_totals",
+   "test": "v3.b24.tests.test_b24_g5.TestB24_22",
+   "predict": {
+    "A": "distinct contracts by signer: INDCORP 3 (duplicate row once), dept 2, MINCORP 1; consolidated dept group 5",
+    "B": "identical office addresses change nothing",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "by_signer {INDCORP 3, INDUSTRIES-DEPT 2, MINCORP 1}; consolidated {INDUSTRIES-DEPT 5, MINCORP 1}; unattributed [C-999]",
+    "B": "addresses equal in the changed entities; output identical to A",
+    "A2": "untouched original replayed on fresh state: equal digest 12cc91b8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B24.23",
+   "status": "offline-pass",
+   "control": "v3/b24/regional.py:assign_island",
+   "test": "v3.b24.tests.test_b24_g5.TestB24_23",
+   "predict": {
+    "A": "delivery clause assigns Little Andaman, consignee clause Car Nicobar; billing kept in invoice fields",
+    "B": "deleting the island destination leaves the notice unresolved; Kolkata billing never used",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "first assigned Little Andaman (delivery), billing Kolkata; second Car Nicobar (consignee)",
+    "B": "first unresolved no-island-delivery-clause, island None, billing identical; second identical",
+    "A2": "untouched original replayed on fresh state: equal digest 8cb193ab..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B24.24",
+   "status": "offline-pass",
+   "control": "v3/b24/regional.py:check_local",
+   "test": "v3.b24.tests.test_b24_g5.TestB24_24",
+   "predict": {
+    "A": "eligible withheld invitation counted missing; non-competitive notice ineligible",
+    "B": "replacing it with an ineligible auction notice: nothing missing",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "LA-1 present, LA-2 missing (eligibility confirmed), LA-3 ineligible non-competitive-terms",
+    "B": "missing []; LA-4 ineligible out-of-scope + non-competitive-terms; LA-1 and LA-3 identical",
+    "A2": "untouched original replayed on fresh state: equal digest 37526692..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B24.25",
+   "status": "offline-pass",
+   "control": "v3/b24/regional.py:omission_report",
+   "test": "v3.b24.tests.test_b24_g5.TestB24_25",
+   "predict": {
+    "A": "6 sampled across 4 channels: 2 present, 2 missing, 1 inaccessible register, 1 script review; reconciles",
+    "B": "removing the review flag from the unresolved Bengali match is corrected back to script review; totals unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "totals {6, 2, 2, 1, 1}; wb-district script_review [I3]; jh inaccessible [REG-JH-DUMKA]; reconciles true",
+    "B": "corrected_flags [I3]; channels and totals identical; missing without confirmed eligibility rejected; short frame shows unreconciled",
+    "A2": "untouched original replayed on fresh state: equal digest 881e24d6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B24-1",
+   "status": "field-pending",
+   "test": "v3.b24.tests.test_b24_g1.TestGroupB24_1",
+   "observed": "Coal subsidiary Ranchi area office excluded from the roster although signed in Ranchi; its notice outside the state sample (Q3 count 1 either way); private diff touches only excluded and levels; orphaned parent gives unverified; replay digest 93c171c6... duplicate.",
+   "evidence_need": "Real Jharkhand parent/controller records for state mineral and rural bodies and a real central coal subsidiary branch notice in the audit window (per-area register, review record).",
+   "review": ""
+  },
+  {
+   "id": "B24-2",
+   "status": "field-pending",
+   "test": "v3.b24.tests.test_b24_g2.TestGroupB24_2",
+   "observed": "Odia annexure sets effective date 2026-12-15 over 2026-12-01, stale listing OD-L2 logged, Odia glyphs kept; ASCII-digit copy differs only in glyphs; replay digest 1b828684... duplicate.",
+   "evidence_need": "A real Odia-language annexure changing an Odisha effective date with page evidence and the older and refreshed listings in the audit window.",
+   "review": ""
+  },
+  {
+   "id": "B24-3",
+   "status": "field-pending",
+   "test": "v3.b24.tests.test_b24_g3.TestGroupB24_3",
+   "observed": "Development authority and city corporation with the same title and full ID stay two notices, two citation keys, two buyers; private diff vs distinct titles is titles only; replay digest 413b0229... duplicate.",
+   "evidence_need": "Real similarly titled West Bengal development authority and municipal postings with signed notices, observed on permitted routes in the audit window.",
+   "review": ""
+  },
+  {
+   "id": "B24-4",
+   "status": "field-pending",
+   "test": "v3.b24.tests.test_b24_g4.TestGroupB24_4",
+   "observed": "Notice from a Kolkata liaison office keeps CN-1 South Andaman and CN-2 Car Nicobar delivery points through a shipping republication and a CN-2 window extension; blank deliver-to refused rather than filled from the office; replay digest 7f307d5f... duplicate.",
+   "evidence_need": "A real island supply or works notice issued from a mainland office with its island delivery schedule, and the public UT listing route, in the audit window.",
+   "review": ""
+  },
+  {
+   "id": "B24-5",
+   "status": "offline-pass",
+   "test": "v3.b24.tests.test_b24_g5.TestGroupB24_5",
+   "observed": "Odia 147->148 and Bengali 19 vs 18 mismatches end as review items (queue with page cites), missing stays [GA-OD-2], inaccessible register and ineligible notice reported apart; totals reconcile; replay digest 5a461182... duplicate.",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B24-exit",
+  "status": "field-pending",
+  "test": "v3.b24.tests.test_b24_exit.TestExitB24",
+  "observed": "Offline on synthetic inputs: 8 routes (government and local for JH, OD, WB, AN) verified by rights.evaluate link+metadata grants and a dated area result; island delivery CN-1 Sri Vijaya Puram/South Andaman from Chennai depot plus Little Andaman and Car Nicobar assignments; WB development authority and city corporation kept distinct, coal subsidiary outside the JH roster; Bengali and Odia glyphs preserved. AN login redirect gives incomplete [AN/government]; withdrawn OD-local terms give [OD/local] pending; a missing island destination stays unresolved (rollback). Replay digest bad5880e... duplicate.",
+  "evidence_need": "Field: a permitted government and a local route per jurisdiction (Jharkhand, Odisha, West Bengal, Andaman and Nicobar) observed in the independent audit window with dated route rights, a real island delivery example, the private per-area register, local sample and gap log (historical C024, C026, C038, C072 re-checked under current V3 rules), and the mandated V3 reviewer.",
+  "review": ""
+ }
+}
