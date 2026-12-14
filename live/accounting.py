@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from dataclasses import asdict, astuple, dataclass
 import re
 
+from identity.model import _UNKNOWN, _compact, _words, comparison
 from pages import evidence
 from policy.model import fields, require, rows, text
 
@@ -17,6 +18,7 @@ ACCEPTED = ("invitation", "eoi")  # An EOI is an open opportunity.
 EXCLUDED = ("award", "auction_sale", "prequalification_result", "corrigendum", "cancellation")
 KINDS = (*ACCEPTED, *EXCLUDED, "unknown_review")
 DISPOSITIONS = ("accepted", "excluded", "duplicate", "unresolved", "unclassified")
+PLACEHOLDERS = frozenset(map(_compact, _UNKNOWN))
 MAX_ROWS = 10_000     # distinct rows in one Book
 MAX_CAPTURE = 1_000   # rows in one page capture
 MAX_READS = 4_096     # distinct captures in one Book
@@ -33,15 +35,109 @@ def _optional(value, name):
     return None if value is None else _label(value, name)
 
 
+def _year(value):
+    # The identity resolver's rule: consecutive years such as 2026-27.
+    require(value is None or type(value) is str and re.fullmatch(r"[1-9][0-9]{3}-[0-9]{2}", value)
+            and (int(value[:4]) + 1) % 100 == int(value[-2:]), "Invalid financial year")
+    return value
+
+
 def _facts(item):
-    fields(item, "tender_id reference_number title fingerprint")
+    fields(item, "tender_id reference_number title fingerprint", "issuer financial_year")
     fingerprint = item["fingerprint"]
     require(type(fingerprint) is str and re.fullmatch("[0-9a-f]{64}", fingerprint),
             "Expected a lowercase SHA-256 row fingerprint")
     return fingerprint, dict(
         tender_id=_label(item["tender_id"], "tender_id"),
         reference_number=_optional(item["reference_number"], "reference_number"),
-        title=_label(item["title"], "title", 1000))
+        title=_label(item["title"], "title", 1000),
+        issuer=_optional(item.get("issuer"), "issuer"),
+        financial_year=_year(item.get("financial_year")))
+
+
+def _known(value):
+    """Placeholders such as N/A never confirm or separate a match."""
+    if value is not None and _compact(value) not in PLACEHOLDERS:
+        return comparison(value)
+
+
+def _identity(facts):
+    ref = _known(facts["reference_number"])
+    return dict(tender_id=facts["tender_id"], ref=ref, fold=ref and _compact(ref),
+                issuer=_known(facts["issuer"]), year=facts["financial_year"],
+                words=frozenset(_words(facts["title"])))
+
+
+def _relation(a, b):
+    """Relate two invitation rows that share a tender ID or a folded reference."""
+    if a["tender_id"] == b["tender_id"]:
+        clash = any(None not in (a[k], b[k]) and a[k] != b[k] for k in ("ref", "issuer", "year"))
+        return "conflict" if clash else "same"
+    if (a["ref"] != b["ref"] or a["issuer"] != b["issuer"]
+            or None in (a["issuer"], a["year"], b["year"])):
+        # Equal only after folding case and punctuation, a collision across
+        # issuers, or an issuer or year that is not available on both rows.
+        return "uncertain"
+    return "same" if a["year"] == b["year"] else "distinct"
+
+
+def _similar(a, b):
+    """Titles sharing at least two thirds of their combined words."""
+    shared = len(a["words"] & b["words"])
+    return shared > 0 and 3 * shared >= 2 * len(a["words"] | b["words"])
+
+
+class _Matcher:
+    """Compare invitation rows in first-seen order. Only identity confirms a copy."""
+
+    def __init__(self, frequency):
+        self._frequency = frequency       # title word -> rows using it
+        self._members = {}                # key -> (identity, canonical key, position)
+        self._index = defaultdict(list)   # tender ID, folded reference or title word -> keys
+
+    def _prefix(self, words):
+        # Prefix filtering: under one fixed word order, two titles sharing two
+        # thirds of their words share a word among these. Rare words go first.
+        ordered = sorted(words, key=lambda word: (self._frequency[word], word))
+        return ordered[:len(ordered) - (2 * len(ordered) + 2) // 3 + 1]
+
+    def _join(self, key, mine, canonical):
+        self._members[key] = mine, canonical, len(self._members)
+        self._index["id", mine["tender_id"]].append(key)
+        if mine["ref"]:
+            self._index["ref", mine["fold"]].append(key)
+        for word in self._prefix(mine["words"]):
+            self._index["title", word].append(key)
+            if not mine["ref"]:
+                self._index["bare", word].append(key)
+
+    def _near(self, names):
+        keys = {key for name in names for key in self._index.get(name, ())}
+        return [self._members[key] for key in sorted(keys, key=lambda k: self._members[k][2])]
+
+    def decide(self, key, facts):
+        mine = _identity(facts)
+        found = defaultdict(list)
+        for theirs, canonical, _ in self._near([("id", mine["tender_id"]), ("ref", mine["fold"])]):
+            found[_relation(mine, theirs)].append(canonical)
+        same = list(dict.fromkeys(found["same"]))
+        if found["conflict"]:
+            return "unresolved", "identity_conflict", found["conflict"][0]
+        if len(same) > 1:
+            return "unresolved", "ambiguous_match", same[0]
+        if same:
+            self._join(key, mine, same[0])
+            return "duplicate", None, same[0]
+        uncertain = found["uncertain"][:1]
+        if not uncertain:
+            # Title likeness matters only where a reference is missing on one side.
+            scope = "bare" if mine["ref"] else "title"
+            near = self._near([(scope, word) for word in self._prefix(mine["words"])])
+            uncertain = [canonical for theirs, canonical, _ in near if _similar(mine, theirs)][:1]
+        if uncertain:
+            return "unresolved", "uncertain_match", uncertain[0]
+        self._join(key, mine, key)
+        return "accepted", None, None
 
 
 @dataclass(frozen=True)
@@ -52,9 +148,12 @@ class Row:
     tender_id: str
     reference_number: str | None
     title: str
+    issuer: str | None
+    financial_year: str | None
     kind: str | None
     disposition: str
     reason: str | None
+    of: tuple[str, str] | None   # the accepted row a duplicate or unresolved match points to
 
 
 @dataclass(frozen=True)
@@ -171,20 +270,22 @@ class Book:
     def account(self):
         """Give every recorded row exactly one disposition and count them."""
         clashes = Counter((page, facts["tender_id"]) for (page, _), facts in self._rows.items())
+        matcher = _Matcher(Counter(word for facts in self._rows.values()
+                                   for word in set(_words(facts["title"]))))
         result = []
         for (page, fingerprint), facts in self._rows.items():
             kind = self._kinds.get(fingerprint)
             if clashes[page, facts["tender_id"]] > 1:
                 # A retry showed this tender with other content. Keep both versions.
-                outcome = "unresolved", "conflicting_row"
+                outcome = "unresolved", "conflicting_row", None
             elif kind in (None, "unknown_review"):
-                outcome = "unclassified", kind or "awaiting_classification"
+                outcome = "unclassified", kind or "awaiting_classification", None
             elif kind in EXCLUDED:
-                outcome = "excluded", kind
+                outcome = "excluded", kind, None
             else:
-                outcome = "accepted", None
-            result.append(Row(page, fingerprint, **facts, kind=kind,
-                              disposition=outcome[0], reason=outcome[1]))
+                outcome = matcher.decide((page, fingerprint), facts)
+            result.append(Row(page, fingerprint, **facts, kind=kind, disposition=outcome[0],
+                              reason=outcome[1], of=outcome[2]))
         by_page = defaultdict(list)
         for row in result:
             by_page[row.page].append(row)
