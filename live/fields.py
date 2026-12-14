@@ -1,8 +1,9 @@
-"""Normalize printed tender amounts into fields with exact provenance (B03.16, B03.17).
+"""Normalize printed tender amounts and dates into fields with exact provenance (B03.16 - B03.18).
 
 A reader hands over cells: the field a printed value belongs to, its exact wording and label, and
 where it was found. Nothing here fetches, reads a clock or guesses: a value that needs a guess stays
-"unresolved" with a reason, keeps its wording and is never filled from another field.
+"unresolved" with a reason, keeps its wording and is never filled from another field. Days and
+wall-clock times are IST (UTC+05:30); instants are stored in UTC.
 
 B03.16: amounts are integer paise. Figures take ₹, Rs., INR or रु. and /-, Indian (1,25,000) or
 western (125,000) grouping, Devanagari digits and lakh, lac(s), crore, cr, लाख or करोड़. Mixed
@@ -16,10 +17,15 @@ wording (exempted, Nil (exempted), EMD exemption, छूट); "unknown" when bla
 "zero" in every money field. Portals print it for exempted deposits and for unfilled fields alike,
 so it is neither an amount nor an exemption until the wording says which.
 
+B03.18: published, submission_start, closing and opening are each read only from their own cells.
+ISO dates and named months are read. A time with no zone, or marked IST, is IST. A submission start
+after the closing time is refused.
+
 Each field lists every cell it was read from as a Source (source id, version = the capture's
 SHA-256, page, locator, label, original text, character span, rule id), deduplicated and sorted.
 """
 from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import re
 import unicodedata
@@ -29,9 +35,11 @@ from normalize.money import _NUM  # the repository's Indian and western digit gr
 from pages import evidence
 from policy.model import fields as _members, require
 
+IST = timezone(timedelta(hours=5, minutes=30))
 MONEY = ("estimate", "tender_fee", "processing_fee", "emd")
-FIELDS = MONEY
-SETTLED = ("amount", "exempt")
+DATES = ("published", "submission_start", "closing", "opening")
+FIELDS = MONEY + DATES
+SETTLED = ("amount", "exempt", "resolved")
 _VALUE = ("state", "reason", "paise", "currency", "local", "utc")  # what a Field takes from a Reading
 MAX_TEXT, MAX_CELLS = 512, 256
 
@@ -55,18 +63,29 @@ _ROLES = {name: _rx(pattern) for name, pattern in (
                    r"documents?|निविदा शुल्क"),
     ("processing_fee", r"processing (?:fee|charges?)"),
     ("emd", r"\bemd\b|earnest money|bid security|धरोहर"))}
+_MONTHS = "january february march april may june july august september october november december"
+_NAMES = {name: n for n, month in enumerate(_MONTHS.split(), 1)
+          for name in (month, month[:3])} | {"sept": 9}
+_CLOCK = (r"(?:(?:,? |t)(?P<h>[0-9]{1,2})[:.](?P<mi>[0-9]{2})(?::(?P<s>[0-9]{2}))?"
+          r"(?: ?(?P<ap>[ap])\.?m\.?)?(?: ?hrs?\.?)?)?(?: ?\(?ist\)?)?")
+_FORMS = tuple((kind, re.compile(pattern + _CLOCK)) for kind, pattern in (
+    ("iso", r"(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})"),
+    ("named", r"(?P<d>[0-9]{1,2})(?:st|nd|rd|th)?[ /-](?P<name>[a-z]{3,9})\.?[ ,/-]{1,2}"
+              r"(?P<y>[0-9]{4})"),
+    ("named", r"(?P<name>[a-z]{3,9})\.? (?P<d>[0-9]{1,2})(?:st|nd|rd|th)?,? (?P<y>[0-9]{4})")))
+_SITE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9]{2}:[0-9]{2})?")  # lib/search.ts validLocalDate
 
 
 @dataclass(frozen=True)
 class Reading:
-    """What one printed value says. state: amount, exempt, unknown or unresolved."""
+    """What one printed value says. state: amount, exempt, resolved, unknown or unresolved."""
     state: str
     reason: str | None = None
     rule: str = ""
     paise: int | None = None
     currency: str | None = None
-    local: str | None = None   # for dates: the IST wall clock or day
-    utc: str | None = None     # for dates: the instant, only when a time was printed
+    local: str | None = None   # IST wall clock "2026-04-03T17:00", or the day "2026-04-03"
+    utc: str | None = None     # "2026-04-03T11:30:00Z", only when a time was printed
 
 
 @dataclass(frozen=True)
@@ -156,6 +175,40 @@ def deposit(text, label=None):
     return amount(text, label)
 
 
+def moment(text):
+    """Read one printed date or time: an ISO date or one with a named month, and an optional time."""
+    folded = _fold(text)
+    if _BLANK.fullmatch(folded):
+        return Reading("unknown", rule="blank.v1")
+    if _mixed(text):
+        return _doubt("mixed_digits", "date.v1")
+    found = next(((kind, m) for kind, form in _FORMS if (m := form.fullmatch(folded))), None)
+    if not found:
+        return _doubt("unrecognized", "date.v1")
+    kind, match = found
+    rule, day = f"date.{kind}.v1", int(match["d"])
+    month = int(match["m"]) if kind == "iso" else _NAMES.get(match["name"])
+    if month is None:
+        return _doubt("unrecognized", rule)
+    year, ap = int(match["y"]), match["ap"]
+    clock = match["h"] and [int(match["h"]), int(match["mi"]), int(match["s"] or 0)]
+    if not 2000 <= year <= 2099:
+        return _doubt("out_of_range", rule)
+    if ap and not 1 <= clock[0] <= 12:
+        return _doubt("invalid_time", rule)
+    if ap:
+        clock[0] = clock[0] % 12 + 12 * (ap == "p")
+    try:
+        at = datetime(year, month, day, *(clock or ()), tzinfo=IST)
+    except ValueError:
+        return _doubt("invalid_date", rule)
+    if not clock:
+        return Reading("resolved", rule=rule, local=at.date().isoformat())
+    local = at.strftime("%Y-%m-%dT%H:%M") + (f":{clock[2]:02}" if clock[2] else "")
+    return Reading("resolved", rule=rule, local=local,
+                   utc=at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+
 def _cell(item):
     """A validated cell as (field, text, label, page, locator, span)."""
     _members(item, "field text", "label page locator span")
@@ -177,7 +230,8 @@ def _cell(item):
 
 
 def _field(name, cells, source_id, version):
-    read = [deposit(c[1], c[2]) if name == "emd" else amount(c[1], c[2]) for c in cells]
+    read = [moment(c[1]) if name in DATES else deposit(c[1], c[2]) if name == "emd"
+            else amount(c[1], c[2]) for c in cells]
     sources = tuple(Source(source_id, version, page, locator, label, text, span, r.rule)
                     for r, (_, text, label, page, locator, span) in zip(read, cells))
     settled = [r for r in read if r.state in SETTLED]
@@ -187,6 +241,11 @@ def _field(name, cells, source_id, version):
     else:
         reading = (doubts or settled or read)[0]
     return Field(name, **{k: getattr(reading, k) for k in _VALUE}, sources=sources)
+
+
+def _after(a, b):
+    """Whether resolved reading a falls after b: by instant when both have one, else by IST day."""
+    return a.utc > b.utc if a.utc and b.utc else a.local[:10] > b.local[:10]
 
 
 class Book:
@@ -223,6 +282,10 @@ class Book:
             return receipt
         found = {name: _field(name, mine, source, version) for name in FIELDS
                  if (mine := [c for c in cells if c[0] == name])}
+        merged = {**self.current(source, tender), **found}
+        start, close = merged.get("submission_start"), merged.get("closing")
+        require(not (start and close and start.state == close.state == "resolved"
+                     and _after(start, close)), "Submission start after closing")
         self._versions[source, version] = tender, cells
         self._history.setdefault((source, tender), []).append((version, found))
         self._writes.append(("version", source, tender, version))
@@ -246,10 +309,21 @@ class Book:
 
 
 def site(current):
-    """The amounts lib/catalogue.ts shows on a Lot: estimate and emd. Only amounts in rupees
-    appear: a fee never stands in for an estimate and an exempt EMD is not a zero. Whole rupees
-    are ints, other amounts exact Decimals."""
+    """The values lib/catalogue.ts shows: Tender.issued and a Lot's deadline, timeZone,
+    submissionStart, estimate and emd. Only resolved readings in rupees appear: a fee never stands
+    in for an estimate, an exempt EMD is not a zero and an unresolved closing is no deadline. The
+    caller cites submissionStartEvidence. Whole rupees are ints, other amounts exact Decimals."""
+    def when(name):
+        field = current.get(name)
+        if field and field.state == "resolved" and _SITE.fullmatch(field.local):
+            return field.local
     view = {}
+    if when("published"):
+        view["issued"] = when("published")[:10]
+    if when("closing"):
+        view.update(deadline=when("closing"), timeZone="IST")
+    if when("submission_start"):
+        view["submissionStart"] = when("submission_start")
     for name in ("estimate", "emd"):
         field = current.get(name)
         if field and field.state == "amount" and field.currency == "INR":
