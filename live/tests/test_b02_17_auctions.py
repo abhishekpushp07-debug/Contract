@@ -15,6 +15,17 @@ SALE = item("Sale of scrap by e-auction to the highest (H1) bidder", notice_type
             reference="RWD3/AUC-03/2026-27")
 REVERSE = item("Reverse auction for supply of 40 desktop computers", notice_type="Bid",
                reference="RWD3/RA-04/2026-27")
+# Revenue earners: a sale only with explicit sale or highest-bid wording, otherwise a person decides.
+REVENUE = {
+    "Lease of shops in market complex": ("unknown_review", ["revenue_contract"]),
+    "Tender for lease of shops in market complex": ("unknown_review", ["revenue_contract"]),
+    "Letting out of community hall for marriage functions": ("unknown_review", ["revenue_contract"]),
+    "Licence of parking lot at bus stand": ("unknown_review", ["revenue_contract"]),
+    "Disposal of condemned vehicles": ("unknown_review", ["revenue_contract"]),
+    "तालाब का पट्टा": ("unknown_review", ["revenue_contract"]),
+    "Settlement of fishery rights to the highest bidder": ("auction_sale", []),
+    "Open bid for sale of old furniture": ("auction_sale", []),
+}
 EXPECTED = dict(kind="auction_sale", category="unknown", submission="conflict_review", parent=None,
                 reasons=["submission_unstated"],
                 evidence=["notice_type:auction_sale:e-auction", "title:auction_sale:sale of scrap",
@@ -38,6 +49,17 @@ class AuctionTests(unittest.TestCase):
         self.assertEqual("excluded", admit(register, REVERSE))
         self.assertEqual(before, dump(register))
         self.assertEqual(["invitation"], [entry["kind"] for entry in register.values()])
+
+    def test_leases_licences_and_disposals_never_open_a_purchase(self):
+        register = {}
+        for title, (kind, reasons) in REVENUE.items():
+            with self.subTest(title=title):
+                notice = item(title, notice_type="Tender")
+                decision = classify(notice)
+                self.assertEqual((kind, reasons + ["submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+                self.assertEqual("excluded", admit(register, notice))
+        self.assertEqual({}, register)
 
     def test_purchase_label_on_a_sale_goes_to_review_unwritten(self):
         mutated = dict(SALE, notice_type="Purchase Tender")

@@ -24,7 +24,7 @@ from lifecycle.window import instant
 from linking.evidence import literal
 from policy.model import fields, require
 from sector.notice import _CLASSES as TRANSACTIONS, _STAGES as STAGES
-from state_portals.listings import _ASSET_TRANSFER, _category as state_label
+from state_portals.listings import _category as state_label
 from taxonomy.rules import path, read_scope
 
 KINDS = ("invitation", "award", "auction_sale", "eoi", "prequalification_result",
@@ -89,12 +89,21 @@ _CUES = (
         r"\bcancel(?:l?ed|l?ation|s)?\b", r"\bwithdrawn\b",
         r"\bwithdrawal of (?:the )?(?:e-?)?(?:tender|nit|bid|notice)", r"\bannul(?:led|ment)\b",
         r"रद्द", r"निरस्त")),
+    # Explicit sale or highest-bid wording. "Sale of tender documents" sells nothing.
     ("auction_sale", _rx(
         r"\b(?:e-?)?auction(?:s|ed|ing)?\b", r"\bscrap sale\b",
         r"\b(?:sale|disposal) of (?:[\w.&/-]+ ){0,4}scrap\b",
+        r"\bsale of\b(?! (?:the )?(?:e-? ?)?(?:tender|bid|nit)s? (?:documents?|forms?|papers?)\b)",
+        r"\b(?:open )?bids? for sale\b", r"\bfor sale\b",
         r"\b(?:highest|h-?1) (?:bidder|bid|offer|tenderer|quote|rate|price|party)s?\b",
-        r"\bupset price\b", r"\breserve price\b", r"नीलामी", r"लिलाव", r"कबाड़",
+        r"\bupset price\b", r"\breserve price\b", r"नीलामी", r"लिलाव", r"कबाड़", r"बिक्री", r"विक्रय",
         r"(?:उच्चतम|अधिकतम) (?:बोली|बोलीदाता)")),
+    # Leases, licences, settlements and disposals earn revenue. Without explicit
+    # sale wording a person decides what they are; they never open a purchase.
+    ("revenue", _rx(
+        r"\blease of\b", r"\bleas(?:e|ing) out\b", r"\bon lease\b", r"\bletting out\b",
+        r"\blicen[cs](?:e|ing) (?:of|for)\b", r"\bsettlement of\b", r"\bdisposal of\b",
+        r"पट्टा", r"पट्टे", r"बंदोबस्त", r"बन्दोबस्त", r"निस्तारण", r"निपटान")),
     ("prequalification_result", _rx(
         r"\bshort-? ?listed\b", r"\bfinal short-? ?list\b",
         r"\b(?:list|names?|details) of (?:the )?(?:pre-? ?qualified|qualified|technically "
@@ -149,7 +158,6 @@ _RESULTS = frozenset(("award", "auction_sale", "prequalification_result"))
 _AMBIGUOUS = _rx(
     r"\b(?:e-?)?reverse[- ]?auctions?\b", r"\bauctioneers?\b",
     r"\bauction (?:agency|agencies|house|services?|platform|service providers?)\b",
-    r"\bleas(?:e|ing) out\b",
     r"\b(?:bid|tender)s? opening\b",
     r"\bopening of (?:the )?(?:technical |financial |price |commercial )?(?:bids?|tenders?)\b",
     r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
@@ -208,7 +216,7 @@ def _signals(raw):
         found.setdefault("review", match[0])
     rest = _AMBIGUOUS.sub(" ", text)
     for kind, pattern in _CUES:
-        match = pattern.search(rest) or (kind == "auction_sale" and _ASSET_TRANSFER.search(rest))
+        match = pattern.search(rest)
         if match:
             found.setdefault(kind, match[0])
     return found
@@ -444,6 +452,8 @@ def _decide(by_field, vetoes, purchase, ambiguous_type):
         return "unknown_review", ["sale_with_purchase_scope"]
     if negatives:
         return next(iter(negatives)), []
+    if "revenue" in kinds:
+        return "unknown_review", ["revenue_contract"]
     if vetoes:
         return "unknown_review", sorted(vetoes)
     for kind in OPEN[::-1]:
