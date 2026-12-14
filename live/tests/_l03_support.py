@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 import _l02_support as l2
 from live import gepnic as g
 from live import gepnic_run as run
+from live import gepnic_store as st
 
 ORIGIN, SERVICE, ORG = l2.ORIGIN, l2.SERVICE, l2.ORG
 ORIGIN_B = "https://demo-tenders.example"
@@ -96,19 +97,33 @@ def portal(**changes):
 
 
 def make_run(dirpath, fabric, clock, *, budget=100, wall=3600.0, details=1):
-    return run.Run(dirpath, run.Executor(fabric, clock, clock.sleep), budget=budget, wall=wall, details=details)
+    return run.Run(dirpath, run.Executor(fabric, clock, clock.sleep, clock), budget=budget, wall=wall, details=details)
+
+
+def data(root):
+    """The registry, store, cursor and origin bindings with every last_seen and the rotation start removed: what must
+    not change when the same portal is read again on a later day."""
+    from live import gepnic_store as st
+
+    def bare(value):
+        if isinstance(value, dict):
+            return {k: bare(v) for k, v in value.items() if k not in ("last_seen", "start")}
+        return value
+    return {name: bare(st.load(Path(root) / f"{name}.json", name)) for name in ("registry", "store", "cursor", "portals")}
 
 
 class Fabric:
     """A fake transport for several synthetic portals. `portals` maps an origin to a dict with
     orgs (name -> work item numbers), feed (numbers), code, portal_url, robots (status, body, or an exception to raise),
-    home status and lie_from (offset from which tendersCount is one too high). Every call is logged."""
+    home status, home_path, status (endpoint -> forced HTTP status) and lie_from (offset from which tendersCount is one too high). Every call is logged."""
     def __init__(self, portals, clock=None, hook=None):
         self.portals, self.log, self.clock, self.hook, self.times = portals, [], clock, hook, []
+        self.timeouts = []
 
-    def __call__(self, method, url, headers, body):
+    def __call__(self, method, url, headers, body, timeout=None):
         self.log.append((method, url, body.decode() if body else None))
         self.times.append(self.clock() if self.clock else None)
+        self.timeouts.append(timeout)
         if self.hook:
             self.hook(len(self.log))
         parts = urlsplit(url)
@@ -119,11 +134,15 @@ class Fabric:
             if isinstance(robots, Exception):
                 raise robots
             return robots
-        if path == "/":
+        if path in run.HOMES:  # the real portals keep warName on /nicgep/app, not on the Vue index
+            if path != cfg.get("home_path", "/"):
+                return 200, b"<html><body>index</body></html>"
             return cfg.get("home", 200), l2.home_page(SERVICE + "/")
         if dict(headers).get("Referer") != origin + "/":
             return 403, b"{}"
         endpoint = path.rsplit("/", 1)[1]
+        if endpoint in cfg.get("status", {}):
+            return cfg["status"][endpoint], b""
         doc = json.loads(body) if body else {}
         owner = {n: org for org, ns in cfg["orgs"].items() for n in ns}
         if endpoint == "get-home-page-content-by-portal-url":

@@ -61,10 +61,10 @@ class GroupCheck(s.Offline):
 
     def test_an_identical_second_run_writes_nothing_new(self):
         execute(self.dir)
-        before = state_bytes(self.dir)
+        before = s.data(self.dir / "state")
         code, doc, _ = execute(self.dir)
         self.assertEqual((code, doc["portals"]["alpha"]["orgs_complete"], doc["portals"]["alpha"]["details"]), (0, 1, 0))
-        self.assertEqual(state_bytes(self.dir), before)
+        self.assertEqual(s.data(self.dir / "state"), before)  # only last_seen and send times move
         later = s.Clock(s.NOW + 86400)  # a day on, the same tenders: only last_seen moves
         execute(self.dir, clock=later)
         after = st.load(self.dir / "state" / "store.json", "store")

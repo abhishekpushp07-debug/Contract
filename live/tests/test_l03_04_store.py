@@ -3,6 +3,7 @@ changes keep the previous digest, absence is marked only by a complete listing, 
 from dataclasses import replace
 import json
 import socket
+import time
 
 import _l02_support as l2
 import _l03_support as s
@@ -47,6 +48,8 @@ class Store(s.Offline):
         row = {**l2.org_row(1), "tenderTitle": "Desilting of Storm Water Drain Reach 1 (revised)"}
         req = s.request("orgwise", limit=10, offset=0, isCountRequest=True, org=s.ORG)
         revised = g.read_page(req, 200, l2.org_page([row], 1), **s.keys())
+        stale = st.put(st.put(first, revised, LATER), s.page_outcome([1]), s.STAMP)["demo"][T1]  # an older sighting
+        self.assertEqual((stale["last_changed"], stale["last_seen"]), (LATER, LATER))
         entry = st.put(first, revised, LATER)["demo"][T1]
         self.assertEqual((entry["last_changed"], entry["first_seen"], entry["previous"]), (LATER, s.STAMP, [changed.body_sha256]))
         self.assertEqual(entry["digest"], {"page": revised.body_sha256})
@@ -89,6 +92,41 @@ class Store(s.Offline):
         self.assertEqual(st.reconcile(store, other, LATER), store)
         back = st.put(marked, s.page_outcome([25], offset=20, count=25), LATEST)
         self.assertIsNone(back["demo"][T25]["not_listed_since"])
+
+    def test_dates_never_run_backwards_and_only_five_old_digests_are_kept(self):
+        store = st.put({}, s.page_outcome([1]), LATER)
+        older = st.put(store, s.page_outcome([1]), s.STAMP)["demo"][T1]  # an out-of-order, identical sighting
+        self.assertEqual((older["first_seen"], older["last_seen"], older["last_changed"]), (LATER, LATER, LATER))
+        req = s.request("orgwise", limit=10, offset=0, isCountRequest=True, org=s.ORG)
+        for n in range(8):
+            row = {**l2.org_row(1), "tenderTitle": f"Desilting revision {n}"}
+            store = st.put(store, g.read_page(req, 200, l2.org_page([row], 1), **s.keys()), LATEST)
+        entry = store["demo"][T1]
+        self.assertEqual(len(entry["previous"]), 5)
+        self.assertEqual((entry["last_changed"], entry["fields"]["page"]["title"]), (LATEST, "Desilting revision 7"))
+        self.assertEqual(entry["previous"][-1], g.read_page(req, 200, l2.org_page(
+            [{**l2.org_row(1), "tenderTitle": "Desilting revision 6"}], 1), **s.keys()).body_sha256)
+
+    def test_absence_uses_the_listing_scope_organisation_not_key_order(self):
+        store = st.put({}, s.page_outcome(list(range(1, 3))), s.STAMP)
+        entry = store["demo"][T1]
+        other = s.detail_outcome(1, org=s.ROADS)  # a detail that disagrees, stored first in key order
+        entry["fields"] = {"detail": st.put({}, other, s.STAMP)["demo"][T1]["fields"]["detail"],
+                           "page": entry["fields"]["page"]}
+        entry["digest"] = {"detail": other.body_sha256, "page": entry["digest"]["page"]}
+        self.assertEqual(list(entry["fields"]), ["detail", "page"])
+        self.assertEqual(st.org_of(entry), s.ORG)
+        gone, _ = s.listing_of([2])
+        self.assertEqual(st.reconcile(store, gone, LATER)["demo"][T1]["not_listed_since"], LATER)
+
+    def test_one_page_into_a_large_store_is_quick_and_leaves_the_rest_alone(self):
+        base = st.put({}, s.page_outcome([1]), s.STAMP)["demo"][T1]
+        big = {"demo": {f"2026_DEMO_{200000 + n}_1": json.loads(json.dumps(base)) for n in range(20_000)}}
+        started = time.perf_counter()
+        after = st.put(big, s.page_outcome([1, 2, 3]), LATER)
+        self.assertLess(time.perf_counter() - started, 0.3)
+        self.assertEqual(len(after["demo"]), 20_003)
+        self.assertEqual(len(big["demo"]), 20_000)  # the input is not changed in place
 
     def test_network_tripwire_is_active(self):
         with self.assertRaises(AssertionError):
