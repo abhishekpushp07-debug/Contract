@@ -7,6 +7,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import re
 import time
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from adapter import Context, UnexpectedContent, Unreadable
@@ -32,19 +33,28 @@ _OF = re.compile(r"\bof\s{0,8}(\d{1,9})\b", re.I)
 _NEXT_TEXT = frozenset(("next", "\u203a", "\u00bb", "\u0905\u0917\u0932\u093e", ">", ">>"))
 _NEXT_HINTS = ("page=2", "pageno=2", "__dopostback")
 _ACCESS = re.compile(
-    r"\b(?:log\s{0,2}in|sign\s{0,2}in|logged\s{1,8}out|re-?authenticat\w{0,8}|forbidden|otp|captcha"
-    r"|password|unauthori[sz]ed|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password"
-    r"|(?:verification|security)\s{1,8}code|access\s{1,8}(?:denied|restricted)"
-    r"|session\s{1,8}(?:(?:has|is|was)\s{1,8})?(?:ended|expired|invalid|timed\s{0,2}out|timeout"
-    r"|terminated|no\s{1,8}longer\s{1,8}valid))\b", re.I)
+    r"\b(?:log\s{0,2}in|re-?log\s{0,2}in|log\s{0,2}on|sign[\s-]{0,2}in|logged\s{1,8}out"
+    r"|re-?authenticat\w{0,8}|authenticat\w{0,8}|forbidden|otp|(?:re)?[ck]aptcha|pass(?:word|code)"
+    r"|unauthori[sz]ed|not\s{1,8}authori[sz]ed|permission\s{1,8}denied|access\s{1,8}(?:denied|restricted)"
+    r"|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password|(?:verification|security)\s{1,8}code"
+    r"|characters\s{1,8}shown\s{1,8}in\s{1,8}(?:the\s{1,8})?image|an\s{1,8}error\s{1,8}has\s{1,8}occurred"
+    r"|bad\s{1,8}request|404|page\s{1,8}not\s{1,8}found|too\s{1,8}many\s{1,8}requests"
+    r"|internal\s{1,8}server\s{1,8}error|service\s{1,8}unavailable"
+    r"|account\s{1,8}(?:is\s{1,8}|has\s{1,8}been\s{1,8})?locked|java\.[a-z.]{2,60}|\w{0,40}exception"
+    r"|(?:expired|invalid|timed[\s-]{0,3}out)\s{1,8}session"
+    r"|session[\s\S]{0,40}?(?:expir|ended|time[ds]?[\s-]{0,3}out|timeout|over|invalid|terminat"
+    r"|no\s{1,8}longer\s{1,8}valid|has\s{1,8}been))", re.I)
+_HINDI_SESSION = re.compile("\u0938\u0924\u094d\u0930[\\s\\S]{0,40}?\u0938\u092e\u093e\u092a\u094d\u0924")
 _HINDI = ("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
-          "\u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924",
-          "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e")
+          "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e",
+          "\u092a\u094d\u0930\u0935\u0947\u0936 \u0915\u0930\u0947\u0902")
 _CHROME = re.compile(
     r"(?:(?:bidder|user|member|department|officer|admin|vendor)\s+)?(?:log\s?in|sign\s?in)"
     r"(?:\s*/\s*(?:register|sign\s?up|enrol(?:l)?(?:ment)?))?")
 _CHROME_LABELS = frozenset(("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
                             "bidder enrollment", "bidder enrolment"))
+_CHROME_TOKENS = frozenset("nav navbar navigation menu header topnav topbar navmenu".split())
+_SEPARATORS = re.compile(r"[\s|/\\\u00b7\u2022\-\u2013\u2014,.:;>\u00bb\u203a]*")
 _FIELD_WORDS = frozenset("otp mobile captcha password passwd pwd login userid username".split())
 _CHARSET = re.compile(r"charset\s{0,8}=\s{0,8}[\"']?\s{0,8}([A-Za-z0-9_.:-]{1,64})", re.I)
 _XML = re.compile(r"\s*<\?xml[^>]{0,256}>", re.I)
@@ -99,28 +109,47 @@ def _field_suspect(value):
 
 
 def _is_chrome(label):
-    words = " ".join(label.casefold().split())
+    words = " ".join(unicodedata.normalize("NFKC", label).casefold().split())
     return len(words) <= 64 and (words in _CHROME_LABELS or bool(_CHROME.fullmatch(words)))
+
+
+def _chrome_container(tag, attributes):
+    if tag in ("nav", "header", "menu") or attributes.get("role", "").strip().lower() == "navigation":
+        return True
+    tokens = re.split(r"[^a-z0-9]+", (attributes.get("class", "") + " " + attributes.get("id", "")).lower())
+    return bool(_CHROME_TOKENS.intersection(tokens))
+
+
+class _Frame:
+    """An open element: its first text characters, plain text and links awaiting a verdict."""
+    __slots__ = ("tag", "text", "chrome", "plain", "pending", "open")
+
+    def __init__(self, tag, chrome):
+        self.tag, self.text, self.chrome, self.plain, self.pending, self.open = tag, "", chrome, "", [], True
 
 
 class _Scan(HTMLParser):
     """One pass over the whole page, scripts and hidden parts included.
 
-    Collects the text a login or expiry prompt could hide in. Only a link label that is
-    exactly a known site-chrome label ("Bidder Login", "Login / Register") is left out;
-    every other label, all script text and every attribute but href stays in. Text pieces
-    are joined without a separator so a word split across a feed boundary stays whole; a
-    single space is added at tag boundaries, as a browser separates text across elements.
+    Collects the text a login or expiry prompt could hide in, twice: once with a single
+    space at tag boundaries and once with no separator at all. A link label is left out only
+    when it is exactly a known site-chrome label ("Bidder Login", "Login / Register") and
+    sits in a navigation, header or menu container, or in a block whose remaining text is only
+    separators. Every other label, all script text, comments, CDATA, processing
+    instructions, declarations and every attribute but href stay in.
     """
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.suspect = False
         self.charsets = []
-        self.text = []
+        self.text = []  # tag boundaries become one space
+        self.tight = []  # no separator at all
         self.anchor = None
+        self.anchor_tight = None
+        self.anchor_parent = None
         self.page_text = []  # all visible and hidden text, link labels included
-        self.frames = []  # open elements with the first characters of their text
+        self.frames = []
         self.next_marker = False
         self.script = False
 
@@ -129,25 +158,38 @@ class _Scan(HTMLParser):
             if pieces is not None:
                 pieces.append(" ")
 
+    def _emit(self, spaced, tight):
+        self.text.append(spaced)
+        self.tight.append(tight)
+
     def _end_anchor(self, closed):
-        if self.anchor is not None:
-            label = "".join(self.anchor)
-            # Only a closed link whose whole label is a known chrome label is skipped.
-            if not closed or not _is_chrome(label):
-                self.text.append(label)
-            self.anchor = None
+        if self.anchor is None:
+            return
+        label, tight = "".join(self.anchor), "".join(self.anchor_tight)
+        parent = self.anchor_parent
+        self.anchor = self.anchor_tight = self.anchor_parent = None
+        if closed and _is_chrome(label):
+            if parent is not None and parent.chrome:
+                return  # a login link in a navigation, header or menu container
+            if parent is not None and parent.open:
+                parent.pending.append((label, tight))  # decided when its block closes
+                return
+        self._emit(label, tight)
 
     def _frames_end(self, depth):
         """Close the top frames down to depth and test each element's own text."""
-        text = ""
         while len(self.frames) > depth:
-            _, own = self.frames.pop()
-            text = (own + text)[:65]
-            if " ".join(text.split()).casefold() in _NEXT_TEXT:
+            frame = self.frames.pop()
+            frame.open = False
+            if " ".join(frame.text.split()).casefold() in _NEXT_TEXT:
                 self.next_marker = True
+            for label, tight in frame.pending:
+                if not _SEPARATORS.fullmatch(frame.plain):
+                    self._emit(label, tight)  # "Please <a>Login</a> again" is a prompt
             if self.frames:
-                self.frames[-1][1] = (self.frames[-1][1] + text)[:65]
-            text = ""
+                parent = self.frames[-1]
+                parent.text = (parent.text + frame.text)[:65]
+                parent.plain = (parent.plain + frame.plain)[:200]
 
     def _next_hint(self, attributes):
         for key, value in attributes.items():
@@ -159,16 +201,18 @@ class _Scan(HTMLParser):
     def handle_starttag(self, tag, attrs, *, void=False):
         attributes = {k: (v or "") for k, v in attrs}
         self._next_hint(attributes)
-        if not void and tag not in _VOID:
-            self.frames.append([tag, ""])
+        parent = self.frames[-1] if self.frames else None
         if tag == "a":
             self._end_anchor(False)  # an unclosed link ends where the next one starts
-            self.anchor = []
+            self.anchor, self.anchor_tight, self.anchor_parent = [], [], parent
+        if not void and tag not in _VOID:
+            inherited = parent is not None and parent.chrome
+            self.frames.append(_Frame(tag, inherited or _chrome_container(tag, attributes)))
         self.script = tag in ("script", "style")
         self._space()
         for key, value in attributes.items():
             if key != "href":
-                self.text.extend((value, " "))
+                self._emit(value + " ", value)
         if tag == "input":
             if (attributes.get("type", "").strip().lower() in ("password", "tel", "email", "number")
                     or any(_field_suspect(attributes.get(k, "")) for k in ("name", "id"))):
@@ -188,25 +232,36 @@ class _Scan(HTMLParser):
         if tag == "a":
             self._end_anchor(True)
         for depth in range(len(self.frames) - 1, max(len(self.frames) - 33, -1), -1):
-            if self.frames[depth][0] == tag:
+            if self.frames[depth].tag == tag:
                 self._frames_end(depth)
                 break
 
     def handle_data(self, data):
-        (self.text if self.anchor is None or self.script else self.anchor).append(data)
+        into_anchor = self.anchor is not None and not self.script
+        if into_anchor:
+            self.anchor.append(data)
+            self.anchor_tight.append(data)
+        else:
+            self._emit(data, data)
         self.page_text.append(data)
         if self.frames:
-            self.frames[-1][1] = (self.frames[-1][1] + data)[:65]
+            frame = self.frames[-1]
+            frame.text = (frame.text + data)[:65]
+            if not into_anchor:
+                frame.plain = (frame.plain + data)[:200]
 
-    def handle_comment(self, data):
-        self.text.extend((" ", data, " "))
+    def _markup_text(self, data):
+        self._emit(" " + data + " ", data)
         self.page_text.extend((" ", data, " "))
+
+    handle_comment = handle_pi = handle_decl = unknown_decl = _markup_text
 
     def finish(self):
         self.close()
         self._end_anchor(False)
         self._frames_end(0)
         self.page_text = "".join(self.page_text)
+        self.tight_all = "".join(self.tight)
         return "".join(self.text)
 
 
@@ -230,10 +285,29 @@ def _windows(text, checkpoint):
         yield text[max(0, start - 256):start + CHUNK]
 
 
+def _fold(text, checkpoint):
+    """NFKC, then drop Unicode format characters (soft hyphen, zero-width), so neither hides a word."""
+    pieces = []
+    for start in range(0, len(text), CHUNK):
+        checkpoint()
+        chunk = text[start:start + CHUNK]
+        if not chunk.isascii():
+            chunk = "".join(c for c in unicodedata.normalize("NFKC", chunk)
+                            if unicodedata.category(c) != "Cf")
+        pieces.append(chunk)
+    return "".join(pieces)
+
+
 def _access_prompt(scan, checkpoint):
-    text = scan.text_all
-    return (scan.suspect or any(word in text for word in _HINDI)
-            or any(_ACCESS.search(window) for window in _windows(text, checkpoint)))
+    if scan.suspect:
+        return True
+    for raw in (scan.text_all, scan.tight_all):
+        text = _fold(raw, checkpoint)
+        if (any(word in text for word in _HINDI)
+                or any(_ACCESS.search(window) or _HINDI_SESSION.search(window)
+                       for window in _windows(text, checkpoint))):
+            return True
+    return False
 
 
 def _text(value, name):

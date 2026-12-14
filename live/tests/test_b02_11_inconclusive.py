@@ -5,7 +5,8 @@ from unittest import mock
 
 from adapter import Page
 
-from live.listing import CHUNK, MAX_BODY, Capture, _scan, confirm_empty, read_listing
+from live.listing import (BUDGET_NS, CHUNK, MAX_BODY, Capture, _access_prompt, _scan, confirm_empty,
+                          read_listing)
 from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 
@@ -15,6 +16,11 @@ def setUpModule():
 
 def tearDownModule():
     disarm_tripwire()
+
+
+def prompt(markup):
+    checkpoint = lambda: None
+    return _access_prompt(_scan(markup, checkpoint), checkpoint)
 
 
 def capture(markup, status=200, route="active"):
@@ -208,33 +214,105 @@ class InconclusiveTests(unittest.TestCase):
                 self.assertEqual(outcome.coverage, "unknown")
                 self.assertIn(outcome.reasons, (("access_prompt",), ("access_limited",), ("session_expired",),
                                                 ("login_form",)))
-        for link in ("<a>Bidder Login</a>", "<a>Login / Register</a>", "<a>\u0932\u0949\u0917\u093f\u0928</a>",
-                     "<a>  Sign\n In  </a>", "<a>Officer Login / Sign up</a>", "<a>Bidder Enrollment</a>",
-                     "<a>\u0932\u0949\u0917 \u0907\u0928</a>", "<a>Bidder Login / Enrolment</a>"):
-            marker = "<html><body>" + link + "<p>No Results</p></body></html>"
-            with self.subTest(link):
-                self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage,
-                                 "empty_confirmed")
+        labels = ("<a>Bidder Login</a>", "<a>Login / Register</a>", "<a>\u0932\u0949\u0917\u093f\u0928</a>",
+                  "<a>  Sign\n In  </a>", "<a>Officer Login / Sign up</a>", "<a>Bidder Enrollment</a>",
+                  "<a>\u0932\u0949\u0917 \u0907\u0928</a>", "<a>Bidder Login / Enrolment</a>")
+        wrappers = ("<div class='nav'>{}</div>", "<nav>{}</nav>", "<header>{}</header>",
+                    "<div role='navigation'>{}</div>", "<ul class='top-menu'><li>{}</li></ul>",
+                    "<div id=x><div class='navbar'><span>{}</span></div></div>",
+                    "<ul><li>{}</li></ul>", "<p>{} | </p>")  # the rest of the block is only separators
+        for link in labels:
+            for wrapper in wrappers:
+                marker = "<html><body>" + wrapper.format(link) + "<p>No Results</p></body></html>"
+                with self.subTest(link=link, wrapper=wrapper):
+                    self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage,
+                                     "empty_confirmed")
+        # Outside nav, header and menu, and amid other text, the same label is a prompt.
+        for html in ("<p>Please <a href='/l'>Login</a> again.</p>", "<p>Kindly <a>Bidder Login</a> to proceed</p>",
+                     "<a>Bidder Login</a>", "<div>Please <span>x</span> <a>Login</a></div>",
+                     "<p><a>Login</a> to participate in tenders</p>"):
+            marker = "<html><body>" + html + "<p>No Results</p></body></html>"
+            with self.subTest(html=html):
+                self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "unknown")
 
-    def test_a_phrase_across_a_feed_boundary_gets_the_same_verdict(self):
+    def test_chrome_in_navigation_is_skipped_whatever_else_the_nav_says(self):
+        self.assertFalse(prompt("<nav><a>Bidder Login</a> Welcome to the tender portal</nav>"))
+        self.assertFalse(prompt("<div class='navbar'><b>Home</b> <a>Login</a> Contact</div>"))
+        self.assertTrue(prompt("<div><b>Home</b> <a>Login</a> Contact</div>"))
+        # A link whose block closed before the link did is not skippable chrome.
+        self.assertTrue(prompt("<p>Please <a href='/l'>Login</p></a>"))
+
+    def test_a_phrase_across_a_feed_boundary_is_still_found(self):
         known = table(["Tender ID", "Title"], [["T-9", "Known"]])
-        cases = (("Your session has ended", "<script>var m='{}'</script>", ("access_prompt",)),
-                 ("Please login again", "<script>var m='{}'</script>", ("access_prompt",)),
-                 ("Page 1 of 5", "<div>{}</div>", ("pagination_incomplete",)))
-        for phrase, template, reasons in cases:
-            head = "<html><body><p>No Results</p>"
-            tail = "</body></html>"
-            far = head + template.format("x " * 50 + phrase) + tail
-            expected = confirm_empty(capture(far), capture(known), "T-9")
-            self.assertEqual(expected.reasons, reasons, phrase)
-            for split in range(1, len(phrase)):
-                prefix = head + template.split("{}")[0]
-                room = CHUNK - split - len(prefix)
-                markup = prefix + "x" * (room - 1) + " " + phrase + template.split("{}")[1] + tail
-                self.assertEqual(markup.index(phrase), CHUNK - split)
-                self.assertGreater(len(markup), CHUNK)
-                outcome = confirm_empty(capture(markup), capture(known), "T-9")
-                self.assertEqual(outcome.reasons, reasons, (phrase, split))
+        for phrase in ("Your session has ended", "Please login again", "You have been logged out"):
+            for head, tail in (("<div hidden>", "</div>"), ("<script>", "</script>"), ("<p>", "</p>")):
+                for split in range(1, len(phrase)):
+                    prefix = "<html><body>" + head
+                    markup = (prefix + "z" * (CHUNK - split - len(prefix) - 1) + " " + phrase + tail
+                              + "<p>No Results</p></body></html>")
+                    self.assertEqual(markup.index(phrase), CHUNK - split)
+                    self.assertTrue(prompt(markup), (phrase, head, split))
+        pager = "Page 1 of 5"
+        for split in range(1, len(pager)):
+            prefix = "<html><body><p>No Results</p><div hidden>"
+            markup = prefix + "z" * (CHUNK - split - len(prefix) - 1) + " " + pager + "</div></body></html>"
+            self.assertEqual(markup.index(pager), CHUNK - split)
+            self.assertEqual(confirm_empty(capture(markup), capture(known), "T-9").reasons,
+                             ("pagination_incomplete",), split)
+
+    def test_second_layer_wording(self):
+        phrases = (
+            "Your session in the client area has expired. A session will time out after 20 minutes of inactivity.",
+            "Session timed-out", "Session expiry: please re-login", "Your session expired.",
+            "Session has been expired.", "SessionExpired", "your session is over", "session ended",
+            "Session is no longer valid", "Please relogin to continue", "Please logon", "Please log on",
+            "Authentication required", "You are not authorised", "Not authorized", "Permission denied",
+            "Please sign-in", "Enter Kaptcha", "reCAPTCHA", "Enter the characters shown in the image",
+            "An error has occurred", "Bad Request", "404 Page Not Found", "Page not found",
+            "Too many requests", "java.lang.NullPointerException", "javax.servlet.ServletException",
+            "500 Internal Server Error", "Your account has been locked", "expired session",
+            "\u0906\u092a\u0915\u093e \u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u092f\u093e",
+            "\u0906\u092a\u0915\u0947 \u0938\u0924\u094d\u0930 \u0915\u0940 \u0905\u0935\u0927\u093f "
+            "\u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u0908",
+            "\u0915\u0943\u092a\u092f\u093e \u092a\u094d\u0930\u0935\u0947\u0936 \u0915\u0930\u0947\u0902",
+        )
+        for phrase in phrases:
+            self.assertTrue(prompt("<div hidden>" + phrase + "</div>"), phrase)
+            self.assertTrue(prompt("<script>var m='" + phrase + "'</script>"), phrase)
+        for benign in ("Tender ID", "No Results", "Tender Reference Number", "Closing Date and Time",
+                       "Road construction work, Block-II", "Contract awarded", "sessions of the board"):
+            self.assertFalse(prompt("<table><tr><th>" + benign + "</th></tr></table>"), benign)
+
+    def test_text_is_normalised_and_every_markup_kind_is_scanned(self):
+        for text in ("log\u00adin", "sess\u200bion expired", "\uff4c\uff4f\uff47\uff49\uff4e", "pass\u200dword",
+                     "Your session\u2060 has ended"):
+            self.assertTrue(prompt("<div hidden>" + text + "</div>"), text)
+        for markup in ("<![CDATA[Your session has ended]]>", "<?php session expired ?>",
+                       "<!DOCTYPE session expired>", "<!-- You have been logged out -->",
+                       "<div title='Please sign in'></div>", "<div data-m='logged out'></div>"):
+            self.assertTrue(prompt(markup), markup)
+
+    def test_text_split_by_tags_is_found_in_the_tight_text(self):
+        for markup in ("<p>Ses<b>sion</b> expired</p>", "<span>log</span><span>in</span>",
+                       "<p>pass<i>word</i></p>", "<p>Please re<b>-login</b></p>"):
+            self.assertTrue(prompt(markup), markup)
+
+    def test_unclosed_links_keep_their_text_scannable(self):
+        for markup in ("<p><a href='/x'/>You have been logged out</p><a href='/h'/>Home",
+                       "<a href='/x'>You have been logged out",
+                       "<p>Please <a href='/l'/>Login</p><a href='/h'/>Home",
+                       "<div hidden>x</div><div hidden><a href=/x>You have been logged out</div>"):
+            with self.subTest(markup):
+                scan = _scan(markup, lambda: None)
+                self.assertTrue(any(word in scan.text_all.lower() for word in ("logged out", "login")))
+                self.assertTrue(prompt(markup))
+
+    def test_the_deadline_is_reached_at_exactly_the_budget(self):
+        ticks = iter([0] + [BUDGET_NS] * 50)
+        self.assertEqual(read_listing(capture(GOOD), clock_ns=lambda: next(ticks)),
+                         Verdict("unknown", ("timeout",)))
+        ticks = iter([0] + [BUDGET_NS - 1] * 5000)
+        self.assertEqual(read_listing(capture(GOOD), clock_ns=lambda: next(ticks)).coverage, "rows")
 
     def test_a_phrase_across_a_regex_window_edge_is_found(self):
         phrase = "Your session has ended"
