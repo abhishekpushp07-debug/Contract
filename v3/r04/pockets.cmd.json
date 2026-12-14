@@ -1,0 +1,123 @@
+{
+  "phase": "R04",
+  "part": "command safety (R04.11-R04.15, R04-2, R04-3)",
+  "baseline": "33ad4877",
+  "synthetic": true,
+  "pockets": [
+    {
+      "id": "R04.11",
+      "status": "offline-pass",
+      "control": "v3/r04/cmd_compat.py:dispatch_trace",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_11",
+      "predict": {
+        "A": "All 92 legacy selectors reach the same module with the same parsed arguments and case expansion as the base snapshot",
+        "B": "Original positional order with reordered options resolves identically; swapped positional words exit 2 before any action; coverage publish still reaches register.cli",
+        "A2": "Same trace digest on replay, one parse per call"
+      },
+      "observed": {
+        "A": "92/92 dispatch traces and 92x52 selector expansions equal cmd_legacy.json; C001.10 -> policy.cli, cases [10, 11]",
+        "B": "reordered options equal the base trace; swapped words -> exit 2, no target; coverage publish -> register.cli unchanged",
+        "A2": "trace digest equal; equal to the snapshot"
+      },
+      "evidence_need": "cmd_legacy.json was captured by this builder from the unedited working tree at 33ad4877 before any module edit; the independent reviewer should regenerate it from a clean export of 33ad4877 and compare.",
+      "review": ""
+    },
+    {
+      "id": "R04.12",
+      "status": "field-pending",
+      "control": "v3/r04/cmd_controls.py:spy_dispatch",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_12",
+      "predict": {
+        "A": "Each of eight selectors calls exactly its own handler once",
+        "B": "Invoking the shorter of a shared-prefix pair calls only its own handler; the longer sibling is untouched",
+        "A2": "Identical call lists, eight calls in total"
+      },
+      "observed": {
+        "A": "8/8 stand-in selectors (trail, recovery, freshness, access, dispatch, completeness, recall, watches) -> one call each to the intended module, exit 0",
+        "B": "amendment/amendments, schedule/scheduler, coverage evaluate/publish, sources discover/onboard: shorter -> only its own spy; amendments still -> amendments.cli only; a prefix-matching mutant of tenderctl routed amendment to amendments.cli and would fail B",
+        "A2": "call lists equal, 8 calls"
+      },
+      "evidence_need": "The eight additional private tools and their selectors are not in this repository (the handover says their evidence is unavailable). The control ran only on eight public stand-in routes; the real eight selector/tool pairs must be supplied and run through the same spy table.",
+      "review": ""
+    },
+    {
+      "id": "R04.13",
+      "status": "offline-pass",
+      "control": "safeio/__init__.py:read_input",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_13",
+      "predict": {
+        "A": "At exactly 4 MiB every command's reader returns 4194304 bytes and the command rejects the content (exit 1); at 4 MiB + 1 byte every command rejects with input-too-large; nothing written",
+        "B": "Final ASCII letter replaced by a Devanagari letter (same characters, +2 bytes) -> input-too-large in old and new families alike; the ASCII buffer at the limit still passes the size gate",
+        "A2": "Identical verdicts on replay, no output folders"
+      },
+      "observed": {
+        "A": "old (coverage evaluate, network decide, rights evaluate) and new (identity resolve, lots inspect, drift diagnose): at-limit reader (4194304, 4194304) then exit 1; over-limit (4194304, input-too-large), exit 1, no write, no leak. Before the fix the old family never reached a byte gate (reader spy empty)",
+        "B": "one verdict for all six: exit 1, input-too-large, no write; sibling ASCII buffer unchanged at (4194304, 4194304)",
+        "A2": "verdict JSON equal; no out-* folder created"
+      },
+      "evidence_need": "Covers the six commands that share the 4 MiB limit. Other commands keep their own documented byte limits (1 to 48 MiB); commands that had no limit now use safeio.DEFAULT_LIMIT (4 MiB). A single common limit would be an owner decision.",
+      "review": ""
+    },
+    {
+      "id": "R04.14",
+      "status": "blocked",
+      "control": "safeio/__init__.py:Plan.publish",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_14",
+      "predict": {
+        "A": "C001.10 in empty scratch publishes P001.10 and P001.11 with the base digests",
+        "B": "P001.11 preloaded with a synthetic marker: two attempts both exit 1 with destination-occupied, marker bytes unchanged, P001.10 absent, no temp/ledger/extra folder; unrelated earlier P001.01 untouched",
+        "A2": "Fresh scratch replay gives the same pair digest and exactly two files"
+      },
+      "observed": {
+        "A": "exit 0; P001.10 3f56929b..., P001.11 3181bf93..., pair digest 3ff2771a...",
+        "B": "both attempts exit 1, stderr 'destination-occupied', state identical to before (marker and P001.01 intact, no P001.10). Before the fix: exit 0 and the marker was replaced; regressions (test_r04_cmd_regress): all 92 commands refuse an occupied second destination with state unchanged; one changed byte or an empty file in P001.11 -> exit 1, bytes intact; a competitor arriving between planning and publication -> exit 1, competitor bytes kept, P001.10 rolled back; two concurrent writers -> identity resolve one 0 and one 1, coverage evaluate both 0 with no file rewritten (same inodes); linked report leaf and linked output parent -> exit 1, targets untouched; an identical copy of P001.11 was first predicted to be refused everywhere, but existing module tests showed 21 commands (the 17 write_report users plus schedule, retry, migration, rollout) rely on an identical replay succeeding: for those the copy is now accepted without rewrite (same inode), and refused for the other 71 as at the base",
+        "A2": "pair digest equal, two files"
+      },
+      "evidence_need": "No-replace and all-or-nothing rollback are fixed for all 92 commands, but atomic visibility of a two-file pair at two fixed paths is NOT established: each pair is published by two link() calls, so a concurrent reader or a crash between them can expose the first file alone, and the consumers (scripts/check_replays.py, scripts/compare_runs.py) need the fixed paths <out>/P0NN.MM/<report>. R04.14 therefore stays blocked for the paired selectors (and 'all') of: tenderctl coverage evaluate --case C001.10; tenderctl geo resolve --case C002.09; tenderctl buyers lookup --case C003.21; tenderctl sources discover --case C004.17; tenderctl rights evaluate --case C005.19; tenderctl sources onboard --case C006.12; tenderctl audit baseline --case C007.03; tenderctl rollout rank --case C008.01; tenderctl ops triage --case C009.11; tenderctl coverage publish --case C010.01; tenderctl frontier claim --case C011.11; tenderctl schedule simulate --case C012.15; tenderctl budget admit --case C013.10; tenderctl network decide --case C014.24; tenderctl http revalidate --case C015.01; tenderctl retry simulate --case C016.05; tenderctl render inspect --case C017.10; tenderctl history import --case C018.09; tenderctl evidence explain --case C019.17; tenderctl migration reconcile --case C020.04; tenderctl adapter replay --case C021.19; tenderctl nic inspect --case C022.09; tenderctl gem inspect --case C023.04; tenderctl state inspect --case C024.01; tenderctl sector inspect --case C025.02; tenderctl district inspect --case C026.06; tenderctl feeds import --case C027.05; tenderctl pages reconcile --case C028.05; tenderctl detail inspect --case C029.08; tenderctl drift diagnose --case C030.22; tenderctl identity resolve --case C031.05; tenderctl dedup adjudicate --case C032.19; tenderctl lots inspect --case C033.14; tenderctl lifecycle replay --case C034.11; tenderctl amendment apply --case C035.16; tenderctl rounds trace --case C036.09; tenderctl conflicts resolve --case C037.14; tenderctl normalize field --case C038.02; tenderctl worksites resolve --case C039.13; tenderctl revisions publish --case C040.05; tenderctl manifest discover --case C041.24; tenderctl documents classify --case C042.15; tenderctl locators resolve --case C043.02; tenderctl transfers verify --case C044.11; tenderctl objects reconcile --case C045.01; tenderctl inspect document --case C046.10; tenderctl versions choose --case C047.03; tenderctl availability diagnose --case C048.16; tenderctl packs build --case C049.14; tenderctl attachments audit --case C050.11; tenderctl ingestion classify --case C051.17; tenderctl pdftext extract-page --case C052.02; tenderctl ocr recognise --case C053.06; tenderctl tables build-table --case C054.05; tenderctl workbook inspect-sheets --case C055.07; tenderctl boq read-items --case C056.06; tenderctl clauses extract-sections --case C057.09; tenderctl values normalize --case C058.19; tenderctl drawings inspect-members --case C059.02; tenderctl extraction evaluate --case C060.24; tenderctl amendments discover-amendments --case C061.10; tenderctl linking resolve-parent --case C062.23; tenderctl milestones apply-schedule-change --case C063.05; tenderctl diffing compare --case C064.03; tenderctl cancellations apply-cancellation --case C065.07; tenderctl retenders link-successor --case C066.21; tenderctl clarifications parse-minutes --case C067.06; tenderctl awards classify-outcome --case C068.03; tenderctl timeline project --case C069.03; tenderctl auditflow replay --case C070.14; tenderctl gazetteer apply-reference-release --case C071.08; tenderctl geocoder assign-locations --case C072.01; tenderctl taxonomy classify-work --case C073.12; tenderctl indexing index-projection --case C074.15; tenderctl search query --case C075.18; tenderctl scheduler claim-next --case C081.09; tenderctl schemas apply-revision --case C082.16; tenderctl blobs commit-stream --case C083.07; tenderctl telemetry observe-source-run --case C084.03; tenderctl registry publish-scope --case C091.09; tenderctl cards render-card --case C076.07; tenderctl incidents handle --case C088.07; tenderctl sampling draw --case C092.18; tenderctl notices render-detail --case C077.07; tenderctl watches evaluate --case C078.06; tenderctl recall score-matches --case C093.08; tenderctl completeness compare-manifest --case C094.01; tenderctl dispatch deliver --case C079.11; tenderctl access authorize --case C087.16; tenderctl freshness measure --case C095.07; tenderctl recovery restore --case C086.04; tenderctl trail reconstruct --case C089.05. Needed: a reviewed reader-side commit protocol or an owner decision, then the original commands re-run at the final revision with independent review.",
+      "notes": {
+        "fixed": "Single-receipt publications, input-mode receipts and occupied-pair rejection for all 92 commands (17 no longer overwrite a prior case report; 9 no longer replace an input receipt; 92 no longer leave a half pair after a rejection).",
+        "unfixed": "Atomic visibility of the two-file pair for the 92 paired selectors listed in evidence_need; residual check-then-create window in budget admit --input (fresh_directory then path-based staging) and in the directory-rename input publishers of cadence, retry and migration, which kept their earlier is_symlink checks."
+      },
+      "review": ""
+    },
+    {
+      "id": "R04.15",
+      "status": "offline-pass",
+      "control": "v3/r04/cmd_compat.py:compare",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_15",
+      "predict": {
+        "A": "Saved clean inputs (one case and the paired case) give the base exit codes and parsed report digests for eight commands across every writer family",
+        "B": "Legacy rejections (synthetic invalid panel: exit 1, unknown selector: exit 1 or 2) are unchanged for all 92 commands, nothing written; the clean case of the same command still matches",
+        "A2": "Replaying C001.10 gives the same outcome as the first run and the snapshot, two reports"
+      },
+      "observed": {
+        "A": "8/8 commands (coverage evaluate, budget, adapter, identity, gazetteer, trail, rollout, attachments): no differences",
+        "B": "92/92 rejection outcomes equal (86 commands exit 2 and 6 exit 1 for an unknown selector; all exit 1 for the invalid panel), no reports; C001 case_01 equal",
+        "A2": "outcome equal to first run and snapshot; 2 reports"
+      },
+      "evidence_need": "Full clean coverage comes from scripts/check_replays.py (all 2,392 base cases byte-identical after the change). Intentional differences: a different prior receipt at the destination now exits 1 for the 17 commands that used to overwrite it; error text is now a stable code for the 10 commands that printed exception text.",
+      "review": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "R04-2",
+      "status": "offline-pass",
+      "test": "v3.r04.tests.test_r04_cmd_g2.TestGroupR04_2",
+      "predict": "A missing routed module, or a missing module inside a command, exits 3 with one path-free line; nothing is written; sibling commands keep their base outputs",
+      "observed": "ocr.cli and pdftext.proofs unavailable -> exit 3, 'tenderctl: a required component is unavailable [missing-dependency: ocr]', no traceback, path or token, no output folder; pdftext extract-page and tables build-table equal the snapshot twice. Before the fix: uncaught ImportError traceback",
+      "evidence_need": "Covers the dispatcher-level missing component. The missing journey/capacity inputs of R04.06 belong to the other R04 builder.",
+      "review": ""
+    },
+    {
+      "id": "R04-3",
+      "status": "offline-pass",
+      "test": "v3.r04.tests.test_r04_cmd_g3.TestGroupR04_3",
+      "predict": "For all 92 commands an unknown selector, a linked input parent, a linked input leaf and a linked output parent each give a nonzero exit, no read through the link, no output and a path-free error",
+      "observed": "92/92 commands clean on all four probes. Before the fix: 74 read through a linked input folder, 18 through a linked input file and 23 wrote into a linked output folder",
+      "evidence_need": "Independent V3 review, and a re-run of the original commands at the final revision.",
+      "review": ""
+    }
+  ],
+  "notes": "Command map: v3/r04/command_map.json (base and current probe findings per command). Shared helper: safeio/. Regression tests: v3/r04/tests/test_r04_cmd_regress.py and test_r04_cmd_safeio.py. Verified at this revision: npm test, TENDER_TEST_JOBS=1 scripts/check_replays.py (2,392 cases)."
+}

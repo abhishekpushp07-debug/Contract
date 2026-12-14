@@ -1,0 +1,499 @@
+{
+ "phase": "R27",
+ "pockets": [
+  {
+   "id": "R27.01",
+   "status": "field-pending",
+   "control": "v3/r27/api.py:Api._handle",
+   "test": "v3.r27.tests.test_r27_g1.TestR27_01",
+   "predict": {
+    "A": "v1 q=construction page_size=3 gives 200 with three IDs and a schema-valid page",
+    "B": "same query under v2 gives a documented unsupported_version error with no items or private fields; v1 sibling unchanged",
+    "A2": "replay gives the same digest; reads create no snapshot or extra log line"
+   },
+   "observed": {
+    "A": "200 [syn-r27-001, syn-r27-002, syn-r27-005], total 4, sha256 e82f4c43..., conforms to PAGE",
+    "B": "404 unsupported_version, supported [v1]; v2 with invalid params is still unsupported_version (allowlist runs before parsing); v1 sibling digest equal; log keeps only /api/{version}/tenders. Served archive build: GET /api/v2/tenders is 404 text/html (Next not-found page), not the documented JSON Problem",
+    "A2": "digest equal, 2 snapshots, 2 log lines"
+   },
+   "evidence_need": "Served API answers an unregistered version with an HTML 404, not a documented JSON error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.02",
+   "status": "offline-pass",
+   "control": "v3/r27/contract.py:detail",
+   "test": "v3.r27.tests.test_r27_g1.TestR27_02",
+   "predict": {
+    "A": "syn-r27-004 resolves to itself (Gaya)",
+    "B": "with 003 and 004 sharing a title, 004 still resolves to its own record and 003 is unchanged",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200 syn-r27-004, Gaya, own title; schema-valid",
+    "B": "004 -> Gaya, 2026-12-19T17:30, 910000.00; 003 notice unchanged; a title-based lookup stub that returns 003 is refused as not_found. Served build resolves detail through an ID map (code); the sample has no shared titles, so the Change was not applied there",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.03",
+   "status": "field-pending",
+   "control": "v3/r27/contract.py:serialize",
+   "test": "v3.r27.tests.test_r27_g1.TestR27_03",
+   "predict": {
+    "A": "known estimate is an exact two-decimal string; timed deadline carries minute precision and IST",
+    "B": "unknown estimate is null and a date-only deadline is precision day with no time or zone; sibling 845000.50 unchanged",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "estimate_inr 1250000.00; closing {2026-12-18T15:00, minute, IST}",
+    "B": "estimate_inr null present in body; closing {2026-12-18, day}; no 2026-12-18T in body; 003 still 845000.50; a float amount is rejected. Served build: nlsiu-academic-2025 lot has no estimate key (omitted, not null) and deadlines carry no precision flag",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served API omits unknown amounts instead of returning null and has no precision flag. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.04",
+   "status": "field-pending",
+   "control": "v3/r27/contract.py:evidence",
+   "test": "v3.r27.tests.test_r27_g1.TestR27_04",
+   "predict": {
+    "A": "official publisher URL is the only locator",
+    "B": "adding a private storage path, storage key, unapproved mirror and token URL leaves the notice byte-identical",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "evidence [Notice PDF on publisher.invalid], sha256 1b935ed3...",
+    "B": "notice equal to the plain record; no private-store, objects/, path, storage_key or mirror host in body; sibling 001 locator unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Code reading: app/api/v1/tenders/[id]/route.ts replies with the stored tender object, so a private path in a record would pass; not exercised on the build (needs an altered archive file outside v3/r27). Needs the owner-approved publisher host list. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.05",
+   "status": "offline-pass",
+   "control": "v3/r27/contract.py:detail",
+   "test": "v3.r27.tests.test_r27_g1.TestR27_05",
+   "predict": {
+    "A": "well-formed unknown ID gives documented not_found",
+    "B": "malformed ID with a diagnostic-raising stub gives invalid_id without the diagnostic; stub never called",
+    "A2": "replay byte-equal"
+   },
+   "observed": {
+    "A": "404 not_found with the fixed message; conforms to ERROR",
+    "B": "400 invalid_id, stub calls [], no SYNTHETIC-DIAGNOSTIC; a well-formed ID with the stub gives 503 unavailable without shard text; sibling detail 200. Served build: malformed ID gives 404 {error: Unknown tender in this archive} (Problem schema in public/openapi.yaml), no diagnostics",
+    "A2": "byte-equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.06",
+   "status": "field-pending",
+   "control": "v3/r27/parsing.py:normalize_text",
+   "test": "v3.r27.tests.test_r27_g2.TestR27_06",
+   "predict": {
+    "A": "Hindi phrase matches syn-r27-002 and syn-r27-008",
+    "B": "tabs around and doubled internal spaces give the same IDs and body",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200 [syn-r27-002, syn-r27-008], echoed q normalized",
+    "B": "same IDs and identical body digest; English sibling unchanged. Served build: tabs around the phrase give 400 Invalid q; spaces alone give the same ID [bsbccl-nit04-2026]",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served API rejects tab-wrapped text before normalizing it. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.07",
+   "status": "field-pending",
+   "control": "v3/r27/parsing.py:parse",
+   "test": "v3.r27.tests.test_r27_g2.TestR27_07",
+   "predict": {
+    "A": "page_size 50 accepted",
+    "B": "page_size 51 gives one field-specific page_size error; text and page errors are independent",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200, 4 items, page_size 50",
+    "B": "400 invalid_query fields [page_size out_of_range]; 161 chars plus 51 gives [q too_long, page_size out_of_range]; 160 chars plus 50 is 200. Served build: no page-size parameter (limit=13 gives 400 'Unexpected or repeated search parameter'); long text gives 'Invalid q' without a field code",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served API has no page-size field and no field-specific range error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.08",
+   "status": "field-pending",
+   "control": "v3/r27/parsing.py:parse",
+   "test": "v3.r27.tests.test_r27_g2.TestR27_08",
+   "predict": {
+    "A": "valid date and rupee ranges select syn-r27-003 and syn-r27-004",
+    "B": "reversing both returns two separate field errors",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200 [syn-r27-003, syn-r27-004]; estimate_min echoed 500000.00",
+    "B": "400 fields [published_to reversed_range, estimate_max reversed_range] with both bounds in each message; dates-only reversal gives one published_to error. Served build: both reversed give only the estimate message; the date error is not reported",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served API stops at the first error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.09",
+   "status": "offline-pass",
+   "control": "v3/r27/parsing.py:department_of",
+   "test": "v3.r27.tests.test_r27_g2.TestR27_09",
+   "predict": {
+    "A": "department=dept-syn-works selects four notices",
+    "B": "legacy buyer label or slug gives the same IDs and body",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "[syn-r27-001, -006, -009, -010]",
+    "B": "label and slug bodies equal the department body; unknown legacy buyer gives unknown_department; conflicting pair rejected; health sibling unchanged. Served build: the Department control writes the buyer parameter itself (buyer=IIT Kanpur gives 4 IDs), so both links are one filter",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.10",
+   "status": "field-pending",
+   "control": "v3/r27/parsing.py:share_link",
+   "test": "v3.r27.tests.test_r27_g2.TestR27_10",
+   "predict": {
+    "A": "link with two districts is kept as is",
+    "B": "an appended tracking key is dropped and both districts stay",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "/?q=road&district=Patna&district=Gaya",
+    "B": "same link without utm_source; the API accepts it (syn-r27-006); cursor dropped and legacy buyer rewritten in sibling link. Served build: API answers 400 to a repeated district and to an unknown key; the website writes one district per link (code reading of app/discovery.tsx)",
+    "A2": "equal"
+   },
+   "evidence_need": "Served API and website do not support repeated districts and the API rejects unknown keys instead of dropping them. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.11",
+   "status": "offline-pass",
+   "control": "v3/r27/paging.py:order_key",
+   "test": "v3.r27.tests.test_r27_g3.TestR27_11",
+   "predict": {
+    "A": "pages of three follow closing then ID",
+    "B": "tying 003 and 004 still orders by ID, across insertion orders and a page edge",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "[001, 003, 004], [002, 005, 006]; full walk of 10",
+    "B": "three runs identical; reversed store order identical; page size 2 gives [001, 003], [004, 002] with no skip. Served build: sort=deadline orders tied iitk-dec-48/49 by ID on three calls",
+    "A2": "equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.12",
+   "status": "offline-pass",
+   "control": "v3/r27/paging.py:resume",
+   "test": "v3.r27.tests.test_r27_g3.TestR27_12",
+   "predict": {
+    "A": "Patna pages [001, 003] then [005, 008]",
+    "B": "a Patna cursor under district=Gaya is refused with a restart link",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "[syn-r27-001, -003] then [syn-r27-005, -008]",
+    "B": "400 cursor_mismatch, restart ?district=Gaya&sort=closing&page_size=2&edition=current, no records; Patna continuation unchanged. Served build: a browse cursor reused with district=Patna gives 400 'This page belongs to a different search or snapshot'",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.13",
+   "status": "offline-pass",
+   "control": "v3/r27/paging.py:unseal",
+   "test": "v3.r27.tests.test_r27_g3.TestR27_13",
+   "predict": {
+    "A": "cursor continues to [005, 008]",
+    "B": "a one-character payload change without a new signature gives a generic error and no records",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "[syn-r27-005, -008]; boundary [0, 2026-12-19, 17:00, syn-r27-003]",
+    "B": "400 invalid_cursor for the edited payload and for an edited signature; no IDs in body; original cursor still works. Served build: a one-character change gives 400 with the generic restart message and no records",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.14",
+   "status": "field-pending",
+   "control": "v3/r27/paging.py:resume",
+   "test": "v3.r27.tests.test_r27_g3.TestR27_14",
+   "predict": {
+    "A": "cursor valid at its expiry second",
+    "B": "one second later gives cursor_expired with a restart link keeping the filters",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200 [syn-r27-005, -008] at expiry START+1800",
+    "B": "410 cursor_expired, restart ?district=Patna&sort=closing&page_size=2&edition=current, following it gives [001, 003] and a working cursor. Served build: cursors carry no expiry and errors carry no restart link (code reading of lib/search.ts)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served cursors never expire and offer no restart link. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.15",
+   "status": "field-pending",
+   "control": "v3/r27/paging.py:compare_walk",
+   "test": "v3.r27.tests.test_r27_g3.TestR27_15",
+   "predict": {
+    "A": "walk of four pages equals the frozen ten IDs",
+    "B": "a new top-ranked notice published after page one is not walked; each frozen ID appears once",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "ok, 4 pages, 10 IDs, all from the starting snapshot",
+    "B": "ok with no duplicates, missing or unexpected; every page names the starting snapshot; a fresh walk starts with syn-r27-011; an offset walk is flagged with duplicate syn-r27-004. Served build: an insertion needs a new build whose revision refuses open cursors, so the walk restarts instead of completing (code reading; not exercised)",
+    "A2": "equal"
+   },
+   "evidence_need": "Served pagination cannot finish a walk across a new edition. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.16",
+   "status": "offline-pass",
+   "control": "v3/r27/handling.py:cache_key",
+   "test": "v3.r27.tests.test_r27_g4.TestR27_16",
+   "predict": {
+    "A": "works page cached once and reused",
+    "B": "education page with the same text gets its own entry; works entry unchanged",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "[syn-r27-001, -010]; hits 1, misses 1",
+    "B": "[syn-r27-002, -005] equal to an uncached run; 2 entries; works body unchanged. Served build: q=building with two buyers gives different bodies; text searches are private, no-store and filter pages are public must-revalidate keyed by URL",
+    "A2": "digest equal, 1 entry"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.17",
+   "status": "field-pending",
+   "control": "v3/r27/handling.py:etag",
+   "test": "v3.r27.tests.test_r27_g4.TestR27_17",
+   "predict": {
+    "A": "matching If-None-Match gives 304 with no body",
+    "B": "a corrected deadline refreshes the page with a new ETag; archive page still 304",
+    "A2": "replay ETag equal"
+   },
+   "observed": {
+    "A": "200 ETag \"e82f4c43...\" then 304 empty; text search is private, max-age=0, must-revalidate",
+    "B": "200 with the same IDs and 2026-12-18T16:00, new ETag, which then revalidates; archive 304. Served build: a browse page revalidates (304) but a text search (q=building) is private, no-store and answers 200 to a matching ETag; corrections need a new build (not exercised)",
+    "A2": "ETag equal, 304"
+   },
+   "evidence_need": "Served text-search pages never revalidate. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.18",
+   "status": "field-pending",
+   "control": "v3/r27/api.py:Api._send",
+   "test": "v3.r27.tests.test_r27_g4.TestR27_18",
+   "predict": {
+    "A": "page of three fits in 4096 bytes",
+    "B": "a 4000-character title makes the page exceed the budget and returns the documented limit error, no partial page",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "200, 1728 bytes",
+    "B": "413 response_too_large (page would be 5729 bytes), no IDs; page size 2 still 200 with total 4; drainage sibling 200. Served build: lib/response.ts reply() has no byte or time budget (code reading)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Served API has no response size or time budget. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R27.19",
+   "status": "field-pending",
+   "control": "v3/r27/handling.py:RequestLog",
+   "test": "v3.r27.tests.test_r27_g4.TestR27_19",
+   "predict": {
+    "A": "log keeps route template, status, code and time only",
+    "B": "a unique phrase through a forced timeout appears in no retained log",
+    "A2": "replay equal logs"
+   },
+   "observed": {
+    "A": "[{route /api/{version}/tenders, 200, None, 0}], errors []",
+    "B": "503 query_timeout; logs hold the template, code query_timeout and 3000 ms; no phrase, 'q=' or '?'. Served build: next start printed no request lines during the probes; a forced timeout cannot be produced there",
+    "A2": "equal"
+   },
+   "evidence_need": "Retained request and error logs in production belong to the hosting platform, whose settings are not in this repo; needs the deployment owner's log configuration and a field check with a test phrase.",
+   "review": ""
+  },
+  {
+   "id": "R27.20",
+   "status": "field-pending",
+   "control": "v3/r27/handling.py:Limiter",
+   "test": "v3.r27.tests.test_r27_g4.TestR27_20",
+   "predict": {
+    "A": "three requests in the window are served",
+    "B": "a fourth queued page gets 503 with Retry-After to the next window and no internal detail",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "[200, 200, 200], one body",
+    "B": "503 overloaded, Retry-After 15, body retry_after 15 only; after 15 s the same page is 200 with the first digest. Served build: no overload mapping or Retry-After in app/api (code reading)",
+    "A2": "equal"
+   },
+   "evidence_need": "Overload handling for the served API depends on the hosting layer and the held product change; needs the deployment owner's limits and a field check.",
+   "review": ""
+  },
+  {
+   "id": "R27.21",
+   "status": "offline-pass",
+   "control": "v3/r27/consumers.py:render",
+   "test": "v3.r27.tests.test_r27_g5.TestR27_21",
+   "predict": {
+    "A": "desktop renders the API page IDs",
+    "B": "phone render of the identical API page gives the same IDs",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "[syn-r27-001, -002, -005], compare []",
+    "B": "phone cards equal desktop cards; one API request; a truncated card list is flagged. Served build (Playwright, port 3127): q=building page one shows the same 12 IDs at 1280x900 and 390x844, equal to API page one",
+    "A2": "equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.22",
+   "status": "offline-pass",
+   "control": "v3/r27/api.py:Api._search",
+   "test": "v3.r27.tests.test_r27_g5.TestR27_22",
+   "predict": {
+    "A": "current response names edition, snapshot and as_of",
+    "B": "archive edition with zero hits still names its edition",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "current, latest snapshot, 2026-12-14T08:00:00Z, total 4",
+    "B": "200 items [] total 0 edition archive with snapshot and 2026-01-31T00:00:00Z; phone render keeps data-edition archive; unknown edition is a field error. Served build: a zero-hit query returns mode archive and asOf 2026-12-11 (single archive edition, no edition parameter)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.23",
+   "status": "offline-pass",
+   "control": "v3/r27/api.py:Api._total",
+   "test": "v3.r27.tests.test_r27_g5.TestR27_23",
+   "predict": {
+    "A": "current boundary-wall total 1",
+    "B": "archive-only matches leave the current total at 1 while the archive counts 2",
+    "A2": "replay digest equal"
+   },
+   "observed": {
+    "A": "current [syn-r27-001] total 1; archive 0",
+    "B": "archive [syn-r27-052, -051] total 2; current total 1 and body unchanged from the count cache. Served build has a single archive edition, so the split is not observable there",
+    "A2": "digest equal, 2 count entries"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.24",
+   "status": "offline-pass",
+   "control": "v3/r27/model.py:Store.feed",
+   "test": "v3.r27.tests.test_r27_g5.TestR27_24",
+   "predict": {
+    "A": "stale feed shows current items with a stale warning",
+    "B": "missing success history shows a distinct unavailable warning and no archived notice",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "[syn-r27-001] with feed_stale, last_success 2026-12-13T20:00:00Z",
+    "B": "items [] total 0 edition current, feed_unavailable, separate archive link, one request only, current detail not_found, archive response unchanged. Served build has no current feed (labelled No live listings), so not observable there",
+    "A2": "equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27.25",
+   "status": "offline-pass",
+   "control": "v3/r27/consumers.py:compare",
+   "test": "v3.r27.tests.test_r27_g5.TestR27_25",
+   "predict": {
+    "A": "two pages of four render in API order with matching fields",
+    "B": "swapping tied 008/009 on page two is followed by the cards",
+    "A2": "replay equal"
+   },
+   "observed": {
+    "A": "8 cards, compare []",
+    "B": "cards end [syn-r27-009, -008], compare [] against the swapped API, page one unchanged, comparison against the original flags positions 6 and 7. Served build (Playwright): 18 browse cards match API pages by position; with page two intercepted to swap iitk-dec-48/49 (tied 2026-12-19T17:00) the cards follow the swap and page one is unchanged",
+    "A2": "equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R27-1",
+   "status": "field-pending",
+   "test": "v3.r27.tests.test_r27_g1.TestGroupR27_1",
+   "evidence_need": "Offline: every list, detail and error response conforms and injected storage_key, path and diagnostic fields are rejected; replay digests equal. Served list and detail routes serialize stored objects without a response allowlist (code reading), so an unexpected private field would pass. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards. Private diff and review record by the V3 reviewer.",
+   "review": ""
+  },
+  {
+   "id": "R27-2",
+   "status": "offline-pass",
+   "test": "v3.r27.tests.test_r27_g2.TestGroupR27_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27-3",
+   "status": "offline-pass",
+   "test": "v3.r27.tests.test_r27_g3.TestGroupR27_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27-4",
+   "status": "offline-pass",
+   "test": "v3.r27.tests.test_r27_g4.TestGroupR27_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R27-5",
+   "status": "offline-pass",
+   "test": "v3.r27.tests.test_r27_g5.TestGroupR27_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R27-exit",
+  "status": "field-pending",
+  "test": "v3.r27.tests.test_r27_exit.TestExitR27",
+  "evidence_need": "Private page-by-page API and website comparison for one real query on the approved private edition, recorded by the V3 reviewer. Offline evidence only: the archive sample walked as 12+6 through the R27 API and both layouts with equal IDs, fields, order and checked timestamps; opt-in TestBrowserR27 on the local archive build (q=building, 12+2) showed equal IDs, reference, title, buyer, deadline and checked on desktop and phone.",
+  "review": ""
+ }
+}

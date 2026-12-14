@@ -9,8 +9,8 @@ from v3.r04 import main_overlay as O
 from v3.r04 import main_site as S
 from v3.r04.main_common import read_jsonl, tree_digest, tree_listing
 
-BASE_TREE = "77435a41f93a32ca890d3f4a5c8f122ac38c5f98c6e1f1286eacec8bbfec27d3"
-ACCEPTED_TREE = "a9258e828be71ecb52e8459aef2453c07a9ddcccfe4f440b337ed6b2a64b68bc"
+BASE_TREE = "d2faecb2dddf2eaf8b6dbd3b1b7de395d9ed1a60feb2ab6e7bbbb47d5a4c74c1"
+ACCEPTED_TREE = "93af0d685b8a9a11b596a74330616dc07342abd0c8c8910f2a7d2084771d3276"
 ACCEPTED_DIGEST = "2c866b5ac2f6d10815acbce126679738853cafdbb8bfdf9cc0112f92f6b1c899"
 
 
@@ -120,7 +120,7 @@ class TestR04_03(_Tmp):
         fx = self.overlay()
         result = O.stage_overlay(fx["candidate"], fx["manifest"], fx["patches"]["accepted"], fx["log"], fx["repo"])
         self.assertEqual(result["decision"], "applied")
-        self.assertEqual(len(tree_listing(fx["candidate"])), 4)
+        self.assertEqual(len(tree_listing(fx["candidate"])), 5)
         self.assertEqual(len(read_jsonl(fx["log"])), 1)
 
     def test_b_changed(self):
@@ -215,6 +215,7 @@ class TestR04_05(_Tmp):
         self.assertTrue(result["ok"])
         self.assertEqual({r["path"]: r["status"] for r in result["rows"]},
                          {"app/bihar/page.txt": "reviewed", "app/bihar/preview.txt": "reviewed",
+                          "commands.json": "reviewed",
                           "data/sample.txt": "approved-merge", "lib/notices.txt": "reviewed"})
 
     def test_b_changed(self):

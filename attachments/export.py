@@ -47,11 +47,16 @@ def csv_bytes(report):
     return buffer.getvalue().encode()
 
 
-def write_pair(folder, record):
+def pair_files(record):
+    """The audit table and its receipt for one record, receipt last (it acts as the commit marker)."""
     csv_data = csv_bytes(record["decision"])
     checksum = sha256(csv_data).hexdigest()
     require(checksum == record.get("csv_sha256", checksum), "Inconsistent CSV")
-    json_data = (encode(dict(record, csv_sha256=checksum)) + "\n").encode()
+    return ((CSV, csv_data), (REPORT, (encode(dict(record, csv_sha256=checksum)) + "\n").encode()))
+
+
+def write_pair(folder, record):
+    (_, csv_data), (_, json_data) = pair_files(record)
     for parent in reversed((folder.absolute(), *folder.absolute().parents)):
         require(not parent.is_symlink(), "Unsafe destination")
         parent.mkdir(mode=0o700, exist_ok=True)

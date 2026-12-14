@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+import safeio
 from policy.cli import write_report
 
 from . import Directory, as_of, diff, replay, worksite_filter
@@ -124,20 +125,20 @@ def main(argv=None):
             path = args.out / REPORT
             if path.resolve() == args.input.resolve():
                 raise ValueError("Use separate input and output paths")
-            panel = json.loads(args.input.read_text(encoding="utf-8"),
+            panel = json.loads(safeio.read_input(args.input).decode("utf-8"),
                                object_pairs_hook=_unique_object, parse_constant=_invalid_number)
             write_report(path, evaluate(panel))
             print(path)
         else:
             from .proofs import prove
 
-            for number in case_numbers(args.case):
-                report = prove(number)
+            planned = [prove(number) for number in case_numbers(args.case)]
+            safeio.publish_reports(args.out, REPORT, planned, identical="accept")
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
     except (ValueError, OSError, AssertionError) as exc:
-        print(f"Geography resolution failed · {exc}", file=sys.stderr)
+        print(f"Geography resolution failed · {safeio.describe(exc)}", file=sys.stderr)
         return 1
     return 0
 

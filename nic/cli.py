@@ -1,11 +1,10 @@
 """Inspect saved NIC tables or replay original synthetic listing examples."""
 import argparse
 import json
-import os
 from pathlib import Path
-import stat
 import sys
 
+import safeio
 from adapter.cli import PANEL_LIMIT, _unique, _write_new
 from policy.model import require
 from .inspection import inspect
@@ -26,10 +25,7 @@ def _invalid(value):
 
 
 def _read(path):
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as handle:
-        require(stat.S_ISREG(os.fstat(handle.fileno()).st_mode), "Expected regular file")
-        data = handle.read(PANEL_LIMIT + 1)
-    require(len(data) <= PANEL_LIMIT, "Input too large")
+    data = safeio.read_input(path, PANEL_LIMIT)
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_invalid)
 
 
@@ -54,10 +50,10 @@ def main(argv=None):
             print("Private NIC inspection written.")
         else:
             from .proofs import prove
-            for n in CASES[args.case]:
-                result = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for result in planned:
                 path = args.out / result["case"] / REPORT
-                _publish(path, result)
                 print(result["pocket"], result["case"], result["result"], path)
     except (AssertionError, ValueError, OSError, RecursionError, OverflowError):
         print("NIC inspection failed. Check the panel and choose a fresh output.", file=sys.stderr)

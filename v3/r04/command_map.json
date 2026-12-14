@@ -1,0 +1,6592 @@
+{
+ "synthetic": true,
+ "baseline": "33ad4877",
+ "generated_by": "v3/r04/cmd_probe.py:probe on disposable temporary scratch, base run before edits and current run after",
+ "commands_total": 92,
+ "counts_base": {
+  "accepted_linked_input_leaf": 18,
+  "accepted_linked_input_parent": 74,
+  "invalid_selector_safe": 92,
+  "overwrote_prior_receipt": 17,
+  "partial_pair_published": 92,
+  "wrote_linked_output_dir": 23,
+  "wrote_linked_output_parent": 23
+ },
+ "counts_now": {
+  "invalid_selector_safe": 92,
+  "rejected_occupied_pair": 92
+ },
+ "input_mode_replaced_receipt_base": {
+  "count": 9,
+  "commands": [
+   "coverage evaluate",
+   "audit baseline",
+   "buyers lookup",
+   "geo resolve",
+   "ops triage",
+   "coverage publish",
+   "rights evaluate",
+   "sources discover",
+   "sources onboard"
+  ],
+  "method": "static: input branch wrote through policy.cli.write_report (temp + replace) with no prior-existence check"
+ },
+ "shared_helpers": {
+  "safeio": "new package: link-free paths, bounded byte reads, all-or-nothing no-replace result sets, stable codes",
+  "policy.cli.write_report": "17 commands; now safeio.publish_json with identical='accept' (an identical replay is a no-op, anything else is refused)",
+  "identity.cli._read/_write": "41 commands write through _write and 41 read through _read (identity itself included); now safeio.read_input / safeio.publish_json",
+  "adapter.cli._write_new": "11 commands (input mode or case mode); now safeio.publish_json",
+  "gazetteer.cli._read/_directory": "already descriptor-walk safe; unchanged",
+  "tenderctl": "routes unchanged; ImportError of a routed component now exits 3 with [missing-dependency: name]"
+ },
+ "exceptions": [
+  "rollout rank --input keeps its documented receipt update with history-prefix check and redo log (an update contract, not a case report)",
+  "budget admit --input keeps its .pending staging and rename recovery inside a freshly created folder (now created link-free by safeio.fresh_directory)",
+  "cadence/retry/migration --input keep their directory-rename publication; their case mode now uses safeio",
+  "attachments audit --input keeps write_pair (empty-folder, JSON-last commit marker); case mode now uses safeio",
+  "gazetteer-family single-file writers (access, cards, completeness, dispatch, district, freshness, gazetteer, geocoder, notices, recall, recovery, registry, sampling, search, trail, watches) were already link-free and no-replace; only their case loops changed"
+ ],
+ "commands": [
+  {
+   "phase": "C001",
+   "command": "coverage evaluate",
+   "route": "coverage",
+   "module": "policy.cli",
+   "paired_pocket": "C001.10",
+   "pair_cases": [
+    "P001.10",
+    "P001.11"
+   ],
+   "report_names": [
+    "coverage-decision.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report",
+     "rename/replace"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "safeio.publish_json/file",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C002",
+   "command": "geo resolve",
+   "route": "geo",
+   "module": "geo.cli",
+   "paired_pocket": "C002.09",
+   "pair_cases": [
+    "P002.09",
+    "P002.10"
+   ],
+   "report_names": [
+    "jurisdiction-resolution.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C003",
+   "command": "buyers lookup",
+   "route": "buyers",
+   "module": "buyers.cli",
+   "paired_pocket": "C003.21",
+   "pair_cases": [
+    "P003.21",
+    "P003.22"
+   ],
+   "report_names": [
+    "buyer-hierarchy.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C004",
+   "command": "sources discover",
+   "route": "sources",
+   "module": "sources.cli",
+   "paired_pocket": "C004.17",
+   "pair_cases": [
+    "P004.17",
+    "P004.18"
+   ],
+   "report_names": [
+    "channel-graph.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C005",
+   "command": "rights evaluate",
+   "route": "rights",
+   "module": "rights.cli",
+   "paired_pocket": "C005.19",
+   "pair_cases": [
+    "P005.19",
+    "P005.20"
+   ],
+   "report_names": [
+    "permission-decision.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C006",
+   "command": "sources onboard",
+   "route": "sources onboard",
+   "module": "sources.onboard_cli",
+   "paired_pocket": "C006.12",
+   "pair_cases": [
+    "P006.12",
+    "P006.13"
+   ],
+   "report_names": [
+    "onboarding-dossier.json"
+   ],
+   "selector": "case_numbers() pattern check",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C007",
+   "command": "audit baseline",
+   "route": "audit",
+   "module": "audit.cli",
+   "paired_pocket": "C007.03",
+   "pair_cases": [
+    "P007.03",
+    "P007.04"
+   ],
+   "report_names": [
+    "independent-sample.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C008",
+   "command": "rollout rank",
+   "route": "rollout",
+   "module": "rollout.cli",
+   "paired_pocket": "C008.01",
+   "pair_cases": [
+    "P008.01",
+    "P008.02"
+   ],
+   "report_names": [
+    "source-priority.csv",
+    "source-priority.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "Path.read_text"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "rename/replace"
+    ],
+    "now": [
+     "safeio.Plan",
+     "rename/replace"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite, whole case folder"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C009",
+   "command": "ops triage",
+   "route": "ops",
+   "module": "ops.cli",
+   "paired_pocket": "C009.11",
+   "pair_cases": [
+    "P009.11",
+    "P009.12"
+   ],
+   "report_names": [
+    "source-incident.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C010",
+   "command": "coverage publish",
+   "route": "coverage publish",
+   "module": "register.cli",
+   "paired_pocket": "C010.01",
+   "pair_cases": [
+    "P010.01",
+    "P010.02"
+   ],
+   "report_names": [
+    "public-coverage.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load",
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C011",
+   "command": "frontier claim",
+   "route": "frontier",
+   "module": "frontier.cli",
+   "paired_pocket": "C011.11",
+   "pair_cases": [
+    "P011.11",
+    "P011.12"
+   ],
+   "report_names": [
+    "frontier-receipt.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "safeio.Reservation"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C012",
+   "command": "schedule simulate",
+   "route": "schedule",
+   "module": "cadence.cli",
+   "paired_pocket": "C012.15",
+   "pair_cases": [
+    "P012.15",
+    "P012.16"
+   ],
+   "report_names": [
+    "cadence-decision.json",
+    "cadence-trace.jsonl"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "directory rename"
+    ],
+    "now": [
+     "safeio.Plan",
+     "directory rename"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite, whole case folder"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C013",
+   "command": "budget admit",
+   "route": "budget",
+   "module": "budget.cli",
+   "paired_pocket": "C013.10",
+   "pair_cases": [
+    "P013.10",
+    "P013.11"
+   ],
+   "report_names": [
+    "budget-decision.json",
+    "dispatch-ledger.jsonl"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report",
+     "rename/replace"
+    ],
+    "now": [
+     "safeio.Plan",
+     "safeio.publish_json/file",
+     "safeio.fresh_directory",
+     "policy.cli.write_report",
+     "rename/replace"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C014",
+   "command": "network decide",
+   "route": "network",
+   "module": "network.cli",
+   "paired_pocket": "C014.24",
+   "pair_cases": [
+    "P014.24",
+    "P014.25"
+   ],
+   "report_names": [
+    "egress-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C015",
+   "command": "http revalidate",
+   "route": "http",
+   "module": "validators.cli",
+   "paired_pocket": "C015.01",
+   "pair_cases": [
+    "P015.01",
+    "P015.02"
+   ],
+   "report_names": [
+    "representation-history.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C016",
+   "command": "retry simulate",
+   "route": "retry",
+   "module": "retry.cli",
+   "paired_pocket": "C016.05",
+   "pair_cases": [
+    "P016.05",
+    "P016.06"
+   ],
+   "report_names": [
+    "recovery-schedule.jsonl",
+    "retry-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "directory rename"
+    ],
+    "now": [
+     "safeio.Plan",
+     "directory rename"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite, whole case folder"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C017",
+   "command": "render inspect",
+   "route": "render",
+   "module": "render.cli",
+   "paired_pocket": "C017.10",
+   "pair_cases": [
+    "P017.10",
+    "P017.11"
+   ],
+   "report_names": [
+    "browser-observation.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C018",
+   "command": "history import",
+   "route": "history",
+   "module": "history.cli",
+   "paired_pocket": "C018.09",
+   "pair_cases": [
+    "P018.09",
+    "P018.10"
+   ],
+   "report_names": [
+    "window-receipt.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C019",
+   "command": "evidence explain",
+   "route": "evidence",
+   "module": "provenance.cli",
+   "paired_pocket": "C019.17",
+   "pair_cases": [
+    "P019.17",
+    "P019.18"
+   ],
+   "report_names": [
+    "field-provenance.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.read_text",
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "policy.cli.write_report"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": true,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "accepted_linked_input_leaf",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C020",
+   "command": "migration reconcile",
+   "route": "migration",
+   "module": "migration.cli",
+   "paired_pocket": "C020.04",
+   "pair_cases": [
+    "P020.04",
+    "P020.05"
+   ],
+   "report_names": [
+    "migration-comparison.csv",
+    "migration-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "stat size guard"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "directory rename"
+    ],
+    "now": [
+     "safeio.Plan",
+     "directory rename"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite, whole case folder"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C021",
+   "command": "adapter replay",
+   "route": "adapter",
+   "module": "adapter.cli",
+   "paired_pocket": "C021.19",
+   "pair_cases": [
+    "P021.19",
+    "P021.20"
+   ],
+   "report_names": [
+    "adapter-contract.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "policy.cli.write_report",
+     "adapter.cli._write_new",
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "safeio.publish_json/file",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": true,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "overwrote_prior_receipt",
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 0,
+    "now": "accepted without rewrite"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C022",
+   "command": "nic inspect",
+   "route": "nic",
+   "module": "nic.cli",
+   "paired_pocket": "C022.09",
+   "pair_cases": [
+    "P022.09",
+    "P022.10"
+   ],
+   "report_names": [
+    "nic-tenant-observation.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C023",
+   "command": "gem inspect",
+   "route": "gem",
+   "module": "gem.cli",
+   "paired_pocket": "C023.04",
+   "pair_cases": [
+    "P023.04",
+    "P023.05"
+   ],
+   "report_names": [
+    "gem-bid-record.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C024",
+   "command": "state inspect",
+   "route": "state",
+   "module": "state_portals.cli",
+   "paired_pocket": "C024.01",
+   "pair_cases": [
+    "P024.01",
+    "P024.02"
+   ],
+   "report_names": [
+    "state-tenant-observation.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C025",
+   "command": "sector inspect",
+   "route": "sector",
+   "module": "sector.cli",
+   "paired_pocket": "C025.02",
+   "pair_cases": [
+    "P025.02",
+    "P025.03"
+   ],
+   "report_names": [
+    "sector-source-map.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "safeio.publish_json/file"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C026",
+   "command": "district inspect",
+   "route": "district",
+   "module": "district.cli",
+   "paired_pocket": "C026.06",
+   "pair_cases": [
+    "P026.06",
+    "P026.07"
+   ],
+   "report_names": [
+    "district-notice.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C027",
+   "command": "feeds import",
+   "route": "feeds",
+   "module": "feeds.cli",
+   "paired_pocket": "C027.05",
+   "pair_cases": [
+    "P027.05",
+    "P027.06"
+   ],
+   "report_names": [
+    "supplier-delivery.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C028",
+   "command": "pages reconcile",
+   "route": "pages",
+   "module": "pages.cli",
+   "paired_pocket": "C028.05",
+   "pair_cases": [
+    "P028.05",
+    "P028.06"
+   ],
+   "report_names": [
+    "listing-partition.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C029",
+   "command": "detail inspect",
+   "route": "detail",
+   "module": "detail.cli",
+   "paired_pocket": "C029.08",
+   "pair_cases": [
+    "P029.08",
+    "P029.09"
+   ],
+   "report_names": [
+    "tender-detail.json"
+   ],
+   "selector": "_CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C030",
+   "command": "drift diagnose",
+   "route": "drift",
+   "module": "drift.cli",
+   "paired_pocket": "C030.22",
+   "pair_cases": [
+    "P030.22",
+    "P030.23"
+   ],
+   "report_names": [
+    "parser-drift.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C031",
+   "command": "identity resolve",
+   "route": "identity",
+   "module": "identity.cli",
+   "paired_pocket": "C031.05",
+   "pair_cases": [
+    "P031.05",
+    "P031.06"
+   ],
+   "report_names": [
+    "canonical-identity.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "safeio.publish_json/file"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C032",
+   "command": "dedup adjudicate",
+   "route": "dedup",
+   "module": "dedup.cli",
+   "paired_pocket": "C032.19",
+   "pair_cases": [
+    "P032.19",
+    "P032.20"
+   ],
+   "report_names": [
+    "crosspost-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C033",
+   "command": "lots inspect",
+   "route": "lots",
+   "module": "lots.cli",
+   "paired_pocket": "C033.14",
+   "pair_cases": [
+    "P033.14",
+    "P033.15"
+   ],
+   "report_names": [
+    "lot-tree.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C034",
+   "command": "lifecycle replay",
+   "route": "lifecycle",
+   "module": "lifecycle.cli",
+   "paired_pocket": "C034.11",
+   "pair_cases": [
+    "P034.11",
+    "P034.12"
+   ],
+   "report_names": [
+    "status-timeline.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C035",
+   "command": "amendment apply",
+   "route": "amendment",
+   "module": "amendment.cli",
+   "paired_pocket": "C035.16",
+   "pair_cases": [
+    "P035.16",
+    "P035.17"
+   ],
+   "report_names": [
+    "amendment-impact.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C036",
+   "command": "rounds trace",
+   "route": "rounds",
+   "module": "rounds.cli",
+   "paired_pocket": "C036.09",
+   "pair_cases": [
+    "P036.09",
+    "P036.10"
+   ],
+   "report_names": [
+    "retender-lineage.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C037",
+   "command": "conflicts resolve",
+   "route": "conflicts",
+   "module": "conflicts.cli",
+   "paired_pocket": "C037.14",
+   "pair_cases": [
+    "P037.14",
+    "P037.15"
+   ],
+   "report_names": [
+    "fact-resolution.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C038",
+   "command": "normalize field",
+   "route": "normalize",
+   "module": "normalize.cli",
+   "paired_pocket": "C038.02",
+   "pair_cases": [
+    "P038.02",
+    "P038.03"
+   ],
+   "report_names": [
+    "normalized-field.json"
+   ],
+   "selector": "_CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C039",
+   "command": "worksites resolve",
+   "route": "worksites",
+   "module": "site_roles.cli",
+   "paired_pocket": "C039.13",
+   "pair_cases": [
+    "P039.13",
+    "P039.14"
+   ],
+   "report_names": [
+    "location-assertions.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C040",
+   "command": "revisions publish",
+   "route": "revisions",
+   "module": "revisions.cli",
+   "paired_pocket": "C040.05",
+   "pair_cases": [
+    "P040.05",
+    "P040.06"
+   ],
+   "report_names": [
+    "revision-outbox.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C041",
+   "command": "manifest discover",
+   "route": "manifest",
+   "module": "manifest.cli",
+   "paired_pocket": "C041.24",
+   "pair_cases": [
+    "P041.24",
+    "P041.25"
+   ],
+   "report_names": [
+    "expected-documents.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C042",
+   "command": "documents classify",
+   "route": "documents",
+   "module": "documents.cli",
+   "paired_pocket": "C042.15",
+   "pair_cases": [
+    "P042.15",
+    "P042.16"
+   ],
+   "report_names": [
+    "document-role.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C043",
+   "command": "locators resolve",
+   "route": "locators",
+   "module": "locators.cli",
+   "paired_pocket": "C043.02",
+   "pair_cases": [
+    "P043.02",
+    "P043.03"
+   ],
+   "report_names": [
+    "document-locators.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C044",
+   "command": "transfers verify",
+   "route": "transfers",
+   "module": "transfers.cli",
+   "paired_pocket": "C044.11",
+   "pair_cases": [
+    "P044.11",
+    "P044.12"
+   ],
+   "report_names": [
+    "transfer-receipt.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C045",
+   "command": "objects reconcile",
+   "route": "objects",
+   "module": "objects.cli",
+   "paired_pocket": "C045.01",
+   "pair_cases": [
+    "P045.01",
+    "P045.02"
+   ],
+   "report_names": [
+    "object-references.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C046",
+   "command": "inspect document",
+   "route": "inspect",
+   "module": "inspection.cli",
+   "paired_pocket": "C046.10",
+   "pair_cases": [
+    "P046.10",
+    "P046.11"
+   ],
+   "report_names": [
+    "inspection-report.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C047",
+   "command": "versions choose",
+   "route": "versions",
+   "module": "versions.cli",
+   "paired_pocket": "C047.03",
+   "pair_cases": [
+    "P047.03",
+    "P047.04"
+   ],
+   "report_names": [
+    "document-timeline.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C048",
+   "command": "availability diagnose",
+   "route": "availability",
+   "module": "availability.cli",
+   "paired_pocket": "C048.16",
+   "pair_cases": [
+    "P048.16",
+    "P048.17"
+   ],
+   "report_names": [
+    "unavailable-documents.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C049",
+   "command": "packs build",
+   "route": "packs",
+   "module": "packs.cli",
+   "paired_pocket": "C049.14",
+   "pair_cases": [
+    "P049.14",
+    "P049.15"
+   ],
+   "report_names": [
+    "tender-pack-index.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C050",
+   "command": "attachments audit",
+   "route": "attachments",
+   "module": "attachments.cli",
+   "paired_pocket": "C050.11",
+   "pair_cases": [
+    "P050.11",
+    "P050.12"
+   ],
+   "report_names": [
+    "attachment-audit.csv",
+    "attachment-audit.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)",
+     "attachments.export.write_pair"
+    ],
+    "now": [
+     "safeio.Plan",
+     "os.link (no-replace)",
+     "attachments.export.write_pair"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C051",
+   "command": "ingestion classify",
+   "route": "ingestion",
+   "module": "ingestion.cli",
+   "paired_pocket": "C051.17",
+   "pair_cases": [
+    "P051.17",
+    "P051.18"
+   ],
+   "report_names": [
+    "ingestion-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C052",
+   "command": "pdftext extract-page",
+   "route": "pdftext",
+   "module": "pdftext.cli",
+   "paired_pocket": "C052.02",
+   "pair_cases": [
+    "P052.02",
+    "P052.03"
+   ],
+   "report_names": [
+    "pdftext-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C053",
+   "command": "ocr recognise",
+   "route": "ocr",
+   "module": "ocr.cli",
+   "paired_pocket": "C053.06",
+   "pair_cases": [
+    "P053.06",
+    "P053.07"
+   ],
+   "report_names": [
+    "ocr-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C054",
+   "command": "tables build-table",
+   "route": "tables",
+   "module": "tables.cli",
+   "paired_pocket": "C054.05",
+   "pair_cases": [
+    "P054.05",
+    "P054.06"
+   ],
+   "report_names": [
+    "tables-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C055",
+   "command": "workbook inspect-sheets",
+   "route": "workbook",
+   "module": "workbook.cli",
+   "paired_pocket": "C055.07",
+   "pair_cases": [
+    "P055.07",
+    "P055.08"
+   ],
+   "report_names": [
+    "workbook-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C056",
+   "command": "boq read-items",
+   "route": "boq",
+   "module": "boq.cli",
+   "paired_pocket": "C056.06",
+   "pair_cases": [
+    "P056.06",
+    "P056.07"
+   ],
+   "report_names": [
+    "boq-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C057",
+   "command": "clauses extract-sections",
+   "route": "clauses",
+   "module": "clauses.cli",
+   "paired_pocket": "C057.09",
+   "pair_cases": [
+    "P057.09",
+    "P057.10"
+   ],
+   "report_names": [
+    "clauses-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C058",
+   "command": "values normalize",
+   "route": "values",
+   "module": "values.cli",
+   "paired_pocket": "C058.19",
+   "pair_cases": [
+    "P058.19",
+    "P058.20"
+   ],
+   "report_names": [
+    "values-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C059",
+   "command": "drawings inspect-members",
+   "route": "drawings",
+   "module": "drawings.cli",
+   "paired_pocket": "C059.02",
+   "pair_cases": [
+    "P059.02",
+    "P059.03"
+   ],
+   "report_names": [
+    "drawings-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C060",
+   "command": "extraction evaluate",
+   "route": "extraction",
+   "module": "extraction.cli",
+   "paired_pocket": "C060.24",
+   "pair_cases": [
+    "P060.24",
+    "P060.25"
+   ],
+   "report_names": [
+    "extraction-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)",
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C061",
+   "command": "amendments discover-amendments",
+   "route": "amendments",
+   "module": "amendments.cli",
+   "paired_pocket": "C061.10",
+   "pair_cases": [
+    "P061.10",
+    "P061.11"
+   ],
+   "report_names": [
+    "amendments-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C062",
+   "command": "linking resolve-parent",
+   "route": "linking",
+   "module": "linking.cli",
+   "paired_pocket": "C062.23",
+   "pair_cases": [
+    "P062.23",
+    "P062.24"
+   ],
+   "report_names": [
+    "linking-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C063",
+   "command": "milestones apply-schedule-change",
+   "route": "milestones",
+   "module": "milestones.cli",
+   "paired_pocket": "C063.05",
+   "pair_cases": [
+    "P063.05",
+    "P063.06"
+   ],
+   "report_names": [
+    "milestones-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C064",
+   "command": "diffing compare",
+   "route": "diffing",
+   "module": "diffing.cli",
+   "paired_pocket": "C064.03",
+   "pair_cases": [
+    "P064.03",
+    "P064.04"
+   ],
+   "report_names": [
+    "diffing-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C065",
+   "command": "cancellations apply-cancellation",
+   "route": "cancellations",
+   "module": "cancellations.cli",
+   "paired_pocket": "C065.07",
+   "pair_cases": [
+    "P065.07",
+    "P065.08"
+   ],
+   "report_names": [
+    "cancellations-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C066",
+   "command": "retenders link-successor",
+   "route": "retenders",
+   "module": "retenders.cli",
+   "paired_pocket": "C066.21",
+   "pair_cases": [
+    "P066.21",
+    "P066.22"
+   ],
+   "report_names": [
+    "retenders-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C067",
+   "command": "clarifications parse-minutes",
+   "route": "clarifications",
+   "module": "clarifications.cli",
+   "paired_pocket": "C067.06",
+   "pair_cases": [
+    "P067.06",
+    "P067.07"
+   ],
+   "report_names": [
+    "clarifications-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C068",
+   "command": "awards classify-outcome",
+   "route": "awards",
+   "module": "awards.cli",
+   "paired_pocket": "C068.03",
+   "pair_cases": [
+    "P068.03",
+    "P068.04"
+   ],
+   "report_names": [
+    "awards-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C069",
+   "command": "timeline project",
+   "route": "timeline",
+   "module": "timeline.cli",
+   "paired_pocket": "C069.03",
+   "pair_cases": [
+    "P069.03",
+    "P069.04"
+   ],
+   "report_names": [
+    "timeline-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C070",
+   "command": "auditflow replay",
+   "route": "auditflow",
+   "module": "auditflow.cli",
+   "paired_pocket": "C070.14",
+   "pair_cases": [
+    "P070.14",
+    "P070.15"
+   ],
+   "report_names": [
+    "auditflow-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C071",
+   "command": "gazetteer apply-reference-release",
+   "route": "gazetteer",
+   "module": "gazetteer.cli",
+   "paired_pocket": "C071.08",
+   "pair_cases": [
+    "P071.08",
+    "P071.09"
+   ],
+   "report_names": [
+    "gazetteer-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "module _read/_load"
+    ],
+    "now": [
+     "module _read/_load"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C072",
+   "command": "geocoder assign-locations",
+   "route": "geocoder",
+   "module": "geocoder.cli",
+   "paired_pocket": "C072.01",
+   "pair_cases": [
+    "P072.01",
+    "P072.02"
+   ],
+   "report_names": [
+    "geocoder-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C073",
+   "command": "taxonomy classify-work",
+   "route": "taxonomy",
+   "module": "taxonomy.cli",
+   "paired_pocket": "C073.12",
+   "pair_cases": [
+    "P073.12",
+    "P073.13"
+   ],
+   "report_names": [
+    "taxonomy-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C074",
+   "command": "indexing index-projection",
+   "route": "indexing",
+   "module": "indexing.cli",
+   "paired_pocket": "C074.15",
+   "pair_cases": [
+    "P074.15",
+    "P074.16"
+   ],
+   "report_names": [
+    "indexing-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C075",
+   "command": "search query",
+   "route": "search",
+   "module": "search.cli",
+   "paired_pocket": "C075.18",
+   "pair_cases": [
+    "P075.18",
+    "P075.19"
+   ],
+   "report_names": [
+    "search-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C081",
+   "command": "scheduler claim-next",
+   "route": "scheduler",
+   "module": "scheduler.cli",
+   "paired_pocket": "C081.09",
+   "pair_cases": [
+    "P081.09",
+    "P081.10"
+   ],
+   "report_names": [
+    "scheduler-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "Path.open + bounded read"
+    ],
+    "now": [
+     "safeio.read_input (link-free walk, byte limit)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "adapter.cli._write_new"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "adapter.cli._write_new"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": true,
+    "wrote_linked_output_parent": true
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent",
+    "wrote_linked_output_parent",
+    "wrote_linked_output_dir"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C082",
+   "command": "schemas apply-revision",
+   "route": "schemas",
+   "module": "schemas.cli",
+   "paired_pocket": "C082.16",
+   "pair_cases": [
+    "P082.16",
+    "P082.17"
+   ],
+   "report_names": [
+    "schemas-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C083",
+   "command": "blobs commit-stream",
+   "route": "blobs",
+   "module": "blobs.cli",
+   "paired_pocket": "C083.07",
+   "pair_cases": [
+    "P083.07",
+    "P083.08"
+   ],
+   "report_names": [
+    "blobs-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C084",
+   "command": "telemetry observe-source-run",
+   "route": "telemetry",
+   "module": "telemetry.cli",
+   "paired_pocket": "C084.03",
+   "pair_cases": [
+    "P084.03",
+    "P084.04"
+   ],
+   "report_names": [
+    "telemetry-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C091",
+   "command": "registry publish-scope",
+   "route": "registry",
+   "module": "registry.cli",
+   "paired_pocket": "C091.09",
+   "pair_cases": [
+    "P091.09",
+    "P091.10"
+   ],
+   "report_names": [
+    "registry-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C076",
+   "command": "cards render-card",
+   "route": "cards",
+   "module": "cards.cli",
+   "paired_pocket": "C076.07",
+   "pair_cases": [
+    "P076.07",
+    "P076.08"
+   ],
+   "report_names": [
+    "cards-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C088",
+   "command": "incidents handle",
+   "route": "incidents",
+   "module": "incidents.cli",
+   "paired_pocket": "C088.07",
+   "pair_cases": [
+    "P088.07",
+    "P088.08"
+   ],
+   "report_names": [
+    "incidents-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "identity.cli._read"
+    ],
+    "now": [
+     "identity.cli._read"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "identity.cli._write"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "identity.cli._write"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": true,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published",
+    "accepted_linked_input_parent"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C092",
+   "command": "sampling draw",
+   "route": "sampling",
+   "module": "sampling.cli",
+   "paired_pocket": "C092.18",
+   "pair_cases": [
+    "P092.18",
+    "P092.19"
+   ],
+   "report_names": [
+    "sampling-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C077",
+   "command": "notices render-detail",
+   "route": "notices",
+   "module": "notices.cli",
+   "paired_pocket": "C077.07",
+   "pair_cases": [
+    "P077.07",
+    "P077.08"
+   ],
+   "report_names": [
+    "notices-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C078",
+   "command": "watches evaluate",
+   "route": "watches",
+   "module": "watches.cli",
+   "paired_pocket": "C078.06",
+   "pair_cases": [
+    "P078.06",
+    "P078.07"
+   ],
+   "report_names": [
+    "watches-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C093",
+   "command": "recall score-matches",
+   "route": "recall",
+   "module": "recall.cli",
+   "paired_pocket": "C093.08",
+   "pair_cases": [
+    "P093.08",
+    "P093.09"
+   ],
+   "report_names": [
+    "recall-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C094",
+   "command": "completeness compare-manifest",
+   "route": "completeness",
+   "module": "completeness.cli",
+   "paired_pocket": "C094.01",
+   "pair_cases": [
+    "P094.01",
+    "P094.02"
+   ],
+   "report_names": [
+    "completeness-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C079",
+   "command": "dispatch deliver",
+   "route": "dispatch",
+   "module": "dispatch.cli",
+   "paired_pocket": "C079.11",
+   "pair_cases": [
+    "P079.11",
+    "P079.12"
+   ],
+   "report_names": [
+    "dispatch-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C087",
+   "command": "access authorize",
+   "route": "access",
+   "module": "access.cli",
+   "paired_pocket": "C087.16",
+   "pair_cases": [
+    "P087.16",
+    "P087.17"
+   ],
+   "report_names": [
+    "access-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C095",
+   "command": "freshness measure",
+   "route": "freshness",
+   "module": "freshness.cli",
+   "paired_pocket": "C095.07",
+   "pair_cases": [
+    "P095.07",
+    "P095.08"
+   ],
+   "report_names": [
+    "freshness-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C086",
+   "command": "recovery restore",
+   "route": "recovery",
+   "module": "recovery.cli",
+   "paired_pocket": "C086.04",
+   "pair_cases": [
+    "P086.04",
+    "P086.05"
+   ],
+   "report_names": [
+    "recovery-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  },
+  {
+   "phase": "C089",
+   "command": "trail reconstruct",
+   "route": "trail",
+   "module": "trail.cli",
+   "paired_pocket": "C089.05",
+   "pair_cases": [
+    "P089.05",
+    "P089.06"
+   ],
+   "report_names": [
+    "trail-decision.json"
+   ],
+   "selector": "CASES table (argparse choices)",
+   "input_reader": {
+    "base": [
+     "gazetteer.cli._read (descriptor walk)"
+    ],
+    "now": [
+     "gazetteer.cli._read (descriptor walk)"
+    ]
+   },
+   "output_planner": {
+    "base": "per-case loop: prove then write each case before the next",
+    "now": "all case reports proved first, then one safeio result set"
+   },
+   "receipt_writer": {
+    "base": [
+     "os.link (no-replace)"
+    ],
+    "now": [
+     "safeio.publish_reports",
+     "os.link (no-replace)"
+    ]
+   },
+   "findings_base": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": true,
+    "rejected_occupied_pair": false,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "findings_now": {
+    "accepted_linked_input_leaf": false,
+    "accepted_linked_input_parent": false,
+    "error_leaks": [],
+    "invalid_selector_safe": true,
+    "overwrote_prior_receipt": false,
+    "partial_pair_published": false,
+    "rejected_occupied_pair": true,
+    "replaced_linked_report": false,
+    "wrote_linked_output_dir": false,
+    "wrote_linked_output_parent": false
+   },
+   "fixed": [
+    "partial_pair_published"
+   ],
+   "remaining": [],
+   "identical_replay": {
+    "base_second_run_exit": 1,
+    "now": "refused"
+   },
+   "paired_atomic_visibility": "not established (two fixed paths, two link() calls)"
+  }
+ ],
+ "identical_replay_contract": {
+  "accepted_without_rewrite": 21,
+  "refused": 71,
+  "method": "measured at base 33ad4877 (git archive in scratch): second identical paired run per command; exit 0 for 21 commands"
+ }
+}

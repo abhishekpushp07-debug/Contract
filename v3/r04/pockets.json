@@ -1,0 +1,396 @@
+{
+ "phase": "R04",
+ "part": "main",
+ "pockets": [
+  {
+   "id": "R04.01",
+   "status": "field-pending",
+   "control": "v3/r04/main_overlay.py:stage_overlay",
+   "test": "v3.r04.tests.test_r04_main_g1.TestR04_01",
+   "predict": {
+    "A": "overlay whose base-commit equals the candidate commit is applied in the scratch candidate",
+    "B": "header switched to the preceding release commit is rejected as parent-mismatch before any file changes",
+    "A2": "fresh replay gives the same decision and tree digest; re-staging is a no-op"
+   },
+   "observed": {
+    "A": "applied; patch digest 2c866b5a..., tree 93af0d68...",
+    "B": "rejected parent-mismatch, relation older; candidate listing and page.txt bytes unchanged, preview.txt absent; sibling overlay bytes intact; unknown parent classed unknown",
+    "A2": "same decision, tree and patch digest; second staging already-applied; one log row"
+   },
+   "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record.",
+   "review": ""
+  },
+  {
+   "id": "R04.02",
+   "status": "field-pending",
+   "control": "v3/r04/main_overlay.py:reconcile_retry",
+   "test": "v3.r04.tests.test_r04_main_g1.TestR04_02",
+   "predict": {
+    "A": "earlier fix alone: one handler, one request per click, stale request aborted",
+    "B": "earlier plus later fix: still one handler and the earlier fix effective; an unreconciled later fix is rejected",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "registrations 1, perClick 1, staleAborted true, more button 1 request per click",
+    "B": "both patches reconciled (traced added handlers [0,0], same observation); unreconciled later patch rejected [second-retry-handler, extra-requests-per-click, earlier-fix-lost] with 2 requests per click; more button unchanged",
+    "A2": "identical result dict"
+   },
+   "evidence_need": "Apply to the two private retry-fix patches (not in this repository). The click count used a disposable Node process with EventTarget buttons, not a browser.",
+   "review": ""
+  },
+  {
+   "id": "R04.03",
+   "status": "field-pending",
+   "control": "v3/r04/main_overlay.py:stage_overlay",
+   "test": "v3.r04.tests.test_r04_main_g1.TestR04_03",
+   "predict": {
+    "A": "first application recorded under base:patch-digest",
+    "B": "same patch under another filename and subject is already-applied with no edits",
+    "A2": "two fresh runs end with the same tree and one log row each"
+   },
+   "observed": {
+    "A": "applied; 5 files; 1 log row",
+    "B": "already-applied (key digest 2c866b5a...); listing unchanged, 'preview link' present once; sibling overlay still applies and app files unchanged",
+    "A2": "tree 93af0d68... and 1 row in both runs"
+   },
+   "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record.",
+   "review": ""
+  },
+  {
+   "id": "R04.04",
+   "status": "field-pending",
+   "control": "v3/r04/main_site.py:scan_public",
+   "test": "v3.r04.tests.test_r04_main_g1.TestR04_04",
+   "predict": {
+    "A": "submitted synthetic report marker absent from every anonymous page and API response",
+    "B": "report phrase that matches a search term still never appears; a leaky site is caught even through JSON escapes",
+    "A2": "replay same scan digest; duplicate report stored once"
+   },
+   "observed": {
+    "A": "201 stored privately; 5 routes scanned, 0 hits",
+    "B": "search for 'Patna Civil Court' returns only bsbccl-nit43-2026, 0 hits; leaky variant caught on 4 routes including JSON-escaped API bodies",
+    "A2": "same digest; 1 stored report. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: POST /api/v1/reports 404, POST /api/v1/tenders 405, marker absent on 8 anonymous routes"
+   },
+   "evidence_need": "This checkout has no report submission store or route under app/ (POST /api/v1/reports returns 404). Repeat the scan against the private assembled candidate that contains the reporting feature.",
+   "review": ""
+  },
+  {
+   "id": "R04.05",
+   "status": "field-pending",
+   "control": "v3/r04/main_overlay.py:join_review",
+   "test": "v3.r04.tests.test_r04_main_g1.TestR04_05",
+   "predict": {
+    "A": "every assembled file is reviewed or an approved merge",
+    "B": "one edited merged line under the reviewed filename becomes unreviewed-content",
+    "A2": "replay same join digest"
+   },
+   "observed": {
+    "A": "ok; commands.json, lib/notices.txt, app/bihar files reviewed; data/sample.txt approved-merge",
+    "B": "problems [data/sample.txt unreviewed-content]; other rows identical; an extra merge-created file is unreviewed-file",
+    "A2": "same digest"
+   },
+   "evidence_need": "Join against the private review manifests and the real assembled scratch tree (not in this repository).",
+   "review": ""
+  },
+  {
+   "id": "R04.06",
+   "status": "field-pending",
+   "control": "v3/r04/main_packages.py:run_check",
+   "test": "v3.r04.tests.test_r04_main_g2.TestR04_06",
+   "predict": {
+    "A": "both checks pass with their own manifests",
+    "B": "capacity names its own missing input by relative path; journey unaffected",
+    "A2": "replay same stdout digests, no file changes"
+   },
+   "observed": {
+    "A": "journey total 7, capacity total 15, empty stderr",
+    "B": "capacity exit 2 'capacity: missing test input slots.json' (no local path); journey exit 0 with unchanged stdout digest; a manifest for the other check is refused",
+    "A2": "same digests, fixture listing unchanged"
+   },
+   "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The recovered journey and capacity checks are private.",
+   "review": ""
+  },
+  {
+   "id": "R04.07",
+   "status": "field-pending",
+   "control": "v3/r04/main_packages.py:rehearse_package",
+   "test": "v3.r04.tests.test_r04_main_g2.TestR04_07",
+   "predict": {
+    "A": "sample accepted on a configuration copy; active hashes unchanged",
+    "B": "different sample schedule accepted and reported, active bytes unchanged",
+    "A2": "replay identical report"
+   },
+   "observed": {
+    "A": "accepted, schedule_differs false, active listing unchanged",
+    "B": "accepted with schedule active '15 2 * * *' vs sample '45 23 * * 0'; active schedule and sources bytes unchanged; a reader writing to the active copy is refused active-config-changed [schedule.json]",
+    "A2": "identical report"
+   },
+   "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The rehearsal package and the active configuration are private.",
+   "review": ""
+  },
+  {
+   "id": "R04.08",
+   "status": "field-pending",
+   "control": "v3/r04/main_packages.py:compare_districts",
+   "test": "v3.r04.tests.test_r04_main_g2.TestR04_08",
+   "predict": {
+    "A": "no mismatches across 2 joined notices",
+    "B": "swapped district code reported in a separate file; both sources unchanged",
+    "A2": "replay identical digest, report not duplicated"
+   },
+   "observed": {
+    "A": "written, 0 mismatches, joined 2",
+    "B": "1 mismatch 2026_NHAI_295749_1 D-101 vs D-303 (synthetic replica IDs); both source SHA-256 unchanged; GEM/2026/B/7987573 not reported",
+    "A2": "same digest, write 'identical', one report file"
+   },
+   "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). Real immutable snapshots are needed.",
+   "review": ""
+  },
+  {
+   "id": "R04.09",
+   "status": "field-pending",
+   "control": "v3/r04/main_packages.py:promote",
+   "test": "v3.r04.tests.test_r04_main_g2.TestR04_09",
+   "predict": {
+    "A": "valid proposal promoted with the earlier digest saved for rollback",
+    "B": "mismatched manifest checksum rejected; previous candidate still resolvable",
+    "A2": "replay identical; re-promotion adds no rollback record"
+   },
+   "observed": {
+    "A": "promoted; rollback resolves v1",
+    "B": "rejected manifest-checksum-mismatch, current stays v1, rollback resolves v1 content (version 1), only v1 stored",
+    "A2": "identical outcome; re-promotion already-current, 2 rollback rows, rollback still v1"
+   },
+   "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The promotion and rollback package and real candidate digests are private.",
+   "review": ""
+  },
+  {
+   "id": "R04.10",
+   "status": "field-pending",
+   "control": "v3/r04/main_packages.py:intake",
+   "test": "v3.r04.tests.test_r04_main_g2.TestR04_10",
+   "predict": {
+    "A": "one queued review item",
+    "B": "same notice with spaces around its reference is a duplicate of the same review ID",
+    "A2": "replay same review ID, no duplicate"
+   },
+   "observed": {
+    "A": "queued, 1 row",
+    "B": "duplicate with identical review ID; 2 distinct IDs including the sibling notice; a different issue year queues separately",
+    "A2": "same review ID, duplicate refused, 1 row"
+   },
+   "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The private missed-notice intake fixture is needed.",
+   "review": ""
+  },
+  {
+   "id": "R04.16",
+   "status": "offline-pass",
+   "control": "v3/r04/main_site.py:history_check",
+   "test": "v3.r04.tests.test_r04_main_g4.TestR04_16",
+   "predict": {
+    "A": "query text and visible IDs equal before opening a result and after Back",
+    "B": "Hindi query survives; lost, mangled or still-open states are rejected",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "offline survived. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: 'construction' 9 matches, opened 2nd, URL q, box and IDs equal after Back",
+    "B": "offline: precomposed-nukta URL decodes equal after NFC; lost/mangled/open rejected. Browser: 'सड़क निर्माण' has 1 match at this revision (meghalaya-crif-61), so its only match was opened; 'निर्माण' 6 matches, 2nd (bsbccl-nit43-2026) opened; both survived Back",
+    "A2": "offline identical; browser replay after-state equal to A"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R04.17",
+   "status": "offline-pass",
+   "control": "v3/r04/main_site.py:scope_check",
+   "test": "v3.r04.tests.test_r04_main_g4.TestR04_17",
+   "predict": {
+    "A": "department alone survives reload",
+    "B": "National plus a kept department both survive reload; dropping either is detected",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "offline independent. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: ?buyer=BSBCCL reload keeps department, National unchecked",
+    "B": "browser: ?scope=national&buyer=BSBCCL after reload, National checked and department kept; offline flags buyer-param, department-control, national-control",
+    "A2": "identical in both"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R04.18",
+   "status": "offline-pass",
+   "control": "v3/r04/main_site.py:stalled_retry",
+   "test": "v3.r04.tests.test_r04_main_g4.TestR04_18",
+   "predict": {
+    "A": "unstalled request renders its own IDs",
+    "B": "stalled request offers Try again; retry payload renders and the late original is ignored",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "offline renders original. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: 1 request, 9 IDs rendered",
+    "B": "browser: first request held, 'Try again' after the 30 s client timeout, retry rendered only r04-retry-payload; late original fulfilled afterwards with r04-late-original and ignored (2 requests)",
+    "A2": "identical in both"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R04.19",
+   "status": "field-pending",
+   "control": "v3/r04/main_site.py:fallback_check",
+   "test": "v3.r04.tests.test_r04_main_g4.TestR04_19",
+   "predict": {
+    "A": "known Bihar record opens with no fallback",
+    "B": "unknown Bihar ID offers only a same-origin return to the preview",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "offline found. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: bsbccl-nit43-2026 opened from /worksites/in-br",
+    "B": "browser fresh context /worksites/in-br?tender=bsbccl-nit99-2026: 'This tender is unavailable' with Close and Try again; Close returned to /worksites/in-br?state=Bihar (4 Bihar records); from / it returned to /. Offline: external, javascript: and reopen targets rejected",
+    "A2": "identical"
+   },
+   "evidence_need": "The Bihar preview origin is part of the private overlay and is not in this checkout; /worksites/in-br stood in for it. Repeat against the assembled Bihar preview.",
+   "review": ""
+  },
+  {
+   "id": "R04.20",
+   "status": "field-pending",
+   "control": "v3/r04/main_site.py:isolate_report_failure",
+   "test": "v3.r04.tests.test_r04_main_g4.TestR04_20",
+   "predict": {
+    "A": "report stored; search and detail 200",
+    "B": "read-only store returns 503 for the report only; search and detail unchanged",
+    "A2": "replay identical; duplicate report not stored"
+   },
+   "observed": {
+    "A": "201, follow-up 200s, 1 report",
+    "B": "503 code EROFS, follow-up 200s with bodies identical to a healthy site, 0 reports. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: report endpoint forced to 503; 'निर्माण' search (6 IDs) and detail still worked; unforced POST is 404",
+    "A2": "same digest; repeat submission 200 already-received, 1 report"
+   },
+   "evidence_need": "This checkout has no report store or report route; repeat with the private assembled candidate's report store returning a read-only filesystem error.",
+   "review": ""
+  },
+  {
+   "id": "R04.21",
+   "status": "field-pending",
+   "control": "v3/r04/main_build.py:compare_runtime",
+   "test": "v3.r04.tests.test_r04_main_g5.TestR04_21",
+   "predict": {
+    "A": "observed versions inside the recorded set",
+    "B": "Node minor outside the set invalidates the comparison; npm unaffected",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "valid; clean-shell capture node 22.23.5, npm 10.9.9",
+    "B": "node 22.24.0 invalid, outside [node]; patch change 22.23.9 still valid; missing npm reported alone",
+    "A2": "identical"
+   },
+   "evidence_need": "The reviewed version list is private; the recorded set used here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R04.22",
+   "status": "offline-pass",
+   "control": "v3/r04/main_build.py:frozen_install",
+   "test": "v3.r04.tests.test_r04_main_g5.TestR04_22",
+   "predict": {
+    "A": "npm ci succeeds and the lockfile hash is unchanged",
+    "B": "dependency added to package.json alone stops npm ci with the lockfile unchanged",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "synthetic offline project exit 0, lock unchanged; real scratch copy npm ci exit 0, lock 3501a08e... unchanged",
+    "B": "synthetic and real scratch: EUSAGE 'Missing: r04-extra@1.0.0 from lock file', lock unchanged, nothing installed (real copy kept its node_modules)",
+    "A2": "identical result dict"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R04.23",
+   "status": "offline-pass",
+   "control": "v3/r04/main_build.py:type_check",
+   "test": "v3.r04.tests.test_r04_main_g5.TestR04_23",
+   "predict": {
+    "A": "clean type check passes",
+    "B": "numeric value for a string page property fails with TS2322",
+    "A2": "replay same digest"
+   },
+   "observed": {
+    "A": "tsc fixture exit 0; real scratch 'npm run typecheck' (next typegen && tsc --noEmit) exit 0",
+    "B": "tsc fixture exit 2 [page.ts TS2322], sibling file unchanged; real scratch with app/r04-typecheck-fixture/page.tsx exit 2 TS2322 at that file",
+    "A2": "same digest"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R04.24",
+   "status": "field-pending",
+   "control": "v3/r04/main_build.py:clean_build",
+   "test": "v3.r04.tests.test_r04_main_g5.TestR04_24",
+   "predict": {
+    "A": "input carrying earlier .next or caches is refused",
+    "B": "input without prior .next builds and records routes",
+    "A2": "replay identical"
+   },
+   "observed": {
+    "A": "refused prior-build-output-present [.next, tsconfig.tsbuildinfo]",
+    "B": "synthetic built 3 routes, source untouched; real scratch copy (rsync not installed; Python copy excluding .next, node_modules, .git, tsconfig.tsbuildinfo, __pycache__) had no prior outputs; npm ci then 'npm run build' succeeded with 14 app routes",
+    "A2": "identical refusal"
+   },
+   "evidence_need": "The complete candidate (private Bihar overlay plus the eight offline packages) is not assembled here; only this checkout was built from scratch.",
+   "review": ""
+  },
+  {
+   "id": "R04.25",
+   "status": "offline-pass",
+   "control": "v3/r04/main_build.py:record_receipt",
+   "test": "v3.r04.tests.test_r04_main_g5.TestR04_25",
+   "predict": {
+    "A": "receipt pairs source, build and lockfile digests under one candidate ID",
+    "B": "build manifest from another lockfile rejected; earlier receipt unchanged",
+    "A2": "replay already-recorded with equal digest"
+   },
+   "observed": {
+    "A": "recorded; real scratch receipt source 75c92b45..., build 7ad92c1e..., lock 3501a08e...",
+    "B": "rejected build-from-other-lockfile (synthetic and real); no new file; earlier bytes unchanged; a different receipt for the same candidate refused",
+    "A2": "already-recorded, same digest, one file"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R04-1",
+   "status": "field-pending",
+   "test": "v3.r04.tests.test_r04_main_g1.TestGroupR04_1",
+   "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record. Synthetic: accepted overlay applied, older overlay rejected (parent-mismatch, older) with the tree and review join unchanged and no duplicate log row.",
+   "review": ""
+  },
+  {
+   "id": "R04-4",
+   "status": "field-pending",
+   "test": "v3.r04.tests.test_r04_main_g4.TestGroupR04_4",
+   "evidence_need": "This checkout has no report store; the browser run only forced the report endpoint to fail while search and detail kept working. Repeat with the private assembled candidate's report store.",
+   "review": ""
+  },
+  {
+   "id": "R04-5",
+   "status": "field-pending",
+   "test": "v3.r04.tests.test_r04_main_g5.TestGroupR04_5",
+   "evidence_need": "Needs the private reviewed version list and the complete candidate's build record; the forced re-review must be done by the mandated V3 reviewer. Offline and scratch runs showed the changed manifest stopping npm ci and the old build rejected under a new lockfile.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R04-exit",
+  "status": "field-pending",
+  "test": "v3.r04.tests.test_r04_main_exit.TestExitR04",
+  "evidence_need": "Private combined build and command comparison on the real assembled candidate: private Bihar overlay and preview, retry patches, eight offline packages and review manifests are not in this repository. Offline: one synthetic candidate served the site and API with a failing report store, ran eight isolated tools that all named the same candidate digest, and kept the command table and Bihar preview.",
+  "review": ""
+ }
+}

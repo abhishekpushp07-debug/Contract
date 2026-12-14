@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from policy.cli import write_report
 from policy.model import require
 from . import MAX_PANEL_BYTES, inspect
@@ -38,17 +39,16 @@ def main(argv=None):
         if args.case:
             require(not args.browser, "Use --browser with --input")
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned, identical="accept")
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             path = args.out / REPORT
             require(not path.exists() and not path.is_symlink(), "Use a new output")
-            require(args.input.is_file() and args.input.stat().st_size <= MAX_PANEL_BYTES,
-                    "Oversized input or invalid path")
-            trial = json.loads(args.input.read_text("utf-8"), object_pairs_hook=_unique)
+            data = safeio.read_input(args.input, MAX_PANEL_BYTES)
+            trial = json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
             write_report(path, inspect(trial, browser=args.browser))
             print("Private browser observations written.")
     except (ValueError, TypeError, OSError, RecursionError, OverflowError, AssertionError):

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from policy.cli import write_report
 from policy.model import require
 from .simulation import decide
@@ -37,16 +38,16 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned, identical="accept")
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             path = args.out / REPORT
-            require(args.input.stat().st_size <= 4*1024*1024, "Oversized simulation")
+            data = safeio.read_input(args.input, 4*1024*1024)
             require(not path.exists() and not path.is_symlink(), "Use a new output")
-            trial = json.loads(args.input.read_text("utf-8"), object_pairs_hook=_unique)
+            trial = json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
             write_report(path, decide(trial))
             print("Private network simulation written.")
     except (ValueError, OSError, RecursionError, OverflowError, AssertionError):

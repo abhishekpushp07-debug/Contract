@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .console import handle
 
@@ -30,9 +31,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
-                _write(args.out / report["case"] / REPORT, report)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
             _write(args.out / REPORT, handle(_read(args.input)))

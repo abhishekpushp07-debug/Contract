@@ -3,8 +3,8 @@ from argparse import ArgumentParser
 from pathlib import Path
 import sys
 
+import safeio
 from adapter.cli import _write_new
-from policy.model import require
 from .inspect import inspect
 from .reader import PANEL_LIMIT, decode
 
@@ -29,15 +29,12 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for index in CASES[args.case]:
-                report = prove(index)
-                _write_new(args.out / report["case"] / REPORT, report)
+            planned = [prove(index) for index in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected a regular file")
-            with args.input.open("rb") as handle:
-                data = handle.read(PANEL_LIMIT + 1)
-            require(len(data) <= PANEL_LIMIT, "Input too large")
+            data = safeio.read_input(args.input, PANEL_LIMIT)
             report = inspect(decode(data))
             _write_new(args.out / REPORT, report)
             print("Private GeM report written.")

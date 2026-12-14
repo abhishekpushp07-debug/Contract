@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+import safeio
 from policy.cli import write_report
 from .registry import evaluate
 
@@ -49,7 +50,7 @@ def main(argv=None):
             path = args.out / REPORT
             if path.resolve() == args.input.resolve():
                 raise ValueError("Use separate input and output paths")
-            panel = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+            panel = json.loads(safeio.read_input(args.input).decode("utf-8"), object_pairs_hook=_unique_object)
             write_report(path, evaluate(panel))
             print(path)
         else:
@@ -57,12 +58,12 @@ def main(argv=None):
 
             # A failing second check must not publish the first half of a paired pocket.
             reports = [prove(number) for number in case_numbers(args.case)]
+            safeio.publish_reports(args.out, REPORT, reports, identical="accept")
             for report in reports:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
     except (ValueError, OSError, AssertionError) as exc:
-        print(f"Buyer lookup failed · {exc}", file=sys.stderr)
+        print(f"Buyer lookup failed · {safeio.describe(exc)}", file=sys.stderr)
         return 1
     return 0
 

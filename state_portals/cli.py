@@ -4,9 +4,9 @@ import argparse
 import json
 import os
 from pathlib import Path
-import stat
 import sys
 
+import safeio
 from adapter.cli import _unique, _write_new, PANEL_LIMIT
 from policy.model import require
 from . import inspect
@@ -22,12 +22,7 @@ REPORT = "state-tenant-observation.json"
 
 
 def _read(path):
-    require(path.is_file() and not path.is_symlink(), "Expected a regular file")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    with os.fdopen(os.open(path, flags), "rb") as handle:
-        require(stat.S_ISREG(os.fstat(handle.fileno()).st_mode), "Expected a regular file")
-        data = handle.read(PANEL_LIMIT + 1)
-    require(len(data) <= PANEL_LIMIT, "Input too large")
+    data = safeio.read_input(path, PANEL_LIMIT)
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
                       parse_constant=lambda _: require(False, "Nonfinite number"))
 
@@ -54,9 +49,9 @@ def main(argv=None):
             print("Private state report written.", decision["status"])
         else:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
-                _publish(args.out / report["case"] / REPORT, report)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
     except (ValueError, AssertionError, OSError, OverflowError, RecursionError, TypeError):
         print("State inspection failed. Check the sample and use a fresh destination.", file=sys.stderr)

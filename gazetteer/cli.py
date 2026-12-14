@@ -8,6 +8,7 @@ import secrets
 import stat
 import sys
 
+import safeio
 from .release import MAX_BYTES, apply_reference_release
 
 REPORT = "gazetteer-decision.json"
@@ -97,9 +98,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                receipt = prove(number)
-                _publish(args.out / receipt["case"], receipt)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for receipt in planned:
                 print(receipt["case"], receipt["pocket"], receipt["result"])
         else:
             _publish(args.out, apply_reference_release(_read(args.input)))

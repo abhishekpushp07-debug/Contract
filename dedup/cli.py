@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .adjudicator import adjudicate
 
@@ -30,10 +31,10 @@ def main(argv=None):
             print("Private cross-post decision written.")
         else:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                _write(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
     except (AssertionError, OSError, ValueError, RecursionError, TypeError, OverflowError, sqlite3.Error):
         print("Check cross-post evidence, scope and destination.", file=sys.stderr)

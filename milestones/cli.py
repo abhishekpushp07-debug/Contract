@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .projector import apply_schedule_change
 
@@ -27,10 +28,10 @@ def main(argv=None):
     try:
         if options.case:
             from .proofs import prove
-            for n in CASES[options.case]:
-                record = prove(n)
+            planned = [prove(n) for n in CASES[options.case]]
+            safeio.publish_reports(options.out, REPORT, planned)
+            for record in planned:
                 path = options.out / record["case"] / REPORT
-                _write(path, record)
                 print(record["pocket"], record["case"], record["result"], path)
         else:
             result = apply_schedule_change(_read(options.input))

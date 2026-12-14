@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from adapter.cli import _unique, _write_new
 from policy.model import require
 from .classify import LIMIT, classify_work
@@ -42,15 +43,12 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
-                _write(args.out / report["case"], report)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
-            require(not args.input.is_symlink() and args.input.is_file(), "Expected regular input")
-            with args.input.open("rb") as stream:
-                data = stream.read(LIMIT + 1)
-            require(len(data) <= LIMIT, "Oversize input")
+            data = safeio.read_input(args.input, LIMIT)
             evidence = json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
                                   parse_constant=_invalid, parse_float=_invalid)
             _write(args.out, classify_work(evidence))

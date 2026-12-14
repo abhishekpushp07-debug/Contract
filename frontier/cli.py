@@ -2,12 +2,11 @@
 import argparse
 import base64
 import json
-import os
 from pathlib import Path
 import sqlite3
 import sys
 
-from policy.cli import write_report
+import safeio
 from policy.model import require
 from . import Frontier, LeaseLost
 from .model import shape
@@ -15,6 +14,8 @@ from .store import MAX_MATERIAL_BYTES
 
 
 REPORT = "frontier-receipt.json"
+# A stage request carries up to the material limit as base64, plus a small JSON envelope.
+REQUEST_LIMIT = (MAX_MATERIAL_BYTES + 2) // 3 * 4 + 64 * 1024
 CASES = {
     **{f"P011.{n:02}": (n,) for n in range(1, 27)},
     **{f"C011.{n:02}": (n,) for n in range(1, 11)},
@@ -71,18 +72,16 @@ def operate(request, database):
 
 
 def _local(source, database, path):
-    request = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    request = json.loads(safeio.read_input(source, REQUEST_LIMIT).decode("utf-8"), object_pairs_hook=_unique)
     require(source.resolve() != database.resolve() and path.resolve() != database.resolve()
             and (not database.exists() or not source.samefile(database)), "Paths must be distinct")
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     # Reserve a fresh destination *before* taking a lease. Never overwrite
     # a prior worker's private receipt or use the same path for two grants.
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    os.close(fd)
+    reservation = safeio.Reservation(path)
     try:
-        write_report(path, operate(request, database))
-    except Exception:
-        path.unlink(missing_ok=True)
+        reservation.commit(safeio.json_bytes(operate(request, database)))
+    except BaseException:
+        reservation.release()
         raise
 
 
@@ -103,9 +102,9 @@ def main(argv=None):
         if args.case:
             from .proofs import prove
             reports = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, reports, identical="accept")
             for report in reports:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             _local(args.input, args.db, args.out / REPORT)

@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
+import safeio
 from . import rank
 from .report import CSV, JSON, render
 
@@ -86,6 +87,14 @@ def _publish(directory, source, report, csv_bytes, payload):
         raise
 
 
+def _case_files(report):
+    """The CSV and receipt of one synthetic case, receipt last."""
+    csv_bytes = render(report["decision"])
+    if report["csv_sha256"] != sha256(csv_bytes).hexdigest():
+        raise AssertionError("Changed CSV after replay")
+    return ((CSV, csv_bytes), (JSON, safeio.json_bytes(report)))
+
+
 def _export(directory, report, source=None):
     csv_bytes = render(report if source else report["decision"])
     checksum = sha256(csv_bytes).hexdigest()
@@ -117,18 +126,22 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
+            planned = [prove(number) for number in CASES[args.case]]
+            plan = safeio.Plan(args.out, identical="accept", unit="directory")
+            for report in planned:
+                for name, data in _case_files(report):
+                    plan.add(Path(report["case"]) / name, data)
+            plan.publish()
+            for report in planned:
                 directory = args.out / report["case"]
-                _export(directory, report)
                 print(report["pocket"], report["case"], report["result"], directory / CSV)
         else:
-            raw = args.input.read_text(encoding="utf-8")
+            raw = safeio.read_input(args.input).decode("utf-8")
             panel = json.loads(raw, object_pairs_hook=_unique)
             _export(args.out, rank(panel), args.input)
             print("Wrote source-priority.csv and source-priority.json")
     except (ValueError, OSError, AssertionError, RecursionError, OverflowError) as exc:
-        issue = str(exc) if args.case else "Check the panel, history and output paths."
+        issue = safeio.describe(exc) if args.case else "Check the panel, history and output paths."
         print(f"Ranking failed. {issue}", file=sys.stderr)
         return 1
     return 0

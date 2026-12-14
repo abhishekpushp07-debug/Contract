@@ -57,13 +57,18 @@ def render(result):
     return stream.getvalue().encode()
 
 
-def publish(directory, report):
-    require(not any(p.is_symlink() for p in (directory, *directory.parents)), "Unsafe output")
+def outputs(report):
+    """The comparison table and its receipt, in publication order (receipt last)."""
     table = render(report["decision"])
     checksum = sha256(table).hexdigest()
     require(report.get("csv_sha256", checksum) == checksum, "Changed comparison")
     receipt = dict(report, csv_sha256=checksum)
-    files = {CSV: table, RECEIPT: (encode(receipt) + "\n").encode()}
+    return {CSV: table, RECEIPT: (encode(receipt) + "\n").encode()}
+
+
+def publish(directory, report):
+    require(not any(p.is_symlink() for p in (directory, *directory.parents)), "Unsafe output")
+    files = outputs(report)
     directory.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if directory.exists() and any(directory.iterdir()):
         require({p.name for p in directory.iterdir()} == set(files), "Use an empty directory")

@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from policy.model import fields
 from .projection import project
@@ -26,10 +27,10 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                proof = prove(number)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 path = args.out / proof["case"] / REPORT
-                _write(path, proof)
                 print(proof["pocket"], proof["case"], proof["result"], path)
         else:
             panel = _read(args.input)

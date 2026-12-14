@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from adapter.cli import PANEL_LIMIT, _unique, _write_new
-from policy.model import require
 from .report import inspect
 
 
@@ -37,16 +37,13 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in _CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in _CASES[args.case]]
+            safeio.publish_reports(args.out, _FILE, planned)
+            for report in planned:
                 path = args.out / report["case"] / _FILE
-                _write_new(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected regular input")
-            with args.input.open("rb") as stream:
-                data = stream.read(PANEL_LIMIT + 1)
-            require(len(data) <= PANEL_LIMIT, "Input too large")
+            data = safeio.read_input(args.input, PANEL_LIMIT)
             panel = json.loads(data.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_nonfinite)
             report = inspect(panel)
             _write_new(args.out / _FILE, report)

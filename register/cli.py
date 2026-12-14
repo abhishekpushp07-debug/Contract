@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from policy.cli import write_report
 from .demo import demo, example
 from .engine import publish
@@ -28,7 +29,7 @@ def _unique(pairs):
 def _load(path, target):
     if target.resolve() == path.resolve() or (target.exists() and target.samefile(path)):
         raise ValueError("Use separate input and output paths")
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    return json.loads(safeio.read_input(path).decode("utf-8"), object_pairs_hook=_unique)
 
 
 def main(argv=None):
@@ -51,10 +52,10 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, "public-coverage.json", planned, identical="accept")
+            for report in planned:
                 target = args.out / report["case"] / "public-coverage.json"
-                write_report(target, report)
                 print(report["pocket"], report["case"], report["result"], target)
         else:
             if args.refresh:
@@ -71,7 +72,7 @@ def main(argv=None):
             write_report(target, report)
             print(target)
     except (OSError, ValueError, LookupError, TypeError, AssertionError, OverflowError, RecursionError) as error:
-        reason = str(error) if args.case else "Check inputs, approved scope and separate paths."
+        reason = safeio.describe(error) if args.case else "Check inputs, approved scope and separate paths."
         print(f"Coverage publication failed. {reason}", file=sys.stderr)
         return 1
     return 0

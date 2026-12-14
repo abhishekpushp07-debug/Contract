@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from policy.model import require
 from .ledger import publish
@@ -32,10 +33,10 @@ def main(argv=None):
         if args.case:
             require(args.database is None, "Case databases are temporary")
             from .proofs import prove
-            for n in CASES[args.case]:
-                result = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for result in planned:
                 path = args.out / result["case"] / REPORT
-                _write(path, result)
                 print(result["pocket"], result["case"], result["result"], path)
         else:
             path = args.out / REPORT

@@ -13,7 +13,7 @@ SYNTHETIC = True
 
 
 class ReportStore:
-    """Private report store kept outside any public root; one file per report, never replaced."""
+    """R04.04 Private report store kept outside any public root; one file per report, never replaced."""
 
     def __init__(self, root):
         self.root = Path(root)
@@ -32,7 +32,7 @@ class ReportStore:
 
 
 class ReadOnlyStore(ReportStore):
-    """A report store whose filesystem refuses writes."""
+    """R04.20 A report store whose filesystem refuses writes."""
 
     def write(self, report_id, body):
         raise OSError(errno.EROFS, "Read-only file system")
@@ -43,7 +43,7 @@ def _fold(text):
 
 
 class SyntheticArchiveSite:
-    """A minimal archive site: public pages and JSON over the archive, plus a private report intake."""
+    """R04.04 A minimal archive site: public pages and JSON over the archive, plus a private report intake."""
 
     def __init__(self, store, records=ARCHIVE, leaky=False):
         self.store, self.records, self.leaky = store, list(records), leaky

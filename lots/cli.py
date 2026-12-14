@@ -5,6 +5,7 @@ import sqlite3
 import sys
 
 # Use exactly the same bounded private JSON and exclusive publication as C031.
+import safeio
 from identity.cli import _read, _write
 from .tree import inspect
 
@@ -30,10 +31,10 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                _write(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             _write(args.out / REPORT, inspect(_read(args.input)))

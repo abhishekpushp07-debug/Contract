@@ -21,7 +21,7 @@ def digest(value):
 
 
 def tree_listing(root, skip=SKIP_DIRS):
-    """Sorted (relative path, sha256) pairs for every regular file under root."""
+    """R04 Sorted (relative path, sha256) pairs for every regular file under root."""
     root = Path(root)
     rows = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -39,7 +39,7 @@ def tree_digest(root, skip=SKIP_DIRS):
 
 
 def write_exclusive(path, value):
-    """Create path once; return 'written', 'identical' or 'conflict' without replacing earlier bytes."""
+    """R04 Create path once; return 'written', 'identical' or 'conflict' without replacing earlier bytes."""
     data = (canonical(value) + "\n").encode()
     path = Path(path)
     try:

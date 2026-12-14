@@ -1,12 +1,10 @@
 """Replay one local capture or verify synthetic adapter examples."""
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
-from tempfile import NamedTemporaryFile
 
-from policy.cli import write_report
+import safeio
 from policy.model import require
 from .contract import replay
 
@@ -30,13 +28,7 @@ def _unique(items):
 
 def _write_new(path, result):
     """Publish one complete private decision only if its name is still free."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent) as temp:
-        json.dump(result, temp, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
-        temp.write("\n")
-        temp.flush()
-        os.fsync(temp.fileno())
-        os.link(temp.name, path)
+    safeio.publish_json(path, result)
 
 
 def main(argv=None):
@@ -51,18 +43,15 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned, identical="accept")
+            for report in planned:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             path = args.out / REPORT
             require(not path.exists() and not path.is_symlink(), "Use a new output")
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected a regular file")
-            with args.input.open("rb") as handle:
-                data = handle.read(PANEL_LIMIT + 1)
-            require(len(data) <= PANEL_LIMIT, "Input too large")
+            data = safeio.read_input(args.input, PANEL_LIMIT)
             panel = json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
             result = replay(panel)
             _write_new(path, result)

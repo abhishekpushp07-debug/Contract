@@ -1,5 +1,7 @@
 """R04 group check R04-2: a missing component is reported safely and leaves other commands unchanged."""
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -24,6 +26,15 @@ class TestGroupR04_2(unittest.TestCase):
                                                            ["--case", "P052.01", "--out", str(out)], "pdftext.proofs")
             self.assertEqual((code, cmd_probe.leaks(stderr, temp)), (3, []))
             self.assertFalse(out.exists())
+        # What a caller sees from the real script: one stable line, exit 3, no traceback or local path.
+        with tempfile.TemporaryDirectory(prefix="r04dep-") as temp:
+            code = ("import runpy, sys\nsys.modules['ocr.cli'] = None\n"
+                    f"sys.argv = ['tenderctl', 'ocr', 'recognise', '--case', 'P053.01', '--out', {temp + '/o'!r}]\n"
+                    "runpy.run_path('tenderctl', run_name='__main__')\n")
+            run = subprocess.run([sys.executable, "-B", "-c", code], cwd=cmd_probe.ROOT, capture_output=True, text=True)
+            self.assertEqual((run.returncode, run.stdout), (3, ""))
+            self.assertEqual(run.stderr, "tenderctl: a required component is unavailable [missing-dependency: ocr]\n")
+            self.assertFalse(Path(temp, "o").exists())
         # Unaffected sibling commands: same exit code and report fields as the base snapshot, twice.
         for _replay in range(2):
             self.assertEqual(cmd_compat.compare("C052", "pdftext extract-page", 2, legacy, ["case_01"]), [])

@@ -5,7 +5,6 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import safeio
 from v3.r04 import cmd_compat, cmd_controls, cmd_probe
 
 P10 = "3f56929bccbf13379ddafcea57524a442643fbf20d452d0dade8fad5196b1ed4"
@@ -116,12 +115,13 @@ class TestR04_13(unittest.TestCase):
     def test_b_changed(self):
         root = scratch(self)
         ascii_panel = cmd_controls.buffer(cmd_controls.LIMIT)
-        hindi_panel = cmd_controls.buffer(cmd_controls.LIMIT - 1, last="क")
+        hindi_panel = cmd_controls.buffer(cmd_controls.LIMIT + 2, last="क")
+        self.assertEqual(hindi_panel, ascii_panel[:-3] + "क".encode() + ascii_panel[-2:])
         self.assertEqual(len(ascii_panel.decode()), len(hindi_panel.decode()))
         self.assertEqual(len(hindi_panel), cmd_controls.LIMIT + 2)
         hindi = self.trial(root, hindi_panel, "hindi")
-        verdicts = {command: (run["exit"], run["reader"], run["wrote"]) for command, run in hindi.items()}
-        self.assertEqual(set(verdicts.values()), {(1, [(cmd_controls.LIMIT, "input-too-large")], False)})
+        verdicts = {command: (run["exit"], tuple(run["reader"]), run["wrote"]) for command, run in hindi.items()}
+        self.assertEqual(set(verdicts.values()), {(1, ((cmd_controls.LIMIT, "input-too-large"),), False)})
         # Unaffected sibling: the ASCII panel at the limit still passes the size gate everywhere.
         at = self.trial(root, ascii_panel, "sibling")
         self.assertEqual({tuple(run["reader"]) for run in at.values()}, {((cmd_controls.LIMIT, cmd_controls.LIMIT),)})

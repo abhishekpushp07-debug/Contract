@@ -8,6 +8,7 @@ from secrets import token_hex
 from stat import S_ISREG
 import sys
 
+import safeio
 from policy.model import require
 from .inspection import inspect
 
@@ -91,9 +92,9 @@ def main(argv=None):
         if args.case:
             from .proofs import prove
             root = args.out or Path("evidence/district-inspect")
-            for n in CASES[args.case]:
-                proof = prove(n)
-                _store(root / proof["case"], proof)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(root, REPORT, planned)
+            for proof in planned:
                 print(proof["pocket"], proof["case"], proof["result"])
         else:
             result = inspect(_read(args.input))

@@ -3,9 +3,10 @@ import argparse
 from pathlib import Path
 import sys
 
+import safeio
 from budget.model import digest
 from identity.cli import _read
-from .export import write_pair
+from .export import pair_files, write_pair
 from .report import audit
 
 CASES = {"all": tuple(range(1, 27))}
@@ -32,9 +33,13 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                record = prove(n)
-                write_pair(args.out / record["case"], record)
+            planned = [prove(n) for n in CASES[args.case]]
+            plan = safeio.Plan(args.out)
+            for record in planned:
+                for name, data in pair_files(record):
+                    plan.add(Path(record["case"]) / name, data)
+            plan.publish()
+            for record in planned:
                 print(record["pocket"], record["case"], record["result"])
         else:
             panel = _read(args.input)

@@ -6,6 +6,7 @@ from pathlib import Path
 import secrets
 import sys
 
+import safeio
 from gazetteer.cli import _directory, _read
 from .report import replay
 
@@ -46,9 +47,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                record = prove(n)
-                _write(args.out / record["case"], record)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for record in planned:
                 print(record["pocket"], record["case"], record["result"])
         else:
             _write(args.out, replay(_read(args.input)))

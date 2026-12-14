@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .minutes import parse_minutes
 
@@ -26,10 +27,10 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                proof = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 path = args.out / proof["case"] / REPORT
-                _write(path, proof)
                 print(proof["pocket"], proof["case"], proof["result"], path)
         else:
             _write(args.out / REPORT, parse_minutes(_read(args.input)))

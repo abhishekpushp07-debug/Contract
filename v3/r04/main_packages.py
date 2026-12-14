@@ -7,7 +7,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from identity.model import comparison, key
 from v3.r04.main_common import (append_jsonl, canonical, digest, read_jsonl, sha256, tree_digest,
                                 tree_listing, write_exclusive)
 
@@ -148,6 +147,7 @@ def rollback_target(store):
 
 def review_key(notice):
     """R04.10 Review key from issuer, notice reference with whitespace collapsed, and issue year."""
+    from identity.model import comparison, key
     return key("missed", notice["issuer"], comparison(notice["reference"]), notice["issued"][:4])
 
 
@@ -157,7 +157,7 @@ def intake(queue_path, notice):
     if any(r["review_id"] == ident for r in read_jsonl(queue_path)):
         return {"decision": "duplicate", "review_id": ident}
     append_jsonl(queue_path, {"review_id": ident, "issuer": notice["issuer"],
-                              "reference": comparison(notice["reference"]), "issued": notice["issued"]})
+                              "reference": " ".join(notice["reference"].split()), "issued": notice["issued"]})
     return {"decision": "queued", "review_id": ident}
 
 
@@ -165,12 +165,16 @@ TOOLS = ("journey", "capacity", "rehearsal", "comparison", "district", "promotio
 
 
 def tool(name, input_path):
-    """Exit: one of eight synthetic isolated tools; each reads only its own input file."""
-    data = json.loads(Path(input_path).read_text())
+    """R04-exit One of eight synthetic isolated tools; each reads only its own input file."""
+    path = Path(input_path)
+    if not path.is_file():
+        sys.stderr.write(f"{name}: missing input {path.name}\n")
+        return 2
+    data = json.loads(path.read_text())
     if data.get("tool") != name:
         sys.stderr.write(f"{name}: input belongs to another tool\n")
         return 2
-    sys.stdout.write(canonical({"tool": name, "digest": digest(data)}) + "\n")
+    sys.stdout.write(canonical({"tool": name, "candidate": data.get("candidate"), "digest": digest(data)}) + "\n")
     return 0
 
 

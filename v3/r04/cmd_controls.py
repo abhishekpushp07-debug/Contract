@@ -100,11 +100,20 @@ def pair_digest(root):
     return digest.hexdigest()
 
 
+def inodes(root):
+    """Published files and their inode numbers (another writer's staged temporaries excluded)."""
+    return {p.relative_to(root).as_posix(): p.stat().st_ino for p in sorted(Path(root).rglob("*"))
+            if p.is_file() and not p.name.startswith(safeio.STAGE_PREFIX)}
+
+
 def concurrent_pair(out, command="coverage evaluate", selector="C001.10"):
-    """Two writers stage the same pair; the second publishes only after the first finished."""
+    """Two writers stage the same pair; the second publishes only after the first finished.
+
+    Returns each writer's exit code, the file identities seen when the first writer finished, and leaks.
+    """
     staged = threading.Barrier(2)
     order = threading.Lock()
-    results = {}
+    results, seen = {}, []
 
     def hook(plan):
         staged.wait(timeout=30)
@@ -113,6 +122,8 @@ def concurrent_pair(out, command="coverage evaluate", selector="C001.10"):
     def writer(name):
         try:
             results[name] = run_pair(out, selector, command)[0]
+            if not seen:
+                seen.append(inodes(out))
         finally:
             if order.locked():
                 order.release()
@@ -125,7 +136,7 @@ def concurrent_pair(out, command="coverage evaluate", selector="C001.10"):
                 thread.start()
             for thread in threads:
                 thread.join(timeout=60)
-    return results, cmd_probe.leaks(stderr.getvalue(), out)
+    return results, (seen[0] if seen else {}), cmd_probe.leaks(stderr.getvalue(), out)
 
 
 # R04-2: one routed component missing from the checkout.

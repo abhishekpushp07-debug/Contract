@@ -4,9 +4,9 @@ import json
 import sys
 from pathlib import Path
 
+import safeio
 from adapter.cli import _unique, _write_new
 from budget.model import digest
-from policy.model import require
 
 from .engine import claim_next
 from .model import MAX_BYTES
@@ -30,15 +30,12 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
-                _write_new(args.out / report["case"] / REPORT, report)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected regular input")
-            with args.input.open("rb") as handle:
-                payload = handle.read(MAX_BYTES + 1)
-            require(len(payload) <= MAX_BYTES, "Input too large")
+            payload = safeio.read_input(args.input, MAX_BYTES)
             panel = json.loads(payload.decode("utf-8"), object_pairs_hook=_unique)
             result = claim_next(panel)
             _write_new(args.out / REPORT, dict(input_sha256=digest(panel), decision=result))

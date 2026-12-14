@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from adapter.cli import _unique, _write_new
-from policy.model import require
 from .diagnosis import diagnose, MAX_INPUT
 
 FILE = "parser-drift.json"
@@ -36,16 +36,13 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, FILE, planned)
+            for report in planned:
                 path = args.out / report["case"] / FILE
-                _write_new(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected regular file")
-            with args.input.open("rb") as stream:
-                raw = stream.read(MAX_INPUT + 1)
-            require(len(raw) <= MAX_INPUT, "Input too large")
+            raw = safeio.read_input(args.input, MAX_INPUT)
             panel = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_invalid_number)
             _write_new(args.out / FILE, diagnose(panel))
             print("Private drift report written.")

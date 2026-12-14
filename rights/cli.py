@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+import safeio
 from policy.cli import write_report
 from . import evaluate
 
@@ -51,21 +52,21 @@ def main(argv=None):
         if args.case:
             from .proofs import prove
             reports = [prove(n) for n in case_numbers(args.case)]
+            safeio.publish_reports(args.out, REPORT, reports, identical="accept")
             for report in reports:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             path = args.out / REPORT
             if path.resolve() == args.input.resolve() or (path.exists() and path.samefile(args.input)):
                 raise ValueError("Use separate input and output paths")
-            panel = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=_unique,
+            panel = json.loads(safeio.read_input(args.input).decode("utf-8"), object_pairs_hook=_unique,
                                parse_constant=_invalid_number)
             decision = evaluate(panel)
             write_report(path, decision)
             print(path)
     except (ValueError, OSError, OverflowError, AssertionError) as exc:
-        print(f"Rights evaluation failed. No new approval. {exc}", file=sys.stderr)
+        print(f"Rights evaluation failed. No new approval. {safeio.describe(exc)}", file=sys.stderr)
         return 1
     return 0
 

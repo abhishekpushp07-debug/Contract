@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .report import resolve
 
@@ -33,9 +34,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                proof = prove(n)
-                _write(args.out / proof["case"] / REPORT, proof)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 print(proof["pocket"], proof["case"], proof["result"])
         else:
             _write(args.out / REPORT, resolve(_read(args.input)))

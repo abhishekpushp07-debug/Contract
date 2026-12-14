@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from policy.model import require
 from . import reconcile
-from .report import CSV, digest, publish
+from .report import CSV, digest, outputs, publish
 
 
 CASES = {
@@ -37,18 +38,18 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
+            planned = [prove(number) for number in CASES[args.case]]
+            plan = safeio.Plan(args.out, identical="accept", unit="directory")
+            for report in planned:
+                for name, data in outputs(report).items():
+                    plan.add(Path(report["case"]) / name, data)
+            plan.publish()
+            for report in planned:
                 directory = args.out / report["case"]
-                publish(directory, report)
                 print(report["pocket"], report["case"], report["result"], directory / CSV)
         else:
             path = args.input
-            require(not path.is_symlink() and path.is_file() and path.stat().st_size <= LIMIT,
-                    "Expected a small regular input file")
-            with path.open("rb") as handle:
-                data = handle.read(LIMIT + 1)
-            require(len(data) <= LIMIT, "Input too large")
+            data = safeio.read_input(path, LIMIT)
             panel = json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
             report = dict(kind="rehearsal", input_sha256=digest(panel), decision=reconcile(panel))
             publish(args.out, report)

@@ -2,12 +2,11 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import sys
-from tempfile import NamedTemporaryFile
 
+import safeio
 from .checks import prove
 from .coverage import evaluate
 
@@ -27,18 +26,8 @@ def case_numbers(case):
 
 
 def write_report(path, report):
-    content = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", delete=False, dir=path.parent) as handle:
-        temp = Path(handle.name)
-        try:
-            handle.write(content + "\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-            handle.close()
-            temp.replace(path)
-        finally:
-            temp.unlink(missing_ok=True)
+    """Publish a receipt without replacing anything: identical bytes are a no-op replay, others are refused."""
+    safeio.publish_json(path, report, identical="accept")
 
 
 def main(argv=None):
@@ -56,17 +45,17 @@ def main(argv=None):
             path = args.out / "coverage-decision.json"
             if path.resolve() == args.input.resolve():
                 raise ValueError("Use separate input and output paths")
-            decision = evaluate(json.loads(args.input.read_text(encoding="utf-8")))
+            decision = evaluate(json.loads(safeio.read_input(args.input).decode("utf-8")))
             write_report(path, decision)
             print(path)
         else:
-            for number in case_numbers(args.case):
-                report = prove(number)
+            planned = [prove(number) for number in case_numbers(args.case)]
+            safeio.publish_reports(args.out, "coverage-decision.json", planned, identical="accept")
+            for report in planned:
                 path = args.out / report["case"] / "coverage-decision.json"
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
     except (ValueError, OSError, AssertionError) as exc:
-        print(f"Coverage evaluation failed · {exc}", file=sys.stderr)
+        print(f"Coverage evaluation failed · {safeio.describe(exc)}", file=sys.stderr)
         return 1
     return 0
 

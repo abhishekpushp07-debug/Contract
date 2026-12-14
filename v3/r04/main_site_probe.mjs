@@ -1,5 +1,7 @@
 // R04 group 4: drive the local archive with Playwright and print JSON traces. Local origin only; synthetic inputs.
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2];
 const wanted = (process.argv[3] || "all").split(",");
@@ -125,7 +127,7 @@ async function stalledRetry(browser, stall) {
 
 async function biharFallback(browser, id, path) {
   const { ctx, page } = await fresh(browser);
-  await page.goto(base + path + "?tender=" + encodeURIComponent(id), { waitUntil: "networkidle" });
+  await page.goto(base + path + "?tender=" + encodeURIComponent(id), { waitUntil: "load" });
   const detail = page.locator("dialog.detail-dialog[open]");
   await detail.waitFor();
   await page.waitForFunction(() => !/Loading tender/.test(document.querySelector("dialog.detail-dialog[open]").textContent));

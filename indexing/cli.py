@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from gazetteer.cli import _read
 from identity.cli import _write
 from policy.model import require
@@ -35,9 +36,9 @@ def main(argv=None):
         if args.case:
             from .proofs import prove
             require(args.database is None, "Cases use isolated stores")
-            for n in CASES[args.case]:
-                report = prove(n)
-                _write(args.out / report["case"] / REPORT, report)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
             path = args.out / REPORT

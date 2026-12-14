@@ -6,8 +6,8 @@ import os
 from pathlib import Path
 import sqlite3
 import sys
-from tempfile import NamedTemporaryFile
 
+import safeio
 from policy.cli import write_report
 from policy.model import require
 from .model import encode, fields
@@ -55,31 +55,18 @@ def operate(request, path, *, stage_grant=None):
 
 
 def _save(folder, decision, data):
-    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-    require(not folder.is_symlink(), "Invalid output folder")
-    with NamedTemporaryFile(dir=folder, delete=False) as handle:
-        temp = Path(handle.name)
-        try:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-            handle.close()
-            temp.replace(folder / "dispatch-ledger.jsonl")
-        finally:
-            temp.unlink(missing_ok=True)
+    safeio.publish_file(folder / "dispatch-ledger.jsonl", data)
     write_report(folder / "budget-decision.json", decision)
 
 
 def _local(args):
-    require(args.input.is_file() and args.input.resolve() != args.db.resolve()
+    require(args.input.resolve() != args.db.resolve()
             and (not args.db.exists() or not args.input.samefile(args.db)), "Use distinct files")
-    with args.input.open("rb") as handle:
-        data = handle.read(524289)
-    require(len(data) <= 524288, "Input too large")
+    data = safeio.read_input(args.input, 524288)
     request = json.loads(data.decode(), object_pairs_hook=_unique)
     # Claim a new folder before committing any operation. Never overwrite a
     # previous grant. The persistent event stream omits bearer tokens.
-    args.out.mkdir(mode=0o700, parents=True)
+    safeio.fresh_directory(args.out)
     require(args.out.resolve() not in args.db.resolve().parents, "Separate database and receipt")
     staging = args.out / ".pending"
 
@@ -143,10 +130,15 @@ def main(argv):
             print("Private budget receipt written.")
         else:
             from .proofs import prove, verify_trace
-            for n in CASES[args.case]:
-                report, data = prove(n)
-                folder = (args.out or Path("evidence/budget-admit")) / report["case"]
-                _save(folder, report, data)
+            root = args.out or Path("evidence/budget-admit")
+            planned = [prove(n) for n in CASES[args.case]]
+            plan = safeio.Plan(root, identical="accept")
+            for report, data in planned:
+                plan.add(Path(report["case"]) / "dispatch-ledger.jsonl", data)
+                plan.add_json(Path(report["case"]) / "budget-decision.json", report)
+            plan.publish()
+            for report, _data in planned:
+                folder = root / report["case"]
                 verify_trace(folder, report)
                 print(report["pocket"], report["case"], report["result"], folder / "dispatch-ledger.jsonl")
     except (ValueError, OSError, sqlite3.Error, AssertionError, RecursionError, OverflowError):

@@ -7,8 +7,9 @@ import re
 import secrets
 import stat
 
-__all__ = ["DEFAULT_LIMIT", "SafeIOError", "Plan", "describe", "json_bytes", "publish_file", "publish_json",
-           "publish_reports", "read_input", "read_json"]
+__all__ = ["DEFAULT_LIMIT", "DestinationOccupied", "SafeIOError", "Plan", "Reservation", "describe",
+           "fresh_directory", "json_bytes", "publish_file", "publish_json", "publish_reports", "read_input",
+           "read_json"]
 
 DEFAULT_LIMIT = 4 * 1024 * 1024
 STAGE_PREFIX = ".safeio-"
@@ -17,15 +18,23 @@ BEFORE_PUBLISH = None
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 _NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.\-]{0,127}")
-_ABSOLUTE = re.compile(r"(?:[A-Za-z]:)?[\\/](?:[^\s\\/'\"]+[\\/])*[^\s\\/'\"]*")
+# A local path: a separator-led run with at least two components, not part of a word such as "and/or".
+_ABSOLUTE = re.compile(r"(?<![\w.~-])(?:[A-Za-z]:)?[\\/](?:[^\s\\/'\"]+[\\/])+[^\s\\/'\"]*")
 
 
-class SafeIOError(ValueError):
+class SafeIOError(OSError, ValueError):
     """A rejected read or publication. The message is a stable code and never a local path."""
 
     def __init__(self, code):
         super().__init__(code)
         self.code = code
+
+    def __str__(self):
+        return self.code
+
+
+class DestinationOccupied(SafeIOError, FileExistsError):
+    """A planned destination already exists (and, unless accepted as identical, is left untouched)."""
 
 
 def describe(error):
@@ -44,7 +53,7 @@ def _os_code(error):
         if error.errno in (errno.ELOOP, errno.ENOTDIR, errno.EMLINK):
             return SafeIOError("linked-path")
         if error.errno == errno.EEXIST:
-            return SafeIOError("destination-occupied")
+            return DestinationOccupied("destination-occupied")
         if error.errno == errno.ENOENT:
             return SafeIOError("missing-path")
         return SafeIOError("io-error:" + errno.errorcode.get(error.errno or 0, "unknown"))
@@ -132,10 +141,15 @@ def _name(part):
 class Plan:
     """An explicit result set under one approved root, published all-or-nothing without replacing anything."""
 
-    def __init__(self, root):
+    def __init__(self, root, identical="reject", unit="file"):
+        if identical not in ("reject", "accept") or unit not in ("file", "directory"):
+            raise SafeIOError("invalid-mode")
         self.root = Path(root)
+        self.identical = identical
+        self.unit = unit
         self.entries = []
         self.published = []
+        self.written = []
 
     def add(self, relative, data):
         parts = tuple(_name(p) for p in Path(relative).parts)
@@ -152,30 +166,74 @@ class Plan:
     def ids(self):
         return ["/".join(parts) for parts, _data in self.entries]
 
-    def _occupied(self):
-        """Advisory pre-check on existing directories only; creation never happens for a rejected set."""
+    @staticmethod
+    def _same(folder, name, data):
+        """True when name is a regular file (never a link) holding exactly these bytes."""
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
+        except OSError:
+            return False
+        try:
+            info = os.fstat(fd)
+            return (stat.S_ISREG(info.st_mode) and info.st_size == len(data)
+                    and os.pread(fd, len(data) + 1, 0) == data)
+        finally:
+            os.close(fd)
+
+    def _present(self):
+        """Advisory pre-check before anything is created: refuse any occupied destination.
+
+        With identical="accept", a regular file already holding exactly the planned bytes counts as
+        published (an idempotent replay); it is never rewritten.
+        """
+        present = set()
         try:
             root = _walk(self.root)
         except FileNotFoundError:
-            return False
+            return present
         try:
-            for parts, _data in self.entries:
-                fd = root
-                opened = []
+            if self.unit == "directory":
+                self._whole_directories(root)
+            for index, (parts, data) in enumerate(self.entries):
+                fd, opened = root, []
                 try:
                     for part in parts[:-1]:
                         fd = os.open(part, _DIRECTORY, dir_fd=fd)
                         opened.append(fd)
                     os.stat(parts[-1], dir_fd=fd, follow_symlinks=False)
-                    return True
                 except FileNotFoundError:
                     continue
+                else:
+                    if self.identical == "accept" and self._same(fd, parts[-1], data):
+                        present.add(index)
+                    else:
+                        raise DestinationOccupied("destination-occupied")
                 finally:
                     for item in opened:
                         os.close(item)
         finally:
             os.close(root)
-        return False
+        return present
+
+    def _whole_directories(self, root):
+        """With unit="directory", an existing non-empty folder must hold exactly its planned files."""
+        groups = {}
+        for parts, _data in self.entries:
+            groups.setdefault(parts[:-1], set()).add(parts[-1])
+        for folder, names in groups.items():
+            fd, opened = root, []
+            try:
+                for part in folder:
+                    fd = os.open(part, _DIRECTORY, dir_fd=fd)
+                    opened.append(fd)
+                listing = set(os.listdir(fd))
+            except FileNotFoundError:
+                continue
+            finally:
+                for item in opened:
+                    os.close(item)
+            if listing and listing != names:
+                raise DestinationOccupied("destination-occupied")
 
     def publish(self):
         """Stage every file, then link each into place with no replacement; undo only this run's files."""
@@ -183,11 +241,13 @@ class Plan:
             raise SafeIOError("empty-plan")
         opened, created, staged, published = [], [], [], []
         try:
-            if self._occupied():
-                raise SafeIOError("destination-occupied")
-            root = _walk(self.root, True, created, opened)
-            opened.append(root)
-            for parts, data in self.entries:
+            present = self._present()
+            todo = [index for index in range(len(self.entries)) if index not in present]
+            if todo:
+                root = _walk(self.root, create=True)
+                opened.append(root)
+            for index in todo:
+                parts, data = self.entries[index]
                 folder = root
                 for part in parts[:-1]:
                     try:
@@ -204,7 +264,7 @@ class Plan:
                 fd = os.open(temp, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=folder)
                 try:
                     info = os.fstat(fd)
-                    staged.append((folder, temp, (info.st_dev, info.st_ino)))
+                    staged.append((index, folder, temp, (info.st_dev, info.st_ino)))
                     view = memoryview(data)
                     while view:
                         view = view[os.write(fd, view):]
@@ -213,23 +273,30 @@ class Plan:
                         raise SafeIOError("staging-mismatch")
                 finally:
                     os.close(fd)
-            if BEFORE_PUBLISH is not None:
+            if todo and BEFORE_PUBLISH is not None:
                 BEFORE_PUBLISH(self)
-            for (parts, _data), (folder, temp, identity) in zip(self.entries, staged):
-                os.link(temp, parts[-1], src_dir_fd=folder, dst_dir_fd=folder, follow_symlinks=False)
-                published.append((folder, parts[-1], identity))
+            for index, folder, temp, identity in staged:
+                parts, data = self.entries[index]
+                try:
+                    os.link(temp, parts[-1], src_dir_fd=folder, dst_dir_fd=folder, follow_symlinks=False)
+                except FileExistsError:
+                    if self.identical == "accept" and self._same(folder, parts[-1], data):
+                        continue
+                    raise DestinationOccupied("destination-occupied") from None
+                published.append((index, folder, parts[-1], identity))
                 if self._identity(folder, parts[-1]) != identity:
                     raise SafeIOError("staging-mismatch")
-            for folder, temp, identity in staged:
+            for _index, folder, temp, identity in staged:
                 self._remove(folder, temp, identity)
-            for folder in {folder for folder, _temp, _identity in staged}:
+            for folder in {folder for _index, folder, _temp, _identity in staged}:
                 os.fsync(folder)
+            self.written = ["/".join(self.entries[index][0]) for index, _folder, _name, _identity in published]
             self.published = self.ids()
             return self.published
         except BaseException as error:
-            for folder, name, identity in reversed(published):
+            for _index, folder, name, identity in reversed(published):
                 self._remove(folder, name, identity)
-            for folder, temp, identity in staged:
+            for _index, folder, temp, identity in staged:
                 self._remove(folder, temp, identity)
             for parent, name in reversed(created):
                 try:
@@ -261,19 +328,89 @@ class Plan:
                 pass
 
 
-def publish_file(path, data):
+def fresh_directory(path):
+    """Create one new, empty directory under a link-free parent; an existing name is rejected."""
+    path = Path(path)
+    if path.name in ("", ".", ".."):
+        raise SafeIOError("invalid-name")
+    try:
+        parent = _walk(path.parent, create=True)
+        try:
+            os.mkdir(path.name, 0o700, dir_fd=parent)
+        finally:
+            os.close(parent)
+    except (OSError, SafeIOError) as error:
+        raise _os_code(error) from None
+    return path
+
+
+class Reservation:
+    """An exclusively created, empty destination that only its creator may fill or release."""
+
+    def __init__(self, path):
+        path = Path(path)
+        self.name = _name(path.name)
+        try:
+            self.folder = _walk(path.parent, create=True)
+            try:
+                fd = os.open(self.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
+                             dir_fd=self.folder)
+            except BaseException:
+                os.close(self.folder)
+                raise
+        except (OSError, SafeIOError) as error:
+            raise _os_code(error) from None
+        info = os.fstat(fd)
+        os.close(fd)
+        self.identity = (info.st_dev, info.st_ino)
+
+    def commit(self, data):
+        """Atomically fill the reservation, provided the name still refers to it."""
+        temp = STAGE_PREFIX + secrets.token_hex(12)
+        try:
+            fd = os.open(temp, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=self.folder)
+            try:
+                view = memoryview(data)
+                while view:
+                    view = view[os.write(fd, view):]
+                os.fsync(fd)
+                staged = os.fstat(fd)
+            finally:
+                os.close(fd)
+            if Plan._identity(self.folder, self.name) != self.identity:
+                Plan._remove(self.folder, temp, (staged.st_dev, staged.st_ino))
+                raise DestinationOccupied("destination-occupied")
+            os.replace(temp, self.name, src_dir_fd=self.folder, dst_dir_fd=self.folder)
+            os.fsync(self.folder)
+        except (OSError, SafeIOError) as error:
+            raise _os_code(error) from None
+        os.close(self.folder)
+        self.folder = None
+
+    def release(self):
+        """Remove the reservation if it is still the empty file this run created."""
+        if self.folder is None:
+            return
+        try:
+            Plan._remove(self.folder, self.name, self.identity)
+        finally:
+            os.close(self.folder)
+            self.folder = None
+
+
+def publish_file(path, data, identical="reject"):
     """Publish one new file; its directory path must be link-free and the name must be free."""
     path = Path(path)
-    return Plan(path.parent).add(path.name, data).publish()
+    return Plan(path.parent, identical).add(path.name, data).publish()
 
 
-def publish_json(path, value):
-    return publish_file(path, json_bytes(value))
+def publish_json(path, value, identical="reject"):
+    return publish_file(path, json_bytes(value), identical)
 
 
-def publish_reports(root, name, reports):
+def publish_reports(root, name, reports, identical="reject"):
     """Publish one JSON receipt per case report, as a single all-or-nothing set under root."""
-    plan = Plan(root)
+    plan = Plan(root, identical)
     for report in reports:
         plan.add_json(Path(report["case"]) / name, report)
     return plan.publish()

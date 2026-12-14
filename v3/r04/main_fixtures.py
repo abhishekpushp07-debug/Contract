@@ -70,6 +70,7 @@ RELEASE_1 = {
     "app/bihar/page.txt": "Bihar listing (synthetic)\n",
     "lib/notices.txt": "notice detail\nsource trace\n",
     "data/sample.txt": "synthetic archive records\n",
+    "commands.json": '{"commands": ["audit", "ops", "pages", "retry"], "synthetic": true}\n',
 }
 RELEASE_2 = {"lib/notices.txt": "notice detail\nsource trace\nbidding route\n"}
 ACCEPTED = {"app/bihar/page.txt": "Bihar listing (synthetic)\npreview link\n",
@@ -80,7 +81,7 @@ DOCS = {"data/sample.txt": "synthetic archive records\nsynthetic note\n"}
 
 
 def overlay_repo(tmp):
-    """Two releases, an accepted overlay on release 2, an older overlay on release 1 and a sibling overlay."""
+    """R04.01 Two releases, an accepted overlay on release 2, an older overlay on release 1 and a sibling overlay."""
     tmp = Path(tmp)
     repo = tmp / "repo"
     repo.mkdir()
@@ -139,7 +140,7 @@ RETRY_NAIVE = RETRY_BASE.replace("""  moreButton.addEventListener("click", more)
 
 
 def retry_fixture(tmp):
-    """A base retry page, the earlier fix, a reconciled later fix and an unreconciled later fix."""
+    """R04.02 A base retry page, the earlier fix, a reconciled later fix and an unreconciled later fix."""
     tmp = Path(tmp)
     repo = tmp / "retry-repo"
     repo.mkdir()

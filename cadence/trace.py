@@ -27,11 +27,16 @@ def render(report):
     return b"".join(encode(event) + b"\n" for event in events)
 
 
-def publish(directory, report):
-    require(not any(p.is_symlink() for p in (directory, *directory.parents)), "Invalid output path")
+def outputs(report):
+    """The trace and its receipt, in publication order (receipt last)."""
     trace = render(report)
     receipt = dict(report, trace_sha256=sha256(trace).hexdigest())
-    files = {TRACE: trace, RECEIPT: encode(receipt) + b"\n"}
+    return {TRACE: trace, RECEIPT: encode(receipt) + b"\n"}
+
+
+def publish(directory, report):
+    require(not any(p.is_symlink() for p in (directory, *directory.parents)), "Invalid output path")
+    files = outputs(report)
     directory.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if directory.exists() and any(directory.iterdir()):
         require(set(p.name for p in directory.iterdir()) == set(files), "Use a fresh directory")

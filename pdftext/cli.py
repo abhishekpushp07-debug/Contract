@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from .report import replay
 
@@ -30,9 +31,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                result = prove(n)
-                _write(args.out / result["case"] / REPORT, result)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for result in planned:
                 print(result["case"], result["pocket"], result["result"])
         else:
             _write(args.out / REPORT, replay(_read(args.input)))

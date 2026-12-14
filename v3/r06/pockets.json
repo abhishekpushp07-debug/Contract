@@ -1,0 +1,514 @@
+{
+ "phase": "R06",
+ "pockets": [
+  {
+   "id": "R06.01",
+   "status": "offline-pass",
+   "control": "v3/r06/regression.py:refresh_baseline",
+   "test": "v3.r06.tests.test_r06_g1.TestR06_01",
+   "predict": {
+    "A": "C1-C3 approved, C4 excluded latest-pending, post-cutoff row ignored",
+    "B": "C1 given newer pending decision drops to excluded; C2/C3 rows identical",
+    "A2": "same baseline digest, register length unchanged"
+   },
+   "observed": {
+    "A": "approved [C1,C2,C3], excluded {C4: latest-pending}, digest 9000d26e...",
+    "B": "approved [C2,C3], excluded {C1,C4: latest-pending}; C2/C3 rows byte-identical",
+    "A2": "digest 9000d26e... again, 5 register rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.02",
+   "status": "offline-pass",
+   "control": "v3/r06/regression.py:replay_in_order",
+   "test": "v3.r06.tests.test_r06_g1.TestR06_02",
+   "predict": {
+    "A": "five cases replayed in approval order 1..5, all ok",
+    "B": "C3 fails; record kept with error, next case seq 4 still runs",
+    "A2": "identical results and digest"
+   },
+   "observed": {
+    "A": "seq [1,2,3,4,5] all ok, digest eec7dac9...",
+    "B": "seq [1..5]; C3 ok=False 'AssertionError: synthetic failure in C3'; C4 seq 4 ok; others identical",
+    "A2": "identical, 5 results"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.03",
+   "status": "offline-pass",
+   "control": "v3/r06/regression.py:run_private_pending",
+   "test": "v3.r06.tests.test_r06_g1.TestR06_03",
+   "predict": {
+    "A": "separate process; C4 not all checks pass; status pending; register hash unchanged",
+    "B": "C4 passes every check yet stays pending; C1 approved unchanged; a promoting hook is caught",
+    "A2": "identical result and hash"
+   },
+   "observed": {
+    "A": "decision unchanged, C4 passed=False, hash a313128f...",
+    "B": "C4 passed=True status pending, hash a313128f...; promoting hook -> rejected register-modified",
+    "A2": "identical, 3 register rows"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Child gets the register on stdin, never its path. Real private pending fixtures are not in this repo."
+  },
+  {
+   "id": "R06.04",
+   "status": "offline-pass",
+   "control": "v3/r06/regression.py:exercise_changed_path",
+   "test": "v3.r06.tests.test_r06_g1.TestR06_04",
+   "predict": {
+    "A": "valid lot L2 found, 1 write, 1 of 2 changed lines run",
+    "B": "missing lot ID raises missing-lot-id, 0 writes, 2 of 2 changed lines run; L1 lookup unaffected",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "lot L2, writes 1, changed covered 1/2",
+    "B": "error missing-lot-id, writes 0, covered 2/2, safe; sibling L1 writes 1",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Line-level tracing with sys.settrace on marked lines; the standard library has no branch coverage tool."
+  },
+  {
+   "id": "R06.05",
+   "status": "offline-pass",
+   "control": "v3/r06/regression.py:compare_with_baseline",
+   "test": "v3.r06.tests.test_r06_g1.TestR06_05",
+   "predict": {
+    "A": "no differences, accepted",
+    "B": "C2 inverted without explanation -> blocked unexplained [C2]; wrong-case note still blocked",
+    "A2": "identical digest"
+   },
+   "observed": {
+    "A": "accepted, digest 2054dd04...",
+    "B": "blocked [C2]; note naming C3 rejected; note naming C2 accepted; C1/C3 not in diff",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.06",
+   "status": "offline-pass",
+   "control": "v3/r06/website.py:layout_decision",
+   "test": "v3.r06.tests.test_r06_g2.TestR06_06",
+   "predict": {
+    "A": "desktop actions inside viewport, >=24 px, on top",
+    "B": "320 px with three-line Hindi title still passes; Save pushed off edge would block",
+    "A2": "desktop decision identical"
+   },
+   "observed": {
+    "A": "live 1280 px and 390 px: 3 cards x open/save/source all inside, hit-tested, problems []",
+    "B": "live 320 px: synthetic Hindi title grown to exactly 3 lines; open 252x70.2, save x=256 w=37, source 139.4x31.5, all hit; problems []",
+    "A2": "synthetic desktop decision identical after B"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.07",
+   "status": "offline-pass",
+   "control": "v3/r06/website.py:keyboard_decision",
+   "test": "v3.r06.tests.test_r06_g2.TestR06_07",
+   "predict": {
+    "A": "Tab to first card, Enter opens, Escape returns focus to its trigger",
+    "B": "start on the third card: same journey, focus restored to its own trigger",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "live: 22 Tab presses to bsbccl-nit04-2026, dialog opened, focus restored to open-card",
+    "B": "live: 33 Tab presses to iitk-boundary-38, Enter opened 'Tender details' with tender=iitk-boundary-38, Escape closed, focus on its open-card, query cleared",
+    "A2": "synthetic replay identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.08",
+   "status": "offline-pass",
+   "control": "v3/r06/website.py:timing_sample",
+   "test": "v3.r06.tests.test_r06_g2.TestR06_08",
+   "predict": {
+    "A": "sample ends at first-card-response mark",
+    "B": "hydration delayed 2.5 s: card paints early, sample end moves later, end mark unchanged",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "live 3G (562.5 ms, 1.44 Mbit/s) + 4x CPU: first-card 642 ms, first-card-response 2800 ms",
+    "B": "live with chunks held 2.5 s: first-card 688 ms, response 5243 ms; end mark first-card-response; card not blank",
+    "A2": "synthetic replay identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Local emulation only; no field device timing is claimed."
+  },
+  {
+   "id": "R06.09",
+   "status": "offline-pass",
+   "control": "v3/r06/website.py:timeout_decision",
+   "test": "v3.r06.tests.test_r06_g2.TestR06_09",
+   "predict": {
+    "A": "timed-out English query shows 'Search is unavailable' + 'Try again'; retry repeats query",
+    "B": "Hindi query with district filter keeps q and district through retry",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "live q=building: held past the 30 s client timeout (fake clock); recovery shown; retry same query, 14 tenders",
+    "B": "live q=भवन&district=Darbhanga: chip kept, input kept, retry params equal, 1 tender bsbccl-nit04-2026; a dropped district would block",
+    "A2": "synthetic replay identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.10",
+   "status": "offline-pass",
+   "control": "v3/r06/website.py:scan_public_assets",
+   "test": "v3.r06.tests.test_r06_g2.TestR06_10",
+   "predict": {
+    "A": "synthetic build clear, 5 files",
+    "B": "synthetic receipt ID in a source map -> blocked with path and offset",
+    "A2": "identical inventory digest"
+   },
+   "observed": {
+    "A": "clear, digest f2bffad8...",
+    "B": "blocked static/chunks/app.js.map synthetic-receipt-id offset 43; clean build unchanged",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Live: real .next public inventory (86 files, no source maps) clear of the generic markers. The real private receipt list is not here."
+  },
+  {
+   "id": "R06.11",
+   "status": "offline-pass",
+   "control": "v3/r06/change_control.py:reverse_group",
+   "test": "v3.r06.tests.test_r06_g3.TestR06_11",
+   "predict": {
+    "A": "all three group checks pass on candidate",
+    "B": "reporting reverted in a disposable clone; archive and docs pass and keep bytes",
+    "A2": "candidate unchanged, 4 commits, same checks"
+   },
+   "observed": {
+    "A": "archive/docs/reporting pass, tree 5018e589...",
+    "B": "independent, restored, reverted tree cf0d5130...; dependent group -> refused",
+    "A2": "identical, rev-list count 4"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.12",
+   "status": "offline-pass",
+   "control": "v3/r06/change_control.py:inspect_staged",
+   "test": "v3.r06.tests.test_r06_g3.TestR06_12",
+   "predict": {
+    "A": "M, A and R old->new all on the review list",
+    "B": "unlisted staged rename c.py -> d.py blocks; listed entries still match",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "matches-review",
+    "B": "blocked, unlisted ['R c.py -> d.py']; original copy still matches",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.13",
+   "status": "offline-pass",
+   "control": "v3/r06/change_control.py:second_review",
+   "test": "v3.r06.tests.test_r06_g3.TestR06_13",
+   "predict": {
+    "A": "no secrets; font and icon joined to reuse records",
+    "B": "extra font without record fails; secret header also fails",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "pass, RR-001/RR-002 joined",
+    "B": "fail ['no-reuse-record:fonts/extra.woff2']; private-key header -> secret:app.js",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "The real build bundles 17 media assets (16 woff2 fonts, 1 svg) and this repo holds no reuse record for them, so a real second review would fail until one is supplied."
+  },
+  {
+   "id": "R06.14",
+   "status": "offline-pass",
+   "control": "v3/r06/change_control.py:resolve_findings",
+   "test": "v3.r06.tests.test_r06_g3.TestR06_14",
+   "predict": {
+    "A": "F1, F2 resolved with retests on this candidate",
+    "B": "F2 retest from another candidate -> blocked; F1 still resolved",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "resolved",
+    "B": "blocked ['retest-candidate-mismatch:F2']",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "No independent findings exist yet; the mandated reviewer has not run."
+  },
+  {
+   "id": "R06.15",
+   "status": "offline-pass",
+   "control": "v3/r06/change_control.py:freeze_manifest/compare_frozen",
+   "test": "v3.r06.tests.test_r06_g3.TestR06_15",
+   "predict": {
+    "A": "frozen digest matches",
+    "B": "chmod +x on reviewed script -> post-review-edit naming only that path",
+    "A2": "identical digest"
+   },
+   "observed": {
+    "A": "match, digest a1c73721...",
+    "B": "post-review-edit ['tools/run.sh']; content hash same, sibling entry identical",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.16",
+   "status": "offline-pass",
+   "control": "v3/r06/remote.py:check_publication",
+   "test": "v3.r06.tests.test_r06_g4.TestR06_16",
+   "predict": {
+    "A": "record valid, observed tip equals reviewed tip -> may-propose",
+    "B": "remote advanced one commit -> blocked unexpected-remote-tip; missing record -> no-release-authority",
+    "A2": "identical digest"
+   },
+   "observed": {
+    "A": "may-propose, digest e33e8c65...",
+    "B": "blocked ['unexpected-remote-tip']; record and candidate unchanged",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Real remote read once with read-only git ls-remote origin: main at 33ad4877..., working branch at 4b81c8b8.... No release record exists, so the real gate is blocked (no-release-authority)."
+  },
+  {
+   "id": "R06.17",
+   "status": "offline-pass",
+   "control": "v3/r06/remote.py:fast_forward_possible",
+   "test": "v3.r06.tests.test_r06_g4.TestR06_17",
+   "predict": {
+    "A": "observed tip is ancestor -> fast-forward",
+    "B": "sibling commits from common base -> divergent, no refs rewritten",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "fast-forward, rewrote False",
+    "B": "divergent, rewrote False; upstream and local refs unchanged",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Local object store only: main tip 33ad4877... is an ancestor of HEAD."
+  },
+  {
+   "id": "R06.18",
+   "status": "offline-pass",
+   "control": "v3/r06/remote.py:dry_run",
+   "test": "v3.r06.tests.test_r06_g4.TestR06_18",
+   "predict": {
+    "A": "outgoing M app/main.py, A docs/CHANGES.txt within approval",
+    "B": "extra generated file -> blocked uncovered build/generated.json",
+    "A2": "identical digest"
+   },
+   "observed": {
+    "A": "within-approval, digest c9e3dfe6...",
+    "B": "blocked ['build/generated.json']; other outgoing rows identical",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.19",
+   "status": "offline-pass",
+   "control": "v3/r06/remote.py:read_back",
+   "test": "v3.r06.tests.test_r06_g4.TestR06_19",
+   "predict": {
+    "A": "published branch carries exact recorded commit",
+    "B": "same 7-char prefix, different full ID -> remote-commit-mismatch; short recorded ID refused",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "exact-match c3731aa6...",
+    "B": "blocked remote-commit-mismatch, same_short_prefix True; recorded-id-not-full for 7 chars",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "No authorised publication happened, so there is no real read-back yet."
+  },
+  {
+   "id": "R06.20",
+   "status": "field-pending",
+   "control": "v3/r06/remote.py:fresh_fetch",
+   "test": "v3.r06.tests.test_r06_g4.TestR06_20",
+   "predict": {
+    "A": "fresh empty repo fetch over file:// reproduces tree",
+    "B": "object cache disabled: same tree; --shared clone refused",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "reproduced, tree 3592b962...",
+    "B": "reproduced with no commit-graph; shared clone -> shared-object-directory",
+    "A2": "identical, published history 2 commits"
+   },
+   "evidence_need": "A fetch of the authorised GitHub revision into an empty second checkout. Not allowed here (only read-only ls-remote), and no approved revision is recorded.",
+   "review": ""
+  },
+  {
+   "id": "R06.21",
+   "status": "field-pending",
+   "control": "v3/r06/recovery_signoff.py:plan_isolated_build/inspect_routes",
+   "test": "v3.r06.tests.test_r06_g5.TestR06_21",
+   "predict": {
+    "A": "plan from lockfile only, next resolved from lock, routes match",
+    "B": "global helper removed: same plan digest; global-only rimraf blocked",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "isolated-plan, digest 266e8f7d..., 4 routes match",
+    "B": "same digest; build using rimraf -> unlocked-helper:rimraf",
+    "A2": "identical"
+   },
+   "evidence_need": "An isolated build of the fetched authorised revision with the pinned runtime. Here only the plan was checked: real tree gives isolated-plan (next from lock 16.5.1) and the existing .next route manifest matches app/ (12 routes). No rebuild was run.",
+   "review": ""
+  },
+  {
+   "id": "R06.22",
+   "status": "field-pending",
+   "control": "v3/r06/recovery_signoff.py:compare_behaviour",
+   "test": "v3.r06.tests.test_r06_g5.TestR06_22",
+   "predict": {
+    "A": "roof query same as reviewed",
+    "B": "similar-title query keeps reviewed ID order; swapped ties or edited field flagged",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "same-as-reviewed",
+    "B": "match; swapped -> order:...boundary+wall; edited district -> fields:...:n-102",
+    "A2": "identical"
+   },
+   "evidence_need": "The reviewed release snapshot of search URLs and a rebuild from the fetched revision.",
+   "review": ""
+  },
+  {
+   "id": "R06.23",
+   "status": "offline-pass",
+   "control": "v3/r06/recovery_signoff.py:verify_private_recovery",
+   "test": "v3.r06.tests.test_r06_g5.TestR06_23",
+   "predict": {
+    "A": "restricted receipt resolves with matching checkpoint",
+    "B": "public build log only -> not-satisfied no-private-receipt, label public-only",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "private-recovery-verified RST-SYN-01",
+    "B": "not-satisfied, public-only; public-storage receipt and wrong checkpoint also refused",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": "",
+   "note": "Real private restore receipts stay in restricted storage and are not here."
+  },
+  {
+   "id": "R06.24",
+   "status": "offline-pass",
+   "control": "v3/r06/recovery_signoff.py:backup_risk",
+   "test": "v3.r06.tests.test_r06_g5.TestR06_24",
+   "predict": {
+    "A": "two volumes per component, no risks",
+    "B": "both blob copies on vol-a -> single-location risk for blobs only",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "no risks",
+    "B": "risk blobs single-location ['vol-a']; archive-db unchanged",
+    "A2": "identical"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R06.25",
+   "status": "field-pending",
+   "control": "v3/r06/recovery_signoff.py:handover",
+   "test": "v3.r06.tests.test_r06_g5.TestR06_25",
+   "predict": {
+    "A": "handover-ready names owner and last recoverable R2",
+    "B": "revision absent from recovery set -> rejected, still names last recoverable R2",
+    "A2": "identical"
+   },
+   "observed": {
+    "A": "handover-ready, last_recoverable 2222...",
+    "B": "rejected revision-not-recoverable, last_recoverable 2222...; missing owner -> no-next-owner",
+    "A2": "identical"
+   },
+   "evidence_need": "The owner's decision on the next owner and the real recovery inventory for the release revision.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R06-1",
+   "status": "offline-pass",
+   "test": "v3.r06.tests.test_r06_g1.TestGroupR06_1",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic register: one changed result blocks until an explanation names the case; original replay identical."
+  },
+  {
+   "id": "R06-2",
+   "status": "offline-pass",
+   "test": "v3.r06.tests.test_r06_g2.TestGroupR06_2",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic observations: a blank loader or an unnamed control blocks. Live 3106 run of all probes gave ready-for-review."
+  },
+  {
+   "id": "R06-3",
+   "status": "offline-pass",
+   "test": "v3.r06.tests.test_r06_g3.TestGroupR06_3",
+   "evidence_need": "",
+   "review": "",
+   "note": "Disposable candidate: a late edit after freeze gives post-review-edit and an unlisted staged path; reset restores match."
+  },
+  {
+   "id": "R06-4",
+   "status": "offline-pass",
+   "test": "v3.r06.tests.test_r06_g4.TestGroupR06_4",
+   "evidence_need": "",
+   "review": "",
+   "note": "Disposable upstream: remote advanced after review blocks publication; ancestry divergent; no refs forced or rebased."
+  },
+  {
+   "id": "R06-5",
+   "status": "offline-pass",
+   "test": "v3.r06.tests.test_r06_g5.TestGroupR06_5",
+   "evidence_need": "",
+   "review": "",
+   "note": "Fresh public clone rebuild plan is labelled public-only without a restricted receipt; single-location risk stays visible."
+  }
+ ],
+ "exit": {
+  "id": "R06-exit",
+  "status": "field-pending",
+  "test": "v3.r06.tests.test_r06_exit.TestExitR06",
+  "evidence_need": "R04-exit is field-pending and R05-exit has no record, so the R06 prerequisite is not met. Also missing: release rights, an independent reviewer fetching the authorised GitHub revision into a second checkout, and restricted restore receipts for private-only components. Offline: disposable second checkout reproduced the synthetic tree; the gate stays field-pending.",
+  "review": ""
+ }
+}

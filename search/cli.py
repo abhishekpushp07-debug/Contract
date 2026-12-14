@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import sys
 
+import safeio
 from gazetteer.cli import _directory, _read
 from policy.model import fields
 from .query import query
@@ -54,9 +55,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
-                _save(args.out / report["case"], report)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
             request = _read(args.input)

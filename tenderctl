@@ -5,6 +5,18 @@ import sys
 
 
 def main(argv):
+    """Report a missing routed component by stable code, never by traceback or local path."""
+    try:
+        return route(argv)
+    except ImportError as error:
+        name = (getattr(error, "name", None) or "unknown").split(".")[0]
+        if not name.isidentifier():
+            name = "unknown"
+        print(f"tenderctl: a required component is unavailable [missing-dependency: {name}]", file=sys.stderr)
+        return 3
+
+
+def route(argv):
     if argv and argv[0] == "trail":
         from trail.cli import main as trail_main
         return trail_main(argv)

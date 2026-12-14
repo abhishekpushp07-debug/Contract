@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+import safeio
 from policy.cli import write_report
 from .graph import evaluate
 
@@ -66,9 +67,9 @@ def main(argv=None):
     try:
         if args.case:
             reports = [_case(n) for n in case_numbers(args.case)]
+            safeio.publish_reports(args.out, REPORT, reports, identical="accept")
             for report in reports:
                 path = args.out / report["case"] / REPORT
-                write_report(path, report)
                 print(report["pocket"], report["case"], report["result"], path)
         else:
             path = args.out / ("trace.json" if args.trace else REPORT)
@@ -77,12 +78,12 @@ def main(argv=None):
             else:
                 if path.resolve() == args.input.resolve():
                     raise ValueError("Use separate input and output paths")
-                panel = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+                panel = json.loads(safeio.read_input(args.input).decode("utf-8"), object_pairs_hook=_unique)
                 result = evaluate(panel, revision=args.revision)
             write_report(path, result)
             print(path)
     except (ValueError, OSError, AssertionError) as exc:
-        print(f"Channel discovery failed · {exc}", file=sys.stderr)
+        print(f"Channel discovery failed · {safeio.describe(exc)}", file=sys.stderr)
         return 1
     return 0
 

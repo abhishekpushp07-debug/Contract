@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import safeio
 from identity.cli import _read, _write
 from policy.model import require
 from .runner import apply_revision
@@ -35,9 +36,9 @@ def main(argv=None):
         if args.case:
             from .proofs import prove
             require(args.database is None, "Cases use isolated databases")
-            for n in CASES[args.case]:
-                result = prove(n)
-                _write(args.out / result["case"] / REPORT, result)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for result in planned:
                 print(result["case"], result["pocket"], result["result"])
         else:
             path = args.out / REPORT

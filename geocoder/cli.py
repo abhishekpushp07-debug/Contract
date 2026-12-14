@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import sys
 
+import safeio
 from gazetteer.cli import _directory, _read
 from .assign import assign_locations
 
@@ -49,9 +50,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                proof = prove(number)
-                _save(args.out / proof["case"], proof)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 print(proof["pocket"], proof["case"], proof["result"])
         else:
             _save(args.out, assign_locations(_read(args.input)))

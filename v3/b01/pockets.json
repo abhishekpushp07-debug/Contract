@@ -1,0 +1,499 @@
+{
+ "phase": "B01",
+ "pockets": [
+  {
+   "id": "B01.01",
+   "status": "field-pending",
+   "control": "v3/b01/national.py:freeze_cabinet_index",
+   "test": "v3.b01.tests.test_b01_g1.TestB01_01",
+   "predict": {
+    "A": "94 entries frozen; LA-017 listed on two hosts counts as one roster entry",
+    "B": "overlapping MIN-09/MIN-07 parents for entry 17 rejected; prior receipt unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "94 entries 1..94, 94 legal IDs; entry 17 MIN-06 until 2026-03-01 then MIN-07; listing gives 2 entries, entry 17 hosts cppp+gem, L4 unmatched",
+    "B": "Rejected overlapping-parent no=17 orders AMD-2026-02/AMD-2026-01; missing entry 41 rejected as entry-numbers; ledger bytes and entry 18 parent unchanged",
+    "A2": "digest 2161bd93... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The dated official Cabinet index scan with all 94 entry numbers and its amending orders are not in this repository; the fixture roster is synthetic, so one-entry-per-ministry on the real dated roster is unconfirmed.",
+   "review": ""
+  },
+  {
+   "id": "B01.02",
+   "status": "offline-pass",
+   "control": "v3/b01/national.py:trace_offices",
+   "test": "v3.b01.tests.test_b01_g1.TestB01_02",
+   "predict": {
+    "A": "two MIN-06 divisions sharing cppp trace to their own offices",
+    "B": "moving division 1 to gem keeps old notices with D1 and leaves D2 untouched",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "N1->OFF-M06-D1, N2->OFF-M06-D2, N3 (no account) unresolved no-route; 3 traced offices",
+    "B": "D1 notices N1+N5; N6 on retired cppp account unresolved no-route; D2 record identical to A",
+    "A2": "digest 1a543cf0... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.03",
+   "status": "offline-pass",
+   "control": "v3/b01/national.py:enumerate_bodies",
+   "test": "v3.b01.tests.test_b01_g1.TestB01_03",
+   "predict": {
+    "A": "two cited bodies, explicit gaps for basis-less and unregistered bodies",
+    "B": "removing SB-02's entry turns it into an identity gap, not a drop",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "SB-01/SB-02 cited; SB-03 gap no-legal-basis; SB-04 gap unregistered-profile; Heritage Trust kept as unmatched; 0 violations",
+    "B": "SB-02 identity-gap no-directory-citation with profile P-cppp-11 kept; 4 bodies, cited 1 gaps 3; SB-01 unchanged",
+    "A2": "digest ecfa4d70... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.04",
+   "status": "offline-pass",
+   "control": "v3/b01/national.py:attribute_invitations",
+   "test": "v3.b01.tests.test_b01_g1.TestB01_04",
+   "predict": {
+    "A": "institutes own their NITs; ministry copy is a second citation",
+    "B": "changing the copy's funding ministry leaves ownership with INST-IX",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "owners INST-IX/INST-IY; IX citations NIT-IX-04+CP-ED-1; CP-ED-2 unattached signatory-differs; MIN-ED owns none",
+    "B": "owner INST-IX, citations unchanged, copy funder MIN-HEALTH recorded; IY invitation unchanged",
+    "A2": "digest 052a32aa... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.05",
+   "status": "field-pending",
+   "control": "v3/b01/national.py:resolve_name",
+   "test": "v3.b01.tests.test_b01_g1.TestB01_05",
+   "predict": {
+    "A": "renamed buyer keeps one ID; old name resolves pre-rename notices; operator never the buyer",
+    "B": "reused name X for body B leaves the later notice unresolved; 2020 notice still A",
+    "A2": "same digest, no second A"
+   },
+   "observed": {
+    "A": "2 IDs (buyer A, operator); 2020 X and 2022 Y -> A; operator and near-spelling unknown-name; 2026 X retired-name",
+    "B": "2020 X -> A; 2026 X unresolved reused-name with candidates A,B; legal-key proof resolves B; A record unchanged; 3 IDs",
+    "A2": "digest 5b77a8c1... equal; 2 IDs; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Telangana: the dated official rename order and its effective date are also needed; the fixture is the guide's synthetic teaching input.",
+   "review": ""
+  },
+  {
+   "id": "B01.06",
+   "status": "field-pending",
+   "control": "v3/b01/local.py:load_jurisdictions",
+   "test": "v3.b01.tests.test_b01_g2.TestB01_06",
+   "predict": {
+    "A": "28 states and 8 UTs, 36 distinct text codes",
+    "B": "state row carrying a second UT code rejected for duplicate code and type count",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "counts State 28 UT 8; code '01' kept as text; integer code rejected code-not-text",
+    "B": "Rejected duplicate-code, reasons [duplicate-code, type-count], 36 rows, State 27 UT 9; prior receipt and UT code set unchanged",
+    "A2": "digest 3006eb42... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The official dated state/UT code edition is not here; names are real but codes and edition ID are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B01.07",
+   "status": "field-pending",
+   "control": "v3/b01/local.py:freeze_lgd",
+   "test": "v3.b01.tests.test_b01_g2.TestB01_07",
+   "predict": {
+    "A": "retired name resolves to LB-2001; active count 4",
+    "B": "backdated notice resolves as name-at-date to the same code; count still 4",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "Oldpur after 2025-04-01 retired-name LB-2001; Newpur name-at-date; active today 4 (closed VP-3003 excluded)",
+    "B": "Oldpur on 2025-03-31 name-at-date LB-2001; Newpur unknown that day; active 4; Riverton unchanged; frozen digest unchanged",
+    "A2": "digest 81d6690e... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real dated LGD snapshot and change records for local bodies are not here; the fixture history is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B01.08",
+   "status": "field-pending",
+   "control": "v3/b01/local.py:union_rosters",
+   "test": "v3.b01.tests.test_b01_g2.TestB01_08",
+   "predict": {
+    "A": "corporation missing from department list stays visible and flagged; Chennai row excluded",
+    "B": "same-acronym board stays a separate entity",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 entities; TN-C-DIST origin enterprises only, gap missing-from-departments; TN-B-METRO excluded (Chennai); 1 unverified row; predecessor notices stay with TN-U-OLD",
+    "B": "6 entities; acronym clash sed -> TN-B-SED, TN-D-ENERGY kept distinct; department record, gaps, exclusions and owners unchanged",
+    "A2": "digest a99023c9... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Tamil Nadu: real department, board and public-company rosters with effective periods, the utility restructuring dates, and confirmation of the original comparison's Chennai exclusion are also needed.",
+   "review": ""
+  },
+  {
+   "id": "B01.09",
+   "status": "offline-pass",
+   "control": "v3/b01/local.py:local_register",
+   "test": "v3.b01.tests.test_b01_g2.TestB01_09",
+   "predict": {
+    "A": "unmatched panchayat GP-301 stays on register though D-101 publishes for it",
+    "B": "dropping TC-201's link leaves district coverage and register size unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "register size 4; GP-301 unmatched, published_via D-101, no buyer IDs",
+    "B": "TC-201 unmatched (still published via D-101); size 4; D-101 and GP-301 rows identical; urban 0 matched 1 unmatched",
+    "A2": "digest 650f0ef9... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.10",
+   "status": "offline-pass",
+   "control": "v3/b01/local.py:reorganise",
+   "test": "v3.b01.tests.test_b01_g2.TestB01_10",
+   "predict": {
+    "A": "split keeps AUTH-P notices; S1 and S2 active from their own date",
+    "B": "S2 starting later leaves Z2 unassigned for the intervening month",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "Z1->S1, Z2->S2 on 2026-04-15; Z1 before split -> AUTH-P; AUTH-P keeps 2 notices",
+    "B": "Z2 on 2026-04-15 unassigned-interval; Z2 on 2026-05-02 -> S2; Z1 and owners unchanged; mismatched edge date rejected",
+    "A2": "digest 23e910a1... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.11",
+   "status": "field-pending",
+   "control": "v3/b01/graph.py:register_copies",
+   "test": "v3.b01.tests.test_b01_g3.TestB01_11",
+   "predict": {
+    "A": "one Assam event with two publication records; Odisha with same reference stays separate; BSPGCL closing unresolved",
+    "B": "Hindi national mirror adds a publication only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "3 events; Assam on two hosts; language en, territory Kamrup from cited fields; Odisha same ref distinct; 06/PR/BSPGCL/2026 16:00 vs 17:00 unresolved, no countdown",
+    "B": "3 events; Assam event identical; 3 Assam publications incl. national-portal.invalid in hi; Odisha unchanged; BSPGCL still unresolved",
+    "A2": "digest c902e8de... equal; countdown still false; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Assam and Odisha: real issuer, service-site and transaction-portal observations are also needed; the 06/PR/BSPGCL/2026 16:00 versus 17:00 conflict is kept open until the authoritative effective event is identified.",
+   "review": ""
+  },
+  {
+   "id": "B01.12",
+   "status": "offline-pass",
+   "control": "v3/b01/graph.py:independent_check",
+   "test": "v3.b01.tests.test_b01_g3.TestB01_12",
+   "predict": {
+    "A": "two mirrors of one list fail; district board and gazette checks pass",
+    "B": "a different domain serving the primary feed fails as same-root",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "B-1 and B-3 independent; B-2 (MIRROR-1 vs MIRROR-2) same-root REG-STATE",
+    "B": "B-1 via CDN-X (other domain) same-root REG-STATE; B-2 and B-3 unchanged",
+    "A2": "digest 629696b6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.13",
+   "status": "field-pending",
+   "control": "v3/b01/graph.py:collection_plan",
+   "test": "v3.b01.tests.test_b01_g3.TestB01_13",
+   "predict": {
+    "A": "127 entries on 125 hosts stay candidates; sample has no reuse or recurring grant; two deposit alternatives kept separate",
+    "B": "one-time term blocks the second scheduled run",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "pinned directory 127/125, shared hosts darbhanga.nic.in and eprocure.gov.in; NHAI-direct and 2 local gaps added as candidates with unobserved terms; recurring ineligible; mirror/derivative pending; 2 deposit conditions",
+    "B": "runs allow/granted then deny/expired x2; recurring ineligible, first blocked run 1; redistribution still pending; directory, candidates and deposit unchanged",
+    "A2": "digest b57bdd67... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Andhra Pradesh: the first runner's entry point was incomplete; dated reuse terms for AP listings and exports, direct NHAI terms and local source terms are needed. The directory review records zero grants.",
+   "review": ""
+  },
+  {
+   "id": "B01.14",
+   "status": "offline-pass",
+   "control": "v3/b01/graph.py:amendment_matrix",
+   "test": "v3.b01.tests.test_b01_g3.TestB01_14",
+   "predict": {
+    "A": "buyer with no correction route shows amendment unknown",
+    "B": "correction link redirecting to invitation list becomes unknown",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "B-CLAUSE and B-OBS established; B-NONE unknown no-route; summary 2/1",
+    "B": "B-OBS unknown redirects-to-invitation-list; B-CLAUSE unchanged; summary 1/2",
+    "A2": "digest c97763b1... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.15",
+   "status": "offline-pass",
+   "control": "v3/b01/graph.py:group_clippings",
+   "test": "v3.b01.tests.test_b01_g3.TestB01_15",
+   "predict": {
+    "A": "Patna and Gaya editions with PR 4512/2026 form one lead with two citations",
+    "B": "same PR for a Gaya bid becomes its own lead",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "2 leads; PR 4512 lead citations Gaya CL-2 and Patna CL-1",
+    "B": "3 leads; CL-4 separate; original PR 4512 lead and PR 4513 lead unchanged",
+    "A2": "digest bec3749b... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.16",
+   "status": "offline-pass",
+   "control": "v3/b01/scope.py:classify_contract",
+   "test": "v3.b01.tests.test_b01_g4.TestB01_16",
+   "predict": {
+    "A": "works contract stays works on clause 2.1",
+    "B": "high-value supply line stays ancillary",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "C-W-1 works / 2.1 with ancillary 6.4; C-S-1 services",
+    "B": "supply 6.9 worth more than the works value stays ancillary; class works / 2.1; services contract unchanged",
+    "A2": "digest dc2748d6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.17",
+   "status": "offline-pass",
+   "control": "v3/b01/scope.py:link_stages",
+   "test": "v3.b01.tests.test_b01_g4.TestB01_17",
+   "predict": {
+    "A": "three stages under PRJ-77 with per-stage rules",
+    "B": "RFP turnover change leaves RFQ and EOI rules intact",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "PRJ-77 stages EOI/RFQ/RFP; RFQ turnover 50 + similar works 2; RFP follows RFQ",
+    "B": "RFP turnover 75; RFQ and EOI stage records identical to A",
+    "A2": "digest ab90bf9c... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.18",
+   "status": "offline-pass",
+   "control": "v3/b01/scope.py:route_category",
+   "test": "v3.b01.tests.test_b01_g4.TestB01_18",
+   "predict": {
+    "A": "auction is disposal, seller-only is restricted, one open procurement",
+    "B": "asset sale titled 'tender' stays disposal",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "categories open/disposal/restricted; totals 1/1/1",
+    "B": "N-SALE disposal; open total still 1, disposal 2; other categories unchanged",
+    "A2": "digest c92780f6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.19",
+   "status": "offline-pass",
+   "control": "v3/b01/scope.py:framework",
+   "test": "v3.b01.tests.test_b01_g4.TestB01_19",
+   "predict": {
+    "A": "CO-1, CO-2 attached; other agreement's order excepted",
+    "B": "late call-off excepted, parent term unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "term 2026-01-01..2027-01-01; attached CO-1, CO-2; CO-X different-agreement",
+    "B": "CO-3 delivery-outside-term; parent record and attachments unchanged",
+    "A2": "digest f383f551... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.20",
+   "status": "offline-pass",
+   "control": "v3/b01/scope.py:scope_table",
+   "test": "v3.b01.tests.test_b01_g4.TestB01_20",
+   "predict": {
+    "A": "claim lists works, supplies, services only; excluded rows have reasons",
+    "B": "undecided lease subtype stays outside the claim",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "claim 'Coverage claim: services, supplies, works.'; 3 families outside claim; blank exclusion reason rejected",
+    "B": "lease:land-sublease undecided and outside claim; claim text identical; earlier rows identical; table digest changed",
+    "A2": "digest 410eea65... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.21",
+   "status": "offline-pass",
+   "control": "v3/b01/coverage.py:freeze_denominators",
+   "test": "v3.b01.tests.test_b01_g5.TestB01_21",
+   "predict": {
+    "A": "frozen BR 3 buyers / 4 offices / 3 channels / 1 unresolved; blocked CH-3 unobserved",
+    "B": "three extra CH-1 checks change nothing in the base",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "BR totals 3/3/4/1; measured BR 2, AP 1; CH-3 listed unobserved; totals equal frozen",
+    "B": "frozen digest and totals unchanged; measured still BR 2; tampered base rejected base-changed",
+    "A2": "digest d205bd85... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.22",
+   "status": "offline-pass",
+   "control": "v3/b01/coverage.py:route_health",
+   "test": "v3.b01.tests.test_b01_g5.TestB01_22",
+   "predict": {
+    "A": "invitation and file healthy, correction unmeasured, award stale",
+    "B": "expired file access gives no-permission while listing stays healthy",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "R-BR invitation healthy, file healthy, correction unmeasured, award stale; R-AP healthy",
+    "B": "file no-permission (rights expired) during healthy invitation scan; correction unmeasured, award stale; R-AP unchanged",
+    "A2": "digest db2e3864... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01.23",
+   "status": "field-pending",
+   "control": "v3/b01/coverage.py:investigation_queue",
+   "test": "v3.b01.tests.test_b01_g5.TestB01_23",
+   "predict": {
+    "A": "14 unresolved issues; ambiguous office has desk and review date; GEM overdue",
+    "B": "clearing GEM's desk lists it unassigned and overdue, count unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "unresolved 14; OFF-AMB-7 desk:central-roster review 2026-12-20 with 2 candidates; overdue I-R-GEM",
+    "B": "unassigned and overdue_unassigned [I-R-GEM]; unresolved 14; office issue unchanged",
+    "A2": "digest 52d295ff... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Owner designation of real investigators and review dates for each ambiguous office and route; the fixture uses synthetic desk IDs, not named people.",
+   "review": ""
+  },
+  {
+   "id": "B01.24",
+   "status": "field-pending",
+   "control": "v3/b01/coverage.py:freeze_priority",
+   "test": "v3.b01.tests.test_b01_g5.TestB01_24",
+   "predict": {
+    "A": "13 spec-listed targets frozen with 6 original and 7 added",
+    "B": "AP swapped for another state rejected despite equal cohort sizes",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "13 members equal to the Pass list; cohorts 6/7; scoring allowed on matching digest",
+    "B": "Rejected membership-mismatch missing [AP] unexpected [TAMIL-NADU], cohorts 6/7; scoring refused; receipt unchanged",
+    "A2": "digest 7fe7915e... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The dated Priority sheet's original-six and seven-addition cohort tags are not here (the fixture split is a synthetic placeholder); the owner-dated manifest is needed before scoring.",
+   "review": ""
+  },
+  {
+   "id": "B01.25",
+   "status": "field-pending",
+   "control": "v3/b01/coverage.py:rehearse_outage",
+   "test": "v3.b01.tests.test_b01_g5.TestB01_25",
+   "predict": {
+    "A": "all 13 targets ready with independent check and dated, permitted fallback",
+    "B": "GEM fallback expired before outage -> not ready; 12 ready",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "13 ready; GEM check gem:independent, fallback link due 2026-12-31",
+    "B": "GEM not-ready fallback-expired; 12 ready; AP unchanged; check sharing primary root refused",
+    "A2": "digest 6bb32ed4... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real distinct upstream IDs, independent checks and dated, permitted fallback terms for each of the 13 priority buyers (private evidence such as E06-E35, BR01-02, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11); the directory review records zero grants.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B01-1",
+   "status": "field-pending",
+   "test": "v3.b01.tests.test_b01_g1.TestGroupB01_1",
+   "evidence_need": "Prior review asks to confirm legal identity across real portals; offline: 7 publications on 6 portals -> 3 buyers, reused-name notice left unresolved, replay digest equal.",
+   "review": ""
+  },
+  {
+   "id": "B01-2",
+   "status": "field-pending",
+   "test": "v3.b01.tests.test_b01_g2.TestGroupB01_2",
+   "evidence_need": "Separate local evidence per local authority is required and two district leads remain open (prior review); offline: GP-301, GP-302, TC-201 stay open, state-portal-only GP-301 and TC-201.",
+   "review": ""
+  },
+  {
+   "id": "B01-3",
+   "status": "field-pending",
+   "test": "v3.b01.tests.test_b01_g3.TestGroupB01_3",
+   "evidence_need": "The print edition needs direct proof (prior review); offline: buyer page, two mirrors and one clipping give 1 opportunity with 4 citations; mirrors fail the independent check.",
+   "review": ""
+  },
+  {
+   "id": "B01-4",
+   "status": "offline-pass",
+   "test": "v3.b01.tests.test_b01_g4.TestGroupB01_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B01-5",
+   "status": "field-pending",
+   "test": "v3.b01.tests.test_b01_g5.TestGroupB01_5",
+   "evidence_need": "Independent source checks remain open (prior review; B01.25 field-pending); offline: 82 measured, at least 100 known, unknown department retained, percentage withheld.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B01-exit",
+  "status": "field-pending",
+  "test": "v3.b01.tests.test_b01_exit.TestExitB01",
+  "evidence_need": "Offline reconcile passes on synthetic inputs (28 states, 8 UTs, 94 central entries, 13 routes each with alternative, gap owner and amendment test; a missing owner is detected). Field needs: the official state/UT edition, real central rosters, real independent channels and permitted fallbacks, owner-assigned gap owners, real amendment-coverage tests per priority route, and the Wave 14 originals for B01.05, B01.08, B01.11 and B01.13.",
+  "review": ""
+ }
+}

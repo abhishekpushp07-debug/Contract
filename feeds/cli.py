@@ -4,10 +4,9 @@ import json
 import os
 from pathlib import Path
 import secrets
-import stat
 import sys
 
-from policy.model import require
+import safeio
 
 from .pipeline import PANEL_LIMIT, import_batches
 from .reader import load_json
@@ -21,11 +20,7 @@ for index in CASES["all"]:
 
 
 def _load(path):
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as src:
-        require(stat.S_ISREG(os.fstat(fd).st_mode), "Expected regular input")
-        data = src.read(PANEL_LIMIT + 1)
-    require(len(data) <= PANEL_LIMIT, "Oversized panel")
+    data = safeio.read_input(path, PANEL_LIMIT)
     return load_json(data.decode("utf-8"))
 
 
@@ -77,9 +72,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for number in CASES[args.case]:
-                report = prove(number)
-                _write(args.out / report["case"], report)
+            planned = [prove(number) for number in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
             result = import_batches(_load(args.input))

@@ -1,13 +1,11 @@
 """Evaluate a private extraction candidate or reproduce the offline examples."""
 import argparse
 import json
-import os
 from pathlib import Path
-import stat
 import sys
 
+import safeio
 from identity.cli import _unique, _write
-from policy.model import require
 from .report import evaluate, MAX_INPUT
 
 
@@ -19,10 +17,7 @@ REPORT = "extraction-decision.json"
 
 
 def _read(path):
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
-        require(stat.S_ISREG(os.fstat(file.fileno()).st_mode), "Expected a regular file")
-        raw = file.read(MAX_INPUT+1)
-    require(len(raw) <= MAX_INPUT, "Input too large")
+    raw = safeio.read_input(path, MAX_INPUT)
     return json.loads(raw.decode(), object_pairs_hook=_unique)
 
 
@@ -38,9 +33,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for i in CASES[args.case]:
-                report = prove(i)
-                _write(args.out / report["case"] / REPORT, report)
+            planned = [prove(i) for i in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for report in planned:
                 print(report["pocket"], report["case"], report["result"])
         else:
             decision = evaluate(_read(args.input))

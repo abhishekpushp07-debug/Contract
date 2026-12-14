@@ -5,8 +5,9 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from . import simulate
-from .trace import TRACE, encode, publish
+from .trace import TRACE, encode, outputs, publish
 
 
 CASES = {
@@ -38,13 +39,17 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            plan = safeio.Plan(args.out, identical="accept", unit="directory")
+            for report in planned:
+                for name, data in outputs(report).items():
+                    plan.add(Path(report["case"]) / name, data)
+            plan.publish()
+            for report in planned:
                 target = args.out / report["case"]
-                publish(target, report)
                 print(report["pocket"], report["case"], report["result"], target / TRACE)
         else:
-            panel = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+            panel = json.loads(safeio.read_input(args.input).decode("utf-8"), object_pairs_hook=_unique)
             result = simulate(panel)
             publish(args.out, dict(kind="simulation", fixture=panel, decision=result,
                                    input_sha256=sha256(encode(panel)).hexdigest()))

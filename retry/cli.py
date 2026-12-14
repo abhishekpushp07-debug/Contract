@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 import sys
 
+import safeio
 from policy.model import require
 from . import simulate
-from .trace import TRACE, encode, publish
+from .trace import TRACE, encode, outputs, publish
 
 
 CASES = {
@@ -37,16 +38,18 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                report = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            plan = safeio.Plan(args.out, identical="accept", unit="directory")
+            for report in planned:
+                for name, data in outputs(report).items():
+                    plan.add(Path(report["case"]) / name, data)
+            plan.publish()
+            for report in planned:
                 directory = args.out / report["case"]
-                publish(directory, report)
                 print(report["pocket"], report["case"], report["result"], directory / TRACE)
         else:
             path = args.input
-            require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 8 * 1024**2,
-                    "Expected a small regular file")
-            panel = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+            panel = json.loads(safeio.read_input(path, 8 * 1024**2).decode("utf-8"), object_pairs_hook=_unique)
             decision = simulate(panel)
             # A private input can contain body text. Bind it without echoing it into either output.
             publish(args.out, dict(kind="simulation", input_sha256=sha256(encode(panel)).hexdigest(),

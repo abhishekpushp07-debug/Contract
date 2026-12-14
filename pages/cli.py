@@ -3,9 +3,9 @@ import argparse
 import json
 import os
 from pathlib import Path
-import stat
 import sys
 
+import safeio
 from adapter.cli import _unique, _write_new
 from policy.model import require
 from .evidence import MAX_INPUT
@@ -23,12 +23,7 @@ REPORT = "listing-partition.json"
 
 
 def _load(path):
-    require(path.is_file() and not path.is_symlink(), "Expected regular file")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    with os.fdopen(os.open(path, flags), "rb") as stream:
-        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "Expected regular file")
-        data = stream.read(MAX_INPUT + 1)
-    require(len(data) <= MAX_INPUT, "Oversized input")
+    data = safeio.read_input(path, MAX_INPUT)
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
                       parse_constant=lambda _: require(False, "Invalid number"))
 
@@ -51,9 +46,9 @@ def main(argv=None):
     try:
         if opts.case:
             from .proofs import prove
-            for n in CASES[opts.case]:
-                proof = prove(n)
-                _save(opts.out / proof["case"] / REPORT, proof)
+            planned = [prove(n) for n in CASES[opts.case]]
+            safeio.publish_reports(opts.out, REPORT, planned)
+            for proof in planned:
                 print(proof["pocket"], proof["case"], proof["result"])
         else:
             decision = reconcile(_load(opts.input))

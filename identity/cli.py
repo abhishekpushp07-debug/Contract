@@ -1,13 +1,11 @@
 """Resolve local tender observations or check the synthetic identity examples."""
 import argparse
 import json
-import os
 from pathlib import Path
 import sqlite3
-import stat
 import sys
-from tempfile import NamedTemporaryFile
 
+import safeio
 from policy.model import require
 from .ledger import resolve
 from .model import MAX_INPUT
@@ -30,23 +28,11 @@ def _unique(pairs):
 
 
 def _read(path):
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
-        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "Expected a regular file")
-        data = stream.read(MAX_INPUT + 1)
-    require(len(data) <= MAX_INPUT, "Input too large")
-    return json.loads(data.decode(), object_pairs_hook=_unique)
+    return json.loads(safeio.read_input(path, MAX_INPUT).decode(), object_pairs_hook=_unique)
 
 
 def _write(path, value):
-    for directory in reversed(path.absolute().parents):
-        require(not directory.is_symlink(), "Unsafe output directory")
-        directory.mkdir(mode=0o700, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent) as file:
-        json.dump(value, file, sort_keys=True, ensure_ascii=False, indent=2, allow_nan=False)
-        file.write("\n")
-        file.flush()
-        os.fsync(file.fileno())
-        os.link(file.name, path)
+    safeio.publish_json(path, value)
 
 
 def main(argv=None):
@@ -61,10 +47,10 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                proof = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 path = args.out / proof["case"] / REPORT
-                _write(path, proof)
                 print(proof["pocket"], proof["case"], proof["result"], path)
         else:
             result = resolve(_read(args.input))

@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 import sys
 
+import safeio
 from adapter.cli import _unique, _write_new
 from identity.model import MAX_INPUT
-from policy.model import require
 from .discovery import discover_amendments
 
 REPORT = "amendments-decision.json"
@@ -33,16 +33,13 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                result = prove(n)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for result in planned:
                 path = args.out / result["case"] / REPORT
-                _write_new(path, result)
                 print(result["pocket"], result["case"], result["result"], path)
         else:
-            require(args.input.is_file() and not args.input.is_symlink(), "Expected a regular input")
-            with args.input.open("rb") as source:
-                data = source.read(MAX_INPUT + 1)
-            require(len(data) <= MAX_INPUT, "File exceeds limit")
+            data = safeio.read_input(args.input, MAX_INPUT)
             payload = json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
             report = discover_amendments(payload)
             _write_new(args.out / REPORT, report)

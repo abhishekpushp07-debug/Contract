@@ -1,0 +1,499 @@
+{
+ "phase": "R26",
+ "pockets": [
+  {
+   "id": "R26.01",
+   "status": "offline-pass",
+   "control": "v3/r26/readmodel.py:current_projection",
+   "test": "v3.r26.tests.test_r26_g1.TestR26_01",
+   "predict": {
+    "A": "N1 projects verified seq 1, N2 seq 3",
+    "B": "unverified draft seq 2 ignored; N1 stays seq 1; N2 digest unchanged",
+    "A2": "same digest, two notices"
+   },
+   "observed": {
+    "A": "N1 seq 1 and N2 seq 3 projected",
+    "B": "draft seq 2 filtered before ranking; N1 seq 1 title unchanged, no 'culvert'; N2 digest equal; verified seq 4 still advances",
+    "A2": "digest equal, 2 notices"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.02",
+   "status": "field-pending",
+   "control": "v3/r26/readmodel.py:check_type_fixtures",
+   "test": "v3.r26.tests.test_r26_g1.TestR26_02",
+   "predict": {
+    "A": "7 synthetic codes each return their labelled example; unknown code refused",
+    "B": "identical titles with OT and LT land under open_tender and limited_tender separately",
+    "A2": "same report digest"
+   },
+   "observed": {
+    "A": "ok=7, missing=[], wrong=[]; ZZ -> unsupported_type_code",
+    "B": "open_tender=[T-OT,X1], limited_tender=[T-LT,X2]; base examples unchanged; an unmapped CN code is listed missing",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Owner-approved list of supported source type codes and one verified known example per type from the B04 verified sample; fixture codes and examples are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R26.03",
+   "status": "offline-pass",
+   "control": "v3/r26/readmodel.py:index_lots",
+   "test": "v3.r26.tests.test_r26_g1.TestR26_03",
+   "predict": {
+    "A": "3 lot docs under (notice, lot); boundary wall lot resolves to N1",
+    "B": "lot 01 repeated in N1 and N2; culvert lot resolves to N2, N1/01 still to N1; duplicate composite key refused",
+    "A2": "same 3 docs"
+   },
+   "observed": {
+    "A": "keys N1/01, N1/02, N2/02; parent N1",
+    "B": "4 docs; culvert -> (N2,01) parent N2; (N1,01) parent N1 with original title; duplicate_lot_key raised",
+    "A2": "flattened digest equal, 3 docs"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.04",
+   "status": "offline-pass",
+   "control": "v3/r26/readmodel.py:search_document",
+   "test": "v3.r26.tests.test_r26_g1.TestR26_04",
+   "predict": {
+    "A": "docs carry evidence locator and source observation time",
+    "B": "rebuild one day later keeps locator, observed_at and content digest; only built_at moves",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "locator .../N1/r1.pdf#page=1, observed 2026-06-01T10:00:00+05:30",
+    "B": "built_at moved to 2026-12-15; observed_at, evidence and content_digest identical",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.05",
+   "status": "offline-pass",
+   "control": "v3/r26/readmodel.py:SearchIndex.accept_batch",
+   "test": "v3.r26.tests.test_r26_g1.TestR26_05",
+   "predict": {
+    "A": "schema 2.1 batch accepted",
+    "B": "schema 3.0 batch rejected, index digest and sibling doc unchanged",
+    "A2": "same acceptance and digest"
+   },
+   "observed": {
+    "A": "accepted b1 with N1, N2",
+    "B": "unsupported_schema_major; visible digest and N2/01 unchanged; 'three'/None -> invalid_schema_version; 2.9 accepted afterwards",
+    "A2": "identical decision, digest and accepted list ['b1']"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.06",
+   "status": "field-pending",
+   "control": "v3/r26/geomatch.py:district_facets",
+   "test": "v3.r26.tests.test_r26_g2.TestR26_06",
+   "predict": {
+    "A": "facets keyed by (state ID, district ID)",
+    "B": "Aurangabad under IN-BR and IN-MH stays two facets; queries stay separate",
+    "A2": "same facets"
+   },
+   "observed": {
+    "A": "IN-BR-AURANGABAD 1, IN-BR-DARBHANGA 1",
+    "B": "two Aurangabad facets (IN-BR, IN-MH) with 1 notice each; A1 and A3 kept apart; wrong state join refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Official state and district identifiers (for example LGD codes): the bundled geo directory keys are project IDs, not government codes, and the Maharashtra Aurangabad record is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R26.07",
+   "status": "offline-pass",
+   "control": "v3/r26/geomatch.py:resolve_alias",
+   "test": "v3.r26.tests.test_r26_g2.TestR26_07",
+   "predict": {
+    "A": "Purnia/Purnea/Hindi forms resolve to IN-BR-PURNIA within Bihar",
+    "B": "Purnea also given to Katihar is refused as ambiguous; other names still resolve",
+    "A2": "same alias table"
+   },
+   "observed": {
+    "A": "5 spellings -> IN-BR-PURNIA; Monghyr -> IN-BR-MUNGER; Purnea outside Bihar unknown",
+    "B": "ambiguous_alias with [IN-BR-KATIHAR, IN-BR-PURNIA]; Purnia, Katihar, Monghyr resolve; worksite left unmatched",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.08",
+   "status": "offline-pass",
+   "control": "v3/r26/geomatch.py:match_worksite,resolve_address",
+   "test": "v3.r26.tests.test_r26_g2.TestR26_08",
+   "predict": {
+    "A": "Darbhanga worksite query returns only G1; issuer/delivery Darbhanga does not count",
+    "B": "Darbhanga House office address resolves to New Delhi; query still G1 only; without a register entry it resolves to nothing",
+    "A2": "same placement"
+   },
+   "observed": {
+    "A": "[G1]; G2 roles kept separate (issuer, delivery Darbhanga; worksite Patna)",
+    "B": "office -> IN-DL-NEW-DELHI; Darbhanga -> [G1]; Saharsa -> [G3]; G1 unchanged; no word match yields Darbhanga",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.09",
+   "status": "offline-pass",
+   "control": "v3/r26/geomatch.py:match_worksite",
+   "test": "v3.r26.tests.test_r26_g2.TestR26_09",
+   "predict": {
+    "A": "M1 matches Darbhanga and Madhubani separately",
+    "B": "selecting both returns M1 once",
+    "A2": "same rows"
+   },
+   "observed": {
+    "A": "[M1] for each district",
+    "B": "[M1] (length 1); Saharsa -> [M2]; Darbhanga+Saharsa -> [M1, M2]",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.10",
+   "status": "offline-pass",
+   "control": "v3/r26/geomatch.py:place_notice,named_facets",
+   "test": "v3.r26.tests.test_r26_g2.TestR26_10",
+   "predict": {
+    "A": "Saharsa and Purnia facets, none unassigned",
+    "B": "no site clause: worksite null, Patna issuer not used; unassigned 1",
+    "A2": "same facets"
+   },
+   "observed": {
+    "A": "named {PURNIA:1, SAHARSA:1}, unassigned 0",
+    "B": "worksite null; issuer IN-BR-PATNA; named {PURNIA:1}, unassigned 1; Patna query empty",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.11",
+   "status": "offline-pass",
+   "control": "v3/r26/textmatch.py:reference_record,card_text",
+   "test": "v3.r26.tests.test_r26_g3.TestR26_11",
+   "predict": {
+    "A": "cards print verbatim references",
+    "B": "'NIT-04 / 2026-27-' printed exactly; key unchanged; sibling card unchanged",
+    "A2": "same cards"
+   },
+   "observed": {
+    "A": "'NIT-04/2026-27 | Museum building'",
+    "B": "'NIT-04 / 2026-27- | Museum building'; key nit/04/2026/27; sibling equal; empty reference refused",
+    "A2": "digest equal. Site (RUN_BROWSER=1, port 3126): query 'NIT 04 / 2026-27' shows card text NIT-04/2026-27"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.12",
+   "status": "offline-pass",
+   "control": "v3/r26/textmatch.py:lookup_key,find_reference",
+   "test": "v3.r26.tests.test_r26_g3.TestR26_12",
+   "predict": {
+    "A": "punctuation variants find R1 only; NIT-4 does not",
+    "B": "'NIT-04/2026-27/A' added: variant still R1 only; suffix query R3 only",
+    "A2": "same index"
+   },
+   "observed": {
+    "A": "4 variants -> [R1]; NIT-4 -> []",
+    "B": "[R1]; suffix -> [R3]; NIT-04/2026 -> []",
+    "A2": "digest equal. Site API: 'NIT 04 / 2026-27' and 'nit04-2026-27' -> [bsbccl-nit04-2026]"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.13",
+   "status": "offline-pass",
+   "control": "v3/r26/textmatch.py:title_postings,search_titles",
+   "test": "v3.r26.tests.test_r26_g3.TestR26_13",
+   "predict": {
+    "A": "road -> B1",
+    "B": "precomposed सड़क and 'Road' both -> [B1] against decomposed fixture text",
+    "A2": "same postings"
+   },
+   "observed": {
+    "A": "road -> [B1]; निर्माण -> [B1, B2]",
+    "B": "both [B1]; B2 and B3 unaffected",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.14",
+   "status": "field-pending",
+   "control": "v3/r26/textmatch.py:expand_abbreviation,search_department",
+   "test": "v3.r26.tests.test_r26_g3.TestR26_14",
+   "predict": {
+    "A": "PWD in IN-PY expands to Public Works Department -> P1; unverified WRD does not expand",
+    "B": "second PWD in the same scope: no expansion, no hits; RWD and IN-ML PWD unaffected",
+    "A2": "same result"
+   },
+   "observed": {
+    "A": "[P1], unique_verified_alias; WRD -> []",
+    "B": "ambiguous_abbreviation [D-PWD, D-PWD-PANCHAYAT], hits []; RWD -> [P2]; IN-ML PWD -> [P3]",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A verified department abbreviation register (abbreviation, department, scope, evidence) for real issuers; all fixture records are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R26.15",
+   "status": "field-pending",
+   "control": "v3/r26/textmatch.py:resolve_category,search_category",
+   "test": "v3.r26.tests.test_r26_g3.TestR26_15",
+   "predict": {
+    "A": "road -> [C1, C3]",
+    "B": "'Highway  Works' synonym returns the same result as road; unapproved, wrong-edition and unknown terms refused",
+    "A2": "same result"
+   },
+   "observed": {
+    "A": "{road: [C1, C3]}; civil -> [C1, C2, C3]",
+    "B": "synonym result equal to canonical; building -> [C2]; unapproved_alias, alias_edition_mismatch, unknown_category_term",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Owner-approved category synonym table pinned to a real index edition; the fixture table and edition E7 are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R26.16",
+   "status": "offline-pass",
+   "control": "v3/r26/incremental.py:IndexStore.apply",
+   "test": "v3.r26.tests.test_r26_g4.TestR26_16",
+   "predict": {
+    "A": "correction 8 deadline 22 June held for NIT04/02",
+    "B": "correction 7 after 8 is stale; deadline stays 22 June; lot 01 unchanged",
+    "A2": "fresh store reaches the same digest"
+   },
+   "observed": {
+    "A": "applied x3; seq 8, 2026-06-22T15:00",
+    "B": "stale; seq 8 r8 kept; lot 01 equal; r7 kept in history",
+    "A2": "digest equal; counts docs 2, applied 3, history 3"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.17",
+   "status": "offline-pass",
+   "control": "v3/r26/incremental.py:IndexStore.apply",
+   "test": "v3.r26.tests.test_r26_g4.TestR26_17",
+   "predict": {
+    "A": "two active docs, lot 02 written twice",
+    "B": "redelivered r8 is a duplicate; crash between writes rolls back both",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "active [NIT04/01, NIT04/02]; writes 2",
+    "B": "duplicate; digest and counts unchanged; crash left lot 01 and counts unchanged; retry applied once then duplicate",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.18",
+   "status": "offline-pass",
+   "control": "v3/r26/incremental.py:IndexStore.apply,active,history",
+   "test": "v3.r26.tests.test_r26_g4.TestR26_18",
+   "predict": {
+    "A": "cancellation removes NIT04/02 from active, history keeps 1, 8, 9",
+    "B": "older active replay after cancellation is stale; still inactive",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "active [NIT04/01]; history seqs [1, 8, 9]",
+    "B": "stale; status cancelled; history 4 revisions incl. replay; lot 01 equal",
+    "A2": "digest and counts equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.19",
+   "status": "offline-pass",
+   "control": "v3/r26/incremental.py:IndexStore.checkpoints",
+   "test": "v3.r26.tests.test_r26_g4.TestR26_19",
+   "predict": {
+    "A": "bihar 40-43 and central 7-8 all applied",
+    "B": "42 skipped, 43 delivered: bihar contiguous 41, missing [42]; central unchanged",
+    "A2": "same checkpoints"
+   },
+   "observed": {
+    "A": "bihar contiguous 43, central 8, no gaps",
+    "B": "bihar {committed 43, contiguous 41, missing [42]}; central unchanged; delivering 42 closes the gap",
+    "A2": "equal checkpoints and digest"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.20",
+   "status": "offline-pass",
+   "control": "v3/r26/incremental.py:IndexStore.reconcile",
+   "test": "v3.r26.tests.test_r26_g4.TestR26_20",
+   "predict": {
+    "A": "no divergence",
+    "B": "tampered deadline with intact revision ID rebuilt to 22 June; lot 01 not rewritten",
+    "A2": "clean reconcile"
+   },
+   "observed": {
+    "A": "checked 2, rebuilt []",
+    "B": "rebuilt [NIT04/02]; deadline 2026-06-22T15:00; lot 01 equal; second pass rebuilt []",
+    "A2": "checked 2, rebuilt []; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.21",
+   "status": "offline-pass",
+   "control": "v3/r26/replacement.py:build,promote",
+   "test": "v3.r26.tests.test_r26_g5.TestR26_21",
+   "predict": {
+    "A": "complete v2 build leaves readers on v1 until promotion",
+    "B": "stop after 4 rows in second channel: every mid-build search equals v1; promotion refused",
+    "A2": "same manifest and one switch"
+   },
+   "observed": {
+    "A": "v2 complete, serving v1 until promote, then v2",
+    "B": "4 mid-build searches identical to v1; done [bihar]; incomplete_build; v1 digest unchanged",
+    "A2": "manifest and switch log equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.22",
+   "status": "offline-pass",
+   "control": "v3/r26/replacement.py:compare_counts",
+   "test": "v3.r26.tests.test_r26_g5.TestR26_22",
+   "predict": {
+    "A": "no mismatched buckets",
+    "B": "moved notice with equal totals shows bihar 1->2 and meghalaya 1->0; promotion refused",
+    "A2": "same buckets"
+   },
+   "observed": {
+    "A": "[]",
+    "B": "two bucket mismatches; status change also caught; count_mismatch, serving v1",
+    "A2": "[] and bucket digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.23",
+   "status": "field-pending",
+   "control": "v3/r26/replacement.py:check_known",
+   "test": "v3.r26.tests.test_r26_g5.TestR26_23",
+   "predict": {
+    "A": "national, Bihar and Meghalaya pins pass",
+    "B": "national site moved out of Bihar fails only that reference; promotion refused",
+    "A2": "pins pass again"
+   },
+   "observed": {
+    "A": "[]",
+    "B": "one failure for CPW/EE/12/2026-27 (Darbhanga -> Kanpur Nagar); known_query_mismatch, serving v1",
+    "A2": "[]; fixture rows unchanged"
+   },
+   "evidence_need": "Pinned triples from the verified test edition (B04 + verified sample); offline pins are synthetic and the exit uses the public sample only as a stand-in.",
+   "review": ""
+  },
+  {
+   "id": "R26.24",
+   "status": "offline-pass",
+   "control": "v3/r26/replacement.py:search",
+   "test": "v3.r26.tests.test_r26_g5.TestR26_24",
+   "predict": {
+    "A": "v1 count 3; page 1 [B1, C1], page 2 [C2] via cursor",
+    "B": "alias switched between count and cards: all cards v1, cursor stays on v1; new request sees v2",
+    "A2": "same page digest"
+   },
+   "observed": {
+    "A": "v1, total 3, pages as predicted",
+    "B": "count 3 and cards from v1; page 2 [C2] on v1; fresh query v2 total 4; mismatched cursor refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R26.25",
+   "status": "offline-pass",
+   "control": "v3/r26/replacement.py:rehearse_revert",
+   "test": "v3.r26.tests.test_r26_g5.TestR26_25",
+   "predict": {
+    "A": "rehearsal reader on v1 with its original observation time",
+    "B": "drill clock advanced 3 days: result set equals v1, observed_at stays original",
+    "A2": "same drill record"
+   },
+   "observed": {
+    "A": "rehearsal v1, serving v2, observed 2026-12-11T21:00:00+00:00",
+    "B": "result equals pre-switch v1 search; disclosure names original time; serving still v2",
+    "A2": "identical drill record"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R26-1",
+   "status": "offline-pass",
+   "test": "v3.r26.tests.test_r26_g1.TestGroupR26_1",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  },
+  {
+   "id": "R26-2",
+   "status": "offline-pass",
+   "test": "v3.r26.tests.test_r26_g2.TestGroupR26_2",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  },
+  {
+   "id": "R26-3",
+   "status": "offline-pass",
+   "test": "v3.r26.tests.test_r26_g3.TestGroupR26_3",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'.",
+   "review": ""
+  },
+  {
+   "id": "R26-4",
+   "status": "offline-pass",
+   "test": "v3.r26.tests.test_r26_g4.TestGroupR26_4",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  },
+  {
+   "id": "R26-5",
+   "status": "offline-pass",
+   "test": "v3.r26.tests.test_r26_g5.TestGroupR26_5",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R26-exit",
+  "status": "field-pending",
+  "test": "v3.r26.tests.test_r26_exit.TestExitR26",
+  "evidence_need": "B04 has no recorded decision and no V3-verified sample exists here. The offline exit uses the public historical sample as a stand-in: 38/Civil/D3/2026-27 (national, IIT Kanpur), NIT-04/2026-27 (Bihar) and PW/CE/CRF/23/2026/9 (Meghalaya) found by reference, identical rebuild digest, no draft/unverified leakage, sample bytes unchanged, rollback to e1 disclosing 2026-12-11T21:07:55.992549+00:00. Site API on port 3126 returned the same three IDs (opt-in RUN_BROWSER=1). Still needed: the private index replay and reference comparison on the verified sample, and the independent V3 reviewer.",
+  "review": ""
+ }
+}

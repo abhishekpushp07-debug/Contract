@@ -3,10 +3,9 @@ import argparse
 import json
 import os
 from pathlib import Path
-from stat import S_ISREG
 import sys
-from tempfile import NamedTemporaryFile
 
+import safeio
 from policy.model import require
 
 from .inspection import inspect
@@ -34,23 +33,12 @@ def _reject_constant(value):
 
 def _read(path):
     # Nonblocking open avoids waiting on a FIFO in place of an input file.
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as handle:
-        require(S_ISREG(os.fstat(handle.fileno()).st_mode), "Expected regular input")
-        data = handle.read(LIMIT + 1)
-    require(len(data) <= LIMIT, "Input exceeds 2 MiB")
+    data = safeio.read_input(path, LIMIT)
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_reject_constant)
 
 
 def _store(path, report):
-    parent = path.parent
-    require(not any(p.is_symlink() for p in (parent, *parent.parents)), "Expected local directory")
-    parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=parent) as output:
-        json.dump(report, output, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2)
-        output.write("\n")
-        output.flush()
-        os.fsync(output.fileno())
-        os.link(output.name, path)
+    safeio.publish_json(path, report)
 
 
 def main(argv=None):
@@ -66,9 +54,9 @@ def main(argv=None):
     try:
         if args.case:
             from .proofs import prove
-            for n in CASES[args.case]:
-                proof = prove(n)
-                _store(args.out / proof["case"] / REPORT, proof)
+            planned = [prove(n) for n in CASES[args.case]]
+            safeio.publish_reports(args.out, REPORT, planned)
+            for proof in planned:
                 print(proof["pocket"], proof["case"], proof["result"])
         else:
             result = inspect(_read(args.input))
