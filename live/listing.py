@@ -199,6 +199,14 @@ def _detail(row_links, scope):
     return {"url": target.origin + target.resource}
 
 
+def _clean(text):
+    """Render printed text as a browser does: ASCII whitespace runs become one space.
+
+    NBSP and other Unicode spaces are content and stay. Nothing else is altered.
+    """
+    return re.sub(r"[ \t\r\n]+", " ", text).strip(" ")
+
+
 def _rows(page, scope):
     """Take text verbatim from the labelled cells: no case, script or Unicode normalisation.
 
@@ -213,12 +221,12 @@ def _rows(page, scope):
             by_name.setdefault(_NAMES.get(_key(cell.label)), cell)
         source = next((by_name[n] for n in ("raw_id", "tender_reference")
                        if n in by_name and _literal(by_name[n].raw)), None)
-        title = by_name["title"].raw.strip()
+        title = _clean(by_name["title"].raw)
         if source is None or not title:
             return None
         links = [link for n in ("detail", "title", "raw_id", "tender_reference")
                  if n in by_name for link in by_name[n].files]
-        rows.append(ListingRow(source.raw.strip(), title, _detail(links, scope)))
+        rows.append(ListingRow(_clean(source.raw), title, _detail(links, scope)))
     return tuple(rows)
 
 
