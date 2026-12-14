@@ -1,4 +1,4 @@
-"""Normalize printed tender amounts and dates into fields with exact provenance (B03.16 - B03.19).
+"""Normalize printed tender amounts and dates into fields with exact provenance (B03.16 - B03.20).
 
 A reader hands over cells: the field a printed value belongs to, its exact wording and label, and
 where it was found. Nothing here fetches, reads a clock or guesses: a value that needs a guess stays
@@ -23,8 +23,9 @@ or "mdy"; without one, only when the order cannot matter (a part above 12, or eq
 dates and named months need no convention; two-digit years are not read. A time with no zone, or
 marked IST, is IST. A submission start after the closing time is refused.
 
-Each field lists every cell it was read from as a Source (source id, version = the capture's
-SHA-256, page, locator, label, original text, character span, rule id), deduplicated and sorted.
+B03.20: each field lists every cell it was read from as a Source (source id, version = the
+capture's SHA-256, page, locator, label, original text, character span, rule id), deduplicated and
+sorted, so the same input always gives the same sources.
 """
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
@@ -234,12 +235,15 @@ def _cell(item):
     locator = None if locator is None else _label(locator, "locator")
     require(page is None or type(page) is int and page >= 1, "Invalid page")
     require(page is not None or locator is not None, "A cell needs a page or a locator")
-    require(span is None or isinstance(span, (list, tuple)) and len(span) == 2
-            and all(type(n) is int for n in span), "Invalid span")
+    if span is not None:
+        require(isinstance(span, (list, tuple)) and len(span) == 2
+                and all(type(n) is int for n in span) and 0 <= span[0]
+                and span[1] - span[0] == len(text), "Span does not fit the printed text")
+        span = tuple(span)
     roles = {role for role, pattern in _ROLES.items() if label and pattern.search(_fold(label))}
     require(name not in MONEY or not roles or name in roles,
             f"Label names {'/'.join(sorted(roles))}, not {name}")
-    return name, text, label, page, locator, span and tuple(span)
+    return name, text, label, page, locator, span
 
 
 def _field(name, cells, source_id, version, dates):
