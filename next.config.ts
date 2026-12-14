@@ -4,11 +4,13 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const local = process.env.CONTRACT_ARCHIVE === 'local';
+// Live mode reads verified editions at runtime. Its bundled sample fallback stays pinned.
+const live = process.env.CONTRACT_ARCHIVE === 'live';
 const input = readFileSync(local ? 'data/archive.local.json' : 'data/sample.json');
 const config: NextConfig = {
   // Pin server-rendered results and API routes to the same snapshot at build time.
   env: {
-    CONTRACT_ARCHIVE: local ? 'local' : 'sample',
+    CONTRACT_ARCHIVE: local ? 'local' : live ? 'live' : 'sample',
     CONTRACT_SNAPSHOT: createHash('sha256').update(input).digest('hex'),
   },
   poweredByHeader: false,

@@ -22,6 +22,23 @@ The importer reads available `explorer.json` files under `india_v3`, `field_v4`,
 
 Curated lot records take priority over matching issuer references. Additional listings use a single notice entry, with categories estimated from the subject. The importer withholds indistinguishable duplicates, standalone amendments, unreferenced rows and records that fail source or privacy checks. It labels documented disposal invitations separately and excludes standalone auction or sale notices with no clear invitation. It does not infer a work location from an issuer’s address or verify the continued availability of files.
 
+## Live editions
+
+`CONTRACT_ARCHIVE=live` lets a running server switch to a new edition without a rebuild. It never fetches tender sources.
+
+```sh
+CONTRACT_ARCHIVE=live npm run build
+CONTRACT_ARCHIVE=live CONTRACT_EDITIONS_DIR=/srv/contract-editions npm start -- -H 127.0.0.1
+```
+
+Set `CONTRACT_EDITIONS_DIR` to an absolute path outside the repository, or to the ignored `editions/` folder. Never commit an edition. Each edition file holds records in the same shape as `sample.json`. The manifest `current.json` names the active file:
+
+```json
+{"edition": "<SHA-256 of the edition file>", "file": "2026-12-14.json", "generated_at": "2026-12-14T06:00:00Z", "count": 18}
+```
+
+Write the edition file first, then replace `current.json` with an atomic rename. The server reads the manifest at most every 30 seconds. It checks the digest, the count and every record before it switches. A failed check keeps the last good edition. Until the first edition passes, the server uses the pinned sample. API responses name the edition in `X-Edition`, its origin in `X-Edition-Source` (`live` or `archive`) and the last refresh in `X-Edition-Refresh` (`ok` or `failed`). A search cursor from an earlier edition returns HTTP 400. The home and worksite pages render on each request. The coverage register still describes the reviewed public sample, and live coverage remains unverified.
+
 
 ## Worksite evidence
 
