@@ -415,16 +415,52 @@ def _reference(raw):
         return None
 
 
+# Parent references compare on a folded key: case, spaces and the separators
+# - / _ . : never matter. A separator between two digit groups stays a boundary,
+# so "NIT-1/2026-27" never meets "NIT-12/026-27"; "NIT-1" never meets "NIT-10".
+_DIGIT_BREAK = re.compile(r"(?<=[0-9])[\s\-/_.:]+(?=[0-9])")
+_SEPARATORS = re.compile(r"[\s\-/_.:]+")
+
+
+def _fold(raw):
+    """Return the folded reference key, or None for a blank or placeholder reference."""
+    if _reference(raw) is None:
+        return None
+    folded = _SEPARATORS.sub("", _DIGIT_BREAK.sub("|", _unweb(raw).casefold()))
+    return folded or None
+
+
 def _parent(item):
-    """Resolve only on one exact reference and issuer. Titles and deadlines never break a tie."""
-    reference, issuer = _reference(item.get("reference")), _clean(item.get("issuer"))
-    matches = sorted(p["id"] for p in item.get("parents", []) if reference and issuer
-                     and _reference(p["reference"]) == reference
-                     and _clean(p.get("issuer")) == issuer)
-    if len(matches) == 1:
-        return dict(status="resolved", parent=matches[0]), []
-    return (dict(status="pending", candidates=matches),
-            ["parent_ambiguous" if matches else "parent_unmatched"])
+    """Resolve only when exactly one candidate shares the folded reference and the issuer.
+
+    Titles and deadlines never break a tie. Two candidates on one folded key, or
+    an issuer missing on either side, leave the correction pending.
+    """
+    reference, issuer = _fold(item.get("reference")), _clean(item.get("issuer"))
+    parents = item.get("parents", [])
+    matches = sorted(p["id"] for p in parents if reference and _fold(p["reference"]) == reference)
+    pending = dict(status="pending", candidates=matches)
+    if len(matches) != 1:
+        return pending, ["parent_ambiguous" if matches else "parent_unmatched"]
+    owner, = [_clean(p.get("issuer")) for p in parents if p["id"] == matches[0]]
+    if not (issuer and owner):
+        return pending, ["parent_issuer_unknown"]
+    if owner != issuer:
+        return pending, ["parent_issuer_mismatch"]
+    return dict(status="resolved", parent=matches[0]), []
+
+
+# Wording that names the closing time a correction changes, and opening-time
+# wording that must never be read as one.
+_CLOSING = _rx(r"\b(?:last|closing|due|end) (?:date|time)s?\b", r"\bclosing\b", r"\bdeadline\b",
+               r"\b(?:bid |tender )?submission (?:end |closing |last )?(?:date|time)s?\b",
+               r"\b(?:date|time)s? (?:and time )?(?:of|for) (?:the )?(?:bid |tender )?submission\b",
+               r"अंतिम (?:तिथि|तारीख|दिनांक)", r"जमा करने की (?:तिथि|तारीख|अंतिम)")
+_OPENING = _rx(r"\b(?:bid |tender |technical |financial |price )?opening (?:date|time)s?\b",
+               r"\b(?:date|time)s? (?:and time )?(?:of|for) (?:the )?(?:bid |tender |technical |"
+               r"financial )?opening\b", r"खोलने की (?:तिथि|तारीख)", r"खुलने की (?:तिथि|तारीख)")
+_PARENT_REASONS = frozenset(("parent_ambiguous", "parent_unmatched", "parent_issuer_unknown",
+                             "parent_issuer_mismatch"))
 
 
 def _lead(kinds):
@@ -550,19 +586,44 @@ def admit(register, item):
     return "added"
 
 
-def route_correction(item):
-    """Return detached candidate parents with a resolved correction's closing time applied.
+def _later(closing, current):
+    """True or False when the new closing time is not earlier; None when it cannot be compared."""
+    try:
+        return instant(closing, "issuer_local") >= instant(current, "issuer_local")
+    except (TypeError, ValueError):
+        return None
 
-    A pending or unresolved correction returns the candidates unchanged.
+
+def route_correction(item):
+    """Return the status and detached candidate parents of one correction.
+
+    Only a closing or bid-submission-end time that the correction's own wording
+    names moves a deadline, and only on a resolved parent: "applied". An opening
+    date never moves it. An earlier closing time, or one that cannot be compared,
+    is "held" for a person. Otherwise the candidates come back unchanged.
     """
     checked, decision = _run(item)
     parents = deepcopy(item.get("parents", []))  # Keep the caller's own field order.
     closing = checked.get("dates", {}).get("closing")
-    if decision["parent"] and decision["parent"]["status"] == "resolved" and closing:
-        instant(closing, "issuer_local")
-        target, = [p for p in parents if p["id"] == decision["parent"]["parent"]]
-        target["deadline"] = closing
-    return parents
+    wording = " ".join(_clean(checked.get(name)) for name in ("title", "notice_type"))
+    if decision["kind"] != "corrigendum":
+        return dict(status="unchanged", reasons=["not_a_corrigendum"], parents=parents)
+    if decision["parent"]["status"] != "resolved":
+        return dict(status="pending", reasons=sorted(set(decision["reasons"]) & _PARENT_REASONS),
+                    parents=parents)
+    if not _CLOSING.search(_OPENING.sub(" ", wording)):
+        return dict(status="unchanged", reasons=["no_closing_change"], parents=parents)
+    if not closing:
+        return dict(status="held", reasons=["closing_missing"], parents=parents)
+    instant(closing, "issuer_local")  # A malformed time is refused, not routed.
+    target, = [p for p in parents if p["id"] == decision["parent"]["parent"]]
+    later = _later(closing, target.get("deadline"))
+    if later is None:
+        return dict(status="held", reasons=["parent_deadline_unknown"], parents=parents)
+    if not later:
+        return dict(status="held", reasons=["closing_earlier_than_current"], parents=parents)
+    target["deadline"] = closing
+    return dict(status="applied", reasons=[], parents=parents)
 
 
 __all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify", "route_correction"]
