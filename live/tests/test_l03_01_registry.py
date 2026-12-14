@@ -64,6 +64,9 @@ class Registry(s.Offline):
             with self.subTest(label), self.assertRaises(st.Corrupt):
                 st.load(path, "registry")
             self.assertEqual(path.read_bytes(), raw)  # left exactly as found
+        st.save(path, "store", {"demo": {}})  # a sealed file of another kind is not this registry
+        with self.assertRaises(st.Corrupt):
+            st.load(path, "registry")
         self.assertEqual(st.load(self.dir / "absent.json", "registry"), {})
 
     def test_the_write_is_atomic(self):

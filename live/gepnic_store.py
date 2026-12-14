@@ -143,10 +143,10 @@ def put(store, outcome, now):
             "first_seen": now, "last_seen": now, "last_changed": now, "digest": {}, "fields": {},
             "previous": [], "not_listed_since": None})
         if entry["fields"].get(scope) != fields:
-            if scope in entry["digest"]:
+            if scope in entry["digest"]:  # a first sight of a scope is not a change
                 entry["previous"].append(entry["digest"][scope])
+                entry["last_changed"] = max(entry["last_changed"], now)
             entry["fields"][scope], entry["digest"][scope] = fields, outcome.body_sha256
-            entry["last_changed"] = max(entry["last_changed"], now)
         entry["last_seen"], entry["not_listed_since"] = max(entry["last_seen"], now), None
     return tenants
 

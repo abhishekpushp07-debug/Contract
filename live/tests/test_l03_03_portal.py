@@ -54,6 +54,19 @@ class PortalRun(s.Offline):
         self.assertNotIn("tender-details", kinds(fabric))  # nothing new to read in detail
         self.assertEqual((second.report["demo"]["orgs_complete"], second.cursor["demo"]["listing"]), (1, None))
 
+    def test_organisations_are_visited_round_robin_with_a_persisted_cursor(self):
+        two = {s.ORIGIN: s.portal(orgs={s.ORG: list(range(1, 26)), s.ROADS: list(range(101, 113))}, feed=[1, 101])}
+        fabric = s.Fabric(two)
+        r = s.make_run(self.dir, fabric, s.Clock(), budget=8, details=2)
+        with self.assertRaises(run.Stop):
+            run.run_portal(r, "demo", s.ORIGIN + "/")
+        r.save()
+        orgs = lambda: [json.loads(b)["org"] for _, u, b in fabric.log if u.endswith("orgwise")]  # noqa: E731
+        self.assertEqual((orgs(), r.cursor["demo"]), ([s.ROADS, s.ROADS], {"idx": 1, "listing": None}))
+        fabric.log.clear()
+        self.go(fabric, two, details=2)
+        self.assertEqual(orgs(), [s.ORG] * 3 + [s.ROADS] * 2)
+
     def test_the_wall_time_cap_stops_the_run(self):
         fabric = s.Fabric(PORTALS)
         r = s.make_run(self.dir, fabric, s.Clock(), wall=30.0)
