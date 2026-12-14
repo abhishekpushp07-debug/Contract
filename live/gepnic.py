@@ -1,0 +1,305 @@
+"""GePNIC public JSON source adapter.
+
+Pure functions over captured bytes: this module never opens a socket. The planner returns
+request descriptions and a job runner elsewhere performs the I/O and hands back the status
+and the exact response bytes. Only four captcha-free endpoints of a portal's home service
+can be described; captcha-gated paths (activesearch/, rightmenu/, captcha/, download/,
+login) cannot be expressed at all.
+"""
+from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
+import json
+import math
+import re
+from types import MappingProxyType
+
+MAX_BODY = 4 * 1024 * 1024  # bytes of one captured response
+MAX_ROWS = 1000  # rows of one list, and the largest page limit
+MAX_TEXT = 2048  # UTF-8 bytes of one string field
+MAX_COUNT = 1_000_000  # largest tendersCount or offset accepted
+SPACING = 8.0  # seconds between two requests to one host
+
+ENDPOINTS = MappingProxyType({
+    "portal": ("GET", "home/get-home-page-content-by-portal-url", ()),
+    "feed": ("POST", "home/get-home-page-active-tenders", ()),
+    "detail": ("POST", "home/tender-details", ("workItemId",)),
+    "orgwise": ("POST", "home/front-end-latest-active-tenders-orgwise",
+                ("limit", "offset", "isCountRequest", "org")),
+})
+EMPTY = b"{}"
+
+_ORIGIN = re.compile(r"https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+_NAME = re.compile(r"[A-Za-z0-9_-]{1,60}")
+_WARNAME = re.compile(r"[A-Za-z0-9_-]{1,60}/?")
+_WAR = re.compile(r'\bvar[ \t]+warName[ \t]*=[ \t]*"([^"\r\n]*)"[ \t]*;')
+_ASSIGN = re.compile(r"\bwarName\s*(?:\*\*|<<|>>>?|&&|\|\||\?\?|[-+*/%&|^])?=(?!=)")
+_KEY = re.compile(r"[a-z0-9][a-z0-9_.:-]{0,79}")
+_CODE = re.compile(r"[a-z]{2,12}")
+_WORK_ITEM = re.compile(r"[A-Za-z0-9_-]{8,64}")
+_ORG = re.compile(r"[^\x00-\x1f\x7f|\ud800-\udfff]{1,300}")
+
+
+class _Refused(Exception):
+    """Internal: carries the reasons a capture is unknown."""
+
+
+def _need(condition, reason):
+    if not condition:
+        raise _Refused(reason)
+
+
+def _is(value, pattern):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _int(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+def _org(value):
+    return _is(value, _ORG) and value == value.strip()
+
+
+def _canon(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                      allow_nan=False).encode()
+
+
+def _binding(source_key, tenant):
+    if not (_is(source_key, _KEY) and _is(tenant, _KEY)):
+        raise ValueError("source_key and tenant must be short lowercase keys")
+
+
+def _pairs(pairs):
+    doc = {}
+    for key, value in pairs:
+        _need(key not in doc, "json-duplicate-key")
+        doc[key] = value
+    return doc
+
+
+def _constant(name):
+    raise _Refused("json-non-finite-number")
+
+
+def _parse(status, body):
+    """Strict JSON from an HTTP 200 body within bounds, or _Refused with a reason."""
+    if not isinstance(body, bytes):
+        raise TypeError("a captured body must be bytes")
+    _need(len(body) <= MAX_BODY, "body-too-large")
+    _need(type(status) is int and status == 200,
+          f"http-status-{status}" if type(status) is int else "http-status-invalid")
+    _need(body.strip(), "empty-body")
+    try:
+        return json.loads(body.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+    except (ValueError, RecursionError):
+        raise _Refused("json-invalid") from None
+
+
+def _dig(doc, *keys):
+    for key in keys:
+        doc = doc.get(key) if isinstance(doc, dict) else None
+    return doc
+
+
+# L02.01 Find the portal's public service path.
+
+@dataclass(frozen=True)
+class Service:
+    """A portal's public home service: always origin + "/" + name + "/" on the portal's origin."""
+    origin: str
+    name: str
+
+    def __post_init__(self):
+        if not (_is(self.origin, _ORIGIN) and len(self.origin) <= 200):
+            raise ValueError("origin must be https:// and a host name, with no port, path or slash")
+        if not _is(self.name, _NAME):
+            raise ValueError("a service name is 1-60 of A-Z a-z 0-9 _ -")
+
+    base = property(lambda self: f"{self.origin}/{self.name}/")
+    host = property(lambda self: self.origin[len("https://"):])
+
+
+@dataclass(frozen=True)
+class Discovery:
+    service: Service | None
+    reasons: tuple
+    source_key: str
+    tenant: str
+    origin: str
+    body_sha256: str
+    code: str | None = None
+
+
+def discover(body, *, origin, source_key, tenant):
+    """Read `var warName = "...";` from a captured home page. Anything other than one
+    well-formed literal, repeated identically, yields no service and therefore no requests."""
+    _binding(source_key, tenant)
+    Service(origin, "probe")  # validates the origin before anything is read
+    if not isinstance(body, bytes):
+        raise TypeError("a captured body must be bytes")
+    found = dict(source_key=source_key, tenant=tenant, origin=origin,
+                 body_sha256=sha256(body).hexdigest())
+    try:
+        _need(len(body) <= MAX_BODY, "body-too-large")
+        try:
+            text = body.decode("utf-8")
+        except UnicodeDecodeError:
+            raise _Refused("not-utf8") from None
+        values = _WAR.findall(text)
+        _need(values, "no-service-name")
+        _need(len(set(values)) == 1 and len(_ASSIGN.findall(text)) == len(values),
+              "ambiguous-service-name")
+        _need(_is(values[0], _WARNAME), "malformed-service-name")
+    except _Refused as refused:
+        return Discovery(None, refused.args, **found)
+    return Discovery(Service(origin, values[0].removesuffix("/")), (), **found)
+
+
+def confirm(discovery, request, status, body):
+    """Keep the service only if the portal-content answer names this very origin as its URL."""
+    service = discovery.service
+    if service is None:
+        return discovery
+    if not (allowed(request) and request.endpoint == "portal"
+            and (request.origin, request.name) == (service.origin, service.name)):
+        raise ValueError("capture does not answer this service's portal request")
+    try:
+        doc = _parse(status, body)
+        _need(_dig(doc, "portalUrl") == service.origin + "/", "portal-url-mismatch")
+        code = _dig(doc, "code")
+        _need(_is(code, _CODE), "portal-code-invalid")
+    except _Refused as refused:
+        return replace(discovery, service=None, reasons=refused.args)
+    return replace(discovery, code=code)
+
+
+@dataclass(frozen=True)
+class Request:
+    """One public request description. Method and path come only from ENDPOINTS; the URL is
+    always on the service's origin and the Referer is always origin + "/"."""
+    endpoint: str
+    origin: str
+    name: str
+    params: tuple = ()
+    not_before: float = 0.0
+
+    def __post_init__(self):
+        _check(self)
+
+    method = property(lambda self: ENDPOINTS[self.endpoint][0])
+    url = property(lambda self: f"{self.origin}/{self.name}/{ENDPOINTS[self.endpoint][1]}")
+    host = property(lambda self: self.origin[len("https://"):])
+
+    @property
+    def headers(self):
+        fixed = (("Accept", "application/json, text/plain, */*"), ("Referer", self.origin + "/"))
+        return fixed + ((("Content-Type", "application/json"),) if self.method == "POST" else ())
+
+    @property
+    def body(self):
+        if self.method == "GET":
+            return None
+        return json.dumps(dict(self.params), ensure_ascii=False, separators=(",", ":")).encode()
+
+    def describe(self):
+        body = self.body
+        return dict(method=self.method, url=self.url, headers=[list(h) for h in self.headers],
+                    body=None if body is None else body.decode(), not_before=self.not_before)
+
+
+def _check(request):
+    spec = ENDPOINTS.get(request.endpoint) if isinstance(request.endpoint, str) else None
+    if spec is None:
+        raise ValueError("endpoint is not on the public allowlist")
+    Service(request.origin, request.name)
+    params = request.params
+    if not (isinstance(params, tuple) and all(isinstance(p, tuple) and len(p) == 2 for p in params)
+            and tuple(key for key, _ in params) == spec[2]):
+        raise ValueError(f"{request.endpoint} takes exactly {spec[2]}")
+    values = dict(params)
+    if request.endpoint == "detail" and not _is(values["workItemId"], _WORK_ITEM):
+        raise ValueError("workItemId is malformed")
+    if request.endpoint == "orgwise" and not (
+            _int(values["limit"], 1, MAX_ROWS) and _int(values["offset"], 0, MAX_COUNT)
+            and values["offset"] % values["limit"] == 0 and values["isCountRequest"] is True
+            and _org(values["org"])):
+        raise ValueError("orgwise needs a limit of 1-1000, an offset in steps of it and an org")
+    at = request.not_before
+    if not (type(at) in (int, float) and math.isfinite(at) and at >= 0):
+        raise ValueError("not_before must be a finite time")
+
+
+def allowed(request):
+    """True only for an intact description of one of the four public endpoints."""
+    try:
+        _check(request)
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return isinstance(request, Request)
+
+
+@dataclass(frozen=True)
+class Pace:
+    """Requests a job runner has sent, each with the time it left."""
+    sent: tuple = ()
+
+    def last(self, host):
+        return max((at for request, at in self.sent if request.host == host), default=None)
+
+    def record(self, request, at):
+        """Add a sent request. Anything outside the allowlist, early, or closer than SPACING s
+        to the host's previous request is refused and the pace is unchanged."""
+        if (request, at) in self.sent:
+            return self
+        if not allowed(request):
+            raise ValueError("request is outside the public allowlist")
+        if not (type(at) in (int, float) and math.isfinite(at) and at >= request.not_before):
+            raise ValueError("a request cannot leave before its planned time")
+        last = self.last(request.host)
+        if last is not None and at < last + SPACING:
+            raise ValueError(f"requests to {request.host} must be {SPACING:g} s apart")
+        return Pace(self.sent + ((request, at),))
+
+    def to_bytes(self):
+        return _canon([[request.describe(), at] for request, at in self.sent])
+
+
+def plan(pace, service, endpoint, *, now, **params):
+    """Describe one public request, timed at least SPACING s after the host's last request.
+    No service, no request."""
+    if service is None:
+        return None
+    if not isinstance(service, Service) or not isinstance(pace, Pace):
+        raise TypeError("plan needs a Pace and a Service")
+    if endpoint not in ENDPOINTS:
+        raise ValueError("endpoint is not on the public allowlist")
+    if endpoint == "orgwise":
+        params = {"limit": 10, "offset": 0, "isCountRequest": True} | params
+    names = ENDPOINTS[endpoint][2]
+    if set(params) != set(names):
+        raise ValueError(f"{endpoint} takes exactly {names}")
+    last = pace.last(service.host)
+    at = now if last is None else max(now, last + SPACING)
+    return Request(endpoint, service.origin, service.name, tuple((n, params[n]) for n in names), at)
+
+
+def _records(item):
+    if isinstance(item, Discovery):
+        service = item.service
+        return [] if service is None else [(f"service {item.tenant} {service.base}", dict(
+            source_key=item.source_key, origin=service.origin, name=service.name))]
+    raise TypeError("only a Discovery or an Outcome can be committed")
+
+
+def commit(state, item):
+    """Fold the accepted records of an item into canonical JSON state bytes. A refused item or
+    a replay returns the same bytes; a conflicting record raises and nothing is written."""
+    records = json.loads(state)
+    if not isinstance(records, dict) or _canon(records) != state:
+        raise ValueError("state is not canonical")
+    merged = dict(records)
+    for key, value in _records(item):
+        if merged.setdefault(key, value) != value:
+            raise ValueError(f"conflicting record {key}")
+    return _canon(merged)
