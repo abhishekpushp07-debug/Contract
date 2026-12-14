@@ -8,6 +8,7 @@ reads a clock. Keep one Book per listing scan and one writer per Book.
 from collections import Counter, defaultdict
 from dataclasses import asdict, astuple, dataclass
 import re
+import unicodedata
 
 from identity.model import _UNKNOWN, _compact, _words, comparison
 from pages import evidence
@@ -71,39 +72,42 @@ def _ledger(value):
     return references
 
 
+def _fold(value):
+    """Identity's folding of case, punctuation and compatibility forms, with
+    every Unicode decimal digit in ASCII. Leading zeros stay significant, so
+    NIT-4 and NIT-04 remain different references."""
+    return "".join(str(unicodedata.digit(c)) if c.isdecimal() else c for c in _compact(value))
+
+
 def _identity(facts):
     ref = _known(facts["reference_number"])
-    return dict(tender_id=facts["tender_id"], ref=ref, fold=ref and _compact(ref),
-                issuer=_known(facts["issuer"]), year=facts["financial_year"],
+    return dict(tender_id=facts["tender_id"], fold=ref and _fold(ref),
+                scope=(ref, _known(facts["issuer"]), facts["financial_year"]),
                 words=frozenset(_words(facts["title"])))
 
 
-def _relation(a, b):
-    """Relate two invitation rows that share a tender ID or a folded reference."""
-    if a["tender_id"] == b["tender_id"]:
-        clash = any(None not in (a[k], b[k]) and a[k] != b[k] for k in ("ref", "issuer", "year"))
-        return "conflict" if clash else "same"
-    if (a["ref"] != b["ref"] or a["issuer"] != b["issuer"]
-            or None in (a["issuer"], a["year"], b["year"])):
-        # Equal only after folding case and punctuation, a collision across
-        # issuers, or an issuer or year that is not available on both rows.
-        return "uncertain"
-    return "same" if a["year"] == b["year"] else "distinct"
-
-
 def _similar(a, b):
-    """Titles sharing at least two thirds of their combined words."""
-    shared = len(a["words"] & b["words"])
-    return shared > 0 and 3 * shared >= 2 * len(a["words"] | b["words"])
+    """Titles sharing at least two thirds of their combined words. A title can
+    have no words, for example one written only in Arabic presentation forms."""
+    shared = len(a & b)
+    return shared > 0 and 3 * shared >= 2 * len(a | b)
 
 
 class _Matcher:
-    """Compare invitation rows in first-seen order. Only identity confirms a copy."""
+    """Compare invitation rows in first-seen order. Only identity confirms a copy.
+
+    Every index points at accepted rows. A duplicate adds its tender ID and
+    scope as aliases of its accepted row, once per distinct value, so a long
+    run of copies costs constant time per row.
+    """
 
     def __init__(self, frequency):
-        self._frequency = frequency       # title word -> rows using it
-        self._members = {}                # key -> (identity, canonical key, position)
-        self._index = defaultdict(list)   # tender ID, folded reference or title word -> keys
+        self._frequency = frequency        # title word -> rows using it
+        self._order = {}                   # accepted key -> position
+        self._ids = defaultdict(dict)      # tender ID -> {(ref, issuer, year, accepted key)}
+        self._scopes = defaultdict(dict)   # complete (ref, issuer, year) -> {accepted key}
+        self._heads = {}                   # folded reference -> (mark, first accepted key)
+        self._titles = defaultdict(list)   # (index, ..., word) -> [(title words, accepted key)]
 
     def _prefix(self, words):
         # Prefix filtering: under one fixed word order, two titles sharing two
@@ -112,38 +116,61 @@ class _Matcher:
         return ordered[:len(ordered) - (2 * len(ordered) + 2) // 3 + 1]
 
     def _join(self, key, mine, canonical):
-        self._members[key] = mine, canonical, len(self._members)
-        self._index["id", mine["tender_id"]].append(key)
-        if mine["ref"]:
-            self._index["ref", mine["fold"]].append(key)
-        for word in self._prefix(mine["words"]):
-            self._index["title", word].append(key)
-            if not mine["ref"]:
-                self._index["bare", word].append(key)
+        scope = mine["scope"]
+        complete = None not in scope
+        self._ids[mine["tender_id"]][(*scope, canonical)] = None
+        if complete:
+            self._scopes[scope][canonical] = None
+        if key == canonical:
+            self._order[key] = len(self._order)
+            if mine["fold"]:
+                # A shared folded reference is uncertain unless both rows have
+                # a complete scope with the same reference and issuer. A later
+                # row accepted with this folded reference has the same mark.
+                mark = ("scope", *scope[:2]) if complete else ("partial", key)
+                self._heads.setdefault(mine["fold"], (mark, key))
+            entry = mine["words"], key
+            for word in self._prefix(mine["words"]):
+                self._titles["title", word].append(entry)
+                if not scope[0]:
+                    self._titles["bare", word].append(entry)
+                elif complete:
+                    self._titles["script", *scope[1:], word].append(entry)
+                    if not mine["fold"].isascii():
+                        self._titles["odd", *scope[1:], word].append(entry)
 
-    def _near(self, names):
-        keys = {key for name in names for key in self._index.get(name, ())}
-        return [self._members[key] for key in sorted(keys, key=lambda k: self._members[k][2])]
+    def _alike(self, mine):
+        """The first accepted row whose title shares two thirds of the words,
+        compared only where a reference is missing on one side, or where either
+        reference keeps a non-ASCII character within the same issuer and year."""
+        ref, issuer, year = mine["scope"]
+        groups = [("bare",) if ref else ("title",)]
+        if ref and issuer and year:
+            groups.append(("odd" if mine["fold"].isascii() else "script", issuer, year))
+        found = {canonical for group in groups for word in self._prefix(mine["words"])
+                 for words, canonical in self._titles.get((*group, word), ())
+                 if _similar(mine["words"], words)}
+        return sorted(found, key=self._order.get)[:1]
 
     def decide(self, key, facts):
         mine = _identity(facts)
-        found = defaultdict(list)
-        for theirs, canonical, _ in self._near([("id", mine["tender_id"]), ("ref", mine["fold"])]):
-            found[_relation(mine, theirs)].append(canonical)
-        same = list(dict.fromkeys(found["same"]))
-        if found["conflict"]:
-            return "unresolved", "identity_conflict", found["conflict"][0]
+        scope = mine["scope"]
+        conflict, same = set(), set(self._scopes.get(scope, ()))
+        for *theirs, canonical in self._ids.get(mine["tender_id"], ()):
+            # The same tender ID is a copy unless a known reference, issuer or year differs.
+            clash = any(None not in pair and pair[0] != pair[1] for pair in zip(scope, theirs))
+            (conflict if clash else same).add(canonical)
+        if conflict:
+            return "unresolved", "identity_conflict", min(conflict, key=self._order.get)
         if len(same) > 1:
-            return "unresolved", "ambiguous_match", same[0]
+            return "unresolved", "ambiguous_match", min(same, key=self._order.get)
         if same:
-            self._join(key, mine, same[0])
-            return "duplicate", None, same[0]
-        uncertain = found["uncertain"][:1]
-        if not uncertain:
-            # Title likeness matters only where a reference is missing on one side.
-            scope = "bare" if mine["ref"] else "title"
-            near = self._near([(scope, word) for word in self._prefix(mine["words"])])
-            uncertain = [canonical for theirs, canonical, _ in near if _similar(mine, theirs)][:1]
+            canonical, = same
+            self._join(key, mine, canonical)
+            return "duplicate", None, canonical
+        mark, first = self._heads.get(mine["fold"], (None, None))
+        own = ("scope", *scope[:2]) if None not in scope else None
+        uncertain = [first] if first and mark != own else self._alike(mine)
         if uncertain:
             return "unresolved", "uncertain_match", uncertain[0]
         self._join(key, mine, key)
