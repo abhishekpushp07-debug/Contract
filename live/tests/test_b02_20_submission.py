@@ -31,6 +31,11 @@ SEALED_HINDI = item("नाली निर्माण हेतु निव�
                     submission="निविदा वेबसाइट पर ऑनलाइन प्रकाशित है। निविदा मुहरबंद लिफाफे में पंजीकृत डाक द्वारा भेजें।")
 MIXED_TYPE = item("Disposal of condemned vehicles", notice_type="Tender/Auction",
                   reference="RWD3/NIT-24/2026-27")
+# An e-tender whose own statement says sealed tenders by post: the statement decides.
+E_TENDER_BY_POST = item(
+    "e-Tender for repair of Panchayat Bhawan at Ward 2", notice_type="e-Tender",
+    reference="RWD3/NIT-25/2026-27",
+    submission="Sealed tenders must reach the office of the Executive Engineer by registered post.")
 _OPEN = dict(kind="invitation", category="works", parent=None, reasons=[])
 EXPECTED_BOTH = dict(_OPEN, submission="both", evidence=[
     "title:invitation:nit", "submission:online:bid", "submission:sealed:ancillary"])
@@ -52,6 +57,43 @@ class SubmissionModeTests(unittest.TestCase):
         mixed = classify(MIXED_TYPE)
         self.assertEqual(("unknown_review", ["ambiguous_notice_type", "submission_unstated"]),
                          (mixed["kind"], mixed["reasons"]))
+
+    def test_explicit_statement_outweighs_a_title_cue(self):
+        decision = classify(E_TENDER_BY_POST)
+        self.assertEqual(("sealed", [], ["title:invitation:e-tender for", "submission:sealed:bid"]),
+                         (decision["submission"], decision["reasons"], decision["evidence"]))
+        # Control: without a statement the title cue is all there is.
+        unstated = {name: value for name, value in E_TENDER_BY_POST.items() if name != "submission"}
+        self.assertEqual("online", classify(unstated)["submission"])
+
+    def test_bare_modes_are_read_and_unreadable_statements_are_held(self):
+        for statement, mode in (("Physical", "sealed"), ("Manual", "sealed"), ("Offline", "sealed"),
+                                ("Hard copy", "sealed"), ("Mode of submission: Manual", "sealed"),
+                                ("ऑफलाइन", "sealed"), ("Online", "online")):
+            with self.subTest(statement=statement):
+                decision = classify(dict(E_TENDER_BY_POST, submission=statement))
+                self.assertEqual((mode, []), (decision["submission"], decision["reasons"]))
+        register = {}
+        for statement in ("As per tender document", "Documents can be downloaded from the website."):
+            with self.subTest(statement=statement):
+                notice = dict(E_TENDER_BY_POST, submission=statement)
+                decision = classify(notice)
+                self.assertEqual(("conflict_review", ["submission_unrecognised"]),
+                                 (decision["submission"], decision["reasons"]))
+                self.assertEqual("held", admit(register, notice))
+        self.assertEqual({}, register)
+
+    def test_same_notice_with_changed_attributes_is_held(self):
+        register = {}
+        self.assertEqual("added", admit(register, SEALED))
+        written = dump(register)
+        # The same notice, its reference and issuer spelled differently: one key, same entry.
+        respelled = dict(SEALED, reference="rwd3 / nit-22 / 2026-27", issuer=SEALED["issuer"].upper())
+        self.assertEqual("duplicate", admit(register, respelled))
+        changed = dict(SEALED, submission="Bids shall be uploaded on the e-procurement portal.")
+        self.assertEqual("online", classify(changed)["submission"])
+        self.assertEqual("held", admit(register, changed))
+        self.assertEqual(written, dump(register))
 
     def test_conflicting_submission_directions_trigger_review_unwritten(self):
         mutated = dict(SEALED, submission=SEALED["submission"] + " Bids shall be submitted online "

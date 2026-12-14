@@ -334,6 +334,13 @@ _OBJECTS = _rx(r"(?P<ancillary>%s)" % _ANCILLARY,
 _TYPE_ONLINE = _rx(r"\be-? ?tender(?:s|ing)?\b", r"\be-? ?ni[tb]\b",
                    r"\bonline (?:tenders?|bids?)\b", r"ई-?निविदा")
 _TYPE_SEALED = _rx(r"\bsealed (?:tenders?|quotations?|bids?|offers?)\b", r"मुहरबंद निविदा")
+# A whole statement naming only a mode, after any "mode of submission:" label.
+_MODE_LABEL = _rx(r"^(?:(?:bid |tender )?(?:mode|method|manner) of (?:bid |tender )?submission|"
+                  r"(?:bid |tender )?submission(?: mode| type)?|mode)\s*[:-]?\s*")
+_BARE = dict.fromkeys(("physical", "manual", "offline", "hard copy", "hardcopy", "sealed",
+                       "sealed cover", "by post", "ऑफलाइन", "भौतिक", "मुहरबंद"), "sealed")
+_BARE.update(dict.fromkeys(("online", "electronic", "e-submission", "e-procurement", "ऑनलाइन"),
+                           "online"))
 
 
 def _objects(text):
@@ -378,22 +385,36 @@ def _directions(text, found, only):
                 only[channel].add(scope)
 
 
+def _modes(raw):
+    """Channels of a bare mode statement ("Physical", "Mode of submission: Online/Manual")."""
+    text = _MODE_LABEL.sub("", _clean(raw))
+    parts = [part.strip() for part in _ALTERNATIVE.split(text)]
+    channels = {_BARE.get(part) for part in parts}
+    return None if None in channels else channels
+
+
 def _submission(item):
     found = {"online": set(), "sealed": set(), "unclear": set()}
     only = {"online": set(), "sealed": set()}
-    for name in ("title", "notice_type"):
-        text = _clean(item.get(name))
-        if _TYPE_ONLINE.search(text):
-            found["online"].add("bid")
-        if _TYPE_SEALED.search(text):
-            found["sealed"].add("bid")
     raw = _unweb(item.get("submission"))
-    label = interpret("submission_mode", raw)[0].get("code") if raw.strip() else None
-    if label:
-        found["sealed" if label == "physical" else "online"].add("bid")
+    if raw.strip():
+        # An explicit statement decides alone: a title cue never outweighs it.
+        label = interpret("submission_mode", raw)[0].get("code")
+        channels = {"sealed" if label == "physical" else "online"} if label else _modes(raw)
+        for channel in channels or ():
+            found[channel].add("bid")
+        if not channels:
+            for sentence in _SENTENCES.split(raw):
+                _directions(" ".join(sentence.casefold().split()), found, only)
+        if not any(found.values()):
+            return "conflict_review", ["submission_unrecognised"], []
     else:
-        for sentence in _SENTENCES.split(raw):
-            _directions(" ".join(sentence.casefold().split()), found, only)
+        for name in ("title", "notice_type"):
+            text = _clean(item.get(name))
+            if _TYPE_ONLINE.search(text):
+                found["online"].add("bid")
+            if _TYPE_SEALED.search(text):
+                found["sealed"].add("bid")
     online, sealed = found["online"], found["sealed"]
     evidence = sorted(f"submission:{c}:{s}" for c in found for s in found[c])
     evidence += sorted(f"submission:only_{c}:{s}" for c in only for s in only[c])
@@ -566,22 +587,24 @@ def classify(item):
 def admit(register, item):
     """Write an open invitation or EOI once into the caller's purchase register.
 
-    Return "added", "duplicate", "excluded" for every other kind, or "held" when
-    conflicting submission directions need a person first.
+    The entry is keyed on the folded issuer, reference and title only. Return
+    "added", "duplicate" for the same key with identical attributes, "excluded"
+    for every other kind, or "held" when a person must decide first: conflicting
+    or unreadable submission directions, or the same key with changed attributes.
     """
     require(isinstance(register, dict), "Expected a register mapping")
     checked, decision = _run(item)
     if decision["kind"] not in OPEN:
         return "excluded"
-    if "submission_conflict" in decision["reasons"]:
+    if set(decision["reasons"]) & {"submission_conflict", "submission_unrecognised"}:
         return "held"
-    entry = dict(kind=decision["kind"], category=decision["category"],
-                 submission=decision["submission"], issuer=_clean(checked.get("issuer")),
-                 reference=_reference(checked.get("reference")), title=_clean(checked["title"]))
-    name = key("purchase", entry)
+    notice = dict(issuer=_clean(checked.get("issuer")), reference=_fold(checked.get("reference")),
+                  title=_clean(checked["title"]))
+    entry = dict(notice, kind=decision["kind"], category=decision["category"],
+                 submission=decision["submission"])
+    name = key("purchase", notice)
     if name in register:
-        require(register[name] == entry, "Conflicting purchase register entry")
-        return "duplicate"
+        return "duplicate" if register[name] == entry else "held"
     register[name] = entry
     return "added"
 
