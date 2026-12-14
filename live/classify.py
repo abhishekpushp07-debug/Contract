@@ -127,7 +127,8 @@ _CUES = (
         r"पट्टा", r"पट्टे", r"बंदोबस्त", r"बन्दोबस्त", r"निस्तारण", r"निपटान")),
     # Stage results: shortlists, qualified bidders, evaluations and bids already opened.
     ("prequalification_result", _rx(
-        r"\bshort-? ?list(?:s|ed)?\b", r"\b(?:eligible|qualified) (?:bidders|tenderers|applicants)\b",
+        r"\bshort-? ?list(?:s|ed)?\b", r"\bpre-? ?qualified\b",
+        r"\b(?:eligible|qualified) (?:bidders|tenderers|applicants|firms|agencies)\b",
         r"\btechnically (?:qualified|responsive|accepted)\b",
         r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
         r"\bevaluation of (?:the )?(?:eois?|expressions? of interest|bids?|tenders?|responses|"

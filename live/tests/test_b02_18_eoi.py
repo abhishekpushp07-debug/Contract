@@ -24,7 +24,12 @@ STAGE_RESULTS = {
         "result of evaluation",
     "Shortlist of consultants for preparation of DPR": "shortlist",
     "शॉर्टलिस्ट फर्मों की सूची - भवन निर्माण": "शॉर्टलिस्ट",
+    "Qualified firms for construction of ROB at Km 12": "qualified firms",
+    "Qualified agencies - housekeeping services at Community Health Centre": "qualified agencies",
+    "Prequalified - construction of ROB at Km 12": "prequalified",
 }
+# The same stage results after an invitation cue: a person decides.
+STAGE_STATUS = ("NIT 12 - Qualified agencies", "Tender for Road - Qualified firms", "NIT 12 Prequalified")
 _UNSTATED = dict(submission="conflict_review", parent=None, reasons=["submission_unstated"])
 EXPECTED_EOI = dict(_UNSTATED, kind="eoi", category="services",
                     evidence=["notice_type:eoi:eoi", "title:eoi:expression of interest"])
@@ -71,6 +76,12 @@ class PrequalificationTests(unittest.TestCase):
                                  (decision["kind"], decision["reasons"]))
                 self.assertIn("title:prequalification_result:" + cue, decision["evidence"])
                 self.assertEqual("excluded", admit(register, notice))
+        for title in STAGE_STATUS:
+            with self.subTest(title=title):
+                decision = classify(item(title))
+                self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+                self.assertEqual("excluded", admit(register, item(title)))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):
