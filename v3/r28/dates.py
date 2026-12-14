@@ -43,8 +43,13 @@ def day_window(date_from, date_to, tz):
 
 
 def published_in(notice, date_from, date_to):
-    """R28.11 Half-open comparison of the publication instant with the inclusive date range."""
+    """R28.11 Half-open comparison of the publication instant with the inclusive range (None if unstated)."""
     window = day_window(date_from, date_to, notice["tz"])
+    if notice["published"] is None:
+        return None
+    precision, parsed = local(notice["published"])
+    if precision == "day":
+        return window["from"] <= parsed <= window["to"]
     return window["start"] <= instant(notice["published"], notice["tz"]) < window["end"]
 
 

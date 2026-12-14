@@ -18,7 +18,7 @@ def _notice_ok(n, f, registry, family, now):
         return False
     if not place.notice_place_ok(n, f):
         return False
-    if f.get("published_from") and not dates.published_in(n, f["published_from"], f["published_to"]):
+    if f.get("published_from") and dates.published_in(n, f["published_from"], f["published_to"]) is not True:
         return False
     if f.get("amended_since") and not decision.amended_since(n, f["amended_since"]):
         return False

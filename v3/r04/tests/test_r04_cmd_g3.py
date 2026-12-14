@@ -92,9 +92,9 @@ class TestR04_12(unittest.TestCase):
 
 
 class TestR04_13(unittest.TestCase):
-    """R04.13: old and new command families count the same byte buffer against the same limit."""
+    """R04.13: two sets of legacy commands count the same byte buffer against the same limit."""
 
-    FAMILIES = cmd_controls.OLD_FAMILY + cmd_controls.NEW_FAMILY
+    FAMILIES = cmd_controls.EARLY_LEGACY + cmd_controls.LATER_LEGACY_STANDINS
 
     def trial(self, root, data, label):
         path = root / f"{label}.json"

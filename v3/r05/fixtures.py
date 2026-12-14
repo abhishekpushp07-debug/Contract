@@ -158,7 +158,7 @@ def private_root(grant=()):
 # Group 3 ------------------------------------------------------------------
 def sample_records():
     return [
-        {"source": "portal-a.invalid", "notice_id": "N1", "revision": 1, "title": "Boundary wall at college",
+        {"source": "portal-a.invalid", "notice_id": "N1", "revision": 1, "title": "Compound wall at college",
          "deadline": "2026-06-10T15:00"},
         {"source": "portal-a.invalid", "notice_id": "N1", "revision": 2,
          "title": "Boundary wall and gate at college", "deadline": "2026-06-17T15:00"},
@@ -201,11 +201,11 @@ def search_bundle(with_segments=True):
     bundle = {"records": sample_records(), "synthetic": True}
     if with_segments:
         # Stale cached segment: still maps the superseded word to N1 and lacks N3.
-        bundle["segments"] = [{"name": "seg-0001", "index": {"boundary": ["N1"], "only": ["N1"]}}]
+        bundle["segments"] = [{"name": "seg-0001", "index": {"compound": ["N1"], "museum": ["N1", "N2"]}}]
     return bundle
 
 
-SAMPLE_QUERIES = {"gate": ["N1"], "museum": ["N2"], "hostel repair": ["N3"], "college": ["N1"]}
+SAMPLE_QUERIES = {"gate": ["N1"], "museum": ["N2"], "hostel repair": ["N3"], "college": ["N1"], "compound": []}
 
 
 # Group 4 ------------------------------------------------------------------

@@ -1,0 +1,499 @@
+{
+ "phase": "R32",
+ "pockets": [
+  {
+   "id": "R32.01",
+   "status": "offline-pass",
+   "control": "v3/r32/storage.py:record_file,confirm_file",
+   "test": "v3.r32.tests.test_r32_g1.TestR32_01",
+   "predict": {
+    "A": "4-chunk 200,000-byte file: chunked SHA-256 equals independent file_digest; confirmed",
+    "B": "last chunk dropped -> 196,608 bytes recorded, confirm refuses digest_mismatch; full record and boq.xlsx still confirm",
+    "A2": "same record digest, confirmed"
+   },
+   "observed": {
+    "A": "as predicted after fixing the test fixture (first run: BODY built 199,950 bytes, not 200,000; control unchanged)",
+    "B": "digest_mismatch with independent digest = full SHA-256 and file_bytes 200,000; sibling records confirm; file bytes untouched",
+    "A2": "digest equal, confirmed"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.02",
+   "status": "offline-pass",
+   "control": "v3/r32/storage.py:ContentStore.observe,versions,open_version",
+   "test": "v3.r32.tests.test_r32_g1.TestR32_02",
+   "predict": {
+    "A": "cap-1 observation points at V1 object; 1 write",
+    "B": "new bytes at the same URL append cap-2; cap-1 still opens V1 (same inode, mode 0444); conflicting cap-1 refused; other URL unchanged",
+    "A2": "repeat cap-1 returns the same entry; no new observation or write"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "versions [cap-1, cap-2]; V1 object same inode and bytes, read-only; capture_conflict; boq URL single version; writes 3 (first run's os.access assertion was vacuous as root, replaced by a mode check)",
+    "A2": "digest equal; 1 observation, 1 write"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.03",
+   "status": "offline-pass",
+   "control": "v3/r32/storage.py:ContentStore.put,attach,decide",
+   "test": "v3.r32.tests.test_r32_g1.TestR32_03",
+   "predict": {
+    "A": "two sources of one PDF share one object (1 write), both may read",
+    "B": "mirror's shorter grant: still 1 object; at 2026-05-15 board granted, mirror retention_expired; private-transient copy gets its own object; changed re-attach -> source_conflict",
+    "A2": "same refs, no new write"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; board ref identical to run A; writes 1 then 2 for the incompatible policy",
+    "A2": "digest equal; writes 1, 2 refs"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.04",
+   "status": "offline-pass",
+   "control": "v3/r32/storage.py:ContentStore.read,sweep",
+   "test": "v3.r32.tests.test_r32_g1.TestR32_04",
+   "predict": {
+    "A": "both sources read before deadlines; sweep removes nothing",
+    "B": "past mirror deadline: mirror retention_expired, board reads, object kept; past board deadline: sweep removes the object, board refused; annex object survives",
+    "A2": "same reads, no removals"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; removal record names private-retained and the PDF digest",
+    "A2": "digest equal; 2 writes, 0 removals"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.05",
+   "status": "offline-pass",
+   "control": "v3/r32/storage.py:ContentStore.verified",
+   "test": "v3.r32.tests.test_r32_g1.TestR32_05",
+   "predict": {
+    "A": "stored copy rehashes to its pinned digest; no incidents",
+    "B": "one flipped byte under the unchanged filename -> integrity_mismatch, one incident; annex still reads",
+    "A2": "same digest, no incident"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "integrity_mismatch with actual = digest of damaged bytes; 1 incident; annex bytes returned",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.06",
+   "status": "offline-pass",
+   "control": "v3/r32/formats.py:observe,admit",
+   "test": "v3.r32.tests.test_r32_g2.TestR32_06",
+   "predict": {
+    "A": "rates.xlsx accepted for the workbook reader (declared xlsx, observed xlsx, PK signature)",
+    "B": "renamed rates.pdf -> isolated signature_mismatch (declared pdf, observed xlsx, no reader); inspection module also warns extension_mismatch; real nit.pdf accepted",
+    "A2": "same decision digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.07",
+   "status": "offline-pass",
+   "control": "v3/r32/formats.py:observe,admit,dispatch",
+   "test": "v3.r32.tests.test_r32_g2.TestR32_07",
+   "predict": {
+    "A": "three open attachments accepted; readers called pdf, pdf, workbook",
+    "B": "encrypted corrigendum -> locked encrypted_pdf before any page decode, no reader call; nit.pdf and boq.xlsx decisions identical; protected ZIP -> locked password_protected",
+    "A2": "same digest, 3 reader calls"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; the lock is shown in that attachment's own decision record (the public site lists no attachments)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.08",
+   "status": "offline-pass",
+   "control": "v3/r32/formats.py:EXECUTABLES,admit,dispatch",
+   "test": "v3.r32.tests.test_r32_g2.TestR32_08",
+   "predict": {
+    "A": "site-plan.dwg (AC1032) goes to the drawing reader; nit.pdf to the PDF reader",
+    "B": "inert MZ fixture named .dwg -> quarantined executable_signature (observed pe_executable); drawing reader never called; nit.pdf unchanged",
+    "A2": "same digest, 2 reader calls"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.09",
+   "status": "offline-pass",
+   "control": "v3/r32/worker.py:BoundedWorker.run; child.py",
+   "test": "v3.r32.tests.test_r32_g2.TestR32_09",
+   "predict": {
+    "A": "5-page PDF parsed in a separate interpreter: done, 5 pages opened, slot free",
+    "B": "page cap 4 -> limit pages_limit after 4 pages; next job done; 512 MiB address-space cap -> memory_limit; 0.5 s cap -> time_limit; slot free after each and a 5-page job then succeeds",
+    "A2": "same result, one log entry"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "log reasons [None, pages_limit, None, memory_limit, time_limit, None]; busy 0 throughout",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.10",
+   "status": "offline-pass",
+   "control": "v3/r32/formats.py:admit",
+   "test": "v3.r32.tests.test_r32_g2.TestR32_10",
+   "predict": {
+    "A": "drawings.zip accepted for the archive reader",
+    "B": "7z bytes under drawings.zip -> unsupported unrecognised_signature with occurrence occ-zip, declared zip, signature 377abcaf271c0004 and file digest; nit.pdf unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.11",
+   "status": "offline-pass",
+   "control": "v3/r32/archives.py:inventory,Extractor.extract",
+   "test": "v3.r32.tests.test_r32_g3.TestR32_11",
+   "predict": {
+    "A": "inventory lists 2 members; events inventory then 2 writes",
+    "B": "extra final entry with invalid offset -> inventory raises invalid_offset; extraction stopped, 0 written, no pack-b folder; pack-a bytes unchanged",
+    "A2": "repeat of pack-a is not written again; same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; writes stay at 2",
+    "A2": "digest equal, writes 2"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.12",
+   "status": "offline-pass",
+   "control": "v3/r32/archives.py:Extractor._plan (depth check, shared Budget)",
+   "test": "v3.r32.tests.test_r32_g3.TestR32_12",
+   "predict": {
+    "A": "depth-2 nesting completes; leaf written under level2.zip.contents",
+    "B": "depth-3 nesting stopped depth_limit before its directory is listed, 0 written; two 600 KB children each fit alone but stop together on expanded_bytes_limit (<= 1,000,000); nest-2 kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "inventory depths [1, 2, 1, 2] (no depth 3); as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.13",
+   "status": "offline-pass",
+   "control": "v3/r32/archives.py:safe_target",
+   "test": "v3.r32.tests.test_r32_g3.TestR32_13",
+   "predict": {
+    "A": "safe members written under pack/docs",
+    "B": "'../../outside.txt' -> path_escape, symlink member -> link_refused; outcome partial; sentinel and neighbour files byte-identical; no symlink created; safe members written",
+    "A2": "same digest, 2 writes"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.14",
+   "status": "offline-pass",
+   "control": "v3/r32/archives.py:passive_workbook (reuses workbook.inspect_sheets)",
+   "test": "v3.r32.tests.test_r32_g3.TestR32_14",
+   "predict": {
+    "A": "plain workbook: A1 = 42.50, no inert parts",
+    "B": "macro-bearing workbook: A1 = 42.50 still read; vbaProject.bin listed inactive with digest only; macro bytes present in the raw reader output but absent from the passive view",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; warning macro_inert",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.15",
+   "status": "offline-pass",
+   "control": "v3/r32/archives.py:member_key,Extractor.trace",
+   "test": "v3.r32.tests.test_r32_g3.TestR32_15",
+   "predict": {
+    "A": "member key = pack-a digest:1, traces to pack-a",
+    "B": "pack-b with the same member path -> different key; each key traces to its own container; both files keep their own bytes; pack-a keys unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.16",
+   "status": "offline-pass",
+   "control": "v3/r32/pages.py:read_pages (reuses inspection.pdf, pdftext.syntax/layout)",
+   "test": "v3.r32.tests.test_r32_g4.TestR32_16",
+   "predict": {
+    "A": "three pages, text on indices 1-3",
+    "B": "unreadable middle font -> page 2 failed (unreadable_font), text None, review; pages 1 and 3 records identical",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.17",
+   "status": "offline-pass",
+   "control": "v3/r32/pages.py:read_pages (pdftext column clustering)",
+   "test": "v3.r32.tests.test_r32_g4.TestR32_17",
+   "predict": {
+    "A": "left column 3 lines then right column 3 lines with original boxes",
+    "B": "columns interleaved in the stream -> same column order and boxes; one-column annex page unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted; a guard-removal check first showed B only compared to A, so B now asserts the explicit order and coordinates",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.18",
+   "status": "offline-pass",
+   "control": "v3/r32/pages.py:read_pages (pdftext margin counts)",
+   "test": "v3.r32.tests.test_r32_g4.TestR32_18",
+   "predict": {
+    "A": "repeated footer set aside on all 3 pages; liability clause in body band",
+    "B": "clause moved to y=42 footer band -> band footer but still in page 2 text; footer still excluded; pages 1 and 3 identical",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.19",
+   "status": "offline-pass",
+   "control": "v3/r32/pages.py:_quality,read_pages,review_queue",
+   "test": "v3.r32.tests.test_r32_g4.TestR32_19",
+   "predict": {
+    "A": "no page in review; replacement counts 0",
+    "B": "whitespace text layer -> page 2 alone in review (sparse_text, text None); unmapped glyphs -> page 2 alone (corrupt_characters, 3 replacement chars); pages 1 and 3 identical",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "first run counted 15 replacement characters because the whole Mark-font run was unmapped; fixture changed to a readable line plus 3 unmapped glyphs, then as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.20",
+   "status": "offline-pass",
+   "control": "v3/r32/pages.py:read_pages,by_label",
+   "test": "v3.r32.tests.test_r32_g4.TestR32_20",
+   "predict": {
+    "A": "printed page 5 at physical index 5, label and folio 5",
+    "B": "two unnumbered covers -> printed page 5 at index 7, still labelled 5; covers label None; record otherwise identical",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.21",
+   "status": "offline-pass",
+   "control": "v3/r32/reuse.py:Parser,cache_key,Extractions.extract",
+   "test": "v3.r32.tests.test_r32_g5.TestR32_21",
+   "predict": {
+    "A": "first PDF extraction misses, repeat hits; workbook extracted; 2 extractions",
+    "B": "parser 3.0.0 -> new key, fresh extraction (3 total); old entry kept but not served; non-output option still hits, output option misses; workbook still hits",
+    "A2": "same keys and outputs"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal, 2 extractions"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.22",
+   "status": "offline-pass",
+   "control": "v3/r32/reuse.py:Extractions.extract (authorise first)",
+   "test": "v3.r32.tests.test_r32_g5.TestR32_22",
+   "predict": {
+    "A": "permitted extraction: 1 extraction, 1 lookup",
+    "B": "processing revoked -> processing_not_permitted (not_granted) with no cache lookup; cached extract kept; mirror source of the same bytes gets the cached text",
+    "A2": "same output, no denial"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "lookups unchanged by the refused call; mirror cached=True; extractions 1",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.23",
+   "status": "offline-pass",
+   "control": "v3/r32/reuse.py:Extractions.link,tenders",
+   "test": "v3.r32.tests.test_r32_g5.TestR32_23",
+   "predict": {
+    "A": "two tenders, one extraction, two distinct links",
+    "B": "third tender -> still 1 extraction, 3 distinct link ids, 3 separate tenders; first two links unchanged",
+    "A2": "repeat link returns the existing record"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal; 2 links, 1 extraction"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.24",
+   "status": "offline-pass",
+   "control": "v3/r32/reuse.py:CountingStream,measured_run",
+   "test": "v3.r32.tests.test_r32_g5.TestR32_24",
+   "predict": {
+    "A": "complete read: done, 8,732 bytes, 1.5 s on the injected clock",
+    "B": "abort at half -> aborted ConnectionAbortedError, 4,366 bytes, 1.0 s; inside the service the abort is measured and nothing is cached; complete record unchanged",
+    "A2": "same record"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R32.25",
+   "status": "offline-pass",
+   "control": "v3/r32/reuse.py:run_packet",
+   "test": "v3.r32.tests.test_r32_g5.TestR32_25",
+   "predict": {
+    "A": "first run 2 extractions (mirror hit); replay 0 extractions, 3 hits, saved 2 x 8,732 + 2,974 bytes and 3.5 s",
+    "B": "one extract evicted before replay -> 1 extraction, 2 hits, saved only the PDF work (17,464 bytes, 3.0 s); outputs unchanged",
+    "A2": "same digests"
+   },
+   "observed": {
+    "A": "as predicted",
+    "B": "as predicted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R32-1",
+   "status": "offline-pass",
+   "test": "v3.r32.tests.test_r32_g1.TestGroupR32_1",
+   "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic. Cross-checked with objects.reconcile (one object, audit allowed [True, False]).",
+   "review": ""
+  },
+  {
+   "id": "R32-2",
+   "status": "offline-pass",
+   "test": "v3.r32.tests.test_r32_g2.TestGroupR32_2",
+   "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R32-3",
+   "status": "offline-pass",
+   "test": "v3.r32.tests.test_r32_g3.TestGroupR32_3",
+   "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R32-4",
+   "status": "offline-pass",
+   "test": "v3.r32.tests.test_r32_g4.TestGroupR32_4",
+   "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic. The PDF reader handles only uncompressed standard-font text; other real files go to review.",
+   "review": ""
+  },
+  {
+   "id": "R32-5",
+   "status": "offline-pass",
+   "test": "v3.r32.tests.test_r32_g5.TestGroupR32_5",
+   "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R32-exit",
+  "status": "field-pending",
+  "test": "v3.r32.tests.test_r32_exit.TestExitR32",
+  "evidence_need": "Offline exit passes on a synthetic queue: the permitted PDF is extracted once in the bounded worker, the repeat starts no parser (0 extractions, same digest), and a broken page tree, a truncated PDF and an executable named .dwg are quarantined while boq.xlsx is still extracted. Still needed: a real permitted digital file from an authorised packet (rights grant), the private byte-integrity and parser-isolation results named by the phase, and the independent V3 reviewer. First run reported 'extraction_aborted:None' because the worker's parser reason was not carried through; fixed in reuse.measured_run.",
+  "review": ""
+ }
+}

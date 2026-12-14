@@ -113,9 +113,43 @@ def _typecheck(base, title):
     return result
 
 
-@unittest.skipUnless(TSC.is_file(), "TypeScript is not installed in node_modules")
+NEXT_BIN = B.ROOT / "node_modules" / ".bin" / "next"
+SIBLING_PAGE = "app/page.tsx"
+
+
+@unittest.skipUnless(TSC.is_file() and NEXT_BIN.exists(), "Next.js or TypeScript is not installed in node_modules")
 class TestR04_23(_Tmp):
-    """R04.23 A clean type check detects a numeric value passed for a string page property."""
+    """R04.23 next typegen and tsc on a fresh copy of the checkout reject a numeric value for a string page prop."""
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tree, cls.first = B.fresh_type_check(B.ROOT, Path(tmp.name) / "candidate")
+
+    def test_a_original(self):
+        result = self.first
+        self.assertEqual((result["exit"], result["errors"], result["prior_outputs"], result["route_types"]),
+                         (0, [], [], True))
+        self.assertFalse((self.tree / B.FIXTURE_PAGE).exists())
+
+    def test_b_changed(self):
+        tree, result = B.fresh_type_check(B.ROOT, self.fresh() / "candidate", fixture=True)
+        self.assertEqual((result["exit"], result["errors"], result["prior_outputs"]),
+                         (2, [(B.FIXTURE_PAGE, "TS2322")], []))
+        self.assertEqual(sha256((tree / SIBLING_PAGE).read_bytes()), sha256((B.ROOT / SIBLING_PAGE).read_bytes()))
+        self.assertFalse((B.ROOT / B.FIXTURE_PAGE).parent.exists())
+
+    def test_a_replay(self):
+        tree, again = B.fresh_type_check(B.ROOT, self.fresh() / "candidate")
+        self.assertEqual((again["digest"], again["errors"]), (self.first["digest"], []))
+        self.assertEqual(again, self.first)
+        self.assertFalse((tree / B.FIXTURE_PAGE).parent.exists())
+
+
+@unittest.skipUnless(TSC.is_file(), "TypeScript is not installed in node_modules")
+class TestR04_23Synthetic(_Tmp):
+    """R04.23 Secondary check: bare tsc on a synthetic page detects a numeric value for a string property."""
 
     @classmethod
     def setUpClass(cls):
@@ -185,13 +219,16 @@ class TestR04_24(_Tmp):
         self.assertEqual(outcomes[0], outcomes[1])
 
 
-def _built(tmp):
-    src = _source(tmp / "src")
-    tree = B.scratch_copy(src, tmp / "input")
+def _built(tmp, name="input", extra=None):
+    src = _source(tmp / ("src-" + name))
+    tree = B.scratch_copy(src, tmp / name)
     _project(tree)
-    B.clean_build(tree, B.synthetic_builder)
+    for rel in extra or ():
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tree / rel).write_text("// synthetic " + rel + "\n")
+    built = B.clean_build(tree, B.synthetic_builder)
     lock = sha256((tree / "package-lock.json").read_bytes())
-    return tree, B.source_manifest(tree), B.build_manifest(tree / ".next", lock), lock
+    return tree, B.source_manifest(tree), B.build_manifest(tree / ".next", lock, built["source"]["digest"]), lock
 
 
 class TestR04_25(_Tmp):
@@ -216,7 +253,12 @@ class TestR04_25(_Tmp):
         self.assertEqual((result["decision"], result["reason"]), ("rejected", "build-from-other-lockfile"))
         self.assertEqual(sorted(p.name for p in (tmp / "receipts").iterdir()), ["cand-synthetic-1.json"])
         self.assertEqual((tmp / "receipts" / "cand-synthetic-1.json").read_bytes(), earlier)
-        clash = B.record_receipt(tmp / "receipts", "cand-synthetic-1", dict(source, digest="0" * 64), build, lock)
+        _, other_source, other_build, _ = _built(tmp, "other-input", extra=["app/other/page.tsx"])
+        self.assertNotEqual(other_source["digest"], source["digest"])
+        mixed = B.record_receipt(tmp / "receipts", "cand-x", source, other_build, lock)
+        self.assertEqual((mixed["decision"], mixed["reason"]), ("rejected", "build-from-other-source"))
+        self.assertEqual(sorted(p.name for p in (tmp / "receipts").iterdir()), ["cand-synthetic-1.json"])
+        clash = B.record_receipt(tmp / "receipts", "cand-synthetic-1", other_source, other_build, lock)
         self.assertEqual((clash["decision"], clash["reason"]), ("rejected", "candidate-already-has-another-receipt"))
         self.assertEqual((tmp / "receipts" / "cand-synthetic-1.json").read_bytes(), earlier)
 
@@ -250,10 +292,11 @@ class TestGroupR04_5(_Tmp):
         self.assertEqual(state, {"state": "rebuild-and-review", "reasons": ["dependency-changed"]})
         reuse = B.record_receipt(tmp / "receipts", "cand-synthetic-2", source, build, new_lock)
         self.assertEqual(reuse["reason"], "build-from-other-lockfile")
-        rebuilt = B.scratch_copy(_source(tmp / "src2"), tmp / "input2")
-        self.assertEqual(B.clean_build(rebuilt, B.synthetic_builder)["decision"], "built")
+        rebuilt = _project(B.scratch_copy(_source(tmp / "src2"), tmp / "input2"))
+        rebuild = B.clean_build(rebuilt, B.synthetic_builder)
+        self.assertEqual((rebuild["decision"], rebuild["source"]), ("built", source))
         fresh = B.record_receipt(tmp / "receipts", "cand-synthetic-2", source,
-                                 B.build_manifest(rebuilt / ".next", new_lock), new_lock)
+                                 B.build_manifest(rebuilt / ".next", new_lock, rebuild["source"]["digest"]), new_lock)
         self.assertEqual(fresh["decision"], "recorded")
         replay = B.record_receipt(tmp / "receipts", "cand-synthetic-1", source, build, lock)
         self.assertEqual(replay["decision"], "already-recorded")

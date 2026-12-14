@@ -7,7 +7,7 @@ from pathlib import Path
 from v3.r04 import main_fixtures as F
 from v3.r04 import main_overlay as O
 from v3.r04 import main_site as S
-from v3.r04.main_common import read_jsonl, tree_digest, tree_listing
+from v3.r04.main_common import read_jsonl, sha256, tree_digest, tree_listing
 
 BASE_TREE = "d2faecb2dddf2eaf8b6dbd3b1b7de395d9ed1a60feb2ab6e7bbbb47d5a4c74c1"
 ACCEPTED_TREE = "93af0d685b8a9a11b596a74330616dc07342abd0c8c8910f2a7d2084771d3276"
@@ -230,6 +230,17 @@ class TestR04_05(_Tmp):
         (fx["candidate"] / "app/bihar/merge-extra.txt").write_text("created by merge\n")
         self.assertIn(("app/bihar/merge-extra.txt", "unreviewed-file"),
                       O.join_review(fx["candidate"], review, merged)["problems"])
+        (fx["candidate"] / "app/bihar/merge-link.txt").symlink_to("../../data/sample.txt")
+        (fx["candidate"] / "app/linked-dir").symlink_to("../lib", target_is_directory=True)
+        linked = O.join_review(fx["candidate"], review, merged)
+        self.assertEqual([p for p in linked["problems"] if p[1] == "unreviewed-link"],
+                         [("app/bihar/merge-link.txt", "unreviewed-link"), ("app/linked-dir", "unreviewed-link")])
+        self.assertNotIn("app/linked-dir/notices.txt", [r["path"] for r in linked["rows"]])
+        link_sha = sha256("link:../../data/sample.txt")
+        listed = O.join_review(fx["candidate"], {"files": dict(review["files"], **{"app/bihar/merge-link.txt": link_sha})},
+                               merged)
+        self.assertNotIn(("app/bihar/merge-link.txt", "unreviewed-link"), listed["problems"])
+        self.assertIn(("app/linked-dir", "unreviewed-link"), listed["problems"])
 
     def test_a_replay(self):
         fx, review, merged = self.assembled()

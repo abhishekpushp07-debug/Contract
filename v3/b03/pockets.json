@@ -1,0 +1,499 @@
+{
+ "phase": "B03",
+ "pockets": [
+  {
+   "id": "B03.01",
+   "status": "offline-pass",
+   "control": "v3/b03/scan.py:assign",
+   "test": "v3.b03.tests.test_b03_g1.TestB03_01",
+   "predict": {
+    "A": "42 frozen cells; quiet OFF-Q2 kept with 12 zero cells; strata from Dec-Feb history",
+    "B": "busy week leaves OFF-Q1 'low' with 9 in W3; OFF-Q2 cells stay; refreeze with in-period history rejected",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "4e09efca... ; OFF-HQ high (40 earlier), OFF-Q1/Q2/NEW low; OFF-NEW only in W3-W4 (6 cells); no outside rows",
+    "B": "OFF-Q1 low, observed 10, cell OFF-Q1|W3|works=9; plan digest unchanged; OFF-Q2 12 cells sum 0; OFF-HQ identical; history-not-earlier names OFF-Q1",
+    "A2": "digest 4e09efca... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.02",
+   "status": "offline-pass",
+   "control": "v3/b03/scan.py:compare_edges",
+   "test": "v3.b03.tests.test_b03_g1.TestB03_02",
+   "predict": {
+    "A": "page edges 0030/0021 and 0020/0011 saved; same revisit stable",
+    "B": "last row replaced, size 10 kept -> possible-boundary-movement on last edge; page 1 stable",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "p1 first SYN/2026/NIT/0030 last 0021; p2 0020..0011 size 10; identical revisit flag stable",
+    "B": "p2 flag possible-boundary-movement edges {last: 0011->0031}, size [10,10]; p1 stable; changed sort order rejected not-comparable; saved receipt bytes unchanged",
+    "A2": "digest 566534f8... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.03",
+   "status": "offline-pass",
+   "control": "v3/b03/scan.py:traverse",
+   "test": "v3.b03.tests.test_b03_g1.TestB03_03",
+   "predict": {
+    "A": "10 events, host A budget 3 spent, W3 page 1 deferred and recorded",
+    "B": "midnight notice caught once, seen in W1 and W2; without overlap it is missed; host B unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "10 events; requests A=3 B=3; deferred [portal-a W3 p1]; complete false",
+    "B": "A-MID once at 2026-03-02T00:00 windows [W1,W2]; 11 events; same deferral; overlap=0 misses A-MID (strict synthetic filter); host B events/pages identical",
+    "A2": "digest a9a3aeaa... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.04",
+   "status": "offline-pass",
+   "control": "v3/b03/scan.py:follow",
+   "test": "v3.b03.tests.test_b03_g1.TestB03_04",
+   "predict": {
+    "A": "3-page chain complete, 15 rows",
+    "B": "fresh token repeating t3 rows stops with an unconfirmed gap after R-015",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "pages t1..t3, 15 accepted, gap null, complete true",
+    "B": "complete false, gap repeated-rows token t3-fresh-91c after t3/R-015 same_as t3; accepted list unchanged; token cycle t3->t2 stops with reason cycle",
+    "A2": "digest 30b165ce... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.05",
+   "status": "offline-pass",
+   "control": "v3/b03/scan.py:resume_scan",
+   "test": "v3.b03.tests.test_b03_g1.TestB03_05",
+   "predict": {
+    "A": "12 IDs read once",
+    "B": "crash after page 2, INV-X inserted before cursor INV-003; restart re-reads page 2 and recovers INV-X; 13 IDs, no duplicates",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "finished, 12 inserted",
+    "B": "cursor persisted to JSON and reloaded; resume starts at page 2; inserted INV-X, INV-002, INV-001 only; ledger 3 written + 10 duplicate = 13 rows; page-1 records unchanged",
+    "A2": "digest b14d109b... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.06",
+   "status": "offline-pass",
+   "control": "v3/b03/accounting.py:observe_pages",
+   "test": "v3.b03.tests.test_b03_g2.TestB03_06",
+   "predict": {
+    "A": "page 1 counts 5 (two identical rows at offsets 2 and 3), page 2 counts 3",
+    "B": "retry of page 1 adds 0; count stays 5; page 2 unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "counts p1=5 p2=3; added [5,3]; 8 observation keys",
+    "B": "added [5,3,0]; p1=5 with both twin offsets kept; observation keys identical; p2=3; no snapshot change",
+    "A2": "digest 2a911353... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.07",
+   "status": "offline-pass",
+   "control": "v3/b03/accounting.py:accept",
+   "test": "v3.b03.tests.test_b03_g2.TestB03_07",
+   "predict": {
+    "A": "5 accepted of 8 rows (2 awards, 1 corrigendum excluded); stored list reconciles",
+    "B": "T-03 reclassified as extension -> stale stored list flagged, recalculated total 4",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "accepted T-01,T-02,T-03,T-05,T-07; groups amendment 1 award 2 invitation 5; matches true",
+    "B": "stale stored list: stale [T-03]; recalculated 4 accepted, amendment 2; reconciles; other accepted IDs unchanged",
+    "A2": "digest ef3280fa... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.08",
+   "status": "offline-pass",
+   "control": "v3/b03/accounting.py:exclude",
+   "test": "v3.b03.tests.test_b03_g2.TestB03_08",
+   "predict": {
+    "A": "4 coded exclusions incl. disposal T-09; reasons sum to excluded rows",
+    "B": "uncoded disposal T-10 is not removed; reconciliation fails naming T-10",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "reasons AMENDMENT 1 AWARD 2 DISPOSAL 1; invitations 5; reconciled true",
+    "B": "unreconciled [T-10], reconciled false; T-10 not in excluded; prior excluded list and reasons identical; rows balance 5+4+1=10",
+    "A2": "digest fa20a9f4... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.09",
+   "status": "offline-pass",
+   "control": "v3/b03/accounting.py:dispositions",
+   "test": "v3.b03.tests.test_b03_g2.TestB03_09",
+   "predict": {
+    "A": "R2 duplicate of R1; R6 unresolved with candidate R5",
+    "B": "shared portal reference removed: R6 still unresolved via title+closing; R2 unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "R2 duplicate canonical R1; R6 unresolved candidates [R5] signals shared-reference,title-closing; counts 3/1/1",
+    "B": "R6 unresolved candidates [R5] signals [title-closing]; R1 accepted, R2 duplicate unchanged; counts unchanged",
+    "A2": "digest a826375b... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.10",
+   "status": "offline-pass",
+   "control": "v3/b03/accounting.py:reconcile",
+   "test": "v3.b03.tests.test_b03_g2.TestB03_10",
+   "predict": {
+    "A": "12 rows = 7 accepted + 3 excluded + 1 duplicate + 1 unresolved; ledger matches",
+    "B": "ledger swaps T-07 for T-99: totals equal but omissions listed both ways",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "counts 7/3/1/1, rows_reconciled true, ledger_match true",
+    "B": "totals_equal true, ledger_match false, ledger_omissions [T-07], product_misses [T-99]; row counts unchanged; duplicated ledger ID rejected",
+    "A2": "digest f902d7a5... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.11",
+   "status": "offline-pass",
+   "control": "v3/b03/tender_ids.py:group_invitations",
+   "test": "v3.b03.tests.test_b03_g3.TestB03_11",
+   "predict": {
+    "A": "NIT-07 from issuers A and B stays two invitations; A's March copy joins its own",
+    "B": "issuer A reuses NIT-07 on 2026-04-02 -> separate 2026-27 invitation; March key unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "3 invitations: A|2025-26|NIT-07 [N1,N3], B|2025-26|NIT-07 [N2], B|2025-26|NIT-09/2025-26 [N4] with source year 2025-26",
+    "B": "4 invitations; A groups 2025-26 [N1] and 2026-27 [N3]; N1 key unchanged; issuer B groups identical; undocumented fiscal calendar rejected",
+    "A2": "digest dbf60bbc... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.12",
+   "status": "offline-pass",
+   "control": "v3/b03/tender_ids.py:index_references",
+   "test": "v3.b03.tests.test_b03_g3.TestB03_12",
+   "predict": {
+    "A": "no collisions; printed strings intact; exact lookup finds P1,P3",
+    "B": "AB1-23 folds to ab123 like AB-12/3: collision flagged, exact vs candidate kept apart",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "collisions []; printed AB-12/3, CD-45/6, AB-12/3",
+    "B": "collision {ab123: AB-12/3, AB1-23}; lookup AB1-23 exact [P4] candidates [P1,P3]; P1 printed AB-12/3 retained; CD-45/6 untouched",
+    "A2": "digest 5be05fea... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.13",
+   "status": "offline-pass",
+   "control": "v3/b03/tender_ids.py:lot_keys",
+   "test": "v3.b03.tests.test_b03_g3.TestB03_13",
+   "predict": {
+    "A": "L01/L02 keyed under the invitation with their own deadlines",
+    "B": "new first lot L03 inserted: L01/L02 keep keys and deadlines, positions shift",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "L01 2026-05-12T15:00+05:30, L02 2026-05-18T15:00+05:30; no ambiguous lots",
+    "B": "L01/L02 deadlines unchanged, positions +1; L03 own cutoff; sibling invitation flags unnumbered lot at position 2",
+    "A2": "digest 969dc8fb... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.14",
+   "status": "field-pending",
+   "control": "v3/b03/tender_ids.py:link_rail_documents",
+   "test": "v3.b03.tests.test_b03_g3.TestB03_14",
+   "predict": {
+    "A": "one pre-bid meeting event for 71265093 with one document",
+    "B": "recompressed copy with the same meeting date adds a second document to the same event",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "1 event (pre-bid-meeting 2026-05-12), 1 document, 1 invitation",
+    "B": "1 event, 2 documents with distinct sha256, same event key, 1 invitation; corrigendum with another date stays a separate event of the same invitation",
+    "A2": "digest d5d933c9... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real copies of Byculla notice 71265093 (zone copy and a second differently-hashed copy) with the dated meeting record are private evidence not in this repository; the fixture is a synthetic replica (unit code, meeting date and bytes invented).",
+   "review": ""
+  },
+  {
+   "id": "B03.15",
+   "status": "field-pending",
+   "control": "v3/b03/tender_ids.py:merge_links",
+   "test": "v3.b03.tests.test_b03_g3.TestB03_15",
+   "predict": {
+    "A": "one shared extension links to both E02/41 and E03/49",
+    "B": "reversed order and identical file under both parents still give two links",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "parents E02-41 and E03-49, links E02/41 and E03/49, 1 file",
+    "B": "refs sorted [E02/41, E03/49]; same file listed under both parents -> 2 links, 1 file; E01/12 unlinked; unconfirmed ref E09/77 held, not linked",
+    "A2": "digest 094556b4... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real VSSC shared extension attachment naming E03/49 and E02/41 (and its parent invitations) is private evidence not in this repository; the fixture text and bytes are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B03.16",
+   "status": "offline-pass",
+   "control": "v3/b03/fields.py:amount",
+   "test": "v3.b03.tests.test_b03_g4.TestB03_16",
+   "predict": {
+    "A": "Rs 1,25,000 and Rs 1.25 lakh both 125000, raw kept",
+    "B": "0.125 crore equals 12,50,000; malformed 1,250,00 unknown",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "both amount 125000; raw strings and lakh unit/1.25 original retained (reuses values.fields.normalize)",
+    "B": "0.125 crore and 12,50,000 both 1250000 (crore, original 0.125); 1,250,00 state unknown amount None raw kept; original readings unchanged",
+    "A2": "digest 5970bae0... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.17",
+   "status": "offline-pass",
+   "control": "v3/b03/fields.py:money_fields",
+   "test": "v3.b03.tests.test_b03_g4.TestB03_17",
+   "predict": {
+    "A": "fee 1180, EMD 25000, estimate 1250000 by label",
+    "B": "zero fee, exempt EMD, estimate absent (not filled by fee); blank EMD distinct from exempt",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "fee/emd/estimate number 1180/25000/1250000",
+    "B": "fee zero 0; EMD exempt (raw Exempted); estimate absent; blank EMD state blank, known false vs exempt known true; duplicate label rejected",
+    "A2": "digest e55a19e0... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.18",
+   "status": "offline-pass",
+   "control": "v3/b03/fields.py:schedule",
+   "test": "v3.b03.tests.test_b03_g4.TestB03_18",
+   "predict": {
+    "A": "five milestones parsed separately in IST",
+    "B": "download start moved a day earlier changes only download_start; later submission start leaves published/closing",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "published/download 2026-05-04T04:30Z, submission start 05-06T04:30Z, closing 05-20T09:30Z, opening 05-21T10:00Z",
+    "B": "download_start 2026-05-03T04:30Z, other four identical; start 05-07 leaves published and closing equal; missing label stays None",
+    "A2": "digest 209b4e21... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.19",
+   "status": "offline-pass",
+   "control": "v3/b03/fields.py:read_date",
+   "test": "v3.b03.tests.test_b03_g4.TestB03_19",
+   "predict": {
+    "A": "04/05/2026 under documented DMY resolves to 2026-05-04, countdown 14 days",
+    "B": "no hint: unresolved with readings [04-05, 05-04], countdown refused",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "resolved 2026-05-04 basis cited format; days_left 14",
+    "B": "04/05/2026 unresolved readings [2026-04-05, 2026-05-04], countdown rejected unresolved-date; 14/05/2026 without hint unresolved with single reading 2026-05-14, resolves only with the format",
+    "A2": "digest 5535c9c3... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.20",
+   "status": "offline-pass",
+   "control": "v3/b03/fields.py:trace",
+   "test": "v3.b03.tests.test_b03_g4.TestB03_20",
+   "predict": {
+    "A": "deadline cited with version, page 2, span and raw wording",
+    "B": "replaced PDF at same URL: earlier deadline still traces to v1 bytes",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "raw 20/05/2026 15:00, page 2, span [34,50], trace matches",
+    "B": "same URL, different versions; revision 1 trace excerpt 20/05/2026 15:00 matches on page 2 with v1 digest; revision 2 reads 27/05/2026 15:00; 2 blobs kept",
+    "A2": "digest aa9e3c28... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.21",
+   "status": "field-pending",
+   "control": "v3/b03/coverage.py:audit",
+   "test": "v3.b03.tests.test_b03_g5.TestB03_21",
+   "predict": {
+    "A": "ledger 6/8 found; buyer-first 2/3 with DIST-B-03 missing and not on portal",
+    "B": "late district notice refused by the frozen set and listed post-cutoff only",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "ledger missing LED-04, LED-07; buyer-first missing DIST-B-03 (not_on_portal)",
+    "B": "freeze with DIST-B-09 rejected after-cutoff; audit lists DIST-B-09 post_cutoff; buyer-first and ledger scores identical; DIST-B-03 retained; altered set and set frozen after viewing rejected",
+    "A2": "digest 1f3b89cd... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real independently selected official-ledger and off-portal buyer/district audit sets, frozen with cutoffs and hashes in an actual audit window before any output is viewed, and a real local notice missing from the portal; fixtures are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B03.22",
+   "status": "field-pending",
+   "control": "v3/b03/coverage.py:compare_aai",
+   "test": "v3.b03.tests.test_b03_g5.TestB03_22",
+   "predict": {
+    "A": "145 distinct March IDs; compared 143/145 with history, unavailable without",
+    "B": "duplicate+drop keeping 145 rows rejected naming both IDs",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "compared 145, matched 143, absent 900007/900099; no history -> unavailable, match_rate None",
+    "B": "aai-set-invalid rows 145 distinct 144 duplicates [..900011..] dropped [..900010..]; frozen digest unchanged; undated history -> unavailable",
+    "A2": "digest 268abf75... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real 145-ID AAI March 2026 ledger list and a dated independent historical dataset are private (not in this repository); the 145 IDs here are synthetic, so no real match rate is claimed.",
+   "review": ""
+  },
+  {
+   "id": "B03.23",
+   "status": "offline-pass",
+   "control": "v3/b03/coverage.py:classify_misses",
+   "test": "v3.b03.tests.test_b03_g5.TestB03_23",
+   "predict": {
+    "A": "M4 indexed before cutoff is a hit; others discovery/rights/parsing/timing; M6 late arrival",
+    "B": "M4 index commit one minute after cutoff and absent from search -> index miss",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "hits [M4]; misses M1 discovery, M2 rights, M3 parsing, M5 timing; late [M6]",
+    "B": "M4 index; other classifications and late arrivals unchanged; by_stage index 1",
+    "A2": "digest f68c3f8a... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.24",
+   "status": "offline-pass",
+   "control": "v3/b03/coverage.py:recovery_run",
+   "test": "v3.b03.tests.test_b03_g5.TestB03_24",
+   "predict": {
+    "A": "week scored 19/20; recovery run finds missed N07",
+    "B": "backdated N21 counted as late-insertion in recovery; window recall stays 19/20",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "recall 19/20 missed [W10-N07]; recovery totals recovered-miss 1 late-insertion 0",
+    "B": "totals recovered-miss 1 late-insertion 1 (W10-N21); window record and digest identical; altered window rejected",
+    "A2": "digest 4ccbbf04... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03.25",
+   "status": "offline-pass",
+   "control": "v3/b03/coverage.py:report",
+   "test": "v3.b03.tests.test_b03_g5.TestB03_25",
+   "predict": {
+    "A": "2 opportunities, 1 material revision, 3 lots, INV-A recovered, INV-C open",
+    "B": "cosmetic title replay of INV-A changes nothing",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "unique 2, material 1, lots 3; INV-A 1 opportunity 2 lots 1 revision",
+    "B": "report identical after cosmetic replay; a real deadline change adds material revision 2 with opportunities still 2; INV-B unchanged",
+    "A2": "digest 64e83d99... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B03-1",
+   "status": "offline-pass",
+   "test": "v3.b03.tests.test_b03_g1.TestGroupB03_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03-2",
+   "status": "offline-pass",
+   "test": "v3.b03.tests.test_b03_g2.TestGroupB03_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03-3",
+   "status": "field-pending",
+   "test": "v3.b03.tests.test_b03_g3.TestGroupB03_3",
+   "evidence_need": "Offline: one synthetic VSSC file keeps 2 links, two synthetic rail files give 1 event and 1 invitation, replay digest equal. Field: the real VSSC shared extension (E03/49, E02/41) and real differently-hashed Byculla 71265093 copies (B03.14, B03.15 field-pending).",
+   "review": ""
+  },
+  {
+   "id": "B03-4",
+   "status": "offline-pass",
+   "test": "v3.b03.tests.test_b03_g4.TestGroupB03_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B03-5",
+   "status": "offline-pass",
+   "test": "v3.b03.tests.test_b03_g5.TestGroupB03_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B03-exit",
+  "status": "field-pending",
+  "test": "v3.b03.tests.test_b03_exit.TestExitB03",
+  "evidence_need": "Offline on synthetic inputs: 8 window rows all accounted (3 accepted, 3 excluded, 1 duplicate, 1 unresolved, ledger match), one-document/two-notice and two-document/one-event controls pass, AAI reported as gap (independent-history-absent) or 143/145 on synthetic history, an unclassified row holds the partition and keeps the previous complete one. Field: a real test window with its independent register (after B02 per route), the real VSSC extension and Byculla 71265093 copies, and the real 145-ID AAI March 2026 list with dated independent history.",
+  "review": ""
+ }
+}

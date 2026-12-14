@@ -29,7 +29,7 @@ def policy_gate(terms, field_scopes, request):
             ask["interval_minutes"] = request["interval_minutes"]
         asks.append(ask)
     for attachment in request.get("attachments", []):
-        asks.append({"id": "attachment:" + attachment, "at": at, "resource": attachment, "action": "retrieve"})
+        asks.append({"id": "attachment-" + attachment, "at": at, "resource": attachment, "action": "retrieve"})
     decisions = _decide(terms, asks)
     stopped = sorted(k for k, d in decisions.items() if d["status"] != "allow")
     wanted = list(request.get("fields", []))
@@ -86,7 +86,7 @@ class Worker:
         return self._send(self._route(route_id, caller_url))
 
     def fetch_link(self, route_id, href):
-        """Follow a link found on a registered page only if its resolved destination is approved."""
+        """B02.02 Follow a link found on a registered page only if its resolved destination is approved."""
         return self._send(self._target(href, self._route(route_id)))
 
     def follow(self, route_id, max_hops=3):
@@ -97,7 +97,9 @@ class Worker:
             hops.append({"url": target.origin + target.resource, "status": response["status"]})
             if response["status"] not in REDIRECTS:
                 status = "complete" if response["status"] == 200 else "http-error"
-                return {"route": route_id, "status": status, "hops": hops, "body": response.get("body")}
+                body = response.get("body") or b""
+                return {"route": route_id, "status": status, "hops": hops, "bytes": len(body),
+                        "sha256": sha256(body)}
             location = response.get("location")
             try:
                 target = self._target(location, target)
@@ -199,4 +201,4 @@ def guarded_retrieve(terms, plan, worker):
         return {"status": "stopped", "stage": "redirect", "reason": out.get("reason", out["status"]),
                 "requests": len(worker.wire), "hops": out["hops"]}
     return {"status": "retrieved", "stage": None, "reason": None, "requests": len(worker.wire),
-            "hops": out["hops"], "sha256": sha256(out["body"])}
+            "hops": out["hops"], "sha256": out["sha256"]}

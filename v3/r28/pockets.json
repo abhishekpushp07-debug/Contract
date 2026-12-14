@@ -1,0 +1,499 @@
+{
+ "phase": "R28",
+ "pockets": [
+  {
+   "id": "R28.01",
+   "status": "field-pending",
+   "control": "v3/r28/authority.py:authority_groups,phone_lines",
+   "test": "v3.r28.tests.test_r28_g1.TestR28_01",
+   "predict": {
+    "A": "headings National, State; State line after 3 national names",
+    "B": "reversed input still National first; State group unchanged; unknown level refused",
+    "A2": "same digest, 9 lines"
+   },
+   "observed": {
+    "A": "National, State; State at line 4; all lines <= 32 columns (first run: test's expected clip text was 2 chars short, test arithmetic corrected)",
+    "B": "reversed input gives identical lines; State group 4 items unchanged; 'municipal' -> unknown_authority_level",
+    "A2": "digest equal, 9 lines"
+   },
+   "evidence_need": "Phone-width observation of a National-then-State authority list in the product. Site (RUN_BROWSER=1, port 3128, 390 px) has only the 'Issuing authority' radio 'All' / 'National' and no State group heading; adding it is a product change held until after R06.",
+   "review": ""
+  },
+  {
+   "id": "R28.02",
+   "status": "field-pending",
+   "control": "v3/r28/authority.py:picker_view",
+   "test": "v3.r28.tests.test_r28_g1.TestR28_02",
+   "predict": {
+    "A": "label and accessible name Department, value CPWD",
+    "B": "long zone name: label still Department, value full name, shown clipped",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "Department/Department, value 'Central Public Works Department'",
+    "B": "zone selected: Department/Department, title full name, shown 32 chars with ellipsis; empty picker 'All departments'; unknown ID refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A verified railway-zone register (zone IDs and official long names); the archive and lib/national.ts list no zones, so the zone case is synthetic. Site observed at 390 px (filter panel opened first; it is hidden until then): with buyer 'Indian Railways' selected the trigger's accessible name is 'Department' and the value element reads 'Indian Railways'.",
+   "review": ""
+  },
+  {
+   "id": "R28.03",
+   "status": "field-pending",
+   "control": "v3/r28/authority.py:alias_index,resolve_department,run_saved",
+   "test": "v3.r28.tests.test_r28_g1.TestR28_03",
+   "predict": {
+    "A": "full CPWD name -> CPWD-BR-03, CPWD-DL-04",
+    "B": "'CPWD' gives the same list; IR/Railways equal Indian Railways; partial names refused",
+    "A2": "same list"
+   },
+   "observed": {
+    "A": "[CPWD-BR-03, CPWD-DL-04]; Indian Railways -> [RLY-BR-01, RLY-UP-02] incl. zone",
+    "B": "CPWD and ' cpwd ' equal full name; IR, Railways, indian railways equal; CPW/Central/Railway -> unknown_department; unverified notice excluded",
+    "A2": "equal, no duplicates"
+   },
+   "evidence_need": "Owner-verified authority IDs and alias register for CPWD and Indian Railways, and real indexed invitations under both. The archive has none: site buyers API maps 'CPWD' -> 'Central Public Works Department (CPWD)' and 'IREPS' -> 'Indian Railways' but each has 0 archived tenders. Fixture aliases are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R28.04",
+   "status": "offline-pass",
+   "control": "v3/r28/authority.py:result_page",
+   "test": "v3.r28.tests.test_r28_g1.TestR28_04",
+   "predict": {
+    "A": "empty railway/Delhi search: count 0 with one portal",
+    "B": "second portal: count 0, two shortcuts; CPWD search count 2",
+    "A2": "same digest, one shortcut"
+   },
+   "observed": {
+    "A": "notices [], count 0, 1 shortcut",
+    "B": "count 0 with 2 shortcuts; CPWD page count 2 (unverified excluded); notice-shaped shortcut -> shortcut_not_navigation. Site: CPWD department search total 0 with departmentPortal set",
+    "A2": "digest equal, 1 shortcut"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.05",
+   "status": "offline-pass",
+   "control": "v3/r28/authority.py:select; v3/r28/engine.py:search",
+   "test": "v3.r28.tests.test_r28_g1.TestR28_05",
+   "predict": {
+    "A": "National + Indian Railways -> RLY-BR-01, RLY-UP-02",
+    "B": "adding Bihar keeps RLY-BR-01 and scope national; state authority work excluded",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{RLY-BR-01:[01], RLY-UP-02:[01]}",
+    "B": "{RLY-BR-01:[01]}; National+Bihar = CPWD-BR-03, RLY-BR-01; Filters.set keeps scope; 'state:Bihar' scope refused. Site: scope=national&state=Bihar 0 (no national Bihar work in sample), &state=Uttar Pradesh 4 IIT Kanpur",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.06",
+   "status": "offline-pass",
+   "control": "v3/r28/place.py:work_state_lots,place_search",
+   "test": "v3.r28.tests.test_r28_g2.TestR28_06",
+   "predict": {
+    "A": "Bihar: BRG-01, GAYA-05, MULTI-04, PAT-06; Delhi: DLR-02",
+    "B": "Delhi office on BRG-01: still under Bihar, not Delhi",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted; unconfirmed GSS-03 excluded",
+    "B": "BRG-01 stays in Bihar, absent from Delhi; Delhi result unchanged; unconfirmed site never joins",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.07",
+   "status": "offline-pass",
+   "control": "v3/r28/place.py:district_pairs",
+   "test": "v3.r28.tests.test_r28_g2.TestR28_07",
+   "predict": {
+    "A": "Patna: 4 notice-lot pairs",
+    "B": "Patna+Gaya: MULTI-04 once, 5 unique pairs",
+    "A2": "same digest, 4 pairs"
+   },
+   "observed": {
+    "A": "4 pairs",
+    "B": "MULTI-04 once; combined query count 4 with MULTI-04 once; Patna pairs unchanged; empty selection refused. Site: two district params -> HTTP 400",
+    "A2": "digest equal, 4 pairs"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.08",
+   "status": "offline-pass",
+   "control": "v3/r28/place.py:class_lots,lot_place_ok",
+   "test": "v3.r28.tests.test_r28_g2.TestR28_08",
+   "predict": {
+    "A": "goods -> GDS-07",
+    "B": "maintenance service from same goods buyer excluded from goods",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{GDS-07:[01]}",
+    "B": "goods {GDS-07}, services {SRV-08}; buyer default_class goods ignored; unknown class refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.09",
+   "status": "offline-pass",
+   "control": "v3/r28/place.py:method_ok",
+   "test": "v3.r28.tests.test_r28_g2.TestR28_09",
+   "predict": {
+    "A": "open -> RD-09, RD-10",
+    "B": "RD-10 limited: open -> RD-09 only despite 'Open tender' title",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "both",
+    "B": "open {RD-09}, limited {RD-10}; text query 'open tender road' + open -> [RD-09]; 'Open' code refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.10",
+   "status": "offline-pass",
+   "control": "v3/r28/place.py:facets",
+   "test": "v3.r28.tests.test_r28_g2.TestR28_10",
+   "predict": {
+    "A": "categories Building 3, Bridge 1, Road 1; districts Patna 3, Gaya 3",
+    "B": "Bridge selected -> districts Gaya 1; plus Patna -> categories Building 2, Road 1",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted (multi-site and two-lot notices counted once)",
+    "B": "as predicted; category facet unchanged by its own selection. Site: facets returned as plain name lists without counts",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.11",
+   "status": "offline-pass",
+   "control": "v3/r28/dates.py:day_window,published_in",
+   "test": "v3.r28.tests.test_r28_g3.TestR28_11",
+   "predict": {
+    "A": "1 Dec 00:00 and 7 Dec 23:59:59 IST in, 30 Nov out",
+    "B": "8 Dec 00:00 out; siblings unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "window 2026-11-30T18:30Z to 2026-12-07T18:30Z; as predicted",
+    "B": "P-LAST out, in when range ends 8 Dec; reversed range -> empty_date_range",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.12",
+   "status": "offline-pass",
+   "control": "v3/r28/dates.py:verified_start,start_in",
+   "test": "v3.r28.tests.test_r28_g3.TestR28_12",
+   "predict": {
+    "A": "S-1, S-2 in; S-3 unverified unknown",
+    "B": "S-1 start removed -> unknown, excluded though published in range",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{S-1 True, S-2 True, S-3 None}; ids [S-1, S-2]",
+    "B": "S-1 None, ids [S-2]; S-2 unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.13",
+   "status": "offline-pass",
+   "control": "v3/r28/dates.py:effective_closing,closing_in",
+   "test": "v3.r28.tests.test_r28_g3.TestR28_13",
+   "predict": {
+    "A": "C-1 lot 01, C-2 in 15-21 Dec; unverified extension ignored",
+    "B": "verified extension to 22 Dec removes C-1",
+    "A2": "same digest, one correction"
+   },
+   "observed": {
+    "A": "{C-1:[01], C-2:[01]}",
+    "B": "{C-2:[01]}; C-1 back when range ends 22 Dec; lot 02 unchanged. Site: closingFrom=closingTo=2026-06-22 -> bsbccl-nit04-2026 lot 02 (corrected deadline)",
+    "A2": "digest equal, fixture still 1 correction"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.14",
+   "status": "field-pending",
+   "control": "v3/r28/dates.py:closing_soon",
+   "test": "v3.r28.tests.test_r28_g3.TestR28_14",
+   "predict": {
+    "A": "at 23:50 IST today -> T-1 only",
+    "B": "device Tokyo/Los Angeles: same IDs, device clock differs",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[T-1], device clock 2026-12-14 23:50",
+    "B": "Tokyo clock 2026-12-15 03:20 and LA 2026-12-14 10:20, IDs [T-1]; 7d preset [T-1, T-2] either way; unknown preset refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real browser run with two device time zones against a closing-soon preset in the product. The held site has no such preset (none found at 390 px, RUN_BROWSER=1 port 3128); the offline control computes issuer-time bounds from an injected instant.",
+   "review": ""
+  },
+  {
+   "id": "R28.15",
+   "status": "offline-pass",
+   "control": "v3/r28/dates.py:closing_in,deadline_view",
+   "test": "v3.r28.tests.test_r28_g3.TestR28_15",
+   "predict": {
+    "A": "20 Dec 17:00 matches 14-20 Dec, shown with time",
+    "B": "date-only 20 Dec matches, precision day, no time",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "(True, minute, '20 Dec 2026, 17:00 IST'); 21 Dec date-only out",
+    "B": "(True, day, time None, '20 Dec 2026 (time not stated)'); siblings unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.16",
+   "status": "offline-pass",
+   "control": "v3/r28/money.py:paise,bounds,within",
+   "test": "v3.r28.tests.test_r28_g4.TestR28_16",
+   "predict": {
+    "A": "limits 10 and 25 lakh inclusive: E-MAX, E-MID, E-MIN",
+    "B": "E-MIN one paisa below excluded",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted; grouped and ₹ texts parse to exact paise",
+    "B": "E-MIN out though lakh display and rupee rounding equal the limit; float, 3 decimals, bad grouping and negatives refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.17",
+   "status": "offline-pass",
+   "control": "v3/r28/money.py:emd_ok",
+   "test": "v3.r28.tests.test_r28_g4.TestR28_17",
+   "predict": {
+    "A": "EMD 20k-50k: M-MAX, M-MIN",
+    "B": "M-MAX raised one rupee: excluded",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[M-MAX, M-MIN]",
+    "B": "[M-MIN]; lakh display identical for 50,000 and 50,001. Site: emdMax one rupee below the lot's EMD excludes it",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.18",
+   "status": "offline-pass",
+   "control": "v3/r28/money.py:deposit_from_cell",
+   "test": "v3.r28.tests.test_r28_g4.TestR28_18",
+   "predict": {
+    "A": "0 -> zero, exempt -> conditional, 25,000 -> required",
+    "B": "blank cell -> unknown, amount None",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted; zero passes max 0",
+    "B": "unknown distinct from zero and exemption; neither unknown nor exemption passes max 0; siblings unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.19",
+   "status": "offline-pass",
+   "control": "v3/r28/money.py:estimate_group; v3/r28/engine.py:search",
+   "test": "v3.r28.tests.test_r28_g4.TestR28_19",
+   "predict": {
+    "A": "Bihar + 10-25 lakh -> K-IN",
+    "B": "include unknown -> K-IN, K-UNK; K-OVER and UP unknown out",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[K-IN]",
+    "B": "[K-IN, K-UNK]; without state [K-IN, K-UNK, K-UNK-UP]; bad flag refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.20",
+   "status": "offline-pass",
+   "control": "v3/r28/money.py:current_lots,financial_lots",
+   "test": "v3.r28.tests.test_r28_g4.TestR28_20",
+   "predict": {
+    "A": "S lot A, T lot 01 match; U current revision does not",
+    "B": "split S: no lot qualifies; T unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{S:[A], T:[01], U:[]}; ids [S, T]",
+    "B": "S [] (estimate only on A, EMD only on B); ids [T]; U cannot borrow revision 1 EMD. Site: same-lot params -> nit04 lot 02, cross-lot -> none",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.21",
+   "status": "offline-pass",
+   "control": "v3/r28/decision.py:resolve_status,Filters.clear",
+   "test": "v3.r28.tests.test_r28_g5.TestR28_21",
+   "predict": {
+    "A": "road + RCD + active -> ACT-1",
+    "B": "Department cleared: still ACT-1, status kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[ACT-1]; CAN-2 cancelled and EXP-3 closed though listed 'open'",
+    "B": "[ACT-1]; cancelled [CAN-2], closed [EXP-3]; no status [ACT-1, CAN-2, EXP-3]. Site: no active/closed status filter (lotStatus covers withdrawn/cancelled/unmarked)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.22",
+   "status": "offline-pass",
+   "control": "v3/r28/decision.py:amended_since",
+   "test": "v3.r28.tests.test_r28_g5.TestR28_22",
+   "predict": {
+    "A": "since 7 Dec -> REC-5",
+    "B": "recent corrigendum on month-old OLD-1 -> OLD-1, REC-5",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[REC-5]",
+    "B": "[OLD-1, REC-5]; OLD-1 outside the publication range; NEW-2, UNV-3, OLDAM-4 out. Site: amendedSince param -> HTTP 400 (only an 'amended' yes/no flag)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.23",
+   "status": "offline-pass",
+   "control": "v3/r28/decision.py:downloadable_lots",
+   "test": "v3.r28.tests.test_r28_g5.TestR28_23",
+   "predict": {
+    "A": "DOC-1, DOC-2 downloadable",
+    "B": "last downloadable file inaccessible: DOC-1 out",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{DOC-1:[01], DOC-2:[01]}",
+    "B": "{DOC-2:[01]} although DOC-1 still lists 2 attachments; DOC-3 out",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.24",
+   "status": "offline-pass",
+   "control": "v3/r28/decision.py:Filters; v3/r28/engine.py:page",
+   "test": "v3.r28.tests.test_r28_g5.TestR28_24",
+   "predict": {
+    "A": "page 1 V-1, V-2; page 2 V-3",
+    "B": "clear district keeps limits, state, q, sort; drops cursor",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "as predicted, total 3",
+    "B": "limits kept, total 4 from page 1; stale cursor refused; reset-all keeps q and sort; clearing State drops districts. Site: removing the Patna chip left estimateMin/estimateMax and state in the URL",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R28.25",
+   "status": "field-pending",
+   "control": "v3/r28/decision.py:parse_query,to_query",
+   "test": "v3.r28.tests.test_r28_g5.TestR28_25",
+   "predict": {
+    "A": "two districts, 1000000.50, closing restored",
+    "B": "reverse order: equal filters, canonical query and results",
+    "A2": "same digest, two district keys"
+   },
+   "observed": {
+    "A": "canonical query sorted districts Gaya, Patna; exact '1000000.50'",
+    "B": "reverse order equal; single-district link unaffected; repeated sort, unknown key, bad sort and '1e6' refused",
+    "A2": "digest equal, 2 district keys"
+   },
+   "evidence_need": "The product's shared-link parser must accept repeated district keys: site API returns HTTP 400 for two district parameters and the page keeps only the first ('Saharsa') of a two-district link (RUN_BROWSER=1, port 3128). Offline round-trip passes; the product change is held until after R06.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R28-1",
+   "status": "offline-pass",
+   "test": "v3.r28.tests.test_r28_g1.TestGroupR28_1",
+   "evidence_need": "Independent V3 review of the private diff/review record. The railway tender is synthetic; the public sample has no national-issuer Bihar work (site: scope=national&state=Bihar returns 0).",
+   "review": ""
+  },
+  {
+   "id": "R28-2",
+   "status": "offline-pass",
+   "test": "v3.r28.tests.test_r28_g2.TestGroupR28_2",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  },
+  {
+   "id": "R28-3",
+   "status": "offline-pass",
+   "test": "v3.r28.tests.test_r28_g3.TestGroupR28_3",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  },
+  {
+   "id": "R28-4",
+   "status": "offline-pass",
+   "test": "v3.r28.tests.test_r28_g4.TestGroupR28_4",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site API agrees: cross-lot estimate/EMD limits on bsbccl-nit04-2026 return no result.",
+   "review": ""
+  },
+  {
+   "id": "R28-5",
+   "status": "offline-pass",
+   "test": "v3.r28.tests.test_r28_g5.TestGroupR28_5",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R28-exit",
+  "status": "field-pending",
+  "test": "v3.r28.tests.test_r28_exit.TestExitR28",
+  "evidence_need": "A V3-verified Bihar work by a reviewed national issuer (B30.01-05 provisional edition or approved sample). The public sample has none: national+Bihar returns 0 offline and on the site, so the offline exit finds a labelled synthetic railway stand-in. Same-lot inclusive date, value and deposit ranges were confirmed on the real sample (bsbccl-nit04-2026 lot 02, matching search.query and the site API), and the site kept scope, state, amount, date and sort selections and results across a reload at 390 px (RUN_BROWSER=1, port 3128). Still needed: the verified record, repeated-district support in the product's shared links (site keeps only the first district), and the independent V3 reviewer.",
+  "review": ""
+ }
+}

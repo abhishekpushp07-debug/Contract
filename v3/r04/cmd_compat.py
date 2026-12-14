@@ -82,14 +82,20 @@ def outcome(phase, command, args):
         filled = [a.replace("{panel}", str(panel)).replace("{out}", str(out)).replace("{db}", str(root / "q.sqlite"))
                   for a in args]
         code, _stdout, stderr = cmd_probe.run(command, filled)
-        reports = {}
-        if out.exists():
-            for path in sorted(out.rglob("*")):
-                if path.is_file() and not path.is_symlink():
-                    rel = path.relative_to(out).as_posix()
-                    data = path.read_bytes()
-                    reports[rel] = canonical(json.loads(data)) if path.suffix == ".json" else sha256(data).hexdigest()
-        return {"exit": code, "reports": reports, "leaks": cmd_probe.leaks(stderr, root)}
+        return {"exit": code, "reports": report_digests(out), "leaks": cmd_probe.leaks(stderr, root)}
+
+
+def report_digests(out):
+    """Relative report name -> parsed-report digest (raw SHA-256 for non-JSON files) under out."""
+    out = Path(out)
+    reports = {}
+    if out.exists():
+        for path in sorted(out.rglob("*")):
+            if path.is_file() and not path.is_symlink():
+                data = path.read_bytes()
+                reports[path.relative_to(out).as_posix()] = (canonical(json.loads(data)) if path.suffix == ".json"
+                                                             else sha256(data).hexdigest())
+    return reports
 
 
 def scenarios(phase, command, paired):

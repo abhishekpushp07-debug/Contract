@@ -225,7 +225,10 @@ def g5_amendments():
             notice("UNV-3", "auth-br-bcd", [lot("01")], published="2026-11-01T10:00",
                    amendments=[{"at": "2026-12-13T10:00", "verified": False}]),
             notice("OLDAM-4", "auth-br-bcd", [lot("01")], published="2026-10-01T10:00",
-                   amendments=[{"at": "2026-11-20T10:00", "verified": True}])]
+                   amendments=[{"at": "2026-11-20T10:00", "verified": True}]),
+            notice("REC-5", "auth-br-bcd", [lot("01")], published="2026-11-15T10:00",
+                   amendments=[{"at": "2026-11-25T10:00", "verified": True},
+                               {"at": "2026-12-08T09:00", "verified": True}])]
 
 
 def g5_corrigendum():

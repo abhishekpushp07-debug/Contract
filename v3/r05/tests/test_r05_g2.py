@@ -12,6 +12,13 @@ from v3.r05.common import Rejected, digest
 ROOT, SERVED = "vol/recovery/r05", "vol/www/site"
 
 
+def private_chain(grant=()):
+    root = F.private_root(grant)
+    sub = V.restore_child(root, "restore-svc", "restore-readers", 0o750, directory=True)
+    leaf = V.restore_child(sub, "restore-svc", "restore-readers", 0o640)
+    return [root, sub, leaf]
+
+
 class TestR05_06(unittest.TestCase):
     """R05.06 The public account cannot traverse or read the restricted restore root."""
 
@@ -144,10 +151,7 @@ class TestR05_10(unittest.TestCase):
     ACCOUNTS = [F.RESTORE_ACCOUNT, F.AUDITOR, F.OUTSIDER, F.PUBLIC_ACCOUNT]
 
     def chain(self, grant=()):
-        root = F.private_root(grant)
-        sub = V.restore_child(root, "restore-svc", "restore-readers", 0o750, directory=True)
-        leaf = V.restore_child(sub, "restore-svc", "restore-readers", 0o640)
-        return [root, sub, leaf]
+        return private_chain(grant)
 
     def run_original(self):
         return V.audit_leaf(self.chain(), self.ACCOUNTS, ["restore-readers"])
@@ -185,7 +189,7 @@ class TestGroupR05_2(unittest.TestCase):
         cases, store, index = F.receipts()
         receipts = V.resolve_receipts(cases, store, index)
         result = V.private_import(staged, F.manifest_for(staged), cp, F.overlay(restored), restored)
-        leaf = TestR05_10().chain()
+        leaf = private_chain()
         acl = V.audit_leaf(leaf, TestR05_10.ACCOUNTS, ["restore-readers"])
         return {"root": root_ok["ok"], "receipts": all(r["ok"] for r in receipts.values()), "acl": acl["ok"],
                 "import": result, "restored": V.tree_hash(restored)}

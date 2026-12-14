@@ -1,9 +1,10 @@
 """R05 group 1 controls: a clean-room restore of the public tree."""
+import json
 import os
 import re
 from pathlib import Path
 
-from v3.r05.common import Rejected, digest
+from v3.r05.common import digest
 
 PRIVATE_PREFIXES = ("private/", "evidence/", "data/archive.local.json")
 
@@ -60,7 +61,6 @@ def plan_from_cache(lock, cache):
 
 def unpacked_tuples(tree):
     """R05.02 Walk node_modules (nested too) and read each package's name and version."""
-    import json
     tree = Path(tree)
     found = {}
 

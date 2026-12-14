@@ -18,7 +18,7 @@
     "A2": "same decision, tree and patch digest; second staging already-applied; one log row"
    },
    "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.02",
@@ -36,7 +36,7 @@
     "A2": "identical result dict"
    },
    "evidence_need": "Apply to the two private retry-fix patches (not in this repository). The click count used a disposable Node process with EventTarget buttons, not a browser.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.03",
@@ -54,7 +54,7 @@
     "A2": "tree 93af0d68... and 1 row in both runs"
    },
    "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.04",
@@ -72,7 +72,7 @@
     "A2": "same digest; 1 stored report. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: POST /api/v1/reports 404, POST /api/v1/tenders 405, marker absent on 8 anonymous routes"
    },
    "evidence_need": "This checkout has no report submission store or route under app/ (POST /api/v1/reports returns 404). Repeat the scan against the private assembled candidate that contains the reporting feature.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.05",
@@ -86,11 +86,11 @@
    },
    "observed": {
     "A": "ok; commands.json, lib/notices.txt, app/bihar files reviewed; data/sample.txt approved-merge",
-    "B": "problems [data/sample.txt unreviewed-content]; other rows identical; an extra merge-created file is unreviewed-file",
+    "B": "problems [data/sample.txt unreviewed-content]; other rows identical; an extra merge-created file is unreviewed-file; merge-created symlinks (file link and linked directory, not followed) reported unreviewed-link unless the review lists sha256('link:'+target)",
     "A2": "same digest"
    },
    "evidence_need": "Join against the private review manifests and the real assembled scratch tree (not in this repository).",
-   "review": ""
+   "review": "claude-review fixed: symlinks and specials now joined (unreviewed-link)"
   },
   {
    "id": "R04.06",
@@ -108,7 +108,7 @@
     "A2": "same digests, fixture listing unchanged"
    },
    "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The recovered journey and capacity checks are private.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.07",
@@ -126,7 +126,7 @@
     "A2": "identical report"
    },
    "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The rehearsal package and the active configuration are private.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.08",
@@ -144,7 +144,7 @@
     "A2": "same digest, write 'identical', one report file"
    },
    "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). Real immutable snapshots are needed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.09",
@@ -162,7 +162,7 @@
     "A2": "identical outcome; re-promotion already-current, 2 rollback rows, rollback still v1"
    },
    "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The promotion and rollback package and real candidate digests are private.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.10",
@@ -180,7 +180,7 @@
     "A2": "same review ID, duplicate refused, 1 row"
    },
    "evidence_need": "Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The private missed-notice intake fixture is needed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.16",
@@ -198,7 +198,7 @@
     "A2": "offline identical; browser replay after-state equal to A"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.17",
@@ -216,7 +216,7 @@
     "A2": "identical in both"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.18",
@@ -234,7 +234,7 @@
     "A2": "identical in both"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.19",
@@ -252,7 +252,7 @@
     "A2": "identical"
    },
    "evidence_need": "The Bihar preview origin is part of the private overlay and is not in this checkout; /worksites/in-br stood in for it. Repeat against the assembled Bihar preview.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.20",
@@ -270,7 +270,7 @@
     "A2": "same digest; repeat submission 200 already-received, 1 report"
    },
    "evidence_need": "This checkout has no report store or report route; repeat with the private assembled candidate's report store returning a read-only filesystem error.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.21",
@@ -288,7 +288,7 @@
     "A2": "identical"
    },
    "evidence_need": "The reviewed version list is private; the recorded set used here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.22",
@@ -306,25 +306,25 @@
     "A2": "identical result dict"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.23",
    "status": "offline-pass",
-   "control": "v3/r04/main_build.py:type_check",
+   "control": "v3/r04/main_build.py:fresh_type_check",
    "test": "v3.r04.tests.test_r04_main_g5.TestR04_23",
    "predict": {
-    "A": "clean type check passes",
-    "B": "numeric value for a string page property fails with TS2322",
-    "A2": "replay same digest"
+    "A": "fresh checkout copy: npm run typecheck (next typegen && tsc --noEmit) exits 0",
+    "B": "same with a page fixture passing a number for a string prop: exit 2, TS2322 at the fixture only",
+    "A2": "fresh replay gives the same result and digest"
    },
    "observed": {
-    "A": "tsc fixture exit 0; real scratch 'npm run typecheck' (next typegen && tsc --noEmit) exit 0",
-    "B": "tsc fixture exit 2 [page.ts TS2322], sibling file unchanged; real scratch with app/r04-typecheck-fixture/page.tsx exit 2 TS2322 at that file",
-    "A2": "same digest"
+    "A": "fresh scratch copy (no .next, no tsbuildinfo; node_modules linked): exit 0, no errors, .next/types generated",
+    "B": "exit 2 [app/r04-typecheck-fixture/page.tsx TS2322]; app/page.tsx hash equals the checkout; checkout has no fixture; secondary bare-tsc synthetic test (TestR04_23Synthetic) page.ts TS2322",
+    "A2": "identical result, digest fb66b0fc..."
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test runs next typegen + tsc on fresh checkout copy"
   },
   {
    "id": "R04.24",
@@ -342,7 +342,7 @@
     "A2": "identical refusal"
    },
    "evidence_need": "The complete candidate (private Bihar overlay plus the eight offline packages) is not assembled here; only this checkout was built from scratch.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04.25",
@@ -351,16 +351,16 @@
    "test": "v3.r04.tests.test_r04_main_g5.TestR04_25",
    "predict": {
     "A": "receipt pairs source, build and lockfile digests under one candidate ID",
-    "B": "build manifest from another lockfile rejected; earlier receipt unchanged",
+    "B": "build manifest from another lockfile, or from another source tree, rejected; earlier receipt unchanged",
     "A2": "replay already-recorded with equal digest"
    },
    "observed": {
     "A": "recorded; real scratch receipt source 75c92b45..., build 7ad92c1e..., lock 3501a08e...",
-    "B": "rejected build-from-other-lockfile (synthetic and real); no new file; earlier bytes unchanged; a different receipt for the same candidate refused",
+    "B": "rejected build-from-other-lockfile (synthetic and real); build of a different tree (extra /other route) under the same lockfile rejected build-from-other-source; no new file; earlier bytes unchanged; a different receipt for the same candidate refused",
     "A2": "already-recorded, same digest, one file"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: build manifest stamped with source digest; mismatch rejected"
   }
  ],
  "checks": [
@@ -369,21 +369,21 @@
    "status": "field-pending",
    "test": "v3.r04.tests.test_r04_main_g1.TestGroupR04_1",
    "evidence_need": "Apply the control to the private Bihar overlay patches and their parent commits (not in this repository); keep the private diff and review record. Synthetic: accepted overlay applied, older overlay rejected (parent-mismatch, older) with the tree and review join unchanged and no duplicate log row.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04-4",
    "status": "field-pending",
    "test": "v3.r04.tests.test_r04_main_g4.TestGroupR04_4",
    "evidence_need": "This checkout has no report store; the browser run only forced the report endpoint to fail while search and detail kept working. Repeat with the private assembled candidate's report store.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R04-5",
    "status": "field-pending",
    "test": "v3.r04.tests.test_r04_main_g5.TestGroupR04_5",
    "evidence_need": "Needs the private reviewed version list and the complete candidate's build record; the forced re-review must be done by the mandated V3 reviewer. Offline and scratch runs showed the changed manifest stopping npm ci and the old build rejected under a new lockfile.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -391,6 +391,6 @@
   "status": "field-pending",
   "test": "v3.r04.tests.test_r04_main_exit.TestExitR04",
   "evidence_need": "Private combined build and command comparison on the real assembled candidate: private Bihar overlay and preview, retry patches, eight offline packages and review manifests are not in this repository. Offline: one synthetic candidate served the site and API with a failing report store, ran eight isolated tools that all named the same candidate digest, and kept the command table and Bihar preview.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

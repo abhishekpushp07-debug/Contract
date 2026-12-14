@@ -66,6 +66,23 @@ def type_check(project, command):
     return {"exit": result.returncode, "errors": errors, "digest": digest([result.returncode, errors])}
 
 
+FIXTURE_PAGE = "app/r04-typecheck-fixture/page.tsx"
+
+
+def fresh_type_check(src, dest, fixture=False):
+    """R04.23 Copy the checkout, link its installed packages, optionally add the page fixture, run typegen and tsc."""
+    tree = scratch_copy(src, dest)
+    (tree / "node_modules").symlink_to(Path(src).resolve() / "node_modules", target_is_directory=True)
+    if fixture:
+        page = tree / FIXTURE_PAGE
+        page.parent.mkdir(parents=True)
+        page.write_text(TYPE_FIXTURE)
+    prior = prior_outputs(tree)
+    result = type_check(tree, ["npm", "run", "typecheck"])
+    result.update(prior_outputs=prior, route_types=(tree / ".next" / "types").is_dir())
+    return tree, result
+
+
 def scratch_copy(src, dest, exclude=EXCLUDE):
     """R04.24 Copy a tree without prior build output, dependencies, VCS data or caches (stands in for rsync --exclude)."""
     names = set(exclude)
@@ -82,12 +99,13 @@ def clean_build(tree, builder):
     found = prior_outputs(tree)
     if found:
         return {"decision": "refused", "reason": "prior-build-output-present", "found": found}
+    source = source_manifest(tree)
     exit_code = builder(Path(tree))
     manifest = Path(tree) / ".next" / "app-path-routes-manifest.json"
     if exit_code or not manifest.is_file():
         return {"decision": "failed", "exit": exit_code}
     routes = sorted(set(json.loads(manifest.read_text()).values()))
-    return {"decision": "built", "routes": routes, "digest": digest(routes)}
+    return {"decision": "built", "routes": routes, "digest": digest(routes), "source": source}
 
 
 def synthetic_builder(tree):
@@ -108,15 +126,18 @@ def source_manifest(tree, exclude=EXCLUDE):
     return {"files": len(rows), "digest": digest(rows)}
 
 
-def build_manifest(build_dir, lock_sha):
+def build_manifest(build_dir, lock_sha, source_digest):
+    """R04.25 Build output manifest stamped with the lockfile and the source digest taken before the build."""
     rows = [r for r in tree_listing(build_dir) if not r[0].startswith("cache/")]
-    return {"files": len(rows), "digest": digest(rows), "lock_sha256": lock_sha}
+    return {"files": len(rows), "digest": digest(rows), "lock_sha256": lock_sha, "source_digest": source_digest}
 
 
 def record_receipt(receipts, candidate, source, build, lock_sha):
     """R04.25 One receipt per candidate pairing source, build and lockfile digests; never overwritten."""
     if build["lock_sha256"] != lock_sha:
         return {"decision": "rejected", "reason": "build-from-other-lockfile"}
+    if build.get("source_digest") != source["digest"]:
+        return {"decision": "rejected", "reason": "build-from-other-source"}
     receipt = {"candidate": candidate, "source_digest": source["digest"], "build_digest": build["digest"],
                "lock_sha256": lock_sha}
     Path(receipts).mkdir(parents=True, exist_ok=True)
@@ -175,8 +196,8 @@ def rehearse(src, scratch, out):
         return subprocess.run(["npm", "run", "build"], cwd=path, capture_output=True, text=True, timeout=1500).returncode
     obs["build"] = clean_build(tree, next_build)
     if obs["build"]["decision"] == "built":
-        source = source_manifest(tree)
-        build = build_manifest(tree / ".next", lock_sha)
+        source = obs["build"]["source"]
+        build = build_manifest(tree / ".next", lock_sha, source["digest"])
         obs["receipt_a"] = record_receipt(scratch / "receipts", "cand-scratch", source, build, lock_sha)
         obs["receipt_a2"] = record_receipt(scratch / "receipts", "cand-scratch", source, build, lock_sha)
         other = dict(build, lock_sha256=sha256(b"another lockfile (synthetic)"))

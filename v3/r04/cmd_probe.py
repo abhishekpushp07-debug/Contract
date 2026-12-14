@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SYNTHETIC = True
@@ -188,6 +189,25 @@ def _input_args(command, panel, out, scratch):
     return args
 
 
+@contextlib.contextmanager
+def opened_identities(targets):
+    """Record each os.open descriptor that resolves to one of targets ((st_dev, st_ino) pairs).
+
+    This catches opens relative to a directory descriptor, whose audit event shows only a bare name.
+    """
+    real_open, hits = os.open, []
+
+    def spy(path, flags, mode=0o777, *, dir_fd=None):
+        fd = real_open(path, flags, mode, dir_fd=dir_fd)
+        info = os.fstat(fd)
+        if (info.st_dev, info.st_ino) in targets:
+            hits.append(info.st_ino)
+        return fd
+
+    with mock.patch.object(os, "open", spy):
+        yield hits
+
+
 def probe_input_links(phase, command, scratch):
     """Linked input parent directory and linked input leaf file; detect any open through the link."""
     scratch = Path(scratch)
@@ -199,16 +219,19 @@ def probe_input_links(phase, command, scratch):
     link.symlink_to(real, target_is_directory=True)
     leaf = scratch / "leaf.json"
     leaf.symlink_to(panel)
+    # The link targets: reaching either through any descriptor means the link was followed.
+    targets = {(info.st_dev, info.st_ino) for info in (os.stat(real), os.stat(panel))}
     results = {}
     for label, given, prefix in (("parent", link / "panel.json", str(link) + os.sep),
                                  ("leaf", leaf, str(leaf))):
         out = scratch / f"out-{label}"
-        with OpenSpy() as spy:
+        with OpenSpy() as spy, opened_identities(targets) as hits:
             code, _o, err = run(command, _input_args(command, given, out, scratch))
         if label == "parent":
-            opened = any(path.startswith(prefix) for path, _nofollow in spy.paths)
+            opened = any(path.startswith(prefix) or path == str(link) for path, _nofollow in spy.paths)
         else:
             opened = any(path == prefix and not nofollow for path, nofollow in spy.paths)
+        opened = opened or bool(hits)
         results[label] = {"exit": code, "read_through_link": opened, "wrote": bool(tree(out)) if out.exists() else False,
                           "leaks": leaks(err, scratch)}
     return results

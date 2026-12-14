@@ -140,19 +140,16 @@ class ManualLog:
 def execute_runbook(runbook, operator, commands, inputs):
     """R05.25 Run written steps with documented commands only; aliases are never resolved."""
     state = {"records": [], "log": []}
-    implicit = []
     for number, step in enumerate(runbook["steps"], 1):
         name = step["run"]
         if name not in commands:
-            if name in operator.get("aliases", {}):
-                implicit.append(name)
             raise Rejected("undocumented_command", {"step": number, "command": name,
                                                     "implicit_alias": name in operator.get("aliases", {})})
         commands[name](state, inputs, **step.get("with", {}))
         state["log"].append(name)
     canonical = sorted(digest(r) for r in state["records"])
     return {"records": len(state["records"]), "records_digest": digest(canonical),
-            "steps": state["log"], "implicit_aliases": implicit}
+            "steps": state["log"]}
 
 
 # R05-5 --------------------------------------------------------------------

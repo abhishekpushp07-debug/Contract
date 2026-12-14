@@ -20,7 +20,7 @@
         "A2": "trace digest equal; equal to the snapshot"
       },
       "evidence_need": "cmd_legacy.json was captured by this builder from the unedited working tree at 33ad4877 before any module edit; the independent reviewer should regenerate it from a clean export of 33ad4877 and compare.",
-      "review": ""
+      "review": "claude-review ok"
     },
     {
       "id": "R04.12",
@@ -38,25 +38,25 @@
         "A2": "call lists equal, 8 calls"
       },
       "evidence_need": "The eight additional private tools and their selectors are not in this repository (the handover says their evidence is unavailable). The control ran only on eight public stand-in routes; the real eight selector/tool pairs must be supplied and run through the same spy table.",
-      "review": ""
+      "review": "claude-review ok"
     },
     {
       "id": "R04.13",
-      "status": "offline-pass",
+      "status": "field-pending",
       "control": "safeio/__init__.py:read_input",
       "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_13",
       "predict": {
         "A": "At exactly 4 MiB every command's reader returns 4194304 bytes and the command rejects the content (exit 1); at 4 MiB + 1 byte every command rejects with input-too-large; nothing written",
-        "B": "Final ASCII letter replaced by a Devanagari letter (same characters, +2 bytes) -> input-too-large in old and new families alike; the ASCII buffer at the limit still passes the size gate",
+        "B": "Final ASCII letter replaced by a Devanagari letter (same characters, +2 bytes) -> input-too-large for all six legacy commands alike; the ASCII buffer at the limit still passes the size gate",
         "A2": "Identical verdicts on replay, no output folders"
       },
       "observed": {
-        "A": "old (coverage evaluate, network decide, rights evaluate) and new (identity resolve, lots inspect, drift diagnose): at-limit reader (4194304, 4194304) then exit 1; over-limit (4194304, input-too-large), exit 1, no write, no leak. Before the fix the old family never reached a byte gate (reader spy empty)",
+        "A": "early legacy (coverage evaluate, network decide, rights evaluate) and later legacy stand-ins (identity resolve, lots inspect, drift diagnose): at-limit reader (4194304, 4194304) then exit 1; over-limit (4194304, input-too-large), exit 1, no write, no leak. Before the change coverage evaluate and rights evaluate had no input limit at all and network decide had a stat-only check (reader spy empty); a character-counting reader mutant lets the Hindi buffer through and fails B",
         "B": "one verdict for all six: exit 1, input-too-large, no write; sibling ASCII buffer unchanged at (4194304, 4194304)",
         "A2": "verdict JSON equal; no out-* folder created"
       },
-      "evidence_need": "Covers the six commands that share the 4 MiB limit. Other commands keep their own documented byte limits (1 to 48 MiB); commands that had no limit now use safeio.DEFAULT_LIMIT (4 MiB). A single common limit would be an owner decision.",
-      "review": ""
+      "evidence_need": "Not decided offline: (1) both sets here are legacy commands; the 'later' set only stands in for the eight additional routes of R04.12, which are private and not in this repository, so run the same at-limit and over-limit buffers (ASCII and the Devanagari variant) through those eight routes once they are supplied; (2) the 4 MiB limit of coverage evaluate and rights evaluate was introduced by this change (no limit at the base) and the policy, network and rights READMEs do not document it, while other commands keep their own byte limits (1 to 48 MiB) and commands that had none now use safeio.DEFAULT_LIMIT. Needed: the owner's decision on one common caller limit, or each command's limit documented, then independent V3 review.",
+      "review": "claude-review fixed: downgraded to field-pending; stand-ins renamed"
     },
     {
       "id": "R04.14",
@@ -78,7 +78,7 @@
         "fixed": "Single-receipt publications, input-mode receipts and occupied-pair rejection for all 92 commands (17 no longer overwrite a prior case report; 9 no longer replace an input receipt; 92 no longer leave a half pair after a rejection).",
         "unfixed": "Atomic visibility of the two-file pair for the 92 paired selectors listed in evidence_need; residual check-then-create window in budget admit --input (fresh_directory then path-based staging) and in the directory-rename input publishers of cadence, retry and migration, which kept their earlier is_symlink checks."
       },
-      "review": ""
+      "review": "claude-review ok"
     },
     {
       "id": "R04.15",
@@ -96,27 +96,27 @@
         "A2": "outcome equal to first run and snapshot; 2 reports"
       },
       "evidence_need": "Full clean coverage comes from scripts/check_replays.py (all 2,392 base cases byte-identical after the change). Intentional differences: a different prior receipt at the destination now exits 1 for the 17 commands that used to overwrite it; error text is now a stable code for the 10 commands that printed exception text.",
-      "review": ""
+      "review": "claude-review ok"
     }
   ],
   "checks": [
     {
       "id": "R04-2",
-      "status": "offline-pass",
+      "status": "field-pending",
       "test": "v3.r04.tests.test_r04_cmd_g2.TestGroupR04_2",
       "predict": "A missing routed module, or a missing module inside a command, exits 3 with one path-free line; nothing is written; sibling commands keep their base outputs",
-      "observed": "ocr.cli and pdftext.proofs unavailable -> exit 3, 'tenderctl: a required component is unavailable [missing-dependency: ocr]', no traceback, path or token, no output folder; pdftext extract-page and tables build-table equal the snapshot twice. Before the fix: uncaught ImportError traceback",
-      "evidence_need": "Covers the dispatcher-level missing component. The missing journey/capacity inputs of R04.06 belong to the other R04 builder.",
-      "review": ""
+      "observed": "ocr.cli unavailable -> exit 3, 'tenderctl: a required component is unavailable [missing-dependency: ocr]', no traceback, path or token, no output folder; in the same missing-module state (in-process dispatcher and the real script via runpy) tables build-table --case P054.01 exits 0 with report digests equal to the base snapshot; pdftext.proofs unavailable inside pdftext -> exit 3, path-free; pdftext extract-page and tables build-table equal the snapshot twice after the patch is lifted. Mutation: an eager 'import ocr.cli' in tenderctl route() now fails the test (sibling exits 3). Before the fix: uncaught ImportError traceback",
+      "evidence_need": "Covers only the dispatcher-level case on public commands (ocr, pdftext, tables). The group belongs to Offline packages: the eight offline packages (and the recovered journey/capacity inputs of R04.06) are private and not in this repository, so repeat the missing-dependency run against those packages; the tracker tag is Qualified pass and the independent V3 review of this result is still needed.",
+      "review": "claude-review fixed: sibling run inside missing state; field-pending"
     },
     {
       "id": "R04-3",
-      "status": "offline-pass",
+      "status": "blocked",
       "test": "v3.r04.tests.test_r04_cmd_g3.TestGroupR04_3",
       "predict": "For all 92 commands an unknown selector, a linked input parent, a linked input leaf and a linked output parent each give a nonzero exit, no read through the link, no output and a path-free error",
-      "observed": "92/92 commands clean on all four probes. Before the fix: 74 read through a linked input folder, 18 through a linked input file and 23 wrote into a linked output folder",
-      "evidence_need": "Independent V3 review, and a re-run of the original commands at the final revision.",
-      "review": ""
+      "observed": "92/92 commands clean on all four probes. The input-link probe now also checks the identity of every os.open descriptor against the link targets (opens relative to a directory descriptor are caught): a link-following safeio.read_input mutant is flagged for 75 commands (74 input-parent, 75 input-leaf), and walks without O_NOFOLLOW for 74 input-parent besides 92 output-parent. Re-probing a clean export of the base 33ad4877 with the stronger probe: 74 read through a linked input folder, 18 through a linked input file; 23 wrote into a linked output folder",
+      "evidence_need": "Kept blocked as in the tracker and the field guide: R04-3 is gated together with R04.14, whose atomic visibility of two-file pairs at fixed paths is not established. Also needed: independent V3 review, and a re-run of the original commands at the final revision.",
+      "review": "claude-review fixed: descriptor-identity probe; blocked"
     }
   ],
   "notes": "Command map: v3/r04/command_map.json (base and current probe findings per command). Shared helper: safeio/. Regression tests: v3/r04/tests/test_r04_cmd_regress.py and test_r04_cmd_safeio.py. Verified at this revision: npm test, TENDER_TEST_JOBS=1 scripts/check_replays.py (2,392 cases)."

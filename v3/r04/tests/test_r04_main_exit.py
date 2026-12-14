@@ -50,7 +50,8 @@ class TestExitR04(unittest.TestCase):
         built = B.clean_build(B.scratch_copy(cand, tmp / "build-input"), B.synthetic_builder)
         lock = sha256(b"synthetic lockfile")
         receipt = B.record_receipt(tmp / "receipts", fx["manifest"]["candidate"], B.source_manifest(cand),
-                                   B.build_manifest(tmp / "build-input" / ".next", lock), lock)
+                                   B.build_manifest(tmp / "build-input" / ".next", lock, built["source"]["digest"]),
+                                   lock)
         return {"staged": staged["decision"], "older": older.get("reason"), "candidate": candidate,
                 "review_ok": review["ok"], "report": report, "pages": pages, "tools": tools,
                 "commands_kept": (cand / "commands.json").read_bytes() == commands,

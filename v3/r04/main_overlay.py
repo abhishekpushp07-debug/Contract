@@ -1,12 +1,13 @@
 """R04 group 1: stage overlays on a scratch candidate only after parent, digest, retry and review checks."""
 import json
+import os
 import re
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
-from v3.r04.main_common import (append_jsonl, digest, read_jsonl, sha256, tree_digest,
-                                tree_listing)
+from v3.r04.main_common import SKIP_DIRS, append_jsonl, digest, read_jsonl, sha256, tree_digest
 from v3.r04.main_fixtures import git
 
 _BASE = re.compile(r"^base-commit: ([0-9a-f]{40})$", re.M)
@@ -142,11 +143,32 @@ def reconcile_retry(fixture, patch_paths, workdir):
             "observed": observed, "tree": tree_digest(run)}
 
 
+def assembled_entries(root, skip=SKIP_DIRS):
+    """R04.05 Every entry under root without following links: (path, sha256, kind) for files, links and specials."""
+    root = Path(root)
+    rows = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in skip)
+        for name in dirnames + filenames:
+            path = Path(dirpath) / name
+            rel = path.relative_to(root).as_posix()
+            if path.is_symlink():
+                rows.append((rel, sha256("link:" + os.readlink(path)), "link"))
+            elif name in filenames:
+                if stat.S_ISREG(path.lstat().st_mode):
+                    rows.append((rel, sha256(path.read_bytes()), "file"))
+                else:
+                    rows.append((rel, sha256("special:%o" % stat.S_IFMT(path.lstat().st_mode)), "special"))
+    return sorted(rows)
+
+
 def join_review(tree, review_manifest, approved_merges=None):
-    """R04.05 Join the assembled tree to reviewed hashes on relative path and SHA-256."""
+    """R04.05 Join the assembled tree to reviewed hashes on relative path and SHA-256, links included."""
     reviewed = review_manifest["files"]
     merges = approved_merges or {}
-    present = dict(tree_listing(tree))
+    entries = assembled_entries(tree)
+    present = {rel: sha for rel, sha, _ in entries}
+    kinds = {rel: kind for rel, _, kind in entries}
     rows = []
     for rel in sorted(set(present) | set(reviewed) | set(merges)):
         sha = present.get(rel)
@@ -156,6 +178,8 @@ def join_review(tree, review_manifest, approved_merges=None):
             status = "reviewed"
         elif merges.get(rel) == sha:
             status = "approved-merge"
+        elif kinds[rel] != "file":
+            status = "unreviewed-" + kinds[rel]
         elif rel in reviewed or rel in merges:
             status = "unreviewed-content"
         else:

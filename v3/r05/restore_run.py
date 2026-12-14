@@ -26,6 +26,7 @@ PROBE_ID = "bsbccl-nit04-2026"
 LIST_REQUESTS = ["/api/v1/tenders", "/api/v1/tenders?sort=deadline", "/api/v1/tenders?q=NIT-04%2F2026-27",
                  "/api/v1/tenders?state=Bihar"]
 OTHER_REQUESTS = ["/api/v1/buyers", "/api/v1/portals", "/api/v1/coverage", "/api/v1/coverage/register"]
+LOCAL_PATH = re.compile(r"(?<![\w:])/(?:[\w.@+-]+/)+[\w.@+-]*")
 TRANSPORT_KEYS = ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "npm_config_https_proxy",
                   "npm_config_noproxy", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE")
 
@@ -44,10 +45,11 @@ def clean_env(home):
 def run(step, argv, cwd, env, steps, timeout=900):
     started = time.monotonic()
     proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
-    steps.append({"step": step, "argv": measure.redact([Path(argv[0]).name] + argv[1:3]),
+    shown = [Path(argv[0]).name] + ["<path>" if os.path.isabs(a) else a for a in argv[1:4]]
+    steps.append({"step": step, "argv": measure.redact(shown),
                   "rc": proc.returncode, "elapsed_s": round(time.monotonic() - started, 3)})
     if proc.returncode != 0:
-        tail = (proc.stdout[-1500:] + proc.stderr[-1500:]).replace(str(cwd), "<ws>")
+        tail = LOCAL_PATH.sub("<path>", proc.stdout[-1500:] + proc.stderr[-1500:])
         raise RuntimeError(step + " failed rc=" + str(proc.returncode) + "\n" + tail)
     return proc
 

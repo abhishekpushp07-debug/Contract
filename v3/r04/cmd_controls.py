@@ -43,10 +43,11 @@ def spy_dispatch(table, extra_modules=()):
     return result
 
 
-# R04.13: one byte buffer, at and above the shared documented 4 MiB caller limit.
+# R04.13: one byte buffer, at and above the 4 MiB limit these six commands now share. Both sets are
+# legacy commands (the eight additional routes are private); the limit is not yet owner-documented.
 LIMIT = 4 * 1024 * 1024
-OLD_FAMILY = ("coverage evaluate", "network decide", "rights evaluate")
-NEW_FAMILY = ("identity resolve", "lots inspect", "drift diagnose")
+EARLY_LEGACY = ("coverage evaluate", "network decide", "rights evaluate")
+LATER_LEGACY_STANDINS = ("identity resolve", "lots inspect", "drift diagnose")
 
 
 def buffer(size, last="a"):
@@ -140,17 +141,25 @@ def concurrent_pair(out, command="coverage evaluate", selector="C001.10"):
 
 
 # R04-2: one routed component missing from the checkout.
-def missing_dependency(selector, args, missing):
-    """Run tenderctl with one module unavailable; return exit code and the error text."""
+def missing_dependency(missing, *runs):
+    """With one module unavailable, dispatch each (selector, args) through tenderctl in turn.
+
+    Returns [(exit code, error text)] per run, all inside the same missing-module state.
+    """
     dispatcher = cmd_probe.tenderctl()
-    stdout, stderr = io.StringIO(), io.StringIO()
+    results = []
     with mock.patch.dict(sys.modules, {missing: None}):
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            try:
-                code = dispatcher.main([*selector.split(), *args])
-            except ImportError:
-                code = "uncaught-import-error"
-    return code, stderr.getvalue()
+        for selector, args in runs:
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                try:
+                    code = dispatcher.main([*selector.split(), *args])
+                except ImportError:
+                    code = "uncaught-import-error"
+                except SystemExit as stop:
+                    code = stop.code
+            results.append((code, stderr.getvalue()))
+    return results
 
 
 def json_digest(path):

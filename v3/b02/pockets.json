@@ -1,0 +1,503 @@
+{
+ "phase": "B02",
+ "pockets": [
+  {
+   "id": "B02.01",
+   "status": "offline-pass",
+   "control": "v3/b02/fetch.py:policy_gate",
+   "test": "v3.b02.tests.test_b02_g1.TestB02_01",
+   "predict": {
+    "A": "notice n1 processed for reference/title/closing; register n2 retrievable but processing unknown -> unprocessed",
+    "B": "title-only extraction grant with a price request processes title, holds price; register unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "n1 all stages allow (rights.evaluate), attachment a1 via r-att; n2 access allow, processing pending/no_grant, material unprocessed, held reference/title/closing, stopped processing/redistribution/retention",
+    "B": "n1 partly-processed: processed [title], held [price], stopped [field:price]; n2 result digest equal to A; ledger bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 650ea8c0..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.02",
+   "status": "offline-pass",
+   "control": "v3/b02/fetch.py:Worker",
+   "test": "v3.b02.tests.test_b02_g1.TestB02_02",
+   "predict": {
+    "A": "listing and approved /docs/ file fetched; third-party document host refused before dispatch",
+    "B": "valid route ID plus conflicting caller URL refused with no request; other route still works",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "statuses [200,200]; files.thirdparty.invalid refused destination_review (network.policy.select); wire holds 2 GET requests, none to the third-party host",
+    "B": "caller-url-conflict for central-listing, wire unchanged; unknown route refused; state-listing still fetched (302); no request ever reached the third-party host",
+    "A2": "untouched original replayed on fresh state: equal digest 8b0c1810..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.03",
+   "status": "offline-pass",
+   "control": "v3/b02/fetch.py:Worker.follow",
+   "test": "v3.b02.tests.test_b02_g1.TestB02_03",
+   "predict": {
+    "A": "state listing 302 into /tenders/list then 200 (2 requests)",
+    "B": "second hop to /sso/login on the same host blocked as path with no request sent",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "hops [302,200]; wire = /tenders/active, /tenders/list?page=1",
+    "B": "permitted first hop then /sso/login?next=list blocked reason path at hop 2, 2 requests only; redirect to third-party host blocked destination_review at hop 2; central listing unaffected (1 hop); A digest unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 020de6e5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.04",
+   "status": "offline-pass",
+   "control": "v3/b02/fetch.py:meter,HostSlots",
+   "test": "v3.b02.tests.test_b02_g1.TestB02_04",
+   "predict": {
+    "A": "12288-byte listing completes in 300 ms; correction gets a slot",
+    "B": "headerless 96 KiB stream stops at the 64 KiB cap, stalled stream stops at the 10 s watchdog, correction still granted while 2 routine jobs hold slots",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "listing complete 12288 bytes/300 ms; grants [granted, granted]; held {corr-RCD-045: correction}",
+    "B": "oversize stop at 65536 bytes (no digest kept), stalled stop at 4096 bytes/10200 ms; third routine refused reserved-for-correction; correction granted; after release only the correction slot held; A listing result identical; short body flagged short",
+    "A2": "untouched original replayed on fresh state: equal digest f3052285..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.05",
+   "status": "offline-pass",
+   "control": "v3/b02/fetch.py:check_route,block_route",
+   "test": "v3.b02.tests.test_b02_g1.TestB02_05",
+   "predict": {
+    "A": "state route latched on expired terms, last good 09:00 kept, CPPP mirror queued now",
+    "B": "mirror sharing the expired terms is refused, no fallback queued, review raised",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "state-direct blocked reason expired, last_good 2026-12-10T09:00:00Z; queue [cppp-mirror due 2026-12-10T10:00:00Z immediate]; central route untouched",
+    "B": "queue []; review cppp-mirror deny/expired; state last_good unchanged; mirror stays open; central route identical; ledger bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 069eac60..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.06",
+   "status": "offline-pass",
+   "control": "v3/b02/observe.py:ObservationLog",
+   "test": "v3.b02.tests.test_b02_g2.TestB02_06",
+   "predict": {
+    "A": "publisher raw time + IST zone kept, UTC first-seen separate; lags of 75 minutes and about 2 days 18 hours",
+    "B": "next-day replay without publication time keeps the 4 Dec publisher time and first-seen",
+    "A2": "same digest; second identical observation is a duplicate"
+   },
+   "observed": {
+    "A": "state: 04-12-2026 10:30 AM IST -> 2026-12-04T05:00:00Z, first_seen 2026-12-04T06:15:00Z (lag 75); central published 2026-12-01T12:30:00Z, discovered 2026-12-04T06:20:00Z (lag 3950)",
+    "B": "published_raw/utc unchanged, first_seen unchanged, last_seen 2026-12-05T06:15:00Z, observations [publisher time, null]; central record bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest f2217fbc..., ledger returns duplicate, one receipt; same observation again returns duplicate, still one observation"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.07",
+   "status": "offline-pass",
+   "control": "v3/b02/observe.py:Representations",
+   "test": "v3.b02.tests.test_b02_g2.TestB02_07",
+   "predict": {
+    "A": "complete 2048-byte body promoted with ETag/Last-Modified only; 304 changes nothing",
+    "B": "half body with new ETag staged only; current representation and conditional headers keep v1",
+    "A2": "same digest; replaying the complete body is unchanged"
+   },
+   "observed": {
+    "A": "outcomes [promoted, not-modified]; validators etag \"v1-045\" + last_modified; set_cookie never promoted",
+    "B": "attempt 3 received 1024 of 2048, complete false, etag \"v2-045\" recorded but staged-only; current and if_none_match still v1; first attempt row unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 250ae91b..., ledger returns duplicate, one receipt; restaging the complete attempt returns unchanged"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.08",
+   "status": "offline-pass",
+   "control": "v3/b02/observe.py:capture,CaptureIndex",
+   "test": "v3.b02.tests.test_b02_g2.TestB02_08",
+   "predict": {
+    "A": "one SHA-256 over raw bytes shared by all parser results, including a failing parser",
+    "B": "one whitespace byte changed: new digest, same fields, kept as a second representation",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "table-v1, text-v2 and ascii-legacy (UnicodeDecodeError) all carry the same digest; second identical capture is duplicate in the index",
+    "B": "same length, different digest; extracted fields equal for both parsers; index holds 2 digests; original entry unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 58ec1fd5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.09",
+   "status": "offline-pass",
+   "control": "v3/b02/observe.py:keep_permitted",
+   "test": "v3.b02.tests.test_b02_g2.TestB02_09",
+   "predict": {
+    "A": "link-only record keeps the citation only; fully permitted record keeps all three",
+    "B": "parser error with body text on the link-only record keeps only the error code",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "L1 allowed [citation] (rights.evaluate), purged raw-bytes 79 B and extracted-text 57 B; F1 allowed citation/extracted-text/raw-bytes, kept 3",
+    "B": "L1 kept citation + log {code: parse-error}; message purged as log-message; no body text in kept output; F1 kept items unchanged plus its log message",
+    "A2": "untouched original replayed on fresh state: equal digest 9aea7c1b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.10",
+   "status": "offline-pass",
+   "control": "v3/b02/observe.py:ObservationChain",
+   "test": "v3.b02.tests.test_b02_g2.TestB02_10",
+   "predict": {
+    "A": "two dated observations, two keys, one publication key",
+    "B": "two mirrors in the same minute get distinct keys and the same publication",
+    "A2": "same digest; re-adding an observation is a duplicate"
+   },
+   "observed": {
+    "A": "adds [added, added]; 2 rows; one publication key with 2 observation IDs",
+    "B": "cppp-mirror and district-mirror at 2026-12-06T06:15:00Z (same run) -> 2 new distinct IDs; all 4 rows share the publication key; original rows byte-identical",
+    "A2": "untouched original replayed on fresh state: equal digest 6dd96cf2..., ledger returns duplicate, one receipt; re-adding the 4 Dec observation returns duplicate, still 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.11",
+   "status": "offline-pass",
+   "control": "v3/b02/listing.py:classify_page",
+   "test": "v3.b02.tests.test_b02_g3.TestB02_11",
+   "predict": {
+    "A": "real listing observed with 3 rows; login form and empty shell inconclusive with coverage unknown",
+    "B": "stale table under an expired-session banner is inconclusive with 0 rows",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "listing 3 rows pager [1,1]; login -> inconclusive login-form; shell -> inconclusive empty-shell; both coverage unknown",
+    "B": "expired page -> inconclusive stale_session (nic.reader prompt), coverage unknown, rows 0; listing result unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 40f006a6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.12",
+   "status": "offline-pass",
+   "control": "v3/b02/listing.py:mixed_title",
+   "test": "v3.b02.tests.test_b02_g3.TestB02_12",
+   "predict": {
+    "A": "both scripts kept, reference RCD/PTN/2026-27/045 with leading zero, matras intact; bad byte flagged as loss",
+    "B": "vowel sign after the reference stays in the original and as its own token; reference unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "scripts [Devanagari, Latin]; references [RCD/PTN/2026-27/045]; token 'सूची' intact; broken title loss true, reference .../046",
+    "B": "original ends 045+U+0947; tokens end ['rcd/ptn/2026-27/045', U+0947]; references unchanged; broken-title record unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest fcbef0b5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.13",
+   "status": "offline-pass",
+   "control": "v3/b02/listing.py:extract_rows",
+   "test": "v3.b02.tests.test_b02_g3.TestB02_13",
+   "predict": {
+    "A": "3 rows mapped by header labels, wrapped title joined",
+    "B": "serial column inserted and title wrapped with <br>: references, titles, closing dates unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "references 2026_RCD_101_1/102_1/100_1; title 'Construction of bridge over canal at km 4 on the district road'; serial None",
+    "B": "serials 11/12/13 read separately; reference, title, closing and hrefs equal to A for every row",
+    "A2": "untouched original replayed on fresh state: equal digest da48ecc7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.14",
+   "status": "offline-pass",
+   "control": "v3/b02/listing.py:resolve_detail",
+   "test": "v3.b02.tests.test_b02_g3.TestB02_14",
+   "predict": {
+    "A": "relative and rooted links resolve inside /rcd/",
+    "B": "sibling tenant path stays unresolved; other rows unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "101 -> /rcd/app?component=view&id=101, 102 -> /rcd/...id=102, 100 resolved",
+    "B": "../bsphcl/... unresolved invalid_path (network.policy); /bsphcl/... unresolved outside-tenant-path with no URL, href hashed; rows 102 and 100 identical to A",
+    "A2": "untouched original replayed on fresh state: equal digest 055c4fb1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.15",
+   "status": "offline-pass",
+   "control": "v3/b02/listing.py:zero_result",
+   "test": "v3.b02.tests.test_b02_g3.TestB02_15",
+   "predict": {
+    "A": "official marker + page 1 of 1 + known ID found in session S1 -> zero",
+    "B": "known-record control times out -> unknown",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "claim zero, count 0, coverage observed",
+    "B": "claim unknown, count null, reasons [known-control:timeout]; unfiltered 2-page listing still claims 3 rows",
+    "A2": "untouched original replayed on fresh state: equal digest ce4fb8ec..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.16",
+   "status": "offline-pass",
+   "control": "v3/b02/classify.py:classify_event,fresh_invitations",
+   "test": "v3.b02.tests.test_b02_g4.TestB02_16",
+   "predict": {
+    "A": "works/goods/services invitations counted once each; award letter is an award",
+    "B": "original works NIT inside the award attachment adds no invitation",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "scopes works, goods, services; A1 event award scope null; invitations {works 1, goods 1, services 1}; others {award [A1]}",
+    "B": "A1 still award, invitation IDs [W1,G1,S1], counts unchanged, other events identical",
+    "A2": "untouched original replayed on fresh state: equal digest 9c358adf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.17",
+   "status": "offline-pass",
+   "control": "v3/b02/classify.py:trade_terms,registers",
+   "test": "v3.b02.tests.test_b02_g4.TestB02_17",
+   "predict": {
+    "A": "vehicle purchase and stationery supply in the purchase register",
+    "B": "vehicle sale to the highest bidder moves to disposals",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "purchases [V1, G2]; V1 payment office-pays-supplier",
+    "B": "V1 owner office, payment bidder-pays-office, register disposals; purchases [G2]; G2 terms unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest c4a37571..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.18",
+   "status": "offline-pass",
+   "control": "v3/b02/classify.py:qualification_rounds",
+   "test": "v3.b02.tests.test_b02_g4.TestB02_18",
+   "predict": {
+    "A": "EOI/12 closed, EOI/15 open, no financial round",
+    "B": "shortlist appended to EOI/12 links to that round; still one open EOI and no financial round",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "open [EOI/15/2026]; EOI/12 open false; financial [], review []",
+    "B": "EOI/12 outcomes [shortlist, 3]; open still [EOI/15/2026]; financial []; EOI/15 unchanged. Mutation check first survived because the fixture's update date preceded as_of; the update is now dated on the as_of day so an update-date bug fails the test",
+    "A2": "untouched original replayed on fresh state: equal digest c90c0a12..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.19",
+   "status": "offline-pass",
+   "control": "v3/b02/classify.py:route_correction",
+   "test": "v3.b02.tests.test_b02_g4.TestB02_19",
+   "predict": {
+    "A": "corrigendum for lot L2 applies to N-L2 only",
+    "B": "lot suffix removed -> pending ambiguous between L1 and L2, no deadline changes",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "applied parent N-L2, deadline 2026-12-24T15:00+05:30; N-L1 and other-issuer N-BS unchanged",
+    "B": "pending ambiguous-parent candidates [N-L1, N-L2]; all three deadlines equal the originals",
+    "A2": "untouched original replayed on fresh state: equal digest 8ac94482..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.20",
+   "status": "offline-pass",
+   "control": "v3/b02/classify.py:submission_mode",
+   "test": "v3.b02.tests.test_b02_g4.TestB02_20",
+   "predict": {
+    "A": "web-published sealed notice stays sealed with address; sealed vs online notice goes to review",
+    "B": "online fee link through the portal is a payment link, mode stays sealed",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "SB-1 sealed, address 'the Executive Engineer, Road Division 2'; SB-2 review conflicting-submission with clauses 3 and 7",
+    "B": "SB-1 sealed, no review, payment_links [https://pay.invalid/rcd/045]; SB-2 identical",
+    "A2": "untouched original replayed on fresh state: equal digest ba0397bc..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B02.21",
+   "status": "field-pending",
+   "control": "v3/b02/verify.py:trace_case",
+   "test": "v3.b02.tests.test_b02_g5.TestB02_21",
+   "predict": {
+    "A": "central and state pairs link on reference, office and package",
+    "B": "same-title state record from another office does not link",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "central linked (synthetic replica 2026_NHAI_295749_1, dated 2026-12-02 both sides); state linked (RCD/PTN/2026-27/045)",
+    "B": "state unmatched mismatches [reference, office] although titles are equal; central unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 5beb6c9b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real central invitation and a real state notice, each with dated issuer evidence and its matching bidding-portal transaction record.",
+   "review": ""
+  },
+  {
+   "id": "B02.22",
+   "status": "field-pending",
+   "control": "v3/b02/verify.py:issuing_department",
+   "test": "v3.b02.tests.test_b02_g5.TestB02_22",
+   "predict": {
+    "A": "signature office decides the department; host recorded apart",
+    "B": "purchasing-agent letterhead recorded as agent only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "HN-1 Health Department via OFF-DHS, host HOST-EPROC; RN-1 Road Construction Department",
+    "B": "HN-1 still Health Department/OFF-DHS, agent AGT-SMSC (not Industries Department); RN-1 unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 681b5a1f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs real notices with signature blocks and the dated official office directory to confirm contracting office versus host and agent.",
+   "review": ""
+  },
+  {
+   "id": "B02.23",
+   "status": "field-pending",
+   "control": "v3/b02/verify.py:match_reference",
+   "test": "v3.b02.tests.test_b02_g5.TestB02_23",
+   "predict": {
+    "A": "P1 matches; P2 fails on dropped leading zeros",
+    "B": "lot 07A -> 07B fails although the title matches",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "P1 match; P2 mismatch [reference, lot] (NIT-08 vs NIT-8, 01 vs 1)",
+    "B": "P1 mismatch [lot], same_title true; P2 unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest f2006644..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs the real issuer document and bidding record with printed references and lot labels for both traced cases.",
+   "review": ""
+  },
+  {
+   "id": "B02.24",
+   "status": "field-pending",
+   "control": "v3/b02/verify.py:bind_display",
+   "test": "v3.b02.tests.test_b02_g5.TestB02_24",
+   "predict": {
+    "A": "deadline from invitation clause 4, listing end equal date, countdown on",
+    "B": "display extended a week: deadline unchanged, conflict flagged, countdown off",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "D-045 deadline 2026-12-18T15:00+05:30 from the invitation, listing_end 2026-12-18, no flags; D-046 countdown true",
+    "B": "deadline unchanged, listing_end 2026-12-25, flags [listing-end-after-cutoff], countdown false; D-046 unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 882ac702..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real invitation submission clause and the real district display page for the same notice (the guide's private Bihar capture E19 records a district display end beyond the bid deadline).",
+   "review": ""
+  },
+  {
+   "id": "B02.25",
+   "status": "field-pending",
+   "control": "v3/b02/verify.py:gap_report,write_reports",
+   "test": "v3.b02.tests.test_b02_g5.TestB02_25",
+   "predict": {
+    "A": "13 separate files; Railways zonal copy not credited to the unit step; ~15 missing links in total",
+    "B": "removing the IREPS unit citation adds a Railways gap and changes only that file",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "13 distinct files; Railways evidenced zone/ireps-unit/bidding, missing [change], zonal copy uncredited; Maharashtra GeM replica uncredited, 3 missing; total missing 14 (prediction of 15 was a miscount, test corrected to the counted value)",
+    "B": "Railways missing [ireps-unit, change], zonal copy still uncredited; only 03-railways digest changed",
+    "A2": "untouched original replayed on fresh state: equal digest fd22640c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs dated real evidence per step for all 13 targets (CPWD, NHAI, Railways incl. IREPS units, GeM, Bihar eProc2, AP, UP, MP, Delhi, Maharashtra, Gujarat, Karnataka, West Bengal); the private captures (BR01, E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11, IN01-03) are not in this repository and the fixture's evidence pattern is synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B02-1",
+   "status": "offline-pass",
+   "test": "v3.b02.tests.test_b02_g1.TestGroupB02_1",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic: original retrieves in 2 requests (digest a9df4451...); interval 15 < 60 stops at cadence/rate_limit with 0 requests; missing retrieve grant stops at access/no_grant with 0 requests; redirect to a third-party host stops after 1 request; replay equal."
+  },
+  {
+   "id": "B02-2",
+   "status": "offline-pass",
+   "test": "v3.b02.tests.test_b02_g2.TestGroupB02_2",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic: next-day truncated response with new ETag and no publication time is staged-only; current representation, capture digest, publisher time and first-seen stay from the complete observation; 2 observation IDs on one publication; replay equal (93793b9b...)."
+  },
+  {
+   "id": "B02-3",
+   "status": "offline-pass",
+   "test": "v3.b02.tests.test_b02_g3.TestGroupB02_3",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic: marker page with known-ID control proves zero (ce4fb8ec...); 200 login page and expired-session page give claim unknown; page 1 of 2 alone gives pagination-incomplete; replay equal."
+  },
+  {
+   "id": "B02-4",
+   "status": "offline-pass",
+   "test": "v3.b02.tests.test_b02_g4.TestGroupB02_4",
+   "evidence_need": "",
+   "review": "",
+   "note": "Synthetic feed: invitations [W1,G1,S1]; award letter with the original NIT attached and a result notice stay awards; Hindi work-order heading adds none; replay equal (1a9fa311...)."
+  },
+  {
+   "id": "B02-5",
+   "status": "field-pending",
+   "test": "v3.b02.tests.test_b02_g5.TestGroupB02_5",
+   "evidence_need": "Group 5 is evidence only: the check needs a real dated invitation and district display pair. Offline: deadline stays 2026-12-18T15:00+05:30 while the listing ends 2026-12-25; with no submission clause the deadline is null, never the listing end; a listing-side 'Bid submission end date' does not override the invitation.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B02-exit",
+  "status": "field-pending",
+  "test": "v3.b02.tests.test_b02_exit.TestExitB02",
+  "evidence_need": "Trace a real national and a real state notice along a permitted route (issuer site to bidding portal) and build the 13 target files from real dated evidence; live observation is a separate later step. Offline: synthetic central and state pairs link, 13 separate files are written, B03 readiness is per target (fixture-only: CPWD, NHAI, UP, Karnataka proceed) and dropping the Railways unit citation changes only Railways.",
+  "review": ""
+ }
+}

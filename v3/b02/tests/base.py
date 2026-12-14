@@ -18,7 +18,7 @@ class B02Case(unittest.TestCase):
         return Path(tmp.name)
 
     def assert_replay(self, key, run, expected_digest):
-        """Run the untouched original twice on fresh state: equal digest, one receipt, duplicate on replay."""
+        """B02 Run the untouched original twice on fresh state: equal digest, one receipt, duplicate on replay."""
         ledger = self.ledger()
         first = run()
         self.assertEqual(digest(first), expected_digest)

@@ -1,0 +1,499 @@
+{
+ "phase": "R05",
+ "pockets": [
+  {
+   "id": "R05.01",
+   "status": "offline-pass",
+   "control": "v3/r05/public.py:preflight_empty",
+   "test": "v3.r05.tests.test_r05_g1.TestR05_01",
+   "predict": {
+    "A": "empty root passes with 0 entries",
+    "B": "hidden .env.local fails as restore_root_not_empty and is left in place",
+    "A2": "fresh empty root, same digest"
+   },
+   "observed": {
+    "A": "ok, entries [] (both real workspaces also listed 0 entries before clone)",
+    "B": "ok=false, entries ['.env.local'], seeded bytes unchanged; sibling empty root still ok",
+    "A2": "digest equal, 0 entries"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.02",
+   "status": "offline-pass",
+   "control": "v3/r05/public.py:plan_from_cache",
+   "test": "v3.r05.tests.test_r05_g1.TestR05_02",
+   "predict": {
+    "A": "4 locked tuples admitted, unpacked tree matches lockfile",
+    "B": "cached left-pad refused as unlisted_package",
+    "A2": "same plan digest"
+   },
+   "observed": {
+    "A": "admit 4, refuse 0; 5 locked, 4 unpacked, optional delta skipped. Real restores: 76 lockfile entries, 36 unpacked, 0 unlisted/mismatched/missing, 40 optional platform packages skipped; each npm cache started with 0 entries",
+    "B": "left-pad@1.3.0 refused (unlisted_package); unpacked left-pad reported unlisted; admitted set unchanged; forged integrity refused",
+    "A2": "digest equal, admit 4"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.03",
+   "status": "offline-pass",
+   "control": "v3/r05/public.py:recreate_config",
+   "test": "v3.r05.tests.test_r05_g1.TestR05_03",
+   "predict": {
+    "A": "config from example only; leaked CONTRACT_ARCHIVE=local ignored",
+    "B": "empty inherited env gives the same config digest",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "env {CONTRACT_ARCHIVE: sample}, unresolved []. Real tree: no .env.example at 33ad487; app reads CONTRACT_ARCHIVE (README) and CONTRACT_SNAPSHOT (set by next.config.ts at build); unresolved 0; build and start ran in a shell holding only PATH, HOME, NEXT_TELEMETRY_DISABLED and npm user-config keys",
+    "B": "same digest, ignored_inherited []; a read satisfied only by the inherited shell is listed unresolved",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.04",
+   "status": "offline-pass",
+   "control": "v3/r05/public.py:launch_plan",
+   "test": "v3.r05.tests.test_r05_g1.TestR05_04",
+   "predict": {
+    "A": "definition with private volume is flagged not clean",
+    "B": "without the private volume the site starts clean",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "starts, private_mounts ['private'], clean false",
+    "B": "starts, clean, no private mounts, reads or missing files; public/runtime mounts unchanged; a start-up read of data/archive.local.json is named and blocks start. Real: no container runtime was used; both disposable workspaces had no private/, evidence/ or data/archive.local.json and the site started on loopback port 3105",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.05",
+   "status": "offline-pass",
+   "control": "v3/r05/public.py:verify_detail",
+   "test": "v3.r05.tests.test_r05_g1.TestR05_05",
+   "predict": {
+    "A": "requested record verified against fixture",
+    "B": "green health with another record fails wrong_record",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok, projection digest equals fixture. Real: home 200, list 200, /api/v1/tenders/bsbccl-nit04-2026 matched the data/sample.json record in both workspaces",
+    "B": "wrong_record (returned syn-civil38); syn-civil38 request still verifies; fixture digest unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.06",
+   "status": "field-pending",
+   "control": "v3/r05/private.py:check_restricted_root",
+   "test": "v3.r05.tests.test_r05_g2.TestR05_06",
+   "predict": {
+    "A": "root outside served tree, public account denied",
+    "B": "public read ACL flagged public_account_can_read",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok on a real 0750 temp directory mode; a root under the served tree is flagged",
+    "B": "problems ['public_account_can_read']; restore account keeps rwx; ungranted root still denies the public account",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Synthetic only: the real private recovery host, its restricted root and the public service account are not available; check traversal there with the real accounts.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.07",
+   "status": "field-pending",
+   "control": "v3/r05/private.py:verify_manifest",
+   "test": "v3.r05.tests.test_r05_g2.TestR05_07",
+   "predict": {
+    "A": "3 synthetic private files import",
+    "B": "flipped byte blocks overlay/bihar.patch only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "import 3, blocked []",
+    "B": "blocked overlay/bihar.patch digest_mismatch; other 2 import; sibling bytes unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "The trusted private manifest and staged private files are not in this repository; run on them offline.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.08",
+   "status": "field-pending",
+   "control": "v3/r05/private.py:apply_overlay",
+   "test": "v3.r05.tests.test_r05_g2.TestR05_08",
+   "predict": {
+    "A": "matching checkpoint dry-runs on a copy",
+    "B": "BR-CP-2 patch on BR-CP-1 restore rejected, files untouched",
+    "A2": "same preview tree"
+   },
+   "observed": {
+    "A": "preview changes data/bihar.json to rev 2; restored copy still rev 1",
+    "B": "checkpoint_mismatch; restored tree hash unchanged; stale parent hash also refused (parent_hash_mismatch)",
+    "A2": "tree digest equal"
+   },
+   "evidence_need": "The private Bihar overlay patches, checkpoint IDs and parent hashes are not in this repository; checkpoint labels used here are synthetic.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.09",
+   "status": "field-pending",
+   "control": "v3/r05/private.py:resolve_receipts",
+   "test": "v3.r05.tests.test_r05_g2.TestR05_09",
+   "predict": {
+    "A": "3 cases resolve to their receipts",
+    "B": "C2 pointed at C3's receipt fails case_mismatch",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "C1-C3 ok",
+    "B": "C2 case_mismatch (belongs_to C3); C1, C3 ok; store bytes unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "The private receipt store and index (opaque IDs, case IDs, payload hashes) are not in this repository.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.10",
+   "status": "field-pending",
+   "control": "v3/r05/private.py:audit_leaf",
+   "test": "v3.r05.tests.test_r05_g2.TestR05_10",
+   "predict": {
+    "A": "only owner and authorised group read the restored leaf",
+    "B": "inherited outsider ACL exposes the leaf",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "readers [audit-1, restore-svc], unauthorised []",
+    "B": "unauthorised ['contractor-test']; auditor still reads, public account does not; leaf under the ungranted root stays closed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "POSIX ACL semantics are modelled; setfacl/getfacl are not installed here. Check real restored private files under separate test identities on the private host.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.11",
+   "status": "offline-pass",
+   "control": "v3/r05/data.py:restore_sample",
+   "test": "v3.r05.tests.test_r05_g3.TestR05_11",
+   "predict": {
+    "A": "4 allowlisted records restored",
+    "B": "out-of-scope X9 refused before the store opens",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "4 records, keys equal allowlist. Real: both workspaces restored the 18 public sample records with an equal row digest, 0 changed and 0 missing against the source commit",
+    "B": "out_of_scope_record ['portal-c.invalid|X9|1']; target store not created; earlier store bytes unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.12",
+   "status": "offline-pass",
+   "control": "v3/r05/data.py:migrate_copy",
+   "test": "v3.r05.tests.test_r05_g3.TestR05_12",
+   "predict": {
+    "A": "copy migrated 1->3, source stays 1",
+    "B": "source ID in target slot refused target_is_source",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "applied [2, 3]; source v1, copy v3 (synthetic SQLite; the public tree has no database store)",
+    "B": "target_is_source; source and copy schema hashes unchanged; 4 source rows",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.13",
+   "status": "offline-pass",
+   "control": "v3/r05/data.py:rebuild_lot_parents",
+   "test": "v3.r05.tests.test_r05_g3.TestR05_13",
+   "predict": {
+    "A": "3 lots match the export",
+    "B": "lot 01 in r1 and r2 keeps both parents",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "parents equal export, no orphans",
+    "B": "N1|r2|01 -> r2, N1|r1|01 -> r1, 4 parents; N2 lot unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.14",
+   "status": "offline-pass",
+   "control": "v3/r05/data.py:recover_search",
+   "test": "v3.r05.tests.test_r05_g3.TestR05_14",
+   "predict": {
+    "A": "rebuilt index answers sample queries; stale segment ignored",
+    "B": "no segments: same index digest and hits",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 queries match (superseded 'compound' returns []), used_segments 0",
+    "B": "same hits and index digest without segments; records unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.15",
+   "status": "offline-pass",
+   "control": "v3/r05/data.py:verify_rows",
+   "test": "v3.r05.tests.test_r05_g3.TestR05_15",
+   "predict": {
+    "A": "4/4 rows equal",
+    "B": "changed deadline fails with equal counts",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok, counts [4, 4]",
+    "B": "counts [4, 4], changed ['portal-b.invalid|N2|1']; other 3 row hashes equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.16",
+   "status": "offline-pass",
+   "control": "v3/r05/failure.py:missing_before_start",
+   "test": "v3.r05.tests.test_r05_g4.TestR05_16",
+   "predict": {
+    "A": "all required paths present, service starts once",
+    "B": "missing lot schema named, service not started",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok, started, 1 start call",
+    "B": "missing ['schemas/lot.schema.json'], 0 start calls; notice schema not listed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.17",
+   "status": "offline-pass",
+   "control": "v3/r05/failure.py:load_binaries",
+   "test": "v3.r05.tests.test_r05_g4.TestR05_17",
+   "predict": {
+    "A": "3 binaries load",
+    "B": "truncated reader.bin rejected, siblings load unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "loaded 3",
+    "B": "468 bytes cut; reader.bin digest_mismatch (1536 bytes); indexer and pdf loaded with original hashes",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.18",
+   "status": "offline-pass",
+   "control": "v3/r05/failure.py:interrupted_migration",
+   "test": "v3.r05.tests.test_r05_g4.TestR05_18",
+   "predict": {
+    "A": "clone migrates to v3, snapshot v1",
+    "B": "stop after step 2: snapshot still v1 and readable",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "applied [2, 3]; snapshot v1, clone v3 (synthetic SQLite)",
+    "B": "interrupted after [2]; snapshot schema hash and v1 unchanged, 4 rows readable; clone at v2",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.19",
+   "status": "offline-pass",
+   "control": "v3/r05/failure.py:apply_batch",
+   "test": "v3.r05.tests.test_r05_g4.TestR05_19",
+   "predict": {
+    "A": "3 records once each",
+    "B": "failure after first commit, replay adds 2, no duplicates",
+    "A2": "same counts"
+   },
+   "observed": {
+    "A": "written 3, each key count 1",
+    "B": "committed_through 1; replay wrote 2; S0..S2 counts all 1; prior S0 body unchanged",
+    "A2": "digest equal; second replay writes 0"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.20",
+   "status": "offline-pass",
+   "control": "v3/r05/failure.py:recheck_original",
+   "test": "v3.r05.tests.test_r05_g4.TestR05_20",
+   "predict": {
+    "A": "read-only original matches its inventory after an exercise",
+    "B": "altered copy reports data/sample.json",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok on 3 files after the binary exercise. Real: original checkout HEAD, package-lock.json and .next/BUILD_ID digests identical before and after both restores (a full-tree inventory was not comparable because another agent edits the shared checkout)",
+    "B": "changed ['data/sample.json'], nothing missing or added; original still ok",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.21",
+   "status": "offline-pass",
+   "control": "v3/r05/measure.py:recovery_times",
+   "test": "v3.r05.tests.test_r05_g5.TestR05_21",
+   "predict": {
+    "A": "dependency 10.5 s and service 21.25 s from injected marks",
+    "B": "5 s readiness delay moves only service time",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "10.5 / 21.25 / 0.75 / 31.75 s. Real monotonic: ws-a dependency 9.311 s, service 18.802 s (build 18.225 s, start to first lookup 0.494 s), total 28.112 s; ws-b dependency 8.434 s, service 17.644 s (build 17.101 s, start to first lookup 0.454 s), total 26.078 s",
+    "B": "service 26.25 s, dependency 10.5 s; backwards mark refused non_monotonic",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.22",
+   "status": "offline-pass",
+   "control": "v3/r05/measure.py:observation_gaps",
+   "test": "v3.r05.tests.test_r05_g5.TestR05_22",
+   "predict": {
+    "A": "both sources 0 s gap after UTC normalisation",
+    "B": "dropping newest portal-a observation shows 27 s gap",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "portal-a latest 21:00:27Z (an IST 02:30 next-day stamp is earlier), gaps [0, 0]. Real: 8 public sample sources, 0 with a gap against the source commit's latest check in both workspaces",
+    "B": "portal-a gap 27 s, lost; portal-b unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.23",
+   "status": "offline-pass",
+   "control": "v3/r05/measure.py:compare_runs",
+   "test": "v3.r05.tests.test_r05_g5.TestR05_23",
+   "predict": {
+    "A": "identical triples for 3 requests",
+    "B": "stale civil38 deadline named in list and detail",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok, 3 requests. Real: 22 tender requests compared as ordered (id, deadline, status) triples with 0 mismatches; all 26 response bodies byte-identical across the two restores",
+    "B": "2 mismatches, both syn-civil38/works; syn-nit04 detail matches",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05.24",
+   "status": "offline-pass",
+   "control": "v3/r05/measure.py:ManualLog",
+   "test": "v3.r05.tests.test_r05_g5.TestR05_24",
+   "predict": {
+    "A": "2 manual steps valid, secrets redacted",
+    "B": "restart without reason flagged missing_reason; entry without component flagged missing_component",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ok, 2 entries; token and API_KEY values redacted. Real: no manual restart was needed; the driver logged 9 and 9 scripted steps with local paths replaced",
+    "B": "problems [S3 missing_reason], then S4 missing_component; first two entries digest unchanged; duplicate step refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": "claude-review fixed: missing-component case added"
+  },
+  {
+   "id": "R05.25",
+   "status": "field-pending",
+   "control": "v3/r05/measure.py:execute_runbook",
+   "test": "v3.r05.tests.test_r05_g5.TestR05_25",
+   "predict": {
+    "A": "runbook recovers 4 records",
+    "B": "operator without the alias recovers the same digest",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "4 records, canonical digest equal to the sample",
+    "B": "same records digest for operator-2; an alias-dependent draft is refused undocumented_command for both operators",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Needs a second human operator given only the written runbook and permitted inputs; both real restores here were run by the same automated driver.",
+   "review": "claude-review ok"
+  }
+ ],
+ "checks": [
+  {
+   "id": "R05-1",
+   "status": "offline-pass",
+   "test": "v3.r05.tests.test_r05_g1.TestGroupR05_1",
+   "evidence_need": "Independent V3 review of the private diff/review record. Real: in workspace b, quarantining @fontsource-variable/inter made the lockfile check report it missing and npm run build exit 1 with \"Module not found: Can't resolve '@fontsource-variable/inter/index.css'\".",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05-2",
+   "status": "field-pending",
+   "test": "v3.r05.tests.test_r05_g2.TestGroupR05_2",
+   "evidence_need": "Synthetic only: wrong checkpoint digest blocked overlay/bihar.patch while the restored tree stayed unchanged. Needs the private manifest, Bihar checkpoint and receipts (not in this repository) and the private diff/review record.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05-3",
+   "status": "offline-pass",
+   "test": "v3.r05.tests.test_r05_g3.TestGroupR05_3",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05-4",
+   "status": "offline-pass",
+   "test": "v3.r05.tests.test_r05_g4.TestGroupR05_4",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": "claude-review ok"
+  },
+  {
+   "id": "R05-5",
+   "status": "offline-pass",
+   "test": "v3.r05.tests.test_r05_g5.TestGroupR05_5",
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": "claude-review fixed: single-signal history cases added"
+  }
+ ],
+ "exit": {
+  "id": "R05-exit",
+  "status": "field-pending",
+  "test": "v3.r05.tests.test_r05_exit.TestExitR05",
+  "evidence_need": "R05 requires R04 and R04-exit is not passed (field-pending), so these restores used the public base 33ad487 rather than the R04 reassembled candidate. Still needed: two independent restore receipts of the R04 candidate (private evidence); the private restore (manifest, Bihar checkpoint and overlay, receipts) which is not in this repository; data-loss measurement against the private archive's recorded source cutoffs; a second human operator following the runbook; the V3 reviewer. Measured here on the public tree 33ad487 (tree 69a3394), Node 22.23.5, npm 10.9.9, Next 16.5.1: two empty workspaces restored by git clone and npm ci with separate empty caches; ws-a dependency 9.311 s, service 18.802 s (build 18.225 s, start to first lookup 0.494 s), total 28.112 s; ws-b dependency 8.434 s, service 17.644 s (build 17.101 s, start to first lookup 0.454 s), total 26.078 s; 26/26 API responses identical, 18/18 sample records identical, 0 data loss on the public sample; original checkout unchanged; both workspaces deleted.",
+  "review": "claude-review fixed: differing restore and loss cases added"
+ }
+}
