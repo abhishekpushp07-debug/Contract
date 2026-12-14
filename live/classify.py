@@ -854,7 +854,8 @@ def admit(register, item, observed_at):
 
     observed_at is when the item was seen, on the issuer's local clock, in the same
     form as dates.closing ("2026-06-01T10:00"). Return dict(status, reasons):
-    "added"; "duplicate" for the same key with identical attributes; "excluded" for
+    "added"; "duplicate" for the same key with identical attributes, also once its
+    deadline has passed or when it arrives without dates; "excluded" for
     every other kind; or "held" when a person must decide first. An item is held
     when it has no closing time strictly later than observed_at (no_open_deadline),
     when its submission directions conflict or cannot be read, or when the same key
@@ -868,20 +869,21 @@ def admit(register, item, observed_at):
     if decision["kind"] not in OPEN:
         return dict(status="excluded", reasons=["not_open"])
     closing = checked.get("dates", {}).get("closing")
-    reasons = set(decision["reasons"]) & {"submission_conflict", "submission_unrecognised"}
-    if not closing or instant(closing, "issuer_local") <= observed:
-        reasons.add("no_open_deadline")  # Without a live deadline nothing is open to bid.
-    if reasons:
-        return dict(status="held", reasons=sorted(reasons))
+    live = bool(closing) and instant(closing, "issuer_local") > observed
     notice = dict(issuer=_clean(checked.get("issuer")), reference=_fold(checked.get("reference")),
                   title=_clean(checked["title"]))
     entry = dict(notice, kind=decision["kind"], category=decision["category"],
                  submission=decision["submission"])
     name = key("purchase", notice)
+    if register.get(name) == entry:
+        return dict(status="duplicate", reasons=[])  # Already written, live or not.
+    reasons = set(decision["reasons"]) & {"submission_conflict", "submission_unrecognised"}
+    if not live:
+        reasons.add("no_open_deadline")  # Without a live deadline nothing is open to bid.
     if name in register:
-        if register[name] == entry:
-            return dict(status="duplicate", reasons=[])
-        return dict(status="held", reasons=["changed_attributes"])
+        reasons.add("changed_attributes")
+    if reasons:
+        return dict(status="held", reasons=sorted(reasons))
     register[name] = entry
     return dict(status="added", reasons=[])
 

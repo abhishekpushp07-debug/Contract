@@ -138,15 +138,19 @@ class SubmissionModeTests(unittest.TestCase):
         # Kinds that are never written are excluded whatever their dates say.
         award = item("Award of contract for repair of Panchayat Bhawan", dates=dict(closing="30/06/2026"))
         self.assertEqual(dict(status="excluded", reasons=["not_open"]), admit(register, award, OBSERVED))
-        # Replay: one write, then duplicates; once the deadline passes it is held, unwritten.
+        # Replay: one write, then duplicates, also after the deadline or without its dates.
         self.assertEqual(dict(status="added", reasons=[]), admit(register, live, OBSERVED))
         written, inputs = dump(register), dump(live)
-        self.assertEqual(dict(status="duplicate", reasons=[]), admit(register, live, OBSERVED))
-        self.assertEqual(dict(status="duplicate", reasons=[]), admit(register, live, "2026-06-30T14:59"))
-        self.assertEqual(held, admit(register, live, "2026-07-01T09:00"))
+        duplicate = dict(status="duplicate", reasons=[])
+        for observed in (OBSERVED, "2026-06-30T14:59", "2026-07-01T09:00"):
+            self.assertEqual(duplicate, admit(register, live, observed))
+        self.assertEqual(duplicate, admit(register, dict(SEALED, dates={}), OBSERVED))
         self.assertEqual((written, inputs), (dump(register), dump(live)))
+        changed = dict(live, submission="Bids shall be uploaded online.")
         self.assertEqual(dict(status="held", reasons=["changed_attributes"]),
-                         admit(register, dict(live, submission="Bids shall be uploaded online."), OBSERVED))
+                         admit(register, changed, OBSERVED))
+        self.assertEqual(dict(status="held", reasons=["changed_attributes", "no_open_deadline"]),
+                         admit(register, changed, "2026-07-01T09:00"))
         self.assertEqual(written, dump(register))
 
     def test_conflicting_submission_directions_trigger_review_unwritten(self):
