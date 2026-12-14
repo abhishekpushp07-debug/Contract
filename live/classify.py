@@ -21,8 +21,8 @@ from documents.classify import TITLES as HEADINGS
 from identity.model import comparison, encode, key
 from linking.evidence import literal
 from policy.model import fields, require
-from sector.notice import _STAGES as STAGES
-from state_portals.listings import _category as state_label
+from sector.notice import _CLASSES as TRANSACTIONS, _STAGES as STAGES
+from state_portals.listings import _ASSET_TRANSFER, _category as state_label
 from taxonomy.rules import path, read_scope
 
 KINDS = ("invitation", "award", "auction_sale", "eoi", "prequalification_result",
@@ -75,6 +75,12 @@ _CUES = (
         r"\bcancel(?:l?ed|l?ation|s)?\b", r"\bwithdrawn\b",
         r"\bwithdrawal of (?:the )?(?:e-?)?(?:tender|nit|bid|notice)", r"\bannul(?:led|ment)\b",
         r"रद्द", r"निरस्त")),
+    ("auction_sale", _rx(
+        r"\b(?:e-?)?auction(?:s|ed|ing)?\b", r"\bscrap sale\b",
+        r"\b(?:sale|disposal) of (?:[\w.&/-]+ ){0,4}scrap\b",
+        r"\b(?:highest|h-?1) (?:bidder|bid|offer|tenderer|quote|rate|price|party)s?\b",
+        r"\bupset price\b", r"\breserve price\b", r"नीलामी", r"लिलाव", r"कबाड़",
+        r"(?:उच्चतम|अधिकतम) (?:बोली|बोलीदाता)")),
     ("invitation", _rx(
         r"\b(?:e-?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
         r"\binviting (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
@@ -84,9 +90,12 @@ _CUES = (
         r"\brequest for (?:proposals?|quotations?|bids?)\b",
         r"निविदा", r"दरपत्र", r"कोटेशन")),
 )
-# A person decides these. Openings, pre-bid replies and clarifications follow
-# an invitation without opening one.
+# A person decides these. Reverse auctions and auctioneers procure; openings,
+# pre-bid replies and clarifications follow an invitation without opening one.
 _AMBIGUOUS = _rx(
+    r"\b(?:e-?)?reverse[- ]?auctions?\b", r"\bauctioneers?\b",
+    r"\bauction (?:agency|agencies|house|services?|platform|service providers?)\b",
+    r"\bleas(?:e|ing) out\b",
     r"\b(?:bid|tender)s? opening\b",
     r"\bopening of (?:the )?(?:technical |financial |price |commercial )?(?:bids?|tenders?)\b",
     r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
@@ -111,9 +120,14 @@ def _labels():
     for label, stage in STAGES.items():
         table.setdefault(_clean(label), set()).add(
             {"award": "award", "cancelled": "cancellation"}.get(stage, "review"))
+    for label, transaction in TRANSACTIONS.items():
+        if transaction == "auction":
+            table.setdefault(_clean(label), set()).add("auction_sale")
     # Whole-field labels too short to be a cue inside a sentence.
     for label in ("award", "awards", "awarded", "result", "results", "परिणाम"):
         table.setdefault(label, set()).add("award")
+    for label in ("sale", "sales", "sale notice", "बिक्री"):
+        table.setdefault(label, set()).add("auction_sale")
     return table
 
 
@@ -139,7 +153,7 @@ def _signals(raw):
         found.setdefault("review", match[0])
     rest = _AMBIGUOUS.sub(" ", text)
     for kind, pattern in _CUES:
-        match = pattern.search(rest)
+        match = pattern.search(rest) or (kind == "auction_sale" and _ASSET_TRANSFER.search(rest))
         if match:
             found.setdefault(kind, match[0])
     return found
@@ -213,13 +227,15 @@ def _reference(raw):
         return None
 
 
-def _decide(by_field, vetoes):
+def _decide(by_field, vetoes, purchase):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
     if "review" in kinds:
         return "unknown_review", ["ambiguous_cue"]
     if len(negatives) > 1:
         return "unknown_review", ["conflicting_kinds"]
+    if negatives == {"auction_sale"} and purchase:
+        return "unknown_review", ["sale_with_purchase_scope"]
     if negatives:
         return next(iter(negatives)), []
     if vetoes:
@@ -262,8 +278,9 @@ def _validated(item):
 def _classify(item):
     by_field = {name: _signals(item.get(name)) for name in ("title", "notice_type")}
     roots = _scope(item["title"])
+    purchase = bool(roots) or TRANSACTIONS.get(_clean(item.get("notice_type"))) == "procurement"
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
-    kind, reasons = _decide(by_field, vetoes)
+    kind, reasons = _decide(by_field, vetoes, purchase)
     submission, notes, cues = _submission(item)
     evidence = sorted(f"{name}:{kind}:{match}" for name, found in by_field.items()
                       for kind, match in found.items())
