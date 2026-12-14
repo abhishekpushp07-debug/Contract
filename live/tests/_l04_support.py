@@ -9,6 +9,7 @@ import _l03_support as s
 from live import gepnic_store as st
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = ROOT / "tests" / "fixtures" / "gepnic-edition.json"
 ORIGIN, ORIGIN_B = "https://etenders.demo.example", "https://demo-tenders.example"
 NOW = datetime(2026, 12, 20, 6, 0, tzinfo=timezone.utc)  # the export instant
 STAMP = "2026-12-20T06:00:00Z"
