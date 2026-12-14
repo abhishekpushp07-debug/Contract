@@ -1,7 +1,11 @@
 """B02.11: login pages, empty shells and expired sessions leave coverage unknown."""
+import time
 import unittest
+from unittest import mock
 
-from live.listing import MAX_BODY, Capture, read_listing
+from adapter import Page
+
+from live.listing import CHUNK, MAX_BODY, Capture, confirm_empty, read_listing
 from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 
@@ -100,6 +104,114 @@ class InconclusiveTests(unittest.TestCase):
                 self.assertEqual(outcome, Verdict("unknown", ("unsupported_charset",), ()))
         for head in ("<meta charset='UTF-8'>", "<meta charset=utf8>"):
             self.assertEqual(read_listing(capture(head + GOOD)).coverage, "rows")
+
+    def test_regex_floods_finish_fast_and_stay_unknown(self):
+        floods = ("<?xml ", "<meta charset=", "<meta content='charset=", "<input name=", "page ",
+                  "page" + " " * 50, "session ", "session" + " " * 20, "log ", "of ", "one ", "<a href='?a&",
+                  "<!-- ", "<![CDATA[", "&", " ", "\u0932\u0949 ")
+        for unit in floods:
+            body = (unit * (MAX_BODY // len(unit) + 1)).encode()[:MAX_BODY]
+            for prefix in (b"", b"<p>No Results</p>"):
+                item = Capture("src-delta", "delta", "active", 200, (prefix + body)[:MAX_BODY])
+                started = time.monotonic()
+                outcome = read_listing(item)
+                both = confirm_empty(item, item, "X")
+                elapsed = time.monotonic() - started
+                self.assertLess(elapsed, 2.0, (unit, prefix))
+                self.assertEqual((outcome.coverage, both.coverage), ("unknown", "unknown"), unit)
+
+    def test_xml_declaration_counts_only_at_the_document_start(self):
+        self.assertEqual(read_listing(capture("<?xml version='1.0' encoding='latin-1'?>" + GOOD)).reasons,
+                         ("unsupported_charset",))
+        self.assertEqual(read_listing(capture("\ufeff <?xml version='1.0' encoding='latin-1'?>" + GOOD)).reasons,
+                         ("unsupported_charset",))
+        self.assertEqual(read_listing(capture(GOOD + "<?xml version='1.0' encoding='latin-1'?>")).coverage,
+                         "rows")  # not a declaration: it is not at the start
+
+    def test_every_pre_scan_checks_the_deadline_each_chunk(self):
+        calls = []
+        padded = "<html><body><p>No Results</p><!--" + "x" * (MAX_BODY - 60) + "--></body></html>"
+        chunks = -(-len(padded) // CHUNK)
+
+        class Silent:  # the reader makes no checks, so only the pre-scans are counted
+            def __init__(self, route, status):
+                self.reason = None
+
+            def parse(self, body, *, context, checkpoint):
+                return Page((), "x", True)
+        with mock.patch("live.listing.ListingReader", Silent):
+            outcome = read_listing(capture(padded), clock_ns=lambda: calls.append(1) or 0)
+        self.assertEqual(outcome.reasons, ("empty_unproven",))
+        # scan, pager search and access scan each take one check per chunk
+        self.assertGreaterEqual(len(calls), 3 * chunks)
+
+    def test_the_deadline_starts_before_any_pre_scan(self):
+        ticks = iter([0] + [10**12] * 100)
+        self.assertEqual(read_listing(capture(GOOD), clock_ns=lambda: next(ticks)),
+                         Verdict("unknown", ("timeout",)))
+
+    def test_confirm_empty_shares_one_deadline_across_both_parses(self):
+        marker = "<html><body><p>No Results</p></body></html>"
+        known = table(["Tender ID", "Title"], [["T-9", "Known"]])
+        counts = []
+
+        def counter(box):
+            return lambda: box.append(1) or 0
+        read_listing(capture(marker), clock_ns=counter(counts))
+        page_calls = len(counts)
+        total = []
+        confirm_empty(capture(marker), capture(known), "T-9", clock_ns=counter(total))
+        step = 5_000_000_000 // (page_calls + (len(total) - page_calls) // 2) + 1
+
+        def stepped():
+            stepped.now += step
+            return stepped.now
+        stepped.now = 0
+        outcome = confirm_empty(capture(marker), capture(known), "T-9", clock_ns=stepped)
+        self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("timeout",)))
+        self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "empty_confirmed")
+
+    NAV = "<div class='nav'><a href='/login'>Bidder Login</a> <a href='/signin'>Sign in</a></div>"
+
+    def test_a_login_link_in_site_chrome_is_not_a_prompt(self):
+        marker = "<html><body>" + self.NAV + "<p>No Results</p></body></html>"
+        known = table(["Tender ID", "Title"], [["T-9", "Known"]])
+        self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "empty_confirmed")
+        form = marker.replace("</body>", "<form action='/auth'><input name=user><input type=password></form></body>")
+        self.assertEqual(confirm_empty(capture(form), capture(known), "T-9").coverage, "unknown")
+        long_label = marker.replace("Bidder Login</a> <a", "Bidder Login " + "x " * 50 + "</a> <a")
+        self.assertEqual(read_listing(capture(long_label)).reasons, ("access_prompt",))
+        unclosed = "<html><body><a href='/x'>Your session has expired<p>No Results</p></body></html>"
+        self.assertEqual(read_listing(capture(unclosed)).coverage, "unknown")
+        in_script = marker.replace("</body>", "<script>var m='Bidder Login'</script></body>")
+        self.assertEqual(read_listing(capture(in_script)).reasons, ("access_prompt",))
+        in_attr = marker.replace("class='nav'", "class='nav' title='Please sign in'")
+        self.assertEqual(read_listing(capture(in_attr)).reasons, ("access_prompt",))
+
+    def test_words_need_boundaries(self):
+        for text in ("Road designing works", "design in town", "catalogin", "bypassing", "decoder"):
+            outcome = read_listing(capture("<p>No Results</p><p>" + text + "</p>"))
+            self.assertEqual(outcome.reasons, ("empty_unproven",), text)
+
+    def test_input_names_must_be_access_fields(self):
+        for markup in ("<input name=tenderCode>", "<input id=tender_code>", "<input name=keyword>"):
+            self.assertEqual(read_listing(capture("<p>No Results</p>" + markup)).reasons,
+                             ("empty_unproven",), markup)
+        for markup in ("<input name=captcha_code>", "<input name=mobile>", "<input name=mobileNo>",
+                       "<input id=OTP>", "<input name=userName>", "<input name=txt_login>",
+                       "<input name=PWD>", "<input type=tel name=x>"):
+            outcome = read_listing(capture("<p>No Results</p>" + markup))
+            self.assertIn(outcome.reasons, (("access_prompt",), ("captcha_prompt",), ("login_form",)), markup)
+
+    def test_more_access_phrasings(self):
+        phrases = ("You have been logged out", "Session terminated", "Your session is no longer valid",
+                   "Please re-authenticate", "Please reauthenticate", "403 Forbidden", "Access restricted",
+                   "\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
+                   "\u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924",
+                   "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e")
+        for phrase in phrases:
+            outcome = read_listing(capture("<p>No Results</p><script>var m='" + phrase + "'</script>"))
+            self.assertEqual(outcome.reasons, ("access_prompt",), phrase)
 
     def test_replay_is_byte_identical_and_writes_nothing(self):
         item = capture(LOGIN)
