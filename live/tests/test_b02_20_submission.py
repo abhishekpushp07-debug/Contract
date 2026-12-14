@@ -95,6 +95,20 @@ class SubmissionModeTests(unittest.TestCase):
         self.assertEqual("held", admit(register, changed))
         self.assertEqual(written, dump(register))
 
+    def test_same_reference_and_title_from_another_issuer_is_a_separate_entry(self):
+        register = {}
+        other = dict(SEALED, issuer="Executive Engineer, Building Division No. 1, Example District")
+        unnamed = {name: value for name, value in SEALED.items() if name != "issuer"}
+        self.assertEqual(["added", "added", "added"], [admit(register, n) for n in (SEALED, other, unnamed)])
+        self.assertEqual(3, len(register))
+        self.assertEqual(sorted(["", SEALED["issuer"].casefold(), other["issuer"].casefold()]),
+                         sorted(entry["issuer"].casefold() for entry in register.values()))
+
+    def test_register_must_be_a_mapping(self):
+        for register in (None, [], "register"):
+            with self.subTest(register=register), self.assertRaises(ValueError):
+                admit(register, SEALED)
+
     def test_conflicting_submission_directions_trigger_review_unwritten(self):
         mutated = dict(SEALED, submission=SEALED["submission"] + " Bids shall be submitted online "
                                                                  "only; physical bids will not be accepted.")
