@@ -9,6 +9,7 @@ fetches, never changes its input and writes only to a register the caller
 passes to admit().
 """
 from copy import deepcopy
+from dataclasses import fields as row_fields, is_dataclass
 from html import unescape
 import json
 import re
@@ -499,9 +500,11 @@ def _alternatives(notice_type):
     return len(leads - {None}) > 1
 
 
-def _decide(by_field, vetoes, purchase, ambiguous_type):
+def _decide(by_field, vetoes, purchase, ambiguous_type, truncated):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
+    if truncated:
+        return "unknown_review", ["title_truncated"]  # The missing words could say anything.
     if "review" in kinds:
         return "unknown_review", ["ambiguous_cue"]
     if ambiguous_type:
@@ -530,7 +533,8 @@ def _string(value, limit, name):
 
 
 def _validated(item):
-    fields(item, "title", "notice_type reference issuer dates submission category parents")
+    fields(item, "title",
+           "notice_type reference issuer dates submission category parents title_truncated")
     raw = encode(item).encode()
     require(len(raw) <= 262144, "Item too large")
     item = json.loads(raw)
@@ -538,6 +542,7 @@ def _validated(item):
         if name in item:
             _string(item[name], limit, name)
     require(item["title"].strip(), "Missing title")
+    require(isinstance(item.get("title_truncated", False), bool), "Invalid title_truncated")
     dates = item.get("dates", {})
     fields(dates, "", "published closing opening")
     for name, value in dates.items():
@@ -558,7 +563,8 @@ def _classify(item):
     roots = _scope(item["title"])
     purchase = bool(roots) or TRANSACTIONS.get(_clean(item.get("notice_type"))) == "procurement"
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
-    kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")))
+    kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")),
+                            item.get("title_truncated", False))
     submission, notes, cues = _submission(item)
     parent = None
     if kind == "corrigendum":
@@ -582,6 +588,31 @@ def _run(item):
 def classify(item):
     """Return one detached decision. Invalid input raises ValueError and changes nothing."""
     return _run(item)[1]
+
+
+def from_listing_row(row, issuer=None, notice_type=None):
+    """Map one B02-3 ListingRow, or a mapping of its fields, to a live item.
+
+    The portal's tender_id and detail link identify the row but say nothing about
+    its kind, so they are checked and left out. A truncated title is carried, so
+    classify() sends the item to review. Invalid input raises ValueError.
+    """
+    if is_dataclass(row) and not isinstance(row, type):
+        row = {field.name: getattr(row, field.name) for field in row_fields(row)}
+    fields(row, "title", "tender_id reference_number detail title_truncated")
+    for name in ("tender_id", "reference_number"):
+        require(row.get(name) is None or isinstance(row[name], str), "Invalid " + name)
+    require(row.get("detail") is None or isinstance(row["detail"], dict), "Invalid detail")
+    require(isinstance(row.get("title_truncated", False), bool), "Invalid title_truncated")
+    item = dict(title=row["title"])
+    for name, value in (("reference", row.get("reference_number")), ("issuer", issuer),
+                        ("notice_type", notice_type)):
+        if value is not None:
+            item[name] = value
+    if row.get("title_truncated"):
+        item["title_truncated"] = True
+    _run(item)  # Refuse here, not later, if the row cannot become an item.
+    return item
 
 
 def admit(register, item):
@@ -649,4 +680,5 @@ def route_correction(item):
     return dict(status="applied", reasons=[], parents=parents)
 
 
-__all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify", "route_correction"]
+__all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify", "from_listing_row",
+           "route_correction"]

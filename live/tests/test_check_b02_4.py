@@ -1,8 +1,14 @@
 """Group check B02-4: an award letter must not appear as a fresh invitation."""
+from dataclasses import dataclass
 import unittest
 
-from _b02_4_support import arm, check_tripwire, dump, item
-from live.classify import OPEN, admit, classify
+from _b02_4_support import ISSUER, arm, check_tripwire, dump, item
+from awards import reader
+from cancellations import evidence
+from live import classify as layer
+from live.classify import OPEN, admit, classify, from_listing_row
+from sector import notice as sector_notice
+from state_portals import listings
 
 
 def setUpModule():
@@ -28,6 +34,24 @@ AWARD_PHRASES = (
 )
 NOTICE_TYPES = ("", "Tender", "NIT", "e-Tender", "Award", "Result", "निविदा", "EOI")
 PREFIXES = ("", "NIT-11/2026-27: ", "e-Tender ", "Tenders are invited - ", "निविदा सूचना: ")
+
+
+@dataclass(frozen=True)
+class ListingRow:
+    """The B02-3 listing row shape, restated here so this group needs no other group's module."""
+    tender_id: str | None
+    reference_number: str | None
+    title: str
+    detail: dict
+    title_truncated: bool = False
+
+
+ROW = dict(tender_id="2026_RWD3_123456_1", reference_number="RWD3/NIT-31/2026-27",
+           title="NIT for construction of community hall at Ward 6",
+           detail={"url": "https://tenders.example/nicgep/app?component=detail&id=123456"},
+           title_truncated=False)
+ROW_ITEM = dict(title="NIT for construction of community hall at Ward 6", reference="RWD3/NIT-31/2026-27",
+                issuer=ISSUER, notice_type="Tender")
 
 
 def flattened(text):
@@ -67,6 +91,46 @@ class AwardLetterGroupCheck(unittest.TestCase):
                          (classify(quoted)["kind"], classify(quoted)["reasons"]))
         self.assertEqual("excluded", admit(register, quoted))
         self.assertEqual(1, len(register))
+
+    def test_listing_rows_become_items_without_raising(self):
+        register = {}
+        self.assertEqual(ROW_ITEM, from_listing_row(ROW, issuer=ISSUER, notice_type="Tender"))
+        self.assertEqual(ROW_ITEM, from_listing_row(ListingRow(**ROW), ISSUER, "Tender"))
+        self.assertEqual("added", admit(register, from_listing_row(ROW, ISSUER, "Tender")))
+        unresolved = dict(ROW, tender_id=None, detail={"unresolved": True, "reason": "no_detail_link"})
+        self.assertEqual(dict(title=ROW["title"], reference=ROW["reference_number"]),
+                         from_listing_row(unresolved))
+        for bad in (dict(ROW, page=2), dict(ROW, title_truncated="yes"), dict(ROW, detail="x"),
+                    {k: v for k, v in ROW.items() if k != "title"}, "NIT for community hall"):
+            with self.subTest(row=bad), self.assertRaises(ValueError):
+                from_listing_row(bad)
+        self.assertEqual(1, len(register))
+
+    def test_truncated_title_goes_to_review_unwritten(self):
+        register = {}
+        row = dict(ROW, title="NIT for construction of community hall at Ward 6 (Letter of Accep",
+                   title_truncated=True)
+        notice = from_listing_row(row, ISSUER, "Tender")
+        self.assertEqual(dict(ROW_ITEM, title=row["title"], title_truncated=True), notice)
+        decision = classify(notice)
+        self.assertEqual(("unknown_review", ["submission_unstated", "title_truncated"]),
+                         (decision["kind"], decision["reasons"]))
+        self.assertEqual("excluded", admit(register, notice))
+        self.assertEqual({}, register)
+        self.assertEqual(dump(notice), dump(from_listing_row(row, ISSUER, "Tender")))
+
+    def test_borrowed_private_names_still_exist(self):
+        # A rename in another package must fail here, loudly, not misclassify quietly.
+        self.assertIs(layer.AWARD_LABELS, reader._KINDS)
+        self.assertEqual("loa", reader._KINDS["Letter of acceptance"])
+        self.assertIs(layer.order_wording, evidence._classify)
+        self.assertEqual(("cancelled", "tender", None), evidence._classify("Cancel entire NIT"))
+        self.assertIs(layer.TRANSACTIONS, sector_notice._CLASSES)
+        self.assertEqual("auction", sector_notice._CLASSES["auction"])
+        self.assertIs(layer.STAGES, sector_notice._STAGES)
+        self.assertIn("award", sector_notice._STAGES.values())
+        self.assertIs(layer.state_label, listings._category)
+        self.assertEqual("lifecycle", listings._category("result of tender"))
 
     def test_replay_is_byte_identical(self):
         notices = [item(prefix + phrase, notice_type="Tender") for phrase in AWARD_PHRASES
