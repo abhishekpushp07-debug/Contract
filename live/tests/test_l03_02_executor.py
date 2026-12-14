@@ -249,6 +249,39 @@ class Executor(s.Offline):
         self.assertEqual(reply.refusal, "transport-error:TimeoutError")
         self.assertEqual(ex.hosts[HOST]["strikes"], 1)
 
+    def test_the_deadline_closes_the_open_response_exactly_once(self):
+        release, closed = threading.Event(), []
+
+        class Stalled:  # headers arrived, then the body stalls
+            status, headers = 200, {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read1(self, n):
+                release.wait(20)
+                return b""
+
+            def close(self):
+                closed.append(1)
+        fake = MagicMock()
+        fake.open.return_value = Stalled()
+        try:
+            with self.assertRaises(TimeoutError):
+                run.default_transport("GET", s.ORIGIN + "/", (), None, 0.2, opener=fake)
+            self.assertEqual(closed, [1])
+            ex = run.Executor(lambda *a: run.default_transport(*a[:4], 0.2, opener=fake), self.make().clock,
+                              self.clock.sleep, self.clock)
+            self.assertEqual(ex.send(self.feed()).refusal, "transport-error:TimeoutError")
+            self.assertEqual((closed, ex.hosts[HOST]["strikes"]), ([1, 1], 1))
+            with self.assertRaises(run.HostDown):
+                ex.send(s.request("feed", at=self.clock.t + 8))
+        finally:
+            release.set()
+
     def test_a_contact_goes_into_the_user_agent_only_when_given(self):
         fake = MagicMock()
         fake.open.return_value.__enter__.return_value.read1.return_value = b""
