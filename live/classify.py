@@ -3,11 +3,12 @@
 A thin live-stage layer over the offline classifiers: taxonomy for the
 procurement scope, awards, documents, sector and cancellation wording for
 exact issuer labels, the district and state-portal readers as independent
-vetoes, detail for category labels, and linking and identity for register
+vetoes, detail for category labels, and linking and identity for parent
 references. It adds only the cues the live stage needs. It never
 fetches, never changes its input and writes only to a register the caller
 passes to admit().
 """
+from copy import deepcopy
 from html import unescape
 import json
 import re
@@ -19,6 +20,7 @@ from detail.values import interpret
 from district.notices import classify as district_label
 from documents.classify import TITLES as HEADINGS
 from identity.model import comparison, encode, key
+from lifecycle.window import instant
 from linking.evidence import literal
 from policy.model import fields, require
 from sector.notice import _CLASSES as TRANSACTIONS, _STAGES as STAGES
@@ -103,6 +105,14 @@ _CUES = (
         r"\bpq (?:notice|documents?|applications?)\b", r"\bempanel(?:l)?ment\b",
         r"\b(?:registration|enlistment) of (?:contractors|vendors|suppliers|firms|agencies)\b",
         r"अभिरुचि की अभिव्यक्ति", r"रुचि की अभिव्यक्ति", r"ईओआई", r"पूर्व[- ]?अर्हता")),
+    ("corrigendum", _rx(
+        r"\bcorrigend(?:um|a)\b", r"\baddend(?:um|a)\b", r"\bamendments?\b", r"\berrat(?:um|a)\b",
+        r"\bextension of (?:the )?(?:(?:last|due|closing|submission|bid|tender|opening) )*"
+        r"(?:date|time|deadline|period)s?\b",
+        r"\b(?:date|deadline|time)s? (?:is |are |has been |have been )?(?:extended|postponed|"
+        r"rescheduled|preponed)\b", r"\bpostpone(?:d|ment)\b",
+        r"\brevised (?:nit|tender notice|bid document|boq|schedule|dates?|last date)\b",
+        r"शुद्धि[- ]?पत्र", r"संशोधन", r"परिशिष्ट", r"तिथि (?:में )?विस्तार", r"स्थगित")),
     ("invitation", _rx(
         r"\b(?:e-?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
         r"\binviting (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
@@ -138,7 +148,7 @@ def _labels():
     for label, role in HEADINGS.items():
         table.setdefault(_clean(label), set()).add(
             {"nit": "invitation", "short_notice": "invitation", "detailed_notice": "invitation",
-             "letter_of_award": "award"}.get(role, "review"))
+             "corrigendum": "corrigendum", "letter_of_award": "award"}.get(role, "review"))
     for label, stage in STAGES.items():
         table.setdefault(_clean(label), set()).add(
             {"award": "award", "cancelled": "cancellation"}.get(stage, "review"))
@@ -249,6 +259,18 @@ def _reference(raw):
         return None
 
 
+def _parent(item):
+    """Resolve only on one exact reference and issuer. Titles and deadlines never break a tie."""
+    reference, issuer = _reference(item.get("reference")), _clean(item.get("issuer"))
+    matches = sorted(p["id"] for p in item.get("parents", []) if reference and issuer
+                     and _reference(p["reference"]) == reference
+                     and _clean(p.get("issuer")) == issuer)
+    if len(matches) == 1:
+        return dict(status="resolved", parent=matches[0]), []
+    return (dict(status="pending", candidates=matches),
+            ["parent_ambiguous" if matches else "parent_unmatched"])
+
+
 def _decide(by_field, vetoes, purchase):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
@@ -304,10 +326,14 @@ def _classify(item):
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
     kind, reasons = _decide(by_field, vetoes, purchase)
     submission, notes, cues = _submission(item)
+    parent = None
+    if kind == "corrigendum":
+        parent, more = _parent(item)
+        notes = notes + more
     evidence = sorted(f"{name}:{kind}:{match}" for name, found in by_field.items()
                       for kind, match in found.items())
     return dict(kind=kind, category=_category(roots, item.get("category")), submission=submission,
-                parent=None, reasons=sorted(set(reasons + notes)),
+                parent=parent, reasons=sorted(set(reasons + notes)),
                 evidence=evidence + sorted(vetoes) + cues)
 
 
@@ -344,4 +370,19 @@ def admit(register, item):
     return "added"
 
 
-__all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify"]
+def route_correction(item):
+    """Return detached candidate parents with a resolved correction's closing time applied.
+
+    A pending or unresolved correction returns the candidates unchanged.
+    """
+    checked, decision = _run(item)
+    parents = deepcopy(item.get("parents", []))  # Keep the caller's own field order.
+    closing = checked.get("dates", {}).get("closing")
+    if decision["parent"] and decision["parent"]["status"] == "resolved" and closing:
+        instant(closing, "issuer_local")
+        target, = [p for p in parents if p["id"] == decision["parent"]["parent"]]
+        target["deadline"] = closing
+    return parents
+
+
+__all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify", "route_correction"]
