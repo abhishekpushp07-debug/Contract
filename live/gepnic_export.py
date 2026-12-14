@@ -13,7 +13,8 @@ organisation chain; source is the portal origin + "/", because GePNIC has no sta
 to one tender; one lot "notice" has the closing time in IST as its deadline. State, district and
 city are never set: an issuer's office is not a worksite.
 Select: a row is exported only when it is still listed, not withdrawn, has a title, a buyer and a
-closing time, and closes after `now`. Each excluded row is counted under its first reason.
+closing time, was published by `now` and not after it closes, and closes after `now`. Each excluded
+row is counted under its first reason.
 Write: records sorted by (deadline, id) as canonical JSON (sorted keys, no spaces, UTF-8, no final
 newline) in a file named gepnic-<first 16 hex digits of its sha256>.json, so equal content has an
 equal name. With no open row the edition is empty ([], count 0), so closed tenders vanish. The
@@ -23,14 +24,16 @@ h. From that instant the site serves no live records (X-Edition-Refresh: stale) 
 manifest arrives, so neither a passed deadline nor a stopped exporter shows a closed tender as open.
 Nothing is written while current.json names the same bytes with a stale_after that is still within
 both limits and either is the earliest deadline or has at least 3 h left. After a write the 3
-newest gepnic-*.json files are kept, by modification time and best effort, and the one current.json
-names is never deleted. Run one exporter at a time per editions directory.
+newest gepnic-*.json files are kept, by modification time and best effort, the one current.json
+names is never deleted, and .gepnic-*.tmp files over an hour old are removed. Run one exporter at
+a time per editions directory.
 
 Exit codes: 0 written or unchanged; 2 refused, with nothing written and the last good edition
-kept (a record that fails the checks of validate() in lib/search.ts, an edition over 64 MiB, E
-or S missing or not a directory, a missing store or corrupt state); 3 I/O error. stdout is one
-JSON line of counts: status, exported, excluded (by reason), edition (sha256 or null), changed,
-and the reasons of a refusal. It never holds tender text.
+kept (a record that fails the checks of validate() in lib/search.ts, a URL that WHATWG would
+reject, an edition over 64 MiB, a date beyond year 9999, E or S missing or not a directory, a
+missing store or corrupt state); 3 I/O error. stdout is one JSON line of counts: status,
+exported, excluded (by reason), edition (sha256 or null), changed, and the reasons of a refusal.
+It never holds tender text.
 """
 import argparse
 from collections import Counter
@@ -43,6 +46,7 @@ import re
 import stat
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 
 from live import gepnic_store as st
@@ -51,6 +55,7 @@ IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
 LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
 KEEP = 3  # edition files kept after a write, the current one included
 CAP = timedelta(hours=6)  # the longest an edition is served without a newer export
+TMP_AGE = 3600  # seconds after which a leftover temp file is removed
 BUYER_LIMIT = 256  # buyerNameLimit in lib/catalogue.ts, in UTF-16 code units as JS counts
 EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
@@ -60,6 +65,8 @@ _JS_SPACE = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
              "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")  # what JS trim() removes
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _LOCAL = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T(?:[01][0-9]|2[0-3]):[0-5][0-9])?")
+_HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+_NUMBER = re.compile(r"[0-9]+|0[xX][0-9a-fA-F]*")  # WHATWG reads such a last label as IPv4
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
@@ -163,7 +170,12 @@ def exclusion(entry, origin, now):
     for key in ("closing", "published"):
         if f.get(key) is not None and _instant(f[key]) is None:
             return key + "-invalid"
-    if _instant(f["closing"]) <= now:
+    closing, published = _instant(f["closing"]), _instant(f.get("published"))
+    if published is not None and closing < published:
+        return "closes-before-published"
+    if published is not None and published > now:
+        return "published-in-future"
+    if closing <= now:
         return "closed"
     return "no-origin" if origin is None else None
 
@@ -194,14 +206,18 @@ def _day(value):
 
 
 def _url(value):
-    if not isinstance(value, str):
+    """Stricter than WHATWG new URL(): http(s), a plain DNS name whose last label is not a number,
+    an optional port of 0-65535, no credentials, and no whitespace or control character anywhere."""
+    if not isinstance(value, str) or re.search(r"[\x00-\x20\x7f]", value):
         return False
     try:
         parts = urlsplit(value)
-        return (parts.scheme in ("http", "https") and bool(parts.hostname)
-                and parts.username is None and parts.password is None and not re.search(r"[\x00-\x20\x7f]", value))
+        parts.port  # ValueError for a port that is not 0-65535
     except ValueError:
         return False
+    host = parts.netloc.partition(":")[0].lower()
+    return (parts.scheme in ("http", "https") and "@" not in parts.netloc and _HOST.fullmatch(host) is not None
+            and _NUMBER.fullmatch(host.rpartition(".")[2]) is None)
 
 
 def _instant_text(value):
@@ -301,11 +317,15 @@ def _bytes(path):
 
 
 def prune(root, current):
-    """Keep the current edition and the newest other regular edition files, KEEP in all. Best effort."""
+    """Keep the current edition and the newest other regular edition files, KEEP in all, and
+    remove temp files older than TMP_AGE. Best effort."""
     try:
-        others = [(p.lstat().st_mtime_ns, p.name, p) for p in root.iterdir()
-                  if EDITION.fullmatch(p.name) and p.name != current and stat.S_ISREG(p.lstat().st_mode)]
-        for _, _, path in sorted(others, reverse=True)[KEEP - 1:]:
+        entries = [(p, p.lstat()) for p in root.iterdir()]
+        others = sorted(((st_.st_mtime_ns, p.name, p) for p, st_ in entries if stat.S_ISREG(st_.st_mode)
+                         and EDITION.fullmatch(p.name) and p.name != current), reverse=True)
+        old = [p for p, st_ in entries if stat.S_ISREG(st_.st_mode) and p.name.startswith(".gepnic-")
+               and p.name.endswith(".tmp") and st_.st_mtime < time.time() - TMP_AGE]
+        for path in [p for *_, p in others[KEEP - 1:]] + old:
             path.unlink(missing_ok=True)
     except OSError:
         pass  # the next write prunes again
@@ -356,6 +376,8 @@ def export(state_dir, editions_dir, now):
         summary["edition"], summary["changed"] = publish(root, render(records), records, now)
     except Refused as refused:
         return 2, summary | {"reasons": [refused.args[0]]}
+    except OverflowError:  # a date that leaves the calendar once converted
+        return 2, summary | {"reasons": ["date-out-of-range"]}
     except OSError:
         return 3, summary | {"status": "io-error"}
     return 0, summary | {"status": "written" if summary["changed"] else "unchanged", "exported": len(records)}
@@ -366,11 +388,11 @@ def export(state_dir, editions_dir, now):
 def _now(value):
     try:
         instant = datetime.fromisoformat(value)
-    except ValueError:
-        raise argparse.ArgumentTypeError("not an ISO instant") from None
-    if instant.tzinfo is None:
-        raise argparse.ArgumentTypeError("give an offset, such as Z or +05:30")
-    return instant.astimezone(timezone.utc)
+        if instant.tzinfo is None:
+            raise argparse.ArgumentTypeError("give an offset, such as Z or +05:30")
+        return instant.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        raise argparse.ArgumentTypeError("not an ISO instant within the calendar") from None
 
 
 def main(argv=None):
