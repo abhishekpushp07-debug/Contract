@@ -72,17 +72,17 @@ class EmptyTests(unittest.TestCase):
             "marker in another table": ("<html><body><table><tr><th>Tender ID</th><th>Tender Reference Number"
                                         "</th><th>Title</th></tr></table>" + empty_table(("Notice",)) + "</body></html>",
                                         "marker_outside_results"),
-            "marker before the header row": ("<table><tr><td colspan=3>No Results</td></tr><tr><th>Tender ID</th>"
-                                             "<th>Tender Reference Number</th><th>Title</th></tr></table>",
+            "marker before the header row": ("<html><body><table><tr><td colspan=3>No Results</td></tr><tr><th>Tender ID</th>"
+                                             "<th>Tender Reference Number</th><th>Title</th></tr></table></body></html>",
                                              "template_missing"),
-            "a data row beside the marker": ("<table><tr><th>Tender ID</th><th>Tender Reference Number</th>"
+            "a data row beside the marker": ("<html><body><table><tr><th>Tender ID</th><th>Tender Reference Number</th>"
                                              "<th>Title</th></tr><tr><td colspan=3>No Results</td></tr>"
-                                             "<tr><td>T-1</td><td>R</td><td>Work</td></tr></table>",
+                                             "<tr><td>T-1</td><td>R</td><td>Work</td></tr></table></body></html>",
                                              "template_missing"),
-            "header row mixed with data cells": ("<table><tr><th>Tender ID</th><th>Tender Reference Number</th>"
-                                                 "<th>Title</th><td>extra</td></tr><tr><td colspan=3>No Results</td></tr></table>",
+            "header row mixed with data cells": ("<html><body><table><tr><th>Tender ID</th><th>Tender Reference Number</th>"
+                                                 "<th>Title</th><td>extra</td></tr><tr><td colspan=3>No Results</td></tr></table></body></html>",
                                                  "template_missing"),
-            "two matching tables": (empty() + empty_table(TEMPLATE), "template_missing"),
+            "two matching tables": (empty().replace("</body>", empty_table(TEMPLATE) + "</body>"), "template_missing"),
             "wrong marker wording": (empty(marker="No records to display"), "template_missing"),
             "marker with other words": (empty(marker="No Results found for your session"), "template_missing"),
         }
@@ -124,6 +124,47 @@ class EmptyTests(unittest.TestCase):
                 self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
                                  ("unknown", ("empty_shell",), ()), name)  # the reader sees no table at all
         self.assertEqual(confirm(self.around("<tr><td colspan=3>No Results</td></tr>")).coverage, "empty_confirmed")
+
+    def test_challenge_and_interstitial_wording_is_an_access_prompt(self):
+        for text in ("<p>Enter the characters shown</p><img src='c.png'>", "<p>I am not a robot</p>",
+                     "<p>Security check</p>", "<p>Please verify you are human</p>", "<p>Type the characters shown below</p>",
+                     "<p>Click to continue</p>", "<p>Click here to continue</p>", "<p>Continue to site</p>",
+                     "<p>Enter the verification code</p>", "<div class='g-recaptcha'></div>"):
+            outcome = confirm(empty(before="<div class='topbar'><a href='/l'>Sign In</a></div>" + text))
+            self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()), text)
+            self.assertIn(outcome.reasons, (("access_prompt",), ("access_limited",), ("captcha_prompt",)), text)
+            outcome = confirm(empty(before=text))
+            self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()), text)
+        nav = "<div class='nav'><a href='/l'>Login</a></div>"
+        self.assertEqual(confirm(empty(before=nav)).coverage, "empty_confirmed")
+
+    def test_a_page_cut_off_before_the_closing_html_tag_cannot_confirm(self):
+        whole = MARKER
+        cut = whole[:whole.index("</body>")]
+        for name, markup in {"no closing body or html": cut, "no closing html": whole.replace("</html>", ""),
+                             "cut after the table": "<html><body>" + empty_table(TEMPLATE)}.items():
+            outcome = confirm(markup)
+            self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                             ("unknown", ("malformed_markup",), ()), name)
+        for tail in ("", "\n", "<!-- end -->", " <!-- a --> <!-- b -->\n"):
+            self.assertEqual(confirm(whole + tail).coverage, "empty_confirmed", repr(tail))
+        self.assertEqual(confirm(whole.replace("</html>", "</HTML>")).coverage, "empty_confirmed")
+
+    def test_bytes_are_decoded_strictly_and_never_lossily(self):
+        latin = ("<html><body>" + empty_table(TEMPLATE) + "<p>Caf\xe9</p></body></html>").encode("latin-1")
+        outcome = confirm_empty(Capture("src", "delta", "active", 200, latin), cap(CONTROL_PAGE), CONTROL)
+        self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows), ("unknown", ("undecodable",), ()))
+        self.assertEqual(read_listing(Capture("src", "delta", "active", 200, latin)).reasons, ("undecodable",))
+        declared = latin.replace(b"<html>", b"<html><head><meta charset='windows-1252'></head>")
+        self.assertEqual(read_listing(Capture("src", "delta", "active", 200, declared)).reasons,
+                         ("unsupported_charset",))
+        utf8 = empty(before="<meta charset='utf-8'>").replace("<meta", "<head><meta", 1).replace(
+            "'>", "'></head>", 1).encode("utf-8")
+        good = Capture("src", "delta", "active", 200, utf8)
+        self.assertEqual(confirm_empty(good, cap(CONTROL_PAGE), CONTROL).coverage, "empty_confirmed")
+        with_cafe = Capture("src", "delta", "active", 200,
+                            empty(after="<p>Caf\xe9 \u0938\u0921\u093c\u0915</p>").encode("utf-8"))
+        self.assertEqual(confirm_empty(with_cafe, cap(CONTROL_PAGE), CONTROL).coverage, "empty_confirmed")
 
     def test_a_hidden_duplicate_table_is_ignored(self):
         hidden = "<div hidden>" + empty_table(TEMPLATE) + "</div>"
@@ -228,7 +269,9 @@ class EmptyTests(unittest.TestCase):
             with self.subTest(name):
                 outcome = confirm(markup)
                 self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("malformed_markup",)), name)
-        self.assertEqual(confirm(MARKER + "<!-- closed --><script>1</script>").coverage, "empty_confirmed")
+        self.assertEqual(confirm(MARKER.replace("</body>", "<!-- closed --><script>1</script></body>")).coverage,
+                         "empty_confirmed")
+        self.assertEqual(confirm(MARKER + "\n<!-- end -->  \n").coverage, "empty_confirmed")
 
     def test_pagination_must_be_exactly_page_one_of_one(self):
         nxt = "<a rel='next' href='list?p=2' data-page='2'>Next</a>"

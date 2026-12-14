@@ -38,7 +38,9 @@ _ACCESS = re.compile(
     r"|re-?authenticat\w{0,8}|authenticat\w{0,8}|forbidden|otp|(?:re)?[ck]aptcha|pass(?:word|code)"
     r"|unauthori[sz]ed|not\s{1,8}authori[sz]ed|permission\s{1,8}denied|access\s{1,8}(?:denied|restricted)"
     r"|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password|(?:verification|security)\s{1,8}code"
-    r"|characters\s{1,8}shown\s{1,8}in\s{1,8}(?:the\s{1,8})?image|an\s{1,8}error\s{1,8}has\s{1,8}occurred"
+    r"|characters\s{1,8}shown|enter\s{1,8}the\s{1,8}characters|not\s{1,8}a\s{1,8}robot|security\s{1,8}check"
+    r"|verify\s{1,8}you\s{1,8}are\s{1,8}human|human\s{1,8}verification"
+    r"|click\s{1,8}(?:here\s{1,8})?to\s{1,8}continue|continue\s{1,8}to\s{1,8}(?:the\s{1,8})?site|an\s{1,8}error\s{1,8}has\s{1,8}occurred"
     r"|bad\s{1,8}request|404|page\s{1,8}not\s{1,8}found|too\s{1,8}many\s{1,8}requests"
     r"|internal\s{1,8}server\s{1,8}error|service\s{1,8}unavailable|maintenance"
     r"|temporar(?:y|ily)\s{1,8}unavailable|try\s{1,8}again|request\s{1,8}failed|loading"
@@ -494,6 +496,11 @@ def _malformed(markup, checkpoint):
     """True when the markup ends inside an unterminated construct or is mostly junk."""
     if markup.rfind("<") > markup.rfind(">"):
         return True
+    ending = markup.rstrip()
+    while ending.endswith("-->") and ending.rfind("<!--") >= 0:  # trailing comments are not content
+        ending = ending[:ending.rfind("<!--")].rstrip()
+    if not ending.lower().endswith("</html>"):
+        return True  # the page was cut off before it closed
     low = markup.lower()
     if (low.count("<!--") > low.count("-->") or low.count("<script") > low.count("</script")
             or low.count("<style") > low.count("</style") or low.count("<![cdata[") > low.count("]]>")):
@@ -737,7 +744,13 @@ def _observe(capture, checkpoint):
         return _u("oversize"), None
     try:
         checkpoint()
-        markup = capture.body.decode("utf-8-sig", errors="replace")
+        try:
+            markup = capture.body.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            # Never read a lossy decode as content. Name the declared charset if there is one.
+            lossy = _scan(capture.body.decode("utf-8-sig", errors="replace"), checkpoint)
+            declared = any(name.replace("_", "-") not in ("utf-8", "utf8") for name in lossy.charsets)
+            return _u("unsupported_charset" if declared else "undecodable"), None
         scan = _scan(markup, checkpoint)
         if any(name.replace("_", "-") not in ("utf-8", "utf8") for name in scan.charsets):
             return _u("unsupported_charset"), None
