@@ -76,10 +76,20 @@ class ReferenceTests(unittest.TestCase):
             self.assertEqual(outcome.reasons, ("duplicate_conflict",))
             self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()))
         both = ["Tender ID", "Tender Reference Number", "Title"]
-        for rows in ([["I1", "R1", "T"], ["I1", "R2", "T"]], [["I1", "R1", "T"], ["I2", "R1", "T"]],
-                     [["I1", "R1", "T"], ["I1", "-", "T"]]):
+        for rows in ([["I1", "R1", "T"], ["I1", "R2", "T"]], [["I1", "R1", "T"], ["I1", "-", "T"]],
+                     [["I1", "R1", "T"], ["I1", "R1", "U"]], [["-", "R1", "T"], ["-", "R1", "U"]]):
             outcome = read_listing(Capture("k", "t", "active", 200, page(table(both, rows))))
             self.assertEqual(outcome.reasons, ("duplicate_conflict",), rows)
+
+    def test_one_reference_may_cover_several_tender_ids(self):
+        both = ["Tender ID", "Tender Reference Number", "Title"]
+        rows = [["I1", "NIT-5", "Lot A"], ["I2", "NIT-5", "Lot B"], ["-", "NIT-5", "Lot C"]]
+        outcome = read_listing(Capture("k", "t", "active", 200, page(table(both, rows))))
+        self.assertEqual(outcome.coverage, "rows")
+        self.assertEqual([r.title for r in outcome.rows], ["Lot A", "Lot B", "Lot C"])
+        again = [["-", "NIT-5", "Lot C"], ["-", "NIT-5", "Lot C"]]
+        self.assertEqual(len(read_listing(Capture("k", "t", "active", 200,
+                                                  page(table(both, again)))).rows), 1)
 
     def test_mutation_blank_title_or_no_identifier_is_unknown(self):
         self.assertEqual(read("1", title="   ").reasons, ("missing_title",))
