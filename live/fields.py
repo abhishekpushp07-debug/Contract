@@ -1,0 +1,213 @@
+"""Normalize printed tender amounts into fields with exact provenance (B03.16).
+
+A reader hands over cells: the field a printed value belongs to, its exact wording and label, and
+where it was found. Nothing here fetches, reads a clock or guesses: a value that needs a guess stays
+"unresolved" with a reason, keeps its wording and is never filled from another field.
+
+B03.16: amounts are integer paise. Figures take ₹, Rs., INR or रु. and /-, Indian (1,25,000) or
+western (125,000) grouping, Devanagari digits and lakh, lac(s), crore, cr, लाख or करोड़. Mixed
+grouping (1,2,5,000), 1.25.000, signs, sub-paisa fractions, mixed digit scripts, words, other
+currencies, a unit only in the label and a missing rupee mark (text or label) are unresolved.
+
+Each field lists every cell it was read from as a Source (source id, version = the capture's
+SHA-256, page, locator, label, original text, character span, rule id), deduplicated and sorted.
+"""
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+import re
+import unicodedata
+
+from live.accounting import _label
+from normalize.money import _NUM  # the repository's Indian and western digit grouping
+from pages import evidence
+from policy.model import fields as _members, require
+
+MONEY = ("estimate", "tender_fee", "processing_fee", "emd")
+FIELDS = MONEY
+SETTLED = ("amount",)
+_VALUE = ("state", "reason", "paise", "currency", "local", "utc")  # what a Field takes from a Reading
+MAX_TEXT, MAX_CELLS = 512, 256
+
+
+def _rx(pattern):
+    return re.compile(unicodedata.normalize("NFKC", pattern))
+
+
+_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_CUR = r"(?:₹|rs\.?|inr|रु\.?)"
+_BLANK = _rx(rf"(?:{_CUR} ?)?(?:[-–—]{{1,3}}|na|n/a|n\.a\.?|not applicable)?")
+_AMOUNT = _rx(rf"(?P<neg>[-−–] ?)?(?:(?P<cur>{_CUR}) ?)?(?P<neg2>[-−–] ?)?(?P<num>[0-9][0-9,.]*)"
+              r"(?: ?(?P<unit>lakhs?|lacs?|crores?|cr|लाख|करोड़)\.?)?(?: ?/-)?(?: only)?")
+_LABEL_CUR = _rx(r"₹|(?<![a-z])(?:rs|inr)(?![a-z])|रु|rupees")
+_LABEL_UNIT = _rx(r"(?<![a-z])(?:lakhs?|lacs?|crores?|cr|thousands?)(?![a-z])|लाख|करोड़")
+
+
+@dataclass(frozen=True)
+class Reading:
+    """What one printed value says. state: amount, unknown or unresolved."""
+    state: str
+    reason: str | None = None
+    rule: str = ""
+    paise: int | None = None
+    currency: str | None = None
+    local: str | None = None   # for dates: the IST wall clock or day
+    utc: str | None = None     # for dates: the instant, only when a time was printed
+
+
+@dataclass(frozen=True)
+class Source:
+    """Where one printed value was read: enough to point at the exact wording."""
+    source_id: str
+    version: str                  # SHA-256 of the captured response
+    page: int | None
+    locator: str | None
+    label: str | None
+    text: str                     # the original wording, unchanged
+    span: tuple[int, int] | None  # character offsets of text on its page, when known
+    rule: str
+
+
+@dataclass(frozen=True)
+class Field:
+    """One normalized field of one version and every cell it was read from."""
+    name: str
+    state: str
+    reason: str | None
+    paise: int | None
+    currency: str | None
+    local: str | None
+    utc: str | None
+    sources: tuple[Source, ...]
+
+    @property
+    def rupees(self):
+        return None if self.paise is None else Decimal(self.paise).scaleb(-2)
+
+
+def _fold(text):
+    """NFKC, casefolded and single-spaced, with Devanagari digits in ASCII. For matching only."""
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().translate(_DIGITS).split())
+
+
+def _mixed(text):
+    value = unicodedata.normalize("NFKC", text)
+    return any(c in "0123456789" for c in value) and any("०" <= c <= "९" for c in value)
+
+
+def _doubt(reason, rule):
+    return Reading("unresolved", reason, rule)
+
+
+def amount(text, label=None, currency=True):
+    """Read one printed amount as integer paise. With `currency`, a rupee mark must be printed in
+    the text or in its label."""
+    folded = _fold(text)
+    if _BLANK.fullmatch(folded):
+        return Reading("unknown", rule="blank.v1")
+    if _mixed(text):
+        return _doubt("mixed_digits", "amount.v1")
+    match = _AMOUNT.fullmatch(folded)
+    if not match:
+        return _doubt("unrecognized", "amount.v1")
+    if match["neg"] or match["neg2"]:
+        return _doubt("negative", "amount.v1")
+    if not re.fullmatch(_NUM, match["num"]):
+        return _doubt("grouping", "amount.v1")
+    unit = match["unit"] or ""
+    if not unit and label and _LABEL_UNIT.search(_fold(label)):
+        return _doubt("unit_in_label", "amount.v1")  # "Estimated Cost (Rs. in lakhs)": 1.25
+    places = 7 if unit.startswith(("cr", "क")) else 5 if unit else 0
+    _, digits, exponent = Decimal(match["num"].replace(",", "")).as_tuple()
+    paise = Decimal((0, digits, exponent + places + 2))  # an exact shift, no context rounding
+    if paise != paise.to_integral_value():
+        return _doubt("fraction_of_paisa", "amount.v1")
+    inr = bool(match["cur"] or label and _LABEL_CUR.search(_fold(label)))
+    if currency and not inr:
+        return _doubt("no_currency", "amount.v1")
+    return Reading("amount", rule="amount.v1", paise=int(paise), currency="INR" if inr else None)
+
+
+def _cell(item):
+    """A validated cell as (field, text, label, page, locator, span)."""
+    _members(item, "field text", "label page locator span")
+    name, text, label = item["field"], item["text"], item.get("label")
+    page, locator, span = item.get("page"), item.get("locator"), item.get("span")
+    require(name in FIELDS, "Unknown field")
+    require(type(text) is str and len(text) <= MAX_TEXT, "Printed text must be at most 512 characters")
+    text.encode("utf-8")  # a lone surrogate raises UnicodeEncodeError, a ValueError
+    label = None if label is None else _label(label, "label")
+    locator = None if locator is None else _label(locator, "locator")
+    require(page is None or type(page) is int and page >= 1, "Invalid page")
+    require(page is not None or locator is not None, "A cell needs a page or a locator")
+    require(span is None or isinstance(span, (list, tuple)) and len(span) == 2
+            and all(type(n) is int for n in span), "Invalid span")
+    return name, text, label, page, locator, span and tuple(span)
+
+
+def _field(name, cells, source_id, version):
+    read = [amount(c[1], c[2]) for c in cells]
+    sources = tuple(Source(source_id, version, page, locator, label, text, span, r.rule)
+                    for r, (_, text, label, page, locator, span) in zip(read, cells))
+    settled = [r for r in read if r.state in SETTLED]
+    doubts = [r for r in read if r.state == "unresolved"]
+    if len({tuple(getattr(r, k) for k in _VALUE) for r in settled}) > 1:
+        reading = Reading("unresolved", "conflict")
+    else:
+        reading = (doubts or settled or read)[0]
+    return Field(name, **{k: getattr(reading, k) for k in _VALUE}, sources=sources)
+
+
+class Book:
+    """Normalized fields per (source id, tender) and version, in recorded order.
+
+    Each call validates its whole input before changing anything. A version binds its cells:
+    sending them again writes nothing, and other cells under it are refused.
+    """
+
+    def __init__(self):
+        self._versions = {}  # (source id, version) -> (tender, cells)
+        self._history = {}   # (source id, tender) -> [(version, {name: Field})]
+        self._writes = []
+
+    @property
+    def writes(self):
+        """Every recorded change, in order."""
+        return tuple(self._writes)
+
+    def record(self, capture):
+        """Normalize the cells of one captured version of a tender page."""
+        _members(capture, "source_id version tender cells")
+        source, version = _label(capture["source_id"], "source_id"), capture["version"]
+        require(type(version) is str and re.fullmatch("[0-9a-f]{64}", version),
+                "Expected the capture's SHA-256 as version")
+        tender, items = _label(capture["tender"], "tender"), capture["cells"]
+        require(isinstance(items, list) and len(items) <= MAX_CELLS, "Expected at most 256 cells")
+        cells = tuple(sorted(set(map(_cell, items)), key=lambda c: (  # field, then place on the page
+            FIELDS.index(c[0]), c[3] or 0, c[4] or "", c[5] or (-1, -1), c[1], c[2] or "")))
+        receipt = dict(source_id=source, tender=tender, version=version, new=False)
+        if (source, version) in self._versions:
+            require(self._versions[source, version] == (tender, cells),
+                    "Version reused for different content")
+            return receipt
+        found = {name: _field(name, mine, source, version) for name in FIELDS
+                 if (mine := [c for c in cells if c[0] == name])}
+        self._versions[source, version] = tender, cells
+        self._history.setdefault((source, tender), []).append((version, found))
+        self._writes.append(("version", source, tender, version))
+        self._writes.extend(("field", source, tender, version, name, evidence.digest(asdict(field)))
+                            for name, field in found.items())
+        return dict(receipt, new=True)
+
+    def current(self, source_id, tender):
+        """Each field as the latest version that printed it reads, with that version's sources."""
+        merged = {}
+        for _, found in self._history.get((source_id, tender), ()):
+            merged.update(found)
+        return merged
+
+    def encode(self):
+        """Canonical bytes of every recorded field. Equal books give equal bytes."""
+        return evidence.encode([
+            dict(source_id=source, tender=tender, version=version,
+                 fields={name: asdict(field) for name, field in found.items()})
+            for (source, tender), versions in self._history.items() for version, found in versions])
