@@ -3,8 +3,8 @@
 A thin live-stage layer over the offline classifiers: taxonomy for the
 procurement scope, awards, documents, sector and cancellation wording for
 exact issuer labels, the district and state-portal readers as independent
-vetoes, detail for category labels, and linking and identity for parent
-references. It adds only the cues the live stage needs. It never
+vetoes, detail for submission and category labels, and linking and identity
+for parent references. It adds only the cues the live stage needs. It never
 fetches, never changes its input and writes only to a register the caller
 passes to admit().
 """
@@ -136,6 +136,7 @@ _AMBIGUOUS = _rx(
     r"security deposit|performance (?:security|guarantee))\b", r"\bprocurement plan\b",
     r"खोलने", r"खुलने")
 _ORDERS = {"cancelled": ("cancellation",), "withdrawn": ("cancellation",)}
+_ALTERNATIVE = _rx(r"[/|,;+&]", r"\b(?:or|and)\b", r"(?<!\S)(?:या|अथवा|एवं|और)(?!\S)")
 
 
 def _labels():
@@ -246,9 +247,129 @@ def _category(roots, declared):
     return next(iter(roots)) if len(roots) == 1 else "unknown"
 
 
+# Submission: a physical cue is a delivery direction by itself. An online cue
+# counts only next to a submission verb, so publishing or downloading a notice
+# on the web never turns a sealed-envelope instruction into an online one.
+_SENTENCES = re.compile(r"[;\u0964\u0965]|(?<=[.!?])\s+(?=[A-Z\u0900-\u097f(\u2022\u25aa\u25cf*-])"
+                        r"|\n\s*(?=[\u2022\u25aa\u25cf*-]|\(?[0-9ivx]{1,4}[.)]\s)")
+_CLAUSES = _rx(r"(?<![0-9]),|,(?![0-9])",
+               r"\b(?:and|but|while|whereas|however|failing which|otherwise|unless|or else)\b",
+               r"(?<!\S)(?:और|तथा|परंतु|परन्तु|किंतु|लेकिन|अन्यथा)(?!\S)")
+_PHYSICAL = _rx(r"\bsealed\b", r"\bhard[- ]?cop(?:y|ies)\b", r"\bphysically\b",
+                r"\bphysical (?:bids?|tenders?|offers?|submission|cop(?:y|ies)|form|mode)\b",
+                r"\boffline\b", r"\bmanual (?:bids?|tenders?|submission|offers?)\b",
+                r"\bby (?:hand|post|courier)\b", r"\b(?:registered|speed) post\b", r"\bcourier\b",
+                r"\b(?:tender|bid) box\b", r"मुहरबंद", r"मोहरबंद", r"सील ?बंद", r"बंद लिफाफ",
+                r"हार्ड कॉपी", r"डाक (?:द्वारा|से)", r"पंजीकृत डाक", r"स्पीड पोस्ट",
+                r"निविदा (?:पेटी|बॉक्स)", r"ऑफलाइन")
+_ONLINE = _rx(r"\bonline\b", r"\belectronic(?:ally| mode| form)\b", r"\be-?procurement\b",
+              r"\be-?tender(?:ing)? (?:portal|system|site|website)\b", r"\bcppp\b", r"\bgem portal\b",
+              r"\b(?:through|on|via|at) (?:the )?(?:[\w.-]+ ){0,2}portal\b", r"\be-?submission\b",
+              r"\bupload\w*", r"\bdigitally signed\b", r"ऑनलाइन", r"अपलोड", r"ई-?प्रोक्योरमेंट",
+              r"पोर्टल")
+_INHERENT = _rx(r"\bupload\w*", r"\be-?submission\b", r"\bdigitally signed\b",
+                r"\bonline (?:bids?|bidding|submission|tenders?|offers?|quotations?|mode)\b", r"अपलोड")
+_VERB = _rx(r"\b(?:submit|upload|deposit|deliver|reach|receiv|lodg|furnish|accept|entertain|"
+            r"consider|quot)\w*", r"\b(?:sen[dt]|place[ds]?|filed)\b", r"प्रस्तुत", r"जमा", r"भेज",
+            r"प्राप्त", r"स्वीकार")
+_NEGATION = _rx(r"\b(?:not|never|nor|without|cannot|neither)\b", r"\bno\b(?!\.?\s*[\w/-]*\d)",
+                r"n't\b", r"नहीं", r"न ही", r"बिना")
+# A refusal names the channel it rules out: "physical bids will not be accepted".
+_REFUSAL = _rx(r"\b(?:will|shall|would|should|must|may|can)(?: not|n't)(?: be)? (?:accepted|"
+               r"entertained|considered|allowed|permitted|received|acceptable|sent|submitted|"
+               r"delivered|posted|uploaded)\b",
+               r"\bnot (?:be )?(?:accepted|entertained|allowed|permitted|required|necessary|needed|"
+               r"acceptable|mandatory|compulsory)\b", r"\b(?:need|do|does) not\b",
+               r"\b(?:will|shall|would|may) be (?:summarily )?(?:rejected|disqualified|ignored)\b",
+               r"\bliable (?:to be rejected|for rejection)\b",
+               r"\b(?:no|without (?:any )?)(?:physical|offline|manual|hard[- ]?cop(?:y|ies)|online|"
+               r"sealed|postal)\b",
+               r"स्वीकार(?:्य)? नहीं", r"मान्य नहीं", r"अमान्य", r"आवश्यक नहीं", r"अस्वीकार")
+_ONLY = _rx(r"\b(?:only|exclusively|solely)\b", r"केवल", r"सिर्फ", r"मात्र")
+_ANCILLARY = (r"\bemd\b|\bearnest money\b|\bbid security\b|\b(?:tender|document|processing|bid) "
+              r"(?:document )?(?:fees?|cost)\b|\bcost of (?:the )?tender(?: documents?)?\b|"
+              r"\bdemand drafts?\b|\bdd\b|\bbank guarantees?\b|\bbg\b|\baffidavits?\b|"
+              r"\boriginal (?:documents?|certificates?|copies)\b|\bsamples?\b|\bpower of attorney\b|"
+              r"\b(?:msme|nsic|udyam) (?:certificates?|registration)\b|ईएमडी|धरोहर राशि|अमानत राशि|"
+              r"निविदा शुल्क|डिमांड ड्राफ्ट|बैंक गारंटी|शपथ ?पत्र")
+_OBJECTS = _rx(r"(?P<ancillary>%s)" % _ANCILLARY,
+               r"(?P<bid>\b(?:e-?)?(?:bids?|tenders?|offers?|quotations?|proposals?|applications?)\b"
+               r"(?! (?:box|fees?|documents?|cost|notice|forms?|security|opening))"
+               r"|निविदा|बिड|दरपत्र|कोटेशन)")
+_TYPE_ONLINE = _rx(r"\be-? ?tender(?:s|ing)?\b", r"\be-? ?ni[tb]\b",
+                   r"\bonline (?:tenders?|bids?)\b", r"ई-?निविदा")
+_TYPE_SEALED = _rx(r"\bsealed (?:tenders?|quotations?|bids?|offers?)\b", r"मुहरबंद निविदा")
+
+
+def _objects(text):
+    """'ancillary' only when every object named is a deposit, fee or supporting item."""
+    names = {m.lastgroup for m in _OBJECTS.finditer(text)}
+    return ("ancillary" if names == {"ancillary"} else "bid") if names else None
+
+
+def _directions(text, found, only):
+    # Objects named in channel-free clauses apply to the next channel clause. A
+    # channel clause naming nothing ("..., in sealed envelope") keeps the last objects.
+    pending, last = set(), set()
+    for part in (p.strip() for p in _CLAUSES.split(text)):
+        objects = _objects(part)
+        physical = bool(_PHYSICAL.search(part))
+        online = bool(_INHERENT.search(part) or (_ONLINE.search(part) and _VERB.search(part)))
+        if not (physical or online):
+            if objects:
+                pending.add(objects)
+                last = {objects}
+            continue
+        names = pending | ({objects} if objects else set()) or last
+        scope = "ancillary" if names == {"ancillary"} else "bid"
+        pending, last = set(), names
+        channels = [name for name, present in (("online", online), ("sealed", physical)) if present]
+        refusal = _REFUSAL.search(part)
+        rest = part[:refusal.start()] + " " + part[refusal.end():] if refusal else part
+        negated = bool(_NEGATION.search(rest))
+        if refusal or negated:
+            if not refusal or len(channels) > 1:
+                found["unclear"].add(scope)  # A negation whose target is unclear needs a person.
+                continue
+            # A doubly negated refusal ("bids not in sealed cover will be rejected") is a
+            # requirement. A plain refusal ("physical bids will not be accepted") rules its
+            # channel out and directs the same objects to the other one.
+            if not negated:
+                channels = ["sealed" if online else "online"]
+        exclusive = (refusal and not negated) or _ONLY.search(part)
+        for channel in channels:
+            found[channel].add(scope)
+            if exclusive:
+                only[channel].add(scope)
+
+
 def _submission(item):
-    """Submission directions are not read yet, so every item asks for them."""
-    return "conflict_review", ["submission_unstated"], []
+    found = {"online": set(), "sealed": set(), "unclear": set()}
+    only = {"online": set(), "sealed": set()}
+    for name in ("title", "notice_type"):
+        text = _clean(item.get(name))
+        if _TYPE_ONLINE.search(text):
+            found["online"].add("bid")
+        if _TYPE_SEALED.search(text):
+            found["sealed"].add("bid")
+    raw = _unweb(item.get("submission"))
+    label = interpret("submission_mode", raw)[0].get("code") if raw.strip() else None
+    if label:
+        found["sealed" if label == "physical" else "online"].add("bid")
+    else:
+        for sentence in _SENTENCES.split(raw):
+            _directions(" ".join(sentence.casefold().split()), found, only)
+    online, sealed = found["online"], found["sealed"]
+    evidence = sorted(f"submission:{c}:{s}" for c in found for s in found[c])
+    evidence += sorted(f"submission:only_{c}:{s}" for c in only for s in only[c])
+    if (found["unclear"] or ("bid" in online and "bid" in sealed)
+            or only["online"] & sealed or only["sealed"] & online):
+        return "conflict_review", ["submission_conflict"], evidence
+    if online and sealed:
+        return "both", [], evidence
+    if online or sealed:
+        return "online" if online else "sealed", [], evidence
+    return "conflict_review", ["submission_unstated"], evidence
 
 
 def _reference(raw):
@@ -271,11 +392,27 @@ def _parent(item):
             ["parent_ambiguous" if matches else "parent_unmatched"])
 
 
-def _decide(by_field, vetoes, purchase):
+def _lead(kinds):
+    """The kind one label asserts: a negative kind outranks the invitation it refers to."""
+    negatives = set(kinds) & _NEGATIVE
+    if "review" in kinds or len(negatives) > 1:
+        return "review"
+    return negatives.pop() if negatives else "open" if set(kinds) & set(OPEN) else None
+
+
+def _alternatives(notice_type):
+    """A label that lists alternatives of different kinds ("Tender/Auction") is ambiguous."""
+    leads = {_lead(_signals(part)) for part in _ALTERNATIVE.split(_clean(notice_type))}
+    return len(leads - {None}) > 1
+
+
+def _decide(by_field, vetoes, purchase, ambiguous_type):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
     if "review" in kinds:
         return "unknown_review", ["ambiguous_cue"]
+    if ambiguous_type:
+        return "unknown_review", ["ambiguous_notice_type"]
     if len(negatives) > 1:
         return "unknown_review", ["conflicting_kinds"]
     if negatives == {"auction_sale"} and purchase:
@@ -324,7 +461,7 @@ def _classify(item):
     roots = _scope(item["title"])
     purchase = bool(roots) or TRANSACTIONS.get(_clean(item.get("notice_type"))) == "procurement"
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
-    kind, reasons = _decide(by_field, vetoes, purchase)
+    kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")))
     submission, notes, cues = _submission(item)
     parent = None
     if kind == "corrigendum":
@@ -353,12 +490,15 @@ def classify(item):
 def admit(register, item):
     """Write an open invitation or EOI once into the caller's purchase register.
 
-    Return "added", "duplicate", or "excluded" for every other kind.
+    Return "added", "duplicate", "excluded" for every other kind, or "held" when
+    conflicting submission directions need a person first.
     """
     require(isinstance(register, dict), "Expected a register mapping")
     checked, decision = _run(item)
     if decision["kind"] not in OPEN:
         return "excluded"
+    if "submission_conflict" in decision["reasons"]:
+        return "held"
     entry = dict(kind=decision["kind"], category=decision["category"],
                  submission=decision["submission"], issuer=_clean(checked.get("issuer")),
                  reference=_reference(checked.get("reference")), title=_clean(checked["title"]))
