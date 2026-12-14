@@ -1,24 +1,58 @@
 """GePNIC edition exporter: the L03 tender store as a live edition for the site (L04).
 
-It never opens a socket. Map: id "gepnic-<portal code>-<tenderId>"; buyer and division are the
-first and last parts of the organisation chain; source is the portal origin + "/", because GePNIC
-has no stable public link to one tender; one lot "notice" has the closing time in IST as its
-deadline. State, district and city are never set: an issuer's office is not a worksite.
+It reads the sealed L03 files S/store.json and S/portals.json and never opens a socket. Every
+stored tender still open at the given instant `now` becomes one Tender record shaped like
+data/sample.json, and the records go to E as one edition file plus E/current.json, the manifest
+the site reads with CONTRACT_ARCHIVE=live (data/README.md, "Live editions").
+
+Map: id "gepnic-<portal code>-<tenderId>"; buyer and division are the first and last parts of the
+organisation chain; source is the portal origin + "/", because GePNIC has no stable public link
+to one tender; one lot "notice" has the closing time in IST as its deadline. State, district and
+city are never set: an issuer's office is not a worksite.
 Select: a row is exported only when it is still listed, not withdrawn, has a title, a buyer and a
 closing time, and closes after `now`. Each excluded row is counted under its first reason.
+Write: records sorted by (deadline, id) as canonical JSON (sorted keys, no spaces, UTF-8, no final
+newline) in a file named gepnic-<first 16 hex digits of its sha256>.json, so equal content has an
+equal name. The edition goes to a temp file in E, is fsynced and renamed, then current.json follows
+the same way; when current.json already names the same bytes nothing is written. After a write
+the 3 newest gepnic-*.json files are kept, by modification time and best effort, and the one
+current.json names is never deleted. Run one exporter at a time per editions directory.
+
+export() returns (exit code, summary): 0 written or unchanged; 2 refused, with nothing written
+and the last good edition kept (no eligible row, a record that fails the checks of validate() in
+lib/search.ts, an edition over 64 MiB, E or S missing or not a directory, or corrupt state); 3 on
+an I/O error. The summary holds counts only: status, exported, excluded (by reason), edition
+(sha256 or null), changed, and the reasons of a refusal. It never holds tender text.
 """
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
 import re
+import stat
+import tempfile
+from urllib.parse import urlsplit
+
+from live import gepnic_store as st
 
 IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
+LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
+KEEP = 3  # edition files kept after a write, the current one included
 BUYER_LIMIT = 256  # buyerNameLimit in lib/catalogue.ts, in UTF-16 code units as JS counts
+EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _JS_SPACE = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
              "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")  # what JS trim() removes
+_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_LOCAL = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T(?:[01][0-9]|2[0-3]):[0-5][0-9])?")
+_STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
+_TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
+_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases"}
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -35,6 +69,10 @@ LABELS = (
     ("Building works", r"\b(construction|buildings?|court|school|hostel|boundary|stadium|renovation|sports)\b"),
 )
 OTHER = "Other procurement"
+
+
+class Refused(Exception):
+    """The export is refused with a short reason: nothing is written, the last good edition stays."""
 
 
 def categorize(title):
@@ -126,3 +164,157 @@ def select(store, origins, now):
                 records.append(record)
     records.sort(key=lambda r: (r["lots"][0]["deadline"], r["id"]))
     return records, dict(sorted(excluded.items()))
+
+
+# L04.03 Write.
+
+def _day(value):
+    try:
+        return bool(_DAY.fullmatch(value)) and value[:4] != "0000" and date.fromisoformat(value).isoformat() == value
+    except (TypeError, ValueError):
+        return False
+
+
+def _url(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        parts = urlsplit(value)
+        return (parts.scheme in ("http", "https") and bool(parts.hostname)
+                and parts.username is None and parts.password is None and not re.search(r"[\x00-\x20\x7f]", value))
+    except ValueError:
+        return False
+
+
+def _instant_text(value):
+    try:
+        return datetime.fromisoformat(value).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
+
+
+def _lot_valid(lot):
+    evidence, changes, deadline = lot.get("evidence"), lot.get("changes"), lot.get("deadline")
+    if not (set(lot) <= _LOT_KEYS and isinstance(evidence, list) and isinstance(changes, list)
+            and all(isinstance(change, dict) for change in changes)):
+        return False
+    links = evidence + [change.get("evidence") for change in changes]
+    return (isinstance(lot.get("id"), str) and lot["id"] != "" and isinstance(lot.get("title"), str)
+            and lot.get("timeZone", "IST") == "IST" and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
+            and ("deadline" not in lot or (isinstance(deadline, str) and _day(deadline[:10])
+                                           and _LOCAL.fullmatch(deadline) is not None)))
+
+
+def valid(t):
+    """True when a record passes validate() in lib/search.ts and has only the fields we write."""
+    if not isinstance(t, dict):
+        return False
+    lots = t.get("lots")
+    return (set(t) <= _TENDER_KEYS and isinstance(t.get("id"), str)
+            and _ID.fullmatch(t["id"]) is not None and isinstance(lots, list) and lots != []
+            and all(isinstance(t.get(k), str) and t[k] != "" for k in ("title", "reference", "category"))
+            and _buyer(t.get("buyer")) and ("issued" not in t or _day(t["issued"])) and _url(t.get("source"))
+            and _instant_text(t.get("checked"))
+            and ("division" not in t or (isinstance(t["division"], str) and t["division"].strip(_JS_SPACE) != ""))
+            and all(isinstance(lot, dict) and _lot_valid(lot) for lot in lots)
+            and len({lot["id"] for lot in lots}) == len(lots))
+
+
+def render(records):
+    """The canonical edition bytes, or Refused."""
+    if not records:
+        raise Refused("no-eligible-rows")
+    if len({r["id"] for r in records}) != len(records) or not all(map(valid, records)):
+        raise Refused("record-invalid")
+    payload = st.canon(records)
+    if len(payload) > LIMIT:
+        raise Refused("edition-too-large")
+    return payload
+
+
+def _sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_atomic(path, data):
+    """A temp file in the same directory, fsynced, then renamed over `path`."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".gepnic-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            os.fchmod(handle.fileno(), 0o644)  # the site may run as another user
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    _sync_dir(path.parent)
+
+
+def _same(root, digest, name, count, payload):
+    """True when current.json is a manifest the site accepts that already names these exact bytes."""
+    try:
+        manifest = json.loads((root / "current.json").read_bytes())
+        return (isinstance(manifest, dict) and set(manifest) == {"count", "edition", "file", "generated_at"}
+                and (manifest["edition"], manifest["file"], manifest["count"]) == (digest, name, count)
+                and isinstance(manifest["generated_at"], str) and _STAMP.fullmatch(manifest["generated_at"])
+                and (root / name).read_bytes() == payload)
+    except (OSError, ValueError):
+        return False
+
+
+def prune(root, current):
+    """Keep the current edition and the newest others, KEEP files in all. Best effort."""
+    try:
+        others = [(p.lstat().st_mtime_ns, p.name, p) for p in root.iterdir()
+                  if EDITION.fullmatch(p.name) and p.name != current and stat.S_ISREG(p.lstat().st_mode)]
+        for _, _, path in sorted(others, reverse=True)[KEEP - 1:]:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass  # the next write prunes again
+
+
+def publish(root, payload, count, now):
+    """(sha256, changed). Writes the edition, then current.json, unless both already match."""
+    digest = sha256(payload).hexdigest()
+    name = f"gepnic-{digest[:16]}.json"
+    if _same(root, digest, name, count, payload):
+        return digest, False
+    write_atomic(root / name, payload)
+    write_atomic(root / "current.json", st.canon(
+        {"count": count, "edition": digest, "file": name, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+    prune(root, name)
+    return digest, True
+
+
+def _state(state_dir):
+    state = Path(state_dir)
+    if not state.is_dir():
+        raise Refused("state-dir-missing")
+    try:
+        store, portals = st.load(state / "store.json", "store"), st.load(state / "portals.json", "portals")
+    except st.Corrupt:
+        raise Refused("state-corrupt") from None
+    return store, portals.get("origins", {})
+
+
+def export(state_dir, editions_dir, now):
+    """Export once. Returns (exit code, summary of counts)."""
+    summary = dict(status="refused", exported=0, excluded={}, edition=None, changed=False)
+    try:
+        root = Path(editions_dir)
+        if not root.is_dir():
+            raise Refused("editions-dir-missing")
+        store, origins = _state(state_dir)
+        records, summary["excluded"] = select(store, origins, now)
+        summary["edition"], summary["changed"] = publish(root, render(records), len(records), now)
+    except Refused as refused:
+        return 2, summary | {"reasons": [refused.args[0]]}
+    except OSError:
+        return 3, summary | {"status": "io-error"}
+    return 0, summary | {"status": "written" if summary["changed"] else "unchanged", "exported": len(records)}
