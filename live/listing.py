@@ -259,13 +259,14 @@ def _rows(page, scope):
         item = ListingRow(tender_id, reference, title, _detail(links, scope),
                           title.endswith(("...", "\u2026")))
         same = (tender_id, reference, title)
-        keys = [(n, v) for n, v in (("id", tender_id), ("ref", reference)) if v is not None]
-        if any(key in seen and seen[key][0] != same for key in keys):
-            return None, "duplicate_conflict"
-        if keys and all(key in seen for key in keys):
+        # One NIT can cover several Tender IDs, so the reference alone is a key only
+        # when the row prints no Tender ID.
+        key = ("id", tender_id) if tender_id is not None else ("ref", reference)
+        if key in seen:
+            if seen[key] != same:
+                return None, "duplicate_conflict"
             continue  # an identical row printed again
-        for key in keys:
-            seen[key] = (same, item)
+        seen[key] = same
         rows.append(item)
     return tuple(rows), None
 
