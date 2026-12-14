@@ -157,7 +157,7 @@ class Safety(s.Offline):
         (self.dir / "state" / "hosts.json").unlink()
         before = self.state()
         code, doc, fabric = self.main()
-        self.assertEqual((code, doc["reasons"], fabric.log), (3, ["state-corrupt"], []))
+        self.assertEqual((code, doc["reasons"], fabric.log), (3, ["state-format-old: reset the state dir"], []))
         self.assertEqual(self.state(), before)
 
     def test_an_unusable_state_directory_or_lock_is_a_clean_refusal(self):
@@ -205,6 +205,49 @@ class Safety(s.Offline):
             self.call((), fabric, s.Clock(s.NOW + n * 10_000))
             firsts.append(fabric.log[0][1].rsplit("/robots.txt", 1)[0])
         self.assertEqual(firsts, [s.ORIGIN, s.ORIGIN_B, s.ORIGIN, s.ORIGIN_B])
+
+    def test_the_start_moves_on_by_one_wherever_the_run_stopped(self):
+        self.names = {"alpha": s.ORIGIN + "/", "beta": s.ORIGIN_B + "/"}
+        for budget, start in (("1", 1), ("11", 1), ("60", 1)):  # cut in alpha, cut in beta (alpha done), all done
+            self.fresh()
+            self.call(("--budget", budget), s.Fabric(OTHER), s.Clock())
+            self.assertEqual(s.st.load(self.dir / "state" / "portals.json", "portals")["start"], start, budget)
+
+    def test_three_portals_all_get_a_turn_within_three_runs(self):
+        third = "https://third-tenders.example"
+        self.names = {"alpha": s.ORIGIN + "/", "beta": s.ORIGIN_B + "/", "gamma": third + "/"}
+        orgs = {f"Demo Department {chr(65 + i)}": list(range(100 * i + 1, 100 * i + 26)) for i in range(14)}
+        big = lambda code: s.portal(code=code, orgs=orgs, feed=[100 * i + 1 for i in range(14)])  # noqa: E731
+        portals = {s.ORIGIN: big("alpha"), s.ORIGIN_B: big("beta"), third: big("gamma")}
+        reached = []
+        for n in range(8):
+            clock = s.Clock(s.NOW + n * 10_000)
+            fabric = s.Fabric(portals, clock)
+            self.call(("--budget", "14"), fabric, clock)
+            reached.append({o for o in portals for _, u, _ in fabric.log if u.startswith(o) and u.endswith("active-tenders")})
+        for n in range(6):
+            self.assertEqual(set().union(*reached[n:n + 3]), set(portals), n)
+
+    def test_a_full_disk_is_a_clean_refusal_and_nothing_is_sent_after_it(self):
+        from unittest.mock import patch
+        for ok_saves in (0, 1, 5):
+            with self.subTest(ok_saves):
+                self.fresh()
+                calls = []
+
+                def replace(src, dst):
+                    calls.append(dst)
+                    if len(calls) > ok_saves:
+                        raise OSError(28, "No space left on device")
+                    return os.replace_real(src, dst)
+                os.replace_real = os.replace
+                try:
+                    with patch("os.replace", replace):
+                        code, doc, fabric = self.main()
+                finally:
+                    del os.replace_real
+                self.assertEqual((code, doc), (3, {"reasons": ["state-save-failed"], "status": "refused"}))
+                self.assertLessEqual(len(fabric.log), ok_saves)  # every send is preceded by a successful save
 
     def test_caps_and_the_socket_timeout_follow_the_wall_time(self):
         code, doc, fabric = self.main(PORTALS, "--wall", "20")

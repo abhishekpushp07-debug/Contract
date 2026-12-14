@@ -2,6 +2,8 @@
 is bounded, a struggling host is left alone, and the default transport is strict."""
 import copy
 import socket
+import threading
+import time
 import ssl
 import urllib.error
 import urllib.request
@@ -204,12 +206,20 @@ class Executor(s.Offline):
         fake.open.side_effect = err
         self.assertEqual(run.default_transport("GET", s.ORIGIN + "/", (), None, opener=fake), (302, b"moved", {}))
 
-    def test_reading_is_capped_and_a_trickling_server_is_cut_off(self):
-        fake, endless = MagicMock(), MagicMock()
-        endless.read1.side_effect = lambda n: b"x" * n
+    def test_reading_is_capped_and_a_trickling_body_is_cut_off(self):
+        fake, endless, calls = MagicMock(), MagicMock(), []
+
+        def read1(n):
+            calls.append(n)
+            if len(calls) > g.MAX_BODY // 65536 + 3:
+                raise AssertionError("read past the cap")  # a bounded failure, not an endless loop
+            return b"x" * n
+        endless.read1.side_effect = read1
         fake.open.return_value.__enter__.return_value = endless
+        started = time.perf_counter()
         status, body, _ = run.default_transport("GET", s.ORIGIN + "/", (), None, opener=fake)
-        self.assertEqual(len(body), g.MAX_BODY + 1)
+        self.assertEqual((len(body), len(calls) <= g.MAX_BODY // 65536 + 2), (g.MAX_BODY + 1, True))
+        self.assertLess(time.perf_counter() - started, 10)
         now = iter(range(0, 1000, 10))  # every look at the clock costs 10 s
         trickle = MagicMock()
         trickle.read.side_effect = AssertionError("read() would block on a trickle")
@@ -217,6 +227,27 @@ class Executor(s.Offline):
         fake.open.return_value.__enter__.return_value = trickle
         with self.assertRaises(TimeoutError):
             run.default_transport("GET", s.ORIGIN + "/", (), None, 30.0, opener=fake, mono=lambda: next(now))
+        self.assertLess(trickle.read1.call_count, 10)
+
+    def test_a_server_that_trickles_its_headers_is_cut_off_within_the_deadline(self):
+        release, fake = threading.Event(), MagicMock()
+        fake.open.side_effect = lambda *args, **kwargs: release.wait(20)  # open() never returns: headers trickle
+        started = time.perf_counter()
+        try:
+            with self.assertRaises(TimeoutError):
+                run.default_transport("GET", s.ORIGIN + "/", (), None, 0.3, opener=fake)
+            self.assertLess(time.perf_counter() - started, 3)
+        finally:
+            release.set()
+        # and through the executor it is a transport error that backs the host off
+        ex = run.Executor(lambda *a: run.default_transport(*a[:4], 0.2, opener=fake), self.make().clock, self.clock.sleep, self.clock)
+        release.clear()
+        try:
+            reply = ex.send(self.feed())
+        finally:
+            release.set()
+        self.assertEqual(reply.refusal, "transport-error:TimeoutError")
+        self.assertEqual(ex.hosts[HOST]["strikes"], 1)
 
     def test_a_contact_goes_into_the_user_agent_only_when_given(self):
         fake = MagicMock()

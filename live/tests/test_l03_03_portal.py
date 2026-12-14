@@ -154,7 +154,7 @@ class PortalRun(s.Offline):
         r = self.go(fabric)
         self.assertEqual((r.report["demo"]["status"], r.report["demo"]["orgs_complete"]), ("ok", 1))
         saved = st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"]
-        self.assertEqual((saved["strikes"], saved["until"], saved["delay"]), (0, 0.0, 120.0))
+        self.assertEqual((saved["strikes"], saved["until"], saved.get("delay")), (0, 0.0, None))
         self.assertLessEqual(saved["last"], s.NOW + 3600)
         probe = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock())
         probe.ex.hosts["h.example"] = {"last": 0.0, "until": 0.0, "strikes": 0}
@@ -166,6 +166,20 @@ class PortalRun(s.Offline):
         with self.assertRaises(run.Stop):
             self.go(fabric, budget=3)  # robots, home, portal ... then the budget
         self.assertEqual(st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"]["delay"], 20.0)
+
+    def test_a_zero_crawl_delay_or_a_404_clears_a_saved_delay(self):
+        for label, robots in (("404", (404, b"")), ("zero", (200, b"User-agent: *\nCrawl-delay: 0\n")),
+                              ("none", (200, b"User-agent: *\nDisallow: /nothing\n"))):
+            with self.subTest(label):
+                st.save(self.dir / "hosts.json", "hosts", {"etenders.demo.example": {
+                    "last": 0.0, "until": 0.0, "strikes": 0, "delay": 90.0}})
+                with self.assertRaises(run.Stop):
+                    self.go(s.Fabric({s.ORIGIN: s.portal(robots=robots)}), budget=2)
+                self.assertNotIn("delay", st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"])
+        st.save(self.dir / "hosts.json", "hosts", {"etenders.demo.example": {
+            "last": 0.0, "until": 0.0, "strikes": 0, "delay": 90.0}})
+        self.go(s.Fabric({s.ORIGIN: s.portal(robots=(500, b""))}))  # an unreadable robots.txt changes nothing
+        self.assertEqual(st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"]["delay"], 90.0)
 
     def test_each_send_time_is_saved_at_once_not_only_at_the_end(self):
         r = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock())
