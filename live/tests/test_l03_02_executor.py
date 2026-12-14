@@ -99,34 +99,62 @@ class Executor(s.Offline):
             self.assertEqual(self.ex.hosts[HOST]["until"], 0.0)
 
     def test_back_off_honours_retry_after_doubles_and_is_capped(self):
-        for text, wait in (("120", 120), ("0", 0), ("junk", 1800), ("-5", 0), ("1000000000", 86400),
+        for text, wait in (("120", 120), ("0", 60), ("junk", 1800), ("-5", 1800), ("1000000000", 1800),
                            ("Thu, 15 Jan 2027 08:05:00 GMT", 300)):
             self.make((429, b"", {"Retry-After": text}))
             self.ex.send(self.feed())
             self.assertEqual(self.ex.hosts[HOST]["until"], s.NOW + wait, text)
         self.make((503, b""))
         self.ex.send(self.feed())
-        self.clock.t = s.NOW + 1800  # the first back-off is over
+        self.clock.t, _ = s.NOW + 1800, self.ex.down.clear()  # the first back-off is over, in a later run
         self.ex.send(s.request("feed", at=self.clock.t))
         self.assertEqual((self.ex.hosts[HOST]["strikes"], self.ex.hosts[HOST]["until"]), (2, s.NOW + 1800 + 3600))
         self.ex.hosts[HOST]["strikes"] = 30
+        self.ex.down.clear()
         self.clock.t = s.NOW + 10_000
         self.ex.send(s.request("feed", at=self.clock.t))
-        self.assertEqual(self.ex.hosts[HOST]["until"], s.NOW + 10_000 + 86400)
+        self.assertEqual((self.ex.hosts[HOST]["until"], self.ex.hosts[HOST]["strikes"]), (s.NOW + 10_000 + 86400, 10))
         self.clock.t = s.NOW + 200_000
         self.make((200, b"{}"))
         self.ex.hosts[HOST] = {"last": 0.0, "until": 0.0, "strikes": 3}
         self.ex.send(s.request("feed", at=self.clock.t))
         self.assertEqual(self.ex.hosts[HOST]["strikes"], 0)
 
+    def test_retry_after_is_parsed_defensively_and_never_shortens_the_stop(self):
+        for text, until in (("9" * 400, 1800), ("1" * 10, 1800), ("0", 60), ("5", 60), ("-1", 1800), ("0x10", 1800),
+                            ("1e9", 1800), ("٣", 1800), ("Wed, 01 Jan 2020 00:00:00 GMT", 60), ("Mon, 99 Foo 99999 99:99:99 GMT", 1800),
+                            ("Thu, 15 Jan 2027 08:30:00 GMT", 1800), ("999999999", 86400)):
+            self.make((429, b"", {"Retry-After": text}), (200, b"{}"))
+            self.ex.send(self.feed())
+            self.assertEqual(self.ex.hosts[HOST]["until"], s.NOW + until, text)
+            self.clock.t = s.NOW + 200_000  # even once every back-off has lapsed, this run stays away
+            with self.assertRaises(run.HostDown):
+                self.ex.send(s.request("feed", at=self.clock.t))
+            self.assertEqual(len(self.calls), 1)
+        self.assertEqual(run._retry_after(["x"], 0), None)
+        self.assertEqual(run._retry_after("Thu, 15 Jan 2027 08:30:00 GMT", s.NOW), 1800.0)
+
+    def test_a_404_ends_a_back_off(self):
+        self.make((404, b""))
+        self.ex.hosts[HOST] = {"last": 0.0, "until": s.NOW - 5, "strikes": 3}
+        self.ex.send(self.feed())
+        self.assertEqual(self.ex.hosts[HOST], {"last": s.NOW, "until": 0.0, "strikes": 0})
+
+    def test_the_send_time_is_saved_before_the_transport_is_called(self):
+        saved = []
+        self.make()
+        self.ex.persist = lambda: saved.append((len(self.calls), self.ex.hosts[HOST]["last"]))
+        self.ex.send(self.feed())
+        self.assertEqual(saved, [(0, s.NOW), (1, s.NOW)])
+
     def test_spacing_survives_a_restart_and_honours_crawl_delay(self):
         self.make()
         self.ex.hosts = {HOST: {"last": s.NOW, "until": 0.0, "strikes": 0}}  # a previous run sent just now
         self.ex.send(self.feed())
         self.assertEqual((self.clock.slept, self.ex.hosts[HOST]["last"]), ([8.0], s.NOW + 8))
-        self.ex.delay[HOST] = 20.0
+        self.ex.set_delay(HOST, 20.0)
         self.ex.send(g.plan(self.ex.pace, SERVICE, "portal", now=self.clock.t))
-        self.assertEqual(self.clock.slept, [8.0, 20.0])
+        self.assertEqual((self.clock.slept, self.ex.hosts[HOST]["delay"]), ([8.0, 20.0], 20.0))
 
     def test_the_guard_runs_after_the_wait_and_before_any_send(self):
         self.make()
@@ -164,7 +192,7 @@ class Executor(s.Offline):
         fake = MagicMock()
         response = fake.open.return_value.__enter__.return_value
         response.status, response.headers = 200, {"Retry-After": "7"}
-        response.read.side_effect = [b"ok", b""]
+        response.read1.side_effect = [b"ok", b""]
         self.assertEqual(run.default_transport("GET", s.ORIGIN + "/", (("Accept", "*/*"),), None, 12.0, opener=fake),
                          (200, b"ok", {"Retry-After": "7"}))
         (sent,), kwargs = fake.open.call_args
@@ -172,26 +200,27 @@ class Executor(s.Offline):
         self.assertTrue(sent.get_header("User-agent").startswith("contract-l03/"))
         self.assertNotIn("@", sent.get_header("User-agent"))
         err = urllib.error.HTTPError(s.ORIGIN, 302, "Found", {}, None)
-        err.read = MagicMock(side_effect=[b"moved", b""])
+        err.read1 = MagicMock(side_effect=[b"moved", b""])
         fake.open.side_effect = err
         self.assertEqual(run.default_transport("GET", s.ORIGIN + "/", (), None, opener=fake), (302, b"moved", {}))
 
     def test_reading_is_capped_and_a_trickling_server_is_cut_off(self):
         fake, endless = MagicMock(), MagicMock()
-        endless.read.side_effect = lambda n: b"x" * n
+        endless.read1.side_effect = lambda n: b"x" * n
         fake.open.return_value.__enter__.return_value = endless
         status, body, _ = run.default_transport("GET", s.ORIGIN + "/", (), None, opener=fake)
         self.assertEqual(len(body), g.MAX_BODY + 1)
         now = iter(range(0, 1000, 10))  # every look at the clock costs 10 s
         trickle = MagicMock()
-        trickle.read.return_value = b"x"
+        trickle.read.side_effect = AssertionError("read() would block on a trickle")
+        trickle.read1.return_value = b"x"
         fake.open.return_value.__enter__.return_value = trickle
         with self.assertRaises(TimeoutError):
             run.default_transport("GET", s.ORIGIN + "/", (), None, 30.0, opener=fake, mono=lambda: next(now))
 
     def test_a_contact_goes_into_the_user_agent_only_when_given(self):
         fake = MagicMock()
-        fake.open.return_value.__enter__.return_value.read.return_value = b""
+        fake.open.return_value.__enter__.return_value.read1.return_value = b""
         run.default_transport("GET", s.ORIGIN + "/", (), None, opener=fake, agent="contract-l03/1 (+ops)")
         self.assertEqual(fake.open.call_args[0][0].get_header("User-agent"), "contract-l03/1 (+ops)")
 

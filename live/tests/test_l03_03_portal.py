@@ -139,6 +139,34 @@ class PortalRun(s.Offline):
         for junk in ({"idx": 0, "listing": {"rows": 5}}, {"idx": 0, "listing": None}, {}):
             self.assertEqual(run._resume(junk, service, "gepnic:demo", "demo", s.ORG).pages, ())
 
+    def test_saved_host_state_is_clamped_so_a_bad_clock_cannot_lock_a_host_out(self):
+        far = s.NOW + 10**9
+        st.save(self.dir / "hosts.json", "hosts", {"etenders.demo.example": {
+            "last": far, "until": 0.0, "strikes": 99, "delay": 1e9}})
+        clamped = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock()).hosts["etenders.demo.example"]
+        self.assertEqual(clamped, {"last": s.NOW, "until": 0.0, "strikes": 10, "delay": 120.0})
+        st.save(self.dir / "hosts.json", "hosts", {"etenders.demo.example": {"last": 0.0, "until": far, "strikes": 1}})
+        held = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock()).hosts["etenders.demo.example"]
+        self.assertEqual(held["until"], s.NOW + 86400)  # a back-off is never longer than a day
+        st.save(self.dir / "hosts.json", "hosts", {"etenders.demo.example": {
+            "last": far, "until": 0.0, "strikes": 99, "delay": 1e9}})
+        fabric = s.Fabric(PORTALS)
+        r = self.go(fabric)
+        self.assertEqual((r.report["demo"]["status"], r.report["demo"]["orgs_complete"]), ("ok", 1))
+        saved = st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"]
+        self.assertEqual((saved["strikes"], saved["until"], saved["delay"]), (0, 0.0, 120.0))
+        self.assertLessEqual(saved["last"], s.NOW + 3600)
+        probe = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock())
+        probe.ex.hosts["h.example"] = {"last": 0.0, "until": 0.0, "strikes": 0}
+        with self.assertRaises(run.HostDown):  # a host not ready for over MAX_WAIT is left for the others
+            probe.check(s.NOW + 1000, "h.example")
+
+    def test_a_crawl_delay_is_kept_per_host(self):
+        fabric = s.Fabric({s.ORIGIN: s.portal(robots=(200, b"User-agent: *\nCrawl-delay: 20\n"))})
+        with self.assertRaises(run.Stop):
+            self.go(fabric, budget=3)  # robots, home, portal ... then the budget
+        self.assertEqual(st.load(self.dir / "hosts.json", "hosts")["etenders.demo.example"]["delay"], 20.0)
+
     def test_each_send_time_is_saved_at_once_not_only_at_the_end(self):
         r = s.make_run(self.dir, s.Fabric(PORTALS), s.Clock())
         r.ex.get_page(s.ORIGIN, "/robots.txt")  # no save() call: a crash now must not lose the spacing

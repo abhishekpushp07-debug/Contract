@@ -4,6 +4,7 @@ import contextlib
 import fcntl
 import io
 import json
+import os
 import socket
 import ssl
 
@@ -106,6 +107,8 @@ class Safety(s.Offline):
         self.assertEqual([run.robots_allows(rules, p) for p in ("/", "/a", "/a/x", "/a/b/c", "/x.pdf", "/x.pdfs")],
                          [True, False, False, True, False, True])
         self.assertEqual(delay, 0.0)
+        versioned, _ = run.robots_rules("User-agent: contract-l03/1.2\nDisallow: /private\n")
+        self.assertFalse(run.robots_allows(versioned, "/private"))
         mine, _ = run.robots_rules("User-agent: Contract-L03\nDisallow: /private\n\nUser-agent: *\nDisallow: /\n")
         self.assertEqual((run.robots_allows(mine, "/private/x"), run.robots_allows(mine, "/open")), (False, True))
         for prefix in ("contract", "contract-l03-extra", "bot"):  # only an exact token (or *) applies
@@ -114,8 +117,9 @@ class Safety(s.Offline):
 
     def test_crawl_delay_slows_a_host_down_but_never_beyond_the_cap(self):
         for text, delay in (("User-agent: *\nCrawl-delay: 20\n", 20.0), ("User-agent: *\nCrawl-delay: 3\n", 3.0),
-                            ("User-agent: *\nCrawl-delay: 9999\n", 120.0), ("User-agent: *\nCrawl-delay: nan\n", 0.0),
-                            ("User-agent: *\nCrawl-delay: x\n", 0.0), ("User-agent: other\nCrawl-delay: 50\n", 0.0)):
+                            ("User-agent: *\nCrawl-delay: 9999\n", 120.0), ("User-agent: *\nCrawl-delay: nan\n", 120.0),
+                            ("User-agent: *\nCrawl-delay: inf\n", 120.0), ("User-agent: *\nCrawl-delay: " + "9" * 400 + "\n", 120.0),
+                            ("User-agent: *\nCrawl-delay: -5\n", 0.0), ("User-agent: *\nCrawl-delay: x\n", 0.0), ("User-agent: other\nCrawl-delay: 50\n", 0.0)):
             self.assertEqual(run.robots_rules(text)[1], delay, text)
         clock = s.Clock()
         fabric = s.Fabric({s.ORIGIN: s.portal(robots=(200, b"User-agent: *\nCrawl-delay: 20\n"))}, clock)
@@ -148,26 +152,59 @@ class Safety(s.Offline):
         code, doc, fabric = self.main()  # the lock is released with the file
         self.assertEqual((doc["status"], doc["requests"]), ("done", 10))
 
+    def test_a_missing_hosts_file_beside_other_state_is_corrupt_not_a_fresh_start(self):
+        self.main()
+        (self.dir / "state" / "hosts.json").unlink()
+        before = self.state()
+        code, doc, fabric = self.main()
+        self.assertEqual((code, doc["reasons"], fabric.log), (3, ["state-corrupt"], []))
+        self.assertEqual(self.state(), before)
+
+    def test_an_unusable_state_directory_or_lock_is_a_clean_refusal(self):
+        state = self.dir / "state"
+        os.mkfifo(state / "lock")
+        code, doc, fabric = self.main()
+        self.assertEqual((code, doc, fabric.log), (3, {"reasons": ["state-dir-unusable"], "status": "refused"}, []))
+        os.unlink(state / "lock")
+        os.symlink(self.dir / "elsewhere", state / "lock")  # a planted link is not followed
+        self.assertEqual(self.main()[0:2], (3, {"reasons": ["state-dir-unusable"], "status": "refused"}))
+        self.assertFalse((self.dir / "elsewhere").exists())
+        os.unlink(state / "lock")
+        os.rmdir(state)
+        (self.dir / "state").write_text("a file, not a directory")
+        code, doc, fabric = self.main()
+        self.assertEqual((code, doc["reasons"], fabric.log), (3, ["state-dir-unusable"], []))
+
     def test_spacing_survives_a_restart(self):
         self.main(PORTALS, "--budget", "3")
         persisted = s.st.load(self.dir / "state" / "hosts.json", "hosts")["etenders.demo.example"]["last"]
-        clock = s.Clock()  # a new process whose clock starts before the last send
+        clock = s.Clock(persisted + 2)  # a new process a moment after the last send
         code, doc, fabric = self.call(("--budget", "1"), s.Fabric(PORTALS, clock), clock)
-        self.assertEqual((fabric.times, doc["requests"]), ([persisted + 8], 1))
+        self.assertEqual((fabric.times, doc["requests"]), ([persisted + 8], 1))  # waits the remaining 6 s
 
-    def test_portals_take_turns_to_go_first_and_a_cut_off_portal_goes_again(self):
+    def test_a_portal_that_is_cut_off_yields_its_turn_so_no_portal_starves(self):
         self.names = {"alpha": s.ORIGIN + "/", "beta": s.ORIGIN_B + "/"}
-        code, doc, fabric = self.main(OTHER, "--budget", "11")  # alpha takes 10, beta's robots 1
-        self.assertEqual(doc["stopped"], "budget")
-        fabric = s.Fabric(OTHER)
-        clock = s.Clock(s.NOW + 10_000)
-        self.call(("--budget", "1"), fabric, clock)
-        self.assertEqual(fabric.log[0][1], s.ORIGIN_B + "/robots.txt")  # beta was cut off, so beta goes first
-        code, doc, fabric = self.call(("--budget", "60"), s.Fabric(OTHER), s.Clock(s.NOW + 20_000))
-        self.assertEqual(doc["status"], "done")
-        fabric = s.Fabric(OTHER)
-        self.call(("--budget", "1"), fabric, s.Clock(s.NOW + 30_000))  # a clean full run: the start moves on
-        self.assertEqual(fabric.log[0][1], s.ORIGIN + "/robots.txt")
+        orgs = {f"Demo Department {chr(65 + i)}": list(range(100 * i + 1, 100 * i + 26)) for i in range(14)}
+        big = {s.ORIGIN: s.portal(orgs=orgs, feed=[100 * i + 1 for i in range(14)]), s.ORIGIN_B: OTHER[s.ORIGIN_B]}
+
+        def sent(clock_start):
+            clock = s.Clock(s.NOW + clock_start)
+            code, doc, fabric = self.call(("--budget", "14"), s.Fabric(big, clock), clock)
+            return doc, [sum(origin in u for _, u, _ in fabric.log) for origin in (s.ORIGIN, s.ORIGIN_B)]
+        doc, (a, b) = sent(0)
+        self.assertEqual((doc["stopped"], a > 0, b), ("budget", True, 0))  # alpha used the whole budget
+        doc, (a, b) = sent(10_000)
+        self.assertEqual(b > 0, True)  # so beta goes first next time
+        self.assertIn("beta", doc["portals"])
+
+    def test_portals_take_turns_to_go_first(self):
+        self.names = {"alpha": s.ORIGIN + "/", "beta": s.ORIGIN_B + "/"}
+        firsts = []
+        for n in range(4):
+            fabric = s.Fabric(OTHER)
+            self.call((), fabric, s.Clock(s.NOW + n * 10_000))
+            firsts.append(fabric.log[0][1].rsplit("/robots.txt", 1)[0])
+        self.assertEqual(firsts, [s.ORIGIN, s.ORIGIN_B, s.ORIGIN, s.ORIGIN_B])
 
     def test_caps_and_the_socket_timeout_follow_the_wall_time(self):
         code, doc, fabric = self.main(PORTALS, "--wall", "20")
