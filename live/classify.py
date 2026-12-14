@@ -62,8 +62,8 @@ def _rx(*patterns):
 _CUES = (
     ("award", _rx(
         r"\bletters? of (?:acceptance|award|intent|allotment)\b", r"\b(?:loa|loi|aoc)\b",
-        r"\bl\.o\.[ai]\b", r"\bnotices? of intent\b", r"\bkarya ?a?desh\b",
-        r"(?<![\w./])w ?[./] ?o\b", r"\bwork-?orders?\b",
+        r"\bl\.o\.[ai]\b", r"\bnotices? of intent\b", r"\bkary(?:a|aa)?[- ]?a?desh\b",
+        r"(?<![\w./])w ?[./] ?o\b", r"\bwork-?orders?\b", r"\bwo\.? ?(?:no|number)\b",
         r"\baward(?:ed)? of (?:the )?(?:contract|work|tender|bid|order)s?\b",
         r"\b(?:contract|work|tender|bid|order)s? (?:is |are |has been |have been |was |were )?awarded\b",
         r"\bawarded to\b", r"\b(?:notification|notice|letter) of award\b",
@@ -94,7 +94,7 @@ _CUES = (
         r"कार्यादेश", r"कार्य आदेश", r"आपूर्ति आदेश", r"क्रय आदेश", r"निविदा परिणाम",
         r"परिणाम घोषित", r"स्वीकृति[- ]?पत्र", r"आशय[- ]?पत्र", r"निविदा स्वीकृत",
         r"(?:निविदा|टेंडर)(?: का)? परिणाम", r"वर्क ?ऑर्डर", r"अवार्ड", r"एवार्ड", r"कार्य सौंपा",
-        r"ठेका दिया",
+        r"ठेका दिया", r"अनुबंध", r"आवंटन[- ]?पत्र",
         r"सफल (?:निविदादाता|बोलीदाता)", r"(?:कार्य|अनुबंध|ठेका) आवंटित", r"एल-? ?1",
         r"आदेश जारी", r"अनुबंध प्रदान")),
     ("cancellation", _rx(
@@ -203,7 +203,36 @@ _NUMBER_WORDS = frozenset((
     "item", "items", "package", "pkg", "group", "schedule", "part", "phase", "call", "nit", "e-nit",
     "tender", "e-tender", "bid", "fy", "year", "of", "and", "to", "january", "february", "march",
     "april", "may", "june", "july", "august", "september", "october", "november", "december",
-    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"))
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+    "stage", "batch", "section", "tranche", "last", "closing", "due", "submission", "time", "upto",
+    "till", "by", "on", "at", "am", "pm", "hrs", "ist"))
+# Words that count as a serial without a digit: "(Second Call)", "(Re-call)", and a
+# Roman numeral beside a serial word ("Phase II").
+_ORDINALS = frozenset(("first", "second", "third", "fourth", "fifth", "re-call", "recall"))
+_ROMAN = re.compile(r"[ivx]{1,5}")
+_DEADLINE = re.compile(r"(?:last|closing|due|submission) (?:date|time)(?: (?:and|&) time)?"
+                       r"(?: (?:of|for) (?:submission|bids?|tenders?))?")
+# A trailing issuer, such as "| Municipal Corporation" or "- Example Division".
+_ISSUER_TAIL = _rx(r"^(?:[\w.&'/-]+ ){0,7}(?:municipal corporation|corporation|division|department|"
+                   r"circle|zone|board|authority|nigam|office)(?: no\.? ?\d+)?$")
+# Status after the invitation without a separator: a past participle ("Tender for
+# Road aborted") or a status phrase. Words ending -ed or -en that name the subject stay.
+_TOKEN = re.compile(r"[a-z]+(?:-[a-z]+)*")
+_SUBJECT_PARTICIPLES = frozenset((
+    "invited", "sealed", "required", "proposed", "estimated", "detailed", "registered", "printed",
+    "damaged", "assorted", "treated", "reinforced", "integrated", "centralised", "centralized",
+    "automated", "airconditioned", "prefabricated", "galvanised", "galvanized", "insulated",
+    "armoured", "armored", "specified", "dated", "limited", "skilled", "unskilled", "semiskilled",
+    "mechanised", "mechanized", "elevated", "metalled", "paved", "outsourced", "computerised",
+    "computerized", "furnished", "motorised", "motorized", "concealed",
+    # Nouns, numbers and adjectives that merely end -ed or -en.
+    "kitchen", "garden", "children", "screen", "linen", "oxygen", "wooden", "golden", "led", "shed",
+    "bed", "red", "seed", "feed", "speed", "need", "hundred", "women", "open", "green", "ten",
+    "seven", "eleven", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+    "nineteen", "between", "citizen", "warden", "token", "deen", "nitrogen", "hydrogen", "woven",
+    "nonwoven"))
+_SUBJECT_PHRASES = re.compile(r"\b(?:selected (?=items?\b)|closed (?=(?:circuit|drains?|conduits?|loop)\b))")
+_STATUS_PHRASE = _rx(r"\bno longer\b", r"\bon hold\b", r"\bnot (?:to be )?proceeded\b", r"\bwon by\b")
 # Title separators: " - ", ":", "|" and up to four trailing "(...)" or "[...]".
 _SPLIT = re.compile(r" - |\s*[:|]\s*")
 _LEADING = re.compile(r"(?:e-? ?|re-? ?)?tenders?(?: notice)?")  # A title that opens "Tender - ..."
@@ -570,13 +599,35 @@ def _neutral(segment):
     """A date, number or reference, a place, a lot, a work-type subject, or an invitation."""
     text = segment.strip(" .,;#*()[]")
     words = [word.strip(".,;#:()[]") for word in text.split()]
-    if not text or (any(c.isdigit() for c in text)
-                     and all(any(c.isdigit() for c in w) or w in _NUMBER_WORDS for w in words)):
+    serial = any(word in _NUMBER_WORDS for word in words)
+    counted = {w for w in words if any(c.isdigit() for c in w) or w in _ORDINALS
+               or (serial and _ROMAN.fullmatch(w))}
+    if not text or (counted and all(w in counted or w in _NUMBER_WORDS for w in words)):
+        return True
+    if _DEADLINE.fullmatch(text) or _ISSUER_TAIL.match(text):
         return True
     if _PLACE.match(text) or _SUBJECT_START.match(text) or _HINDI_SUBJECT.search(text):
         return True
     cues = _CUE["invitation"].search(text) or _CUE["eoi"].search(text)
     return bool(cues or (_CUE["invitation_weak"].search(text) and _SUBJECT.search(text)))
+
+
+def _participle(title):
+    """True when a word after the first invitation or EOI cue reports a status.
+
+    Any English word ending -ed or -en counts ("Tender for Road aborted"), unless it
+    names the subject ("sealed", "galvanised", "kitchen", "selected items").
+    """
+    text = _clean(title)
+    if _STATUS_PHRASE.search(text):
+        return True
+    ends = [match.end() for match in (_CUE[kind].search(text) for kind in
+                                      ("invitation", "invitation_weak", "eoi")) if match]
+    if not ends:
+        return False
+    rest = _SUBJECT_PHRASES.sub(" ", text[min(ends):])
+    return any(token.endswith(("ed", "en")) and token.replace("-", "") not in _SUBJECT_PARTICIPLES
+               for token in _TOKEN.findall(rest))
 
 
 def _suffix(title):
@@ -594,7 +645,8 @@ def _suffix(title):
     return len(segments) > 16 or not all(map(_neutral, segments[opening[0] + 1:]))
 
 
-def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False, subject=False):
+def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False, subject=False,
+            participle=False):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
     if truncated:
@@ -617,6 +669,8 @@ def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False,
         return "unknown_review", sorted(vetoes)
     if suffix and kinds & (_INVITING | {"eoi"}):
         return "unknown_review", ["status_suffix"]  # "Tender for Road - Workorder".
+    if participle and kinds & (_INVITING | {"eoi"}):
+        return "unknown_review", ["status_participle"]  # "Tender for Road aborted".
     for kind in OPEN[::-1]:
         if kind in kinds:
             return kind, []
@@ -663,7 +717,7 @@ def _classify(item):
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
     kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")),
                             item.get("title_truncated", False), _suffix(item["title"]),
-                            bool(_SUBJECT.search(_clean(item["title"]))))
+                            bool(_SUBJECT.search(_clean(item["title"]))), _participle(item["title"]))
     submission, notes, cues = _submission(item)
     parent = None
     if kind == "corrigendum":

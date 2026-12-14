@@ -98,6 +98,7 @@ REVIEW_REPROS = {
         "Scrap disposal tender", "Auction of old furniture", "E-Auction of land",
     ),
     ("unknown_review", "cue_conflict submission_unstated"): (
+        "Tender for Road - अनुबंध",  # Status suffix in round 2; अनुबंध is now an award word.
         "Tender for sale of scrap material", "Tender for Construction of Road - Award of work",
         "Tender for Construction of Road - Work Awarded", "Tender for Construction of Road - Awarded",
         "Tender for Road - Technical bid opened", "Tender for Road - Shortlisted firms",
@@ -160,7 +161,7 @@ REVIEW_REPROS = {
         "Tender for Road - Completion certificate", "Tender for Road - Payment",
         "Tender for Road - Rescheduled", "Tender for Road - Stay order",
         "Tender for Road - Court order", "Tender for Road - Scrap", "Tender for Road - Accepted",
-        "Tender for Road - अनुबंध", "Tender for Road - समाप्त", "Tender for Road - बंद",
+        "Tender for Road - समाप्त", "Tender for Road - बंद",
         "Tender for Road - Concluded", "Tender for Road - Evaluation",
         "Tender for Road - Evaluation report", "Tender for Road - Qualified",
         "Tender for Road - List of bidders", "Tender for Road - Participating bidders",

@@ -62,7 +62,7 @@ STATUS_SUFFIXES = (
     "Tender for Road - Opened", "Tender for Road - Negotiation", "Tender for Road - Handover",
     "Tender for Road - Work started", "Tender for Road - Agreement", "Tender for Road (Selection)",
     "Tender for Road | Retendered", "Tender for Road: Evaluation report", "NIT 12 - Re-tender (2nd call)",
-    "NIT 12 - Re-NIT", "Tender for Road - अनुबंध", "Tender for Road - बंद",
+    "NIT 12 - Re-NIT", "Tender for Road - बंद", "Tender for Road - VII",  # No serial word.
     "EOI for empanelment of architects - Negotiation",
 )
 # Separated parts that are neutral: subjects, places, numbers, lots and invitations.
@@ -83,7 +83,9 @@ STATUS_WORDS = {
         "NIT 12 contract given to M/s X", "NIT 12 work given to M/s X", "NIT 12 agency selected",
         "NIT 12 agency finalised", "NIT 12 firm appointed", "NIT 12 winner declared",
         "NIT 12 lowest bidder is M/s X", "NIT 12 L1 declared", "Tender for Road A\u200bwarded",
-        "Tender for Road Award\u00a0ed"),
+        "Tender for Road Award\u00a0ed", "Tender for Road WO No. 5", "NIT 5 Road kary adesh issued",
+        "NIT 5 Road kary-adesh", "NIT 5 Road karya adesh", "NIT 5 सड़क अनुबंध", "NIT 5 सड़क अनुबंध हुआ",
+        "NIT 5 सड़क आवंटन पत्र", "Tender for Road - अनुबंध"),
     "cancellation": (
         "NIT 5 खारिज", "NIT 5 निविदा वापस", "NIT 5 निविदा समाप्त", "NIT 5 रद", "NIT 5 रद्द",
         "NIT 5 withdrawal", "NIT 5 withdrawn", "NIT 5 cancled", "NIT 5 canceled", "NIT 5 cancelled",
@@ -91,6 +93,28 @@ STATUS_WORDS = {
         "NIT 5 closed", "NIT 5 expired", "NIT 5 scrapped", "NIT 5 dropped", "NIT 5 inactive",
         "NIT 5 archived", "NIT 5 Can\u200fcelled"),
 }
+# A status word after the invitation with no separator: any -ed or -en word that does
+# not name the subject, and a few status phrases.
+STATUS_PARTICIPLES = (
+    "Tender for Road no longer valid", "Tender for Road not proceeded", "Tender for Road aborted",
+    "Tender for Road discontinued", "Tender for Road suspended", "Tender for Road put on hold",
+    "NIT for construction of road not to be proceeded with", "Tender for Road won by M/s X",
+    "NIT 5 road work completed", "Tender for Road taken up", "Tender for Road retendered",
+    "Tender for supply of cement finalized", "EOI for empanelment of architects deferred",
+    "Tender for supply of selected brands of cement", "Tender for Road sus\u00adpended",
+    # Status phrases count anywhere; a participle counts from the first invitation cue.
+    "Not proceeded: NIT for construction of road", "NIT 5 deferred - Tender No. 7 for construction of road",
+)
+# Words ending -ed or -en that name the subject keep an invitation open.
+SUBJECT_PARTICIPLES = (
+    "NIT for supply of galvanised iron pipes and insulated cables",
+    "NIT for supply of selected items of medicines", "Tender for construction of kitchen shed at Ward 4",
+    "Tender for supply and installation of LED street lights",
+    "NIT for purchase of air-conditioned buses", "Tender for mechanised cleaning of elevated water tanks",
+    "Tender for supply of printed forms dated 01.06.2026",
+    "NIT for supply of prefabricated wooden furniture to children's park",
+    "Abridged NIT for construction of road",  # Words before the cue are not read as a status.
+)
 # Weaker invitation wording opens a notice only beside a work-type subject.
 RECALL = (
     "Applications invited for construction of community hall", "Quotation for supply of stationery",
@@ -98,6 +122,15 @@ RECALL = (
     "Re-tender for construction of culvert", "Re-Tender Repair of Panchayat Bhawan",
     "आमंत्रण निविदा - सड़क निर्माण", "ई-टेंडर सड़क निर्माण", "टेंडर सूचना - भवन मरम्मत", "टेंडर सड़क निर्माण",
     "ईटेंडर सड़क निर्माण",
+    # Serials, deadlines, years, calls and a trailing issuer are neutral parts.
+    "Tender notice for annual maintenance of lifts (Phase II)", "Tender for construction of road - Phase 2",
+    "NIT for construction of road | Example Municipal Corporation",
+    "Tender for repair of school building | Example Division No. 2",
+    "Tenders are invited for supply of uniforms - Last Date 20.01.2027",
+    "Tenders are invited for supply of uniforms - Last Date: 20.01.2027 3 PM",
+    "Tender for supply of medicines (2026-27)", "Tender for painting works [Ward 5] (Second Call)",
+    "Tender for painting works (2nd Call)", "Tender for painting works (Re-call)",
+    "Tender for construction of road - Package 3", "Tender for construction of road - Part 2",
 )
 NO_SUBJECT = ("Tender No. 5", "Re-tender (2nd call)", "Quotation for M/s ABC", "टेंडर")
 
@@ -176,6 +209,12 @@ class AwardCategoryTests(unittest.TestCase):
                 self.assertEqual(("unknown_review", ["status_suffix", "submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
                 self.assertEqual("excluded", admit(register, item(title)))
+        for title in STATUS_PARTICIPLES:
+            with self.subTest(title=title):
+                decision = classify(item(title))
+                self.assertEqual(("unknown_review", ["status_participle", "submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+                self.assertEqual("excluded", admit(register, item(title)))
         for reason, titles in STATUS_WORDS.items():
             for title in titles:
                 with self.subTest(title=title):
@@ -187,12 +226,12 @@ class AwardCategoryTests(unittest.TestCase):
 
     def test_neutral_parts_and_weaker_wording_with_a_subject_still_open(self):
         register = {}
-        for title in NEUTRAL_SUFFIXES + RECALL:
+        for title in NEUTRAL_SUFFIXES + SUBJECT_PARTICIPLES + RECALL:
             with self.subTest(title=title):
                 self.assertEqual(("invitation", ["submission_unstated"]),
                                  (classify(item(title))["kind"], classify(item(title))["reasons"]))
                 self.assertEqual("added", admit(register, item(title)))
-        self.assertEqual(len(NEUTRAL_SUFFIXES + RECALL), len(register))
+        self.assertEqual(len(NEUTRAL_SUFFIXES + SUBJECT_PARTICIPLES + RECALL), len(register))
         before = dump(register)
         for title in NO_SUBJECT:
             with self.subTest(title=title):
