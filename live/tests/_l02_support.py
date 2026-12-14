@@ -51,3 +51,27 @@ def portal_content(portal_url=ORIGIN + "/", code="demo"):
                    "defaultColour": "saffron", "portalUrl": portal_url, "code": code,
                    "subDomainName": None, "enableGuidedTour": True,
                    "addressbar": "eProcurement System Demo State"})
+
+
+def work_id(n):
+    return f"DemoWorkItem{n:010d}"
+
+
+def feed_row(n, **changes):
+    row = {"tenderTitle": f"Resurfacing of Lakeview Link Road Section {n}",
+           "referenceNo": f"DEMO/RD/{n:03d}/2026-27", "id": work_id(n),
+           "closingDate": "22-Dec-2026 09:00 AM", "BidOpeningDate": "23-Dec-2026 09:00 AM"}
+    row.update(changes)
+    return {k: v for k, v in row.items() if v is not DROP}
+
+
+DROP = object()
+
+
+def feed(rows):
+    corrigenda = [{"corrigendumType": "Date", "referenceNo": "DEMO/CR/001", "corrigendumTitle": "Date1",
+                   "id": "DemoCorrigendum0000001", "closingDate": "15-Dec-2026 06:55 PM",
+                   "BidOpeningDate": "16-Dec-2026 11:00 AM"}]
+    return encode({"latestTenders": {"latestTendersList": rows, "isEnable": True, "isViewMore": True},
+                   "latestCorregendum": {"latestCorregendumList": corrigenda, "isEnable": True,
+                                         "isViewMore": True}})

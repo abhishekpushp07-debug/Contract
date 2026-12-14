@@ -7,6 +7,7 @@ can be described; captcha-gated paths (activesearch/, rightmenu/, captcha/, down
 login) cannot be expressed at all.
 """
 from dataclasses import asdict, dataclass, replace
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import math
@@ -289,6 +290,10 @@ def _records(item):
         service = item.service
         return [] if service is None else [(f"service {item.tenant} {service.base}", dict(
             source_key=item.source_key, origin=service.origin, name=service.name))]
+    if isinstance(item, Outcome):
+        return [] if item.coverage == "unknown" else [
+            (f"{item.scope} {item.tenant} {row.work_item_id} {item.body_sha256}", row.to_dict())
+            for row in item.rows]
     raise TypeError("only a Discovery or an Outcome can be committed")
 
 
@@ -303,3 +308,151 @@ def commit(state, item):
         if merged.setdefault(key, value) != value:
             raise ValueError(f"conflicting record {key}")
     return _canon(merged)
+
+
+# L02.02 Read the home-page latest feed as a slice.
+
+_TENDER_ID = re.compile(r"[0-9]{4}_[A-Za-z0-9_.-]{1,60}_[0-9]{1,12}_[0-9]{1,4}")
+_DATE = re.compile(r"([0-9]{2})-([A-Z][a-z]{2})-([0-9]{4}) ([0-9]{2}):([0-9]{2}) ([AP]M)")
+_MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
+_IST = timezone(timedelta(hours=5, minutes=30))
+_BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
+_PROVENANCE = ("source_key", "tenant", "route", "body_sha256")
+
+
+def ist_to_utc(value):
+    """Portal wall-clock IST "22-Dec-2026 09:00 AM" as a UTC instant "2026-12-22T03:30:00Z".
+    "NA" and null stay None with no reason; anything else is (None, reason)."""
+    if value is None or value == "NA":
+        return None, None
+    if not isinstance(value, str):
+        return None, "date-not-text"
+    match = _DATE.fullmatch(value)
+    if not (match and match[2] in _MONTHS):
+        return None, "date-format"
+    year, hour = int(match[3]), int(match[4])
+    if not (1 <= hour <= 12 and 2000 <= year <= 2099):
+        return None, "date-range"
+    try:
+        local = datetime(year, _MONTHS[match[2]], int(match[1]),
+                         hour % 12 + (12 if match[6] == "PM" else 0), int(match[5]), tzinfo=_IST)
+    except ValueError:
+        return None, "date-range"
+    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), None
+
+
+def _text(value):
+    if not isinstance(value, str):
+        return None, "null" if value is None else "not-text"
+    if _BAD.search(value):
+        return None, "control-character"
+    if len(value.encode()) > MAX_TEXT:
+        return None, "too-long"
+    return (value, None) if value.strip() else (None, "empty")
+
+
+def _ident(pattern):
+    return lambda value: (value, None) if _is(value, pattern) else (None, "malformed")
+
+
+_KINDS = {"work_item": _ident(_WORK_ITEM), "tender": _ident(_TENDER_ID), "text": _text,
+          "date": ist_to_utc}
+_FEED = (("work_item_id", "id", "work_item", True), ("reference", "referenceNo", "text", False),
+         ("title", "tenderTitle", "text", False), ("closing", "closingDate", "date", False),
+         ("opening", "BidOpeningDate", "date", False))
+
+
+@dataclass(frozen=True)
+class Row:
+    """One tender as the portal printed it. A malformed field is None and named in `unknown`
+    with its reason; the row itself is kept. Every row carries its provenance."""
+    work_item_id: str
+    tender_id: str | None = None
+    reference: str | None = None
+    title: str | None = None
+    published: str | None = None
+    closing: str | None = None
+    opening: str | None = None
+    org_chain: tuple | None = None
+    status: str | None = None
+    stage: str | None = None
+    unknown: tuple = ()
+    source_key: str = ""
+    tenant: str = ""
+    route: str = ""
+    body_sha256: str = ""
+
+    def content(self):
+        return {k: v for k, v in asdict(self).items() if k not in _PROVENANCE}
+
+    def to_dict(self):
+        return json.loads(_canon(asdict(self) | {"unknown": dict(self.unknown)}))
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """The B02-3 listing outcome plus `scope`: "slice" for the home feed (never a complete
+    listing), "page" for one orgwise page, "detail" for one tender."""
+    coverage: str  # "rows" | "empty_confirmed" | "unknown"
+    scope: str
+    reasons: tuple
+    rows: tuple
+    source_key: str
+    tenant: str
+    route: str
+    body_sha256: str  # sha256 of the exact response bytes
+    params: tuple = ()
+    count: int | None = None
+
+    def to_dict(self):
+        return json.loads(_canon(asdict(self) | {"rows": [row.to_dict() for row in self.rows]}))
+
+
+def _start(request, endpoint, body, source_key, tenant):
+    _binding(source_key, tenant)
+    if not (allowed(request) and request.endpoint == endpoint):
+        raise ValueError(f"capture does not answer a planned {endpoint} request")
+    if not isinstance(body, bytes):
+        raise TypeError("a captured body must be bytes")
+    return dict(source_key=source_key, tenant=tenant, route=request.url,
+                body_sha256=sha256(body).hexdigest(), params=request.params)
+
+
+def _rows(items, table, base):
+    """Each item becomes a row or a reason. An item without its identity refuses the capture."""
+    _need(len(items) <= MAX_ROWS, "too-many-rows")
+    provenance = {key: base[key] for key in _PROVENANCE}
+    rows, problems = [], []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            problems.append(f"row {index}: not an object")
+            continue
+        values, unknown = {}, []
+        for field, key, kind, required in table:
+            value, reason = _KINDS[kind](item[key]) if key in item else (None, "missing")
+            if reason and required:
+                problems.append(f"row {index}: {field} {reason}")
+                break
+            if reason:
+                unknown.append((field, reason))
+            values[field] = value
+        else:
+            rows.append(Row(**values, unknown=tuple(unknown), **provenance))
+    if problems:
+        raise _Refused(*problems)
+    return tuple(rows)
+
+
+def read_feed(request, status, body, *, source_key, tenant):
+    """The home-page latest feed as a slice. It is never a complete listing and an empty feed
+    proves nothing, so it is never empty_confirmed."""
+    base = _start(request, "feed", body, source_key, tenant)
+    try:
+        items = _dig(_parse(status, body), "latestTenders", "latestTendersList")
+        _need(isinstance(items, list), "feed-shape")
+        _need(items, "feed-empty-proves-nothing")
+        rows = _rows(items, _FEED, base)
+        _need(len({row.work_item_id for row in rows}) == len(rows), "duplicate-work-item-id")
+    except _Refused as refused:
+        return Outcome("unknown", "slice", refused.args, (), **base)
+    return Outcome("rows", "slice", (), rows, **base)
