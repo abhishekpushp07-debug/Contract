@@ -23,15 +23,23 @@ CREDENTIAL_STEMS = ("token", "secret", "passw", "credential", "jwt", "bearer", "
                     "privatekey", "signature", "saml")
 CREDENTIAL_NAMES = frozenset("key auth authorization sig pwd pass otp ticket csrf xsrf".split())
 CREDENTIAL_PARTS = frozenset("key auth sig pwd pass otp ticket csrf xsrf".split())
-_PAGER = re.compile(r"\bpage\s*(\d{1,9})\s*(?:of|/)\s*(\d{1,9})", re.I)
+CHUNK = 64 * 1024  # every pre-scan checks the deadline at least this often
+# Every pattern below is bounded: no unbounded repeat sits in front of a literal.
+_PAGER = re.compile(r"\bpage\s{0,8}(\d{1,9})\s{0,8}(?:of|/)\s{0,8}(\d{1,9})", re.I)
 _ACCESS = re.compile(
-    r"(?:log\s?in|sign\s?in|session\s+(?:has\s+|is\s+|was\s+)?(?:ended|expired|invalid|timed?\s?out|timeout)"
-    r"|invalid\s+session|\botp\b|one[\s-]?time\s+password|captcha|password|verification\s+code"
-    r"|security\s+code|unauthori[sz]ed|access\s+denied)", re.I)
-_FIELD = re.compile(r"otp|mobile|captcha|code|user|login|pass", re.I)
-_CHARSET = re.compile(r"charset\s*=\s*[\"']?\s*([A-Za-z0-9_.:-]+)", re.I)
-_XML = re.compile(r"<\?xml[^>]*?encoding\s*=\s*[\"']\s*([^\"'\s]+)", re.I)
-_PASSWORD = re.compile(r"""type\s*=\s*["']?password""")
+    r"\b(?:log\s{0,2}in|sign\s{0,2}in|logged\s{1,8}out|re-?authenticat\w{0,8}|forbidden|otp|captcha"
+    r"|password|unauthori[sz]ed|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password"
+    r"|(?:verification|security)\s{1,8}code|access\s{1,8}(?:denied|restricted)"
+    r"|session\s{1,8}(?:(?:has|is|was)\s{1,8})?(?:ended|expired|invalid|timed\s{0,2}out|timeout"
+    r"|terminated|no\s{1,8}longer\s{1,8}valid))\b", re.I)
+_HINDI = ("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
+          "\u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924",
+          "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e")
+_FIELD_WORDS = frozenset("otp mobile captcha password passwd pwd login userid username".split())
+_CHARSET = re.compile(r"charset\s{0,8}=\s{0,8}[\"']?\s{0,8}([A-Za-z0-9_.:-]{1,64})", re.I)
+_XML = re.compile(r"\s*<\?xml[^>]{0,256}>", re.I)
+_XML_ENCODING = re.compile(r"encoding\s{0,8}=\s{0,8}[\"']\s{0,8}([^\"'\s]{1,64})", re.I)
+_PASSWORD = re.compile(r"""type\s{0,8}=\s{0,8}["']?password""")
 
 
 @dataclass(frozen=True)
@@ -68,45 +76,98 @@ class Outcome:
     body_sha256: str | None = None  # SHA-256 of the raw response bytes
 
 
-class _Inputs(HTMLParser):
-    """Collect every input and meta tag, visible or not, including those in hidden elements."""
+def _name_words(name):
+    """Return (alphanumerics lowercased, camelCase and separator parts lowercased)."""
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name)
+    parts = {part.lower() for part in re.split(r"[^A-Za-z0-9]+", spaced) if part}
+    return "".join(c for c in name.lower() if c.isalnum()), parts
+
+
+def _field_suspect(value):
+    n, parts = _name_words(value[:256])
+    return n in _FIELD_WORDS or bool(parts & _FIELD_WORDS)
+
+
+class _Scan(HTMLParser):
+    """One pass over the whole page, scripts and hidden parts included.
+
+    Collects the text a login or expiry prompt could hide in. A short link label is site
+    chrome, not a prompt, so it is left out; every other text and attribute but href stays in.
+    """
 
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.suspect = False
         self.charsets = []
+        self.text = []
+        self.anchor = None
+
+    def _end_anchor(self, closed):
+        if self.anchor is not None:
+            label = "".join(self.anchor)
+            # Only a closed, short label is site chrome. An unclosed or long one stays scannable.
+            if not closed or len(label.strip()) > 80:
+                self.text.append(label)
+            self.anchor = None
 
     def handle_starttag(self, tag, attrs):
         attributes = {k: (v or "") for k, v in attrs}
+        if tag == "a":
+            self._end_anchor(False)  # an unclosed link ends where the next one starts
+            self.anchor = []
+        self.text.extend(v for k, v in attributes.items() if k != "href")
         if tag == "input":
             if (attributes.get("type", "").strip().lower() in ("password", "tel", "email", "number")
-                    or any(_FIELD.search(attributes.get(k, "")) for k in ("name", "id"))):
+                    or any(_field_suspect(attributes.get(k, "")) for k in ("name", "id"))):
                 self.suspect = True
         elif tag == "meta":
             declared = attributes.get("charset") or "".join(
-                m.group(1) for m in [_CHARSET.search(attributes.get("content", ""))] if m)
+                m.group(1) for m in [_CHARSET.search(attributes.get("content", "")[:512])] if m)
             if declared:
                 self.charsets.append(declared.strip().lower())
 
     handle_startendtag = handle_starttag
 
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self._end_anchor(True)
 
-def _access_prompt(markup):
-    """Scan the whole page, scripts, hidden parts and attributes included. Over-blocking is safe."""
-    if _ACCESS.search(markup):
-        return True
-    scan = _Inputs()
-    scan.feed(markup)
-    scan.close()
-    return scan.suspect
+    def handle_data(self, data):
+        (self.text if self.anchor is None else self.anchor).append(data)
+
+    def handle_comment(self, data):
+        self.text.append(data)
+
+    def finish(self):
+        self.close()
+        self._end_anchor(False)
+        return " ".join(self.text)
 
 
-def _charsets(markup):
-    scan = _Inputs()
-    scan.feed(markup)
-    scan.close()
-    return scan.charsets + [m.lower() for m in _XML.findall(markup)]
+def _scan(markup, checkpoint):
+    scan = _Scan()
+    for start in range(0, len(markup), CHUNK):
+        checkpoint()
+        scan.feed(markup[start:start + CHUNK])
+    checkpoint()
+    scan.text_all = scan.finish()
+    xml = _XML.match(markup)
+    if xml:
+        scan.charsets.extend(m.lower() for m in _XML_ENCODING.findall(xml.group(0)))
+    return scan
 
+
+def _windows(text, checkpoint):
+    """Yield overlapping slices so each bounded regex run is short and the clock is read."""
+    for start in range(0, len(text), CHUNK):
+        checkpoint()
+        yield text[max(0, start - 256):start + CHUNK]
+
+
+def _access_prompt(scan, checkpoint):
+    text = scan.text_all
+    return (scan.suspect or any(word in text for word in _HINDI)
+            or any(_ACCESS.search(window) for window in _windows(text, checkpoint)))
 
 
 def _text(value, name):
@@ -289,9 +350,18 @@ def _rows(page, scope):
     return tuple(rows), None
 
 
+def _budget(clock_ns):
+    deadline = clock_ns() + BUDGET_NS
+
+    def checkpoint():
+        if clock_ns() >= deadline:
+            raise TimeoutError()
+    return checkpoint
+
+
 def read_listing(capture, *, clock_ns=time.monotonic_ns):
     """Return an Outcome. This never returns empty_confirmed: see confirm_empty."""
-    return _bind(capture, _observe(capture, clock_ns)[0])
+    return _bind(capture, _observe(capture, _budget(clock_ns))[0])
 
 
 def _bind(capture, verdict):
@@ -305,12 +375,16 @@ def _u(*reasons):
     return ("unknown", reasons, ())
 
 
-def _pagers(markup):
-    return [(int(a), int(b)) for a, b in _PAGER.findall(markup)]
+def _pagers(scan, checkpoint):
+    return [(int(a), int(b)) for window in _windows(scan.text_all, checkpoint)
+            for a, b in _PAGER.findall(window)]
 
 
-def _observe(capture, clock_ns):
-    """Return (verdict, facts). Facts describe a marker-only page for confirm_empty."""
+def _observe(capture, checkpoint):
+    """Return (verdict, facts). Facts describe a marker-only page for confirm_empty.
+
+    The caller starts the deadline before this call, so no pre-scan runs unmetered.
+    """
     _validate(capture)
     if capture.status != 200:
         return _u("http_status"), None
@@ -319,25 +393,21 @@ def _observe(capture, clock_ns):
         return _u("outside_tenant"), None
     if len(capture.body) > MAX_BODY:
         return _u("oversize"), None
-    markup = capture.body.decode("utf-8-sig", errors="replace")
-    if any(name.replace("_", "-") not in ("utf-8", "utf8") for name in _charsets(markup)):
-        return _u("unsupported_charset"), None
-    pagers = _pagers(markup)
-    if any(capture.page > total for _, total in pagers):
-        return _u("page_beyond_total"), None
-    deadline = clock_ns() + BUDGET_NS
-
-    def checkpoint():
-        if clock_ns() >= deadline:
-            raise TimeoutError()
-
     try:
-        return _read(capture, markup, checkpoint, scope, pagers)
+        checkpoint()
+        markup = capture.body.decode("utf-8-sig", errors="replace")
+        scan = _scan(markup, checkpoint)
+        if any(name.replace("_", "-") not in ("utf-8", "utf8") for name in scan.charsets):
+            return _u("unsupported_charset"), None
+        pagers = _pagers(scan, checkpoint)
+        if any(capture.page > total for _, total in pagers):
+            return _u("page_beyond_total"), None
+        return _read(capture, markup, checkpoint, scope, pagers, scan)
     except TimeoutError:
         return _u("timeout"), None
 
 
-def _read(capture, markup, checkpoint, scope, pagers):
+def _read(capture, markup, checkpoint, scope, pagers, scan):
     reader = ListingReader(capture.route, capture.status)
     context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
     try:
@@ -351,7 +421,7 @@ def _read(capture, markup, checkpoint, scope, pagers):
         return (("rows", (), rows) if rows is not None else _u(reason)), None
     if not page.empty:
         return _u("empty_shell"), None
-    if _access_prompt(markup):
+    if _access_prompt(scan, checkpoint):
         return _u("access_prompt"), None
     # A marker alone never proves zero results: confirm_empty adds the other two proofs.
     facts = dict(next_page=page.next_page is not None, pagers=pagers)
@@ -361,12 +431,14 @@ def _read(capture, markup, checkpoint, scope, pagers):
 def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_ns):
     """Confirm zero results only with all of: the official marker on page 1 of 1 with no
     further page, and a control capture of the same listing that returns a known record.
+    One deadline covers both parses.
     """
     if not isinstance(control, Capture):
         raise ValueError("Invalid control capture")
     if not isinstance(control_reference, str):
         raise ValueError("Invalid control reference")
-    verdict, facts = _observe(page, clock_ns)
+    checkpoint = _budget(clock_ns)
+    verdict, facts = _observe(page, checkpoint)
     if facts is None:
         return _bind(page, verdict)  # already unknown or rows: never an empty result
     reasons = []
@@ -378,9 +450,11 @@ def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_n
                                                                  page.route):
         reasons.append("control_mismatch")
     else:
-        seen = read_listing(control, clock_ns=clock_ns)
-        if seen.coverage != "rows" or not any(control_reference in (row.tender_id, row.reference_number)
-                                              for row in seen.rows):
+        seen, _ = _observe(control, checkpoint)
+        if seen[1] == ("timeout",):
+            reasons.append("timeout")
+        elif seen[0] != "rows" or not any(control_reference in (row.tender_id, row.reference_number)
+                                          for row in seen[2]):
             reasons.append("control_failed")
     if reasons:
         return _bind(page, _u(*reasons))
