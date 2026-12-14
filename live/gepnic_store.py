@@ -7,6 +7,7 @@ atomically. A file that does not verify is refused, never reset. Instants are UT
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -37,6 +38,65 @@ def _seal(kind, data):
     return canon({"data": data, "kind": kind, "sha256": digest})
 
 
+_STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+_SHA = re.compile(r"[0-9a-f]{64}")
+KEEP = 5  # previous digests kept per entry
+
+
+def _need(condition):
+    if not condition:
+        raise ValueError("content does not fit its kind")
+
+
+def _stamp(value):
+    return isinstance(value, str) and _STAMP.fullmatch(value) is not None
+
+
+def _num(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _validate(kind, data):
+    """Sealed does not mean sane: every file must also fit its kind, or it is Corrupt."""
+    for code, inner in data.items():
+        if kind == "hosts":
+            _need(isinstance(code, str) and isinstance(inner, dict) and set(inner) == {"last", "until", "strikes"}
+                  and _num(inner["last"]) and _num(inner["until"]) and type(inner["strikes"]) is int)
+            continue
+        if kind == "portals":
+            _need(code in ("origins", "start") and (type(inner) is int if code == "start" else isinstance(inner, dict)))
+            _need(code == "start" or all(g._is(c, g._CODE) and isinstance(o, str) for c, o in inner.items()))
+            continue
+        _need(g._is(code, g._CODE) and isinstance(inner, dict))
+        if kind == "cursor":
+            _need(set(inner) == {"idx", "listing"} and type(inner["idx"]) is int and inner["idx"] >= 0
+                  and (inner["listing"] is None or isinstance(inner["listing"], dict)))
+        for key, item in inner.items():
+            if kind == "registry":
+                _need(g._org(key) and isinstance(item, dict) and set(item) == {"first_seen", "last_seen"}
+                      and all(map(_stamp, item.values())))
+            elif kind == "store":
+                _need(g._is(key, g._TENDER_ID) and isinstance(item, dict) and _entry(item))
+
+
+def _entry(item):
+    scopes = ("detail", "page")
+    _need(set(item) == {"first_seen", "last_seen", "last_changed", "digest", "fields", "previous", "not_listed_since"})
+    _need(all(map(_stamp, (item["first_seen"], item["last_seen"], item["last_changed"])))
+          and (item["not_listed_since"] is None or _stamp(item["not_listed_since"])))
+    fields, digest, previous = item["fields"], item["digest"], item["previous"]
+    _need(isinstance(fields, dict) and set(fields) <= set(scopes) and set(digest) == set(fields)
+          and all(isinstance(v, str) and _SHA.fullmatch(v) for v in digest.values()))
+    _need(isinstance(previous, list) and len(previous) <= KEEP
+          and all(isinstance(v, str) and _SHA.fullmatch(v) for v in previous))
+    for f in fields.values():
+        _need(isinstance(f, dict) and set(f) <= set(FIELDS) and g._is(f.get("work_item_id"), g._WORK_ITEM)
+              and all(isinstance(v, str) for k, v in f.items() if k != "org_chain"))
+        _need("org_chain" not in f or (isinstance(f["org_chain"], list) and f["org_chain"]
+                                      and all(isinstance(v, str) for v in f["org_chain"])))
+    return True
+
+
 def load(path, kind):
     """The data of a sealed file; {} when there is no file yet; Corrupt for anything else."""
     try:
@@ -48,7 +108,8 @@ def load(path, kind):
         if not (isinstance(doc, dict) and isinstance(doc.get("data"), dict)
                 and canon(doc) == raw and _seal(kind, doc["data"]) == raw):
             raise ValueError("seal does not verify")
-    except (ValueError, RecursionError):
+        _validate(kind, doc["data"])
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
         raise Corrupt(f"{Path(path).name} is corrupted or was changed; refusing to reset it") from None
     return doc["data"]
 
@@ -75,9 +136,6 @@ def _copy(state):
     return json.loads(canon(state))
 
 
-_SHA = re.compile(r"[0-9a-f]{64}")
-
-
 def _verified(outcome):
     """The outcome must be a real one whose rows carry its own provenance; else Refused."""
     if not isinstance(outcome, g.Outcome) or not _SHA.fullmatch(outcome.body_sha256):
@@ -96,7 +154,7 @@ def record_org(registry, outcome, now):
     _verified(outcome)
     if outcome.coverage == "unknown":
         raise Refused("an unknown outcome proves nothing")
-    code, orgs = outcome.tenant, _copy(registry)
+    code = outcome.tenant
     if outcome.scope == "detail" and len(outcome.rows) == 1 and outcome.rows[0].org_chain:
         org = outcome.rows[0].org_chain[0]
         if not g._org(org):
@@ -105,8 +163,11 @@ def record_org(registry, outcome, now):
         org = dict(outcome.params)["org"]
     else:
         raise Refused(f"a {outcome.scope} is not a source of organisation names")
-    seen = orgs.setdefault(code, {}).setdefault(org, {"first_seen": now, "last_seen": now})
+    orgs = dict(registry)
+    orgs[code] = dict(orgs.get(code, {}))
+    seen = dict(orgs[code].get(org, {"first_seen": now, "last_seen": now}))
     seen["last_seen"] = max(seen["last_seen"], now)
+    orgs[code][org] = seen
     return orgs
 
 
@@ -132,19 +193,21 @@ def put(store, outcome, now):
     _verified(outcome)
     if outcome.coverage != "rows" or outcome.scope not in ("detail", "page"):
         return store
-    tenants, scope = _copy(store), outcome.scope
-    entries = tenants.setdefault(outcome.tenant, {})
+    scope = outcome.scope
+    tenants = dict(store)
+    entries = tenants[outcome.tenant] = dict(store.get(outcome.tenant, {}))
     for row in outcome.rows:
         if row.tender_id is None:
             continue
         fields = {k: list(v) if k == "org_chain" else v for k in FIELDS
                   if (v := getattr(row, k)) is not None}
-        entry = entries.setdefault(row.tender_id, {
+        entry = _copy(entries[row.tender_id]) if row.tender_id in entries else {
             "first_seen": now, "last_seen": now, "last_changed": now, "digest": {}, "fields": {},
-            "previous": [], "not_listed_since": None})
+            "previous": [], "not_listed_since": None}
+        entries[row.tender_id] = entry
         if entry["fields"].get(scope) != fields:
             if scope in entry["digest"]:  # a first sight of a scope is not a change
-                entry["previous"].append(entry["digest"][scope])
+                entry["previous"] = (entry["previous"] + [entry["digest"][scope]])[-KEEP:]
                 entry["last_changed"] = max(entry["last_changed"], now)
             entry["fields"][scope], entry["digest"][scope] = fields, outcome.body_sha256
         entry["last_seen"], entry["not_listed_since"] = max(entry["last_seen"], now), None
@@ -152,7 +215,12 @@ def put(store, outcome, now):
 
 
 def org_of(entry):
-    return next((f["org_chain"][0] for f in entry["fields"].values() if f.get("org_chain")), None)
+    """The top-level organisation: the listing's own (page) scope first, else the detail's."""
+    for scope in ("page", "detail"):
+        chain = entry["fields"].get(scope, {}).get("org_chain")
+        if chain:
+            return chain[0]
+    return None
 
 
 def work_items(store, code):
@@ -164,9 +232,10 @@ def reconcile(store, listing, now):
     not_listed_since. An incomplete listing implies nothing. Nothing is ever deleted."""
     if not (isinstance(listing, g.Listing) and listing.complete):
         return store
-    tenants = _copy(store)
+    tenants = dict(store)
+    entries = tenants[listing.tenant] = dict(store.get(listing.tenant, {}))
     listed = {row.tender_id for row in listing.rows}
-    for tender_id, entry in tenants.get(listing.tenant, {}).items():
+    for tender_id, entry in store.get(listing.tenant, {}).items():
         if org_of(entry) == listing.org and tender_id not in listed and entry["not_listed_since"] is None:
-            entry["not_listed_since"] = now
+            entries[tender_id] = entry | {"not_listed_since": now}
     return tenants

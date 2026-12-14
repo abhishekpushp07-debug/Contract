@@ -28,12 +28,19 @@ class Registry(s.Offline):
         st.save(path, "registry", reg)
         before = self.snapshot()
         forged_row = replace(s.detail_outcome(2, org=s.ROADS).rows[0], body_sha256="0" * 64)
+        shaky = s.detail_outcome(2, org=s.ROADS)
+        long_name = "N" * 301  # passes the chain parser but is no organisation name
         bad = {
+            "overlong organisation name": s.detail_outcome(2, org=long_name),
             "feed": s.feed_outcome(),
             "page of an unknown organisation": s.page_outcome([101], org=s.ROADS),
             "unknown outcome": replace(s.detail_outcome(2, org=s.ROADS), coverage="unknown"),
             "forged row provenance": replace(s.detail_outcome(2, org=s.ROADS), rows=(forged_row,)),
             "not an outcome": {"org": s.ROADS},
+            "digest not sha256": replace(shaky, body_sha256="z" * 64, rows=tuple(
+                replace(r, body_sha256="z" * 64) for r in shaky.rows)),
+            "digest in capitals": replace(shaky, body_sha256=shaky.body_sha256.upper(), rows=tuple(
+                replace(r, body_sha256=shaky.body_sha256.upper()) for r in shaky.rows)),
         }
         for label, outcome in bad.items():
             with self.subTest(label), self.assertRaises(st.Refused):
@@ -68,6 +75,26 @@ class Registry(s.Offline):
         with self.assertRaises(st.Corrupt):
             st.load(path, "registry")
         self.assertEqual(st.load(self.dir / "absent.json", "registry"), {})
+
+    def test_a_sealed_file_that_does_not_fit_its_kind_is_corrupt(self):
+        stamp = "2027-01-15T08:00:00Z"
+        bad = {"registry": [{"demo": []}, {"demo": {"bad|name": {"first_seen": stamp, "last_seen": stamp}}},
+                            {"demo": {s.ORG: {"first_seen": "x", "last_seen": stamp}}}, {"UPPER": {}},
+                            {"demo": {s.ORG: {"first_seen": stamp}}}],
+               "cursor": [{"demo": []}, {"demo": {"idx": -1, "listing": None}}, {"demo": {"idx": 0, "listing": 5}},
+                          {"demo": {"idx": True, "listing": None}}],
+               "hosts": [{"h": {"last": "x", "until": 0, "strikes": 0}}, {"h": {"last": 1, "until": 0}}, {"h": []}],
+               "portals": [{"origins": []}, {"start": "1"}, {"other": 1}, {"origins": {"BAD": "https://x.example"}}],
+               "store": [{"demo": {"nope": {}}}, {"demo": {"2026_DEMO_100001_1": {"first_seen": stamp}}}]}
+        for kind, cases in bad.items():
+            for data in cases:
+                path = self.dir / f"{kind}.json"
+                try:
+                    st.save(path, kind, data)
+                except ValueError:  # not even writable (non-finite): nothing to load
+                    continue
+                with self.subTest(kind=kind, data=data), self.assertRaises(st.Corrupt):
+                    st.load(path, kind)
 
     def test_the_write_is_atomic(self):
         path = PATH(self)
