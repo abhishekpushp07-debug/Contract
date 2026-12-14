@@ -46,9 +46,11 @@ class Capture:
 
 @dataclass(frozen=True)
 class ListingRow:
-    reference: str
+    tender_id: str | None
+    reference_number: str | None
     title: str
     detail: dict  # {"url": ...} or {"unresolved": True, "reason": ...}
+    title_truncated: bool = False
 
 
 @dataclass(frozen=True)
@@ -207,27 +209,43 @@ def _clean(text):
     return re.sub(r"[ \t\r\n]+", " ", text).strip(" ")
 
 
-def _rows(page, scope):
-    """Take text verbatim from the labelled cells: no case, script or Unicode normalisation.
+def _identity(by_name, name):
+    cell = by_name.get(name)
+    return _clean(cell.raw) if cell is not None and _literal(cell.raw) else None
 
-    The reference is the printed Tender ID, else the printed reference number, as the
-    reader anchors it. The serial column is never read, so a row number cannot leak in.
-    Returns None when any row has no usable reference or title.
+
+def _rows(page, scope):
+    """Read each row's own cells. Tender ID and reference number are kept apart and never
+    substituted for one another; the serial column is never read.
+
+    Returns (rows, None), or (None, reason) when the page cannot be trusted.
     """
-    rows = []
+    rows, seen = [], {}
     for row in page.rows:
         by_name = {}
         for cell in row.cells:
             by_name.setdefault(_NAMES.get(_key(cell.label)), cell)
-        source = next((by_name[n] for n in ("raw_id", "tender_reference")
-                       if n in by_name and _literal(by_name[n].raw)), None)
+        tender_id = _identity(by_name, "raw_id")
+        reference = _identity(by_name, "tender_reference")
         title = _clean(by_name["title"].raw)
-        if source is None or not title:
-            return None
+        if tender_id is None and reference is None:
+            return None, "missing_identifier"
+        if not title:
+            return None, "missing_title"
         links = [link for n in ("detail", "title", "raw_id", "tender_reference")
                  if n in by_name for link in by_name[n].files]
-        rows.append(ListingRow(_clean(source.raw), title, _detail(links, scope)))
-    return tuple(rows)
+        item = ListingRow(tender_id, reference, title, _detail(links, scope),
+                          title.endswith(("...", "\u2026")))
+        same = (tender_id, reference, title)
+        keys = [(n, v) for n, v in (("id", tender_id), ("ref", reference)) if v is not None]
+        if any(key in seen and seen[key][0] != same for key in keys):
+            return None, "duplicate_conflict"
+        if keys and all(key in seen for key in keys):
+            continue  # an identical row printed again
+        for key in keys:
+            seen[key] = (same, item)
+        rows.append(item)
+    return tuple(rows), None
 
 
 def _empty_proof(capture):
@@ -277,8 +295,8 @@ def _read(capture, markup, checkpoint):
     except Unreadable:
         return _unknown("unreadable")
     if page.rows:
-        rows = _rows(page, _scope(capture) if capture.listing_url else None)
-        return Outcome("rows", (), rows) if rows else _unknown("missing_reference_or_title")
+        rows, reason = _rows(page, _scope(capture) if capture.listing_url else None)
+        return Outcome("rows", (), rows) if rows is not None else _unknown(reason)
     if page.empty:
         if _access_prompt(markup):
             return _unknown("access_prompt")

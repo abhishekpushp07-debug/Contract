@@ -32,7 +32,9 @@ class ReferenceTests(unittest.TestCase):
         outcome = read("1")
         self.assertEqual(outcome.coverage, "rows")
         self.assertEqual(len(outcome.rows), 1)
-        self.assertEqual((outcome.rows[0].reference, outcome.rows[0].title), (REFERENCE, TITLE))
+        row = outcome.rows[0]
+        self.assertEqual((row.tender_id, row.reference_number, row.title, row.title_truncated),
+                         (None, REFERENCE, TITLE, False))
 
     def test_changing_the_row_number_changes_nothing(self):
         base = read("1").rows
@@ -41,19 +43,50 @@ class ReferenceTests(unittest.TestCase):
         moved = read("1", extra=[["2", "PWD/BR/2026-27/119", "Other", "02-Jan-2027"]])
         self.assertEqual(moved.rows[0], base[0])
         no_serial = read("", headers=HEADERS[1:])  # same row without any serial column
-        self.assertEqual(no_serial.rows[0].reference, REFERENCE)
+        self.assertEqual(no_serial.rows[0], base[0])
+        both = ["S.No.", "Tender ID", "Tender Reference Number", "Title"]
+        results = [read_listing(Capture("k", "t", "active", 200, page(
+            table(both, [[n, "ID-77", "REF-1", TITLE]])))).rows for n in ("1", "40", "")]
+        self.assertEqual(results[0][0].tender_id, "ID-77")
+        self.assertEqual(results[0][0].reference_number, "REF-1")
+        self.assertEqual(results[0][0].title, TITLE)
+        self.assertEqual(results[0], results[1])
+        self.assertEqual(results[0], results[2])
 
-    def test_id_column_wins_over_reference_and_placeholder_falls_back(self):
+    def test_identity_fields_are_never_collapsed_or_substituted(self):
         headers = ["Tender ID", "Tender Reference Number", "Title"]
-        markup = table(headers, [["ID-77", "REF-1", "Work"], ["-", "REF-2", "Other"]])
+        markup = table(headers, [["ID-77", "REF-1", "Work"], ["-", "REF-2", "Other"],
+                                 ["ID-9", "N/A", "Third"]])
         rows = read_listing(Capture("k", "t", "active", 200, page(markup))).rows
-        self.assertEqual([r.reference for r in rows], ["ID-77", "REF-2"])
+        self.assertEqual([(r.tender_id, r.reference_number) for r in rows],
+                         [("ID-77", "REF-1"), (None, "REF-2"), ("ID-9", None)])
 
-    def test_mutation_blank_title_or_missing_reference_is_unknown(self):
-        for outcome in (read("1", title="   "), read("1", reference="n/a")):
+    def test_truncated_titles_are_flagged_but_still_rows(self):
+        for title in ("Road works, Block-II...", "Road works, Block-II\u2026"):
+            outcome = read("1", title=title)
+            self.assertEqual(outcome.coverage, "rows")
+            self.assertTrue(outcome.rows[0].title_truncated)
+        self.assertFalse(read("1", title="Road works.. done").rows[0].title_truncated)
+
+    def test_duplicates_collapse_when_identical_and_conflict_otherwise(self):
+        same = read("1", extra=[["2", REFERENCE, TITLE, "d"]])
+        self.assertEqual((same.coverage, len(same.rows)), ("rows", 1))
+        for other in (["2", REFERENCE, "Different work", "d"],):
+            outcome = read("1", extra=[other])
+            self.assertEqual(outcome.reasons, ("duplicate_conflict",))
             self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()))
-        self.assertEqual(read("1", title="  ").reasons, ("missing_reference_or_title",))
-        self.assertEqual(read("1", reference="-").reasons, ("unreadable",))
+        both = ["Tender ID", "Tender Reference Number", "Title"]
+        for rows in ([["I1", "R1", "T"], ["I1", "R2", "T"]], [["I1", "R1", "T"], ["I2", "R1", "T"]],
+                     [["I1", "R1", "T"], ["I1", "-", "T"]]):
+            outcome = read_listing(Capture("k", "t", "active", 200, page(table(both, rows))))
+            self.assertEqual(outcome.reasons, ("duplicate_conflict",), rows)
+
+    def test_mutation_blank_title_or_no_identifier_is_unknown(self):
+        self.assertEqual(read("1", title="   ").reasons, ("missing_title",))
+        self.assertEqual(read("1", reference="n/a").coverage, "unknown")
+        both = ["Tender ID", "Tender Reference Number", "Title"]
+        outcome = read_listing(Capture("k", "t", "active", 200, page(table(both, [["-", "N/A", "T"]]))))
+        self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()))
 
     def test_replay_is_byte_identical(self):
         self.assertEqual(repr(read("1")).encode(), repr(read("1")).encode())
