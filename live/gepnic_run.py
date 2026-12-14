@@ -14,6 +14,7 @@ import re
 import ssl
 import stat
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -64,18 +65,42 @@ def _hint(headers):
     return {"Retry-After": value} if isinstance(value, str) else {}
 
 
-def default_transport(method, url, headers, body, timeout=TIMEOUT, *, opener=None, agent=TOKEN + "/1",
-                      mono=time.monotonic):
+def _fetch(box, method, url, headers, body, timeout, opener, agent, mono):
     sent = urllib.request.Request(url, data=body, method=method, headers=dict(headers) | {"User-Agent": agent})
     deadline = mono() + timeout
     try:
         with (opener or make_opener()).open(sent, timeout=timeout) as response:
-            return response.status, _read(response, deadline, mono), _hint(response.headers)
+            box["open"] = response
+            box["done"] = response.status, _read(response, deadline, mono), _hint(response.headers)
     except urllib.error.HTTPError as error:
         try:
-            return error.code, _read(error, deadline, mono), _hint(error.headers)
+            box["done"] = error.code, _read(error, deadline, mono), _hint(error.headers)
         finally:
             error.close()
+
+
+def default_transport(method, url, headers, body, timeout=TIMEOUT, *, opener=None, agent=TOKEN + "/1",
+                      mono=time.monotonic):
+    """One request, the whole of it (connect, headers, body) bounded by `timeout` seconds."""
+    box = {}
+
+    def work():
+        try:
+            _fetch(box, method, url, headers, body, timeout, opener, agent, mono)
+        except BaseException as error:  # handed to the caller below
+            box["error"] = error
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():  # a server that trickles headers: give up, close what is open, move on
+        try:
+            box["open"].close()
+        except (KeyError, OSError, AttributeError):
+            pass
+        raise TimeoutError("request too slow")
+    if "error" in box:
+        raise box["error"]
+    return box["done"]
 
 
 def _retry_after(value, now):
@@ -112,8 +137,11 @@ class Executor:
         return self.hosts.setdefault(host, {"last": 0.0, "until": 0.0, "strikes": 0})
 
     def set_delay(self, host, delay):
+        """Remember the delay robots.txt asks for; none (0) clears one saved earlier."""
         if delay:
             self.entry(host)["delay"] = delay
+        else:
+            self.hosts.get(host, {}).pop("delay", None)
 
     def _wait(self, host, planned):
         if host in self.down or self.hosts.get(host, {}).get("until", 0.0) > self.clock():
@@ -244,6 +272,14 @@ def robots_allows(rules, path):
 
 # L03.03 Portal run.
 
+class SaveFailed(Exception):
+    """A state file could not be written (disk full, permissions): the run refuses, sending nothing more."""
+
+
+class OldFormat(st.Corrupt):
+    """State from an earlier format: there is no hosts.json beside other state."""
+
+
 class Stop(Exception):
     """The whole run ends cleanly: kill switch, budget or wall time."""
 
@@ -256,7 +292,7 @@ class Run:
             setattr(self, {"portals": "meta"}.get(name, name), st.load(self.dir / f"{name}.json", name))
         if not (self.dir / "hosts.json").exists() and any(
                 (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals")):
-            raise st.Corrupt("hosts.json is missing while other state exists; refusing to start fresh")
+            raise OldFormat("hosts.json is missing while other state exists; refusing to start fresh")
         now = executor.clock()
         for entry in self.hosts.values():  # a saved clock or back-off must never lock a host out for long
             entry["last"], entry["until"] = min(entry["last"], now), min(entry["until"], now + BACKOFF_CAP)
@@ -265,7 +301,7 @@ class Run:
                 entry["delay"] = max(0.0, min(entry["delay"], DELAY_CAP))
         executor.hosts = self.hosts
         executor.guard, executor.timeout = self.check, lambda: max(1.0, min(TIMEOUT, self.left()))
-        executor.persist = lambda: st.save(self.dir / "hosts.json", "hosts", self.hosts)
+        executor.persist = lambda: self._write("hosts", self.hosts)
         self.report, self.robots = {}, {}  # robots: origin -> (rules, delay), or None when closed
 
     def allows(self, url):
@@ -290,10 +326,16 @@ class Run:
         if self.left() <= 0 or (planned is not None and planned - self.ex.clock() >= self.left()):
             raise Stop("wall")
 
+    def _write(self, name, data):
+        try:
+            st.save(self.dir / f"{name}.json", name, data)
+        except OSError:
+            raise SaveFailed(name) from None
+
     def save(self):
         for name, data in (("registry", self.registry), ("cursor", self.cursor), ("store", self.store),
                            ("portals", self.meta), ("hosts", self.hosts)):
-            st.save(self.dir / f"{name}.json", name, data)
+            self._write(name, data)
 
 
 def _get(run, origin, path):
@@ -316,7 +358,7 @@ def _robots_open(run, origin):
             except UnicodeDecodeError:
                 pass
         run.robots[origin] = known
-        if known:
+        if known is not None:
             run.ex.set_delay(origin[len("https://"):], known[1])
     return run.robots[origin] is not None
 
@@ -524,10 +566,13 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
         try:
             run = Run(state, Executor(transport, clock, sleep, mono), budget=args.budget, wall=args.wall,
                       details=args.details)
+        except OldFormat:
+            _emit(dict(status="refused", reasons=["state-format-old: reset the state dir"]))
+            return 3
         except st.Corrupt:
             _emit(dict(status="refused", reasons=["state-corrupt"]))
             return 3
-        names, stopped = sorted(portals), None
+        names, stopped, failed = sorted(portals), None, False
         first = run.meta.get("start", 0) % len(names) if names else 0
         order, ran = names[first:] + names[:first], 0
         try:
@@ -537,12 +582,17 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
                 run.save()
         except Stop as stop:
             stopped = stop.args[0]
+        except SaveFailed:
+            failed = True
         finally:
-            run.meta = run.meta | {"start": (first + ran + 1) % max(len(names), 1)}  # a cut-off portal yields its turn
+            run.meta = run.meta | {"start": (first + 1) % max(len(names), 1)}  # each run begins one portal later
             try:
                 run.save()
-            except OSError:
-                stopped = stopped or "save-failed"
+            except SaveFailed:
+                failed = True
+        if failed:
+            _emit(dict(status="refused", reasons=["state-save-failed"]))
+            return 3
     finally:
         os.close(fd)
     _emit(summary(run, stopped))
