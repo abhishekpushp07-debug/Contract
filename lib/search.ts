@@ -411,17 +411,19 @@ function editionsDir(dir = '') {
   return dir;
 }
 
-// Read only a regular file within its limit. The digest check catches a later change.
-function readLimited(path: string, limit: number, label: string) {
+// Stat before reading, so only a regular file is opened. The digest check catches a later change.
+function statFile(path: string, label: string) {
   const info = statSync(path);
   if (!info.isFile()) throw new Refusal(label + '-not-a-file');
-  if (info.size > limit) throw new Refusal(label + '-too-large');
-  return readFileSync(path);
+  return info;
 }
 
 function readManifest(dir: string): Manifest {
-  const manifest = attempt('manifest-unreadable', () =>
-    JSON.parse(readLimited(join(dir, 'current.json'), manifestLimit, 'manifest').toString('utf8')));
+  const path = join(dir, 'current.json');
+  const manifest = attempt('manifest-unreadable', () => {
+    if (statFile(path, 'manifest').size > manifestLimit) throw new Refusal('manifest-too-large');
+    return JSON.parse(readFileSync(path, 'utf8'));
+  });
   if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).sort().join() !== 'count,edition,file,generated_at' ||
       !text(manifest.edition, /^[0-9a-f]{64}$/) ||
       !text(manifest.file, /^[\w-][\w.-]{0,122}\.json$/) || manifest.file === 'current.json' ||
@@ -433,14 +435,18 @@ function readManifest(dir: string): Manifest {
 }
 
 // Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
-function loadEdition(dir: string, { edition, file, count }: Manifest): Labelled {
-  const payload = attempt('edition-unreadable', () => readLimited(join(dir, file), editionLimit, 'edition'));
+function loadEdition(path: string, size: number, { edition, count }: Manifest): Labelled {
+  if (size > editionLimit) throw new Refusal('edition-too-large');
+  const payload = attempt('edition-unreadable', () => readFileSync(path));
   if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
   const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
   if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
   const catalogue = attempt('records-invalid', () => publish(data));
   return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
 }
+
+// Refusals that the same bytes would repeat. Read and file system errors are retried.
+const settled = new Set(['digest-mismatch', 'count-mismatch', 'records-invalid', 'edition-unparsable', 'edition-too-large']);
 
 const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalogue.edition.refreshFailed === refreshFailed
   ? catalogue : { ...catalogue, edition: { ...catalogue.edition, refreshFailed } };
@@ -454,17 +460,22 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
     try {
       const root = editionsDir(dir);
       const manifest = readManifest(root);
-      identity = [manifest.edition, manifest.file, manifest.count, manifest.generated_at].join(' ');
       const known = served.edition.source === 'live' && served.edition.digest === manifest.edition &&
         served.coverage.records === manifest.count;
-      // A rejected edition is not read again until its manifest changes.
-      if (!known && identity === rejected) return status(served, true);
-      const next = known ? served : loadEdition(root, manifest);
+      let next = served;
+      if (!known) {
+        const path = join(root, manifest.file);
+        const { size, mtimeMs } = attempt('edition-unreadable', () => statFile(path, 'edition'));
+        identity = [manifest.edition, manifest.file, manifest.count, manifest.generated_at, size, mtimeMs].join(' ');
+        // A refused edition is not read again until its manifest or file changes.
+        if (identity === rejected) return status(served, true);
+        next = loadEdition(path, size, manifest);
+      }
       failure = '';
       rejected = '';
       return status(next, false);
     } catch (error) {
-      rejected = identity;
+      rejected = error instanceof Refusal && settled.has(error.message) ? identity : '';
       const reason = describe(error);
       if (reason !== failure) console.error('Live edition refresh failed: ' + reason);
       failure = reason;

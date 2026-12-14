@@ -2,7 +2,8 @@ import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Tender } from '../lib/catalogue.ts';
@@ -216,16 +217,20 @@ test('non-regular and oversized files are refused before they are read', t => {
   assert.equal(lastLog(log), 'Live edition refresh failed: manifest-too-large');
 });
 
-test('a rejected edition is not read again until its manifest changes', t => {
+test('a refused edition is not read again until its manifest or file changes', t => {
   const { dir, log, current, later } = editions(t);
   publish(dir, 'a.json', sample);
   const a = current();
-  writeFileSync(join(dir, 'b.json'), sample);
+  // Same size and modification time, different bytes: a digest mismatch.
+  const path = join(dir, 'b.json');
+  writeFileSync(path, marked.replace('Quillwort', 'Quillworx'));
+  utimesSync(path, 1e9, 1e9);
   point(dir, 'b.json', marked);
   later();
   assert.equal(current().edition?.refreshFailed, true);
-  // The file now matches, but the same manifest is not retried.
-  writeFileSync(join(dir, 'b.json'), marked);
+  // Bytes now match, but the size, time and manifest look unchanged, so the file is not read again.
+  writeFileSync(path, marked);
+  utimesSync(path, 1e9, 1e9);
   later();
   assert.equal(current().search, a.search);
   assert.equal(current().edition?.refreshFailed, true);
@@ -233,4 +238,54 @@ test('a rejected edition is not read again until its manifest changes', t => {
   later();
   assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
   assert.deepEqual(log.mock.calls.map(call => call.arguments[0]), ['Live edition refresh failed: digest-mismatch']);
+});
+
+test('a corrected edition file under the same manifest is retried', t => {
+  const { dir, current, later } = editions(t);
+  publish(dir, 'a.json', sample);
+  current();
+  writeFileSync(join(dir, 'b.json'), marked + ' ');
+  point(dir, 'b.json', marked);
+  later();
+  assert.equal(current().edition?.refreshFailed, true);
+  writeFileSync(join(dir, 'b.json'), marked);
+  later();
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+});
+
+test('an edition file that appears after its manifest is picked up', t => {
+  const { dir, log, current, later } = editions(t);
+  point(dir, 'a.json', sample);
+  assert.deepEqual(current().edition, { ...archive.edition, refreshFailed: true });
+  assert.equal(lastLog(log), 'Live edition refresh failed: edition-unreadable (Error ENOENT)');
+  later();
+  assert.equal(current().edition?.source, 'archive');
+  writeFileSync(join(dir, 'a.json'), sample);
+  later();
+  assert.deepEqual(current().edition, { digest: sha256(sample), source: 'live', refreshFailed: false });
+});
+
+test('a read error on an unchanged file is retried at the next interval', t => {
+  const { dir, log, current, later } = editions(t);
+  publish(dir, 'a.json', sample);
+  const a = current();
+  publish(dir, 'b.json', marked);
+  // Fail one read of the edition after its stat succeeds, as EIO or EMFILE would.
+  const read = fs.readFileSync;
+  let failures = 1;
+  const mocked = t.mock.method(fs, 'readFileSync', (...args: Parameters<typeof read>) => {
+    if (String(args[0]).endsWith('b.json') && failures-- > 0) throw Object.assign(new Error('simulated'), { code: 'EIO' });
+    return read(...args);
+  });
+  syncBuiltinESMExports();
+  try {
+    later();
+    assert.equal(current().search, a.search);
+    assert.equal(lastLog(log), 'Live edition refresh failed: edition-unreadable (Error EIO)');
+    later();
+    assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
