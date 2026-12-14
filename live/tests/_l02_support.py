@@ -106,3 +106,29 @@ def detail(n, details=None, dates=None):
              "nitDocuments": [], "tenderCorrigendums": []}
     return encode({"tenderDetails": {k: v for k, v in info.items() if v is not DROP},
                    "tenderOtherInfo": other})
+
+
+ORG = "Demo Water Board"
+
+
+def org_row(n, org=ORG, **changes):
+    row = {"serialNumber": 0, "publishDate": "14-Dec-2026 06:55 PM", "closingDate": "22-Dec-2026 09:00 AM",
+           "openingDate": "23-Dec-2026 09:00 AM", "tenderTitle": f"Desilting of Storm Water Drain Reach {n}",
+           "tenderRefNo": f"DWB/SWD/{n:03d}/2026-27", "tenderId": tender_id(n), "tenderDetails": None,
+           "orgDept": f"{org}||North Circle||Works Division", "view": None,
+           "tenderBasicId": f"DemoBasic{n:013d}", "workItemId": work_id(n), "path": None,
+           "corrigendums": None, "id": None, "tenderValue": None, "tenderStatus": None,
+           "tenderCount": None, "sno": n}
+    row.update(changes)
+    return {k: v for k, v in row.items() if v is not DROP}
+
+
+def org_page(rows, count):
+    return encode({"frontEndLatestActiveTendersList": rows, "tendersCount": count})
+
+
+def answer(request, tenders, count=None):
+    """What a consistent portal returns for an orgwise request over `tenders` (row dicts)."""
+    params = dict(request.params)
+    chunk = tenders[params["offset"]:params["offset"] + params["limit"]]
+    return 200, org_page(chunk, len(tenders) if count is None else count)

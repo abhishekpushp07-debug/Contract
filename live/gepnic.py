@@ -492,3 +492,106 @@ def read_detail(request, status, body, *, source_key, tenant):
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)
+
+
+# L02.04 Page one organisation's active list to its stated count.
+
+_PAGE = (("work_item_id", "workItemId", "work_item", True), ("tender_id", "tenderId", "tender", True),
+         ("reference", "tenderRefNo", "text", False), ("title", "tenderTitle", "text", False),
+         ("org_chain", "orgDept", "chain", False), ("published", "publishDate", "date", False),
+         ("closing", "closingDate", "date", False), ("opening", "openingDate", "date", False))
+
+
+def read_page(request, status, body, *, source_key, tenant):
+    """One orgwise page. It is empty_confirmed only for tendersCount 0 with an empty list."""
+    base = _start(request, "orgwise", body, source_key, tenant)
+    try:
+        doc = _parse(status, body)
+        items, count = _dig(doc, "frontEndLatestActiveTendersList"), _dig(doc, "tendersCount")
+        _need(isinstance(items, list), "page-shape")
+        _need(_int(count, 0, MAX_COUNT), "count-invalid")
+        _need(bool(items) == (count > 0), "rows-contradict-count")
+        rows = _rows(items, _PAGE, base)
+    except _Refused as refused:
+        return Outcome("unknown", "page", refused.args, (), **base)
+    return Outcome("rows" if rows else "empty_confirmed", "page", (), rows, count=count, **base)
+
+
+@dataclass(frozen=True)
+class Listing:
+    """One organisation's active list, paged in order at offsets 0, limit, 2*limit ... It is
+    complete only when distinct tenderIds across its pages equal one unchanging tendersCount."""
+    source_key: str
+    tenant: str
+    service: Service
+    org: str
+    limit: int = 10
+    count: int | None = None
+    pages: tuple = ()  # (offset, body_sha256) in order
+    rows: tuple = ()  # distinct by tenderId; an exact repeat is counted once
+    duplicates: int = 0
+    reasons: tuple = ()  # why the list can no longer complete
+
+    def __post_init__(self):
+        _binding(self.source_key, self.tenant)
+        if not (isinstance(self.service, Service) and _org(self.org) and _int(self.limit, 1, MAX_ROWS)):
+            raise ValueError("a listing needs a Service, a top-level organisation and a limit of 1-1000")
+
+    route = property(lambda self: self.service.base + ENDPOINTS["orgwise"][1])
+    next_offset = property(lambda self: len(self.pages) * self.limit)
+    settled = property(lambda self: bool(self.reasons) or (
+        self.count is not None and self.next_offset >= self.count))
+    complete = property(lambda self: self.settled and not self.reasons and len(self.rows) == self.count)
+
+    def refusal(self, outcome):
+        """Why a page cannot be applied, or None. A refused page changes nothing."""
+        if not (isinstance(outcome, Outcome) and outcome.scope == "page"):
+            return "not-an-organisation-page"
+        if (outcome.source_key, outcome.tenant, outcome.route) != (self.source_key, self.tenant, self.route):
+            return "other-source"
+        params = dict(outcome.params)
+        if (params.get("org"), params.get("limit")) != (self.org, self.limit):
+            return "other-organisation-or-limit"
+        if (params.get("offset"), outcome.body_sha256) in self.pages:
+            return None  # a replay, applied once already
+        if outcome.coverage == "unknown":
+            return "page-unknown"
+        if self.settled:
+            return "listing-settled"
+        return None if params.get("offset") == self.next_offset else "unexpected-offset"
+
+    def add(self, outcome):
+        """Apply the next page. Refused pages and replays return this listing unchanged."""
+        if self.refusal(outcome) or (dict(outcome.params)["offset"], outcome.body_sha256) in self.pages:
+            return self
+        offset, count, page = self.next_offset, outcome.count, outcome.rows
+        rows, duplicates, reasons = list(self.rows), self.duplicates, []
+        if self.count is not None and count != self.count:
+            reasons.append(f"tendersCount changed from {self.count} to {count} at offset {offset}")
+        else:
+            seen = {row.tender_id: row for row in rows}
+            items = {row.work_item_id: row.tender_id for row in rows}
+            for row in page:
+                prior = seen.get(row.tender_id)
+                if prior is not None and prior.content() == row.content():
+                    duplicates += 1
+                elif prior is not None or items.get(row.work_item_id, row.tender_id) != row.tender_id:
+                    reasons.append(f"{row.tender_id} conflicts with an earlier row at offset {offset}")
+                else:
+                    seen[row.tender_id], items[row.work_item_id] = row, row.tender_id
+                    rows.append(row)
+                if not row.org_chain or row.org_chain[0] != self.org:
+                    reasons.append(f"{row.tender_id} at offset {offset} is not listed under {self.org}")
+            due = max(0, min(self.limit, count - offset))
+            if len(page) > due or len(rows) > count:
+                reasons.append(f"overshoot: {len(page)} rows at offset {offset} where {due} were due")
+            elif len(page) < due and offset + self.limit < count:
+                reasons.append(f"short non-final page: {len(page)} of {due} rows at offset {offset}")
+            elif offset + self.limit >= count and len(rows) != count:
+                reasons.append(f"{len(rows)} distinct tenderIds for tendersCount {count}")
+        return replace(self, count=count if self.count is None else self.count, rows=tuple(rows),
+                       pages=self.pages + ((offset, outcome.body_sha256),), duplicates=duplicates,
+                       reasons=self.reasons + tuple(reasons))
+
+    def to_bytes(self):
+        return _canon(asdict(self))
