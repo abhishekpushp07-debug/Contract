@@ -244,6 +244,14 @@ class InconclusiveTests(unittest.TestCase):
         # A link whose block closed before the link did is not skippable chrome.
         self.assertTrue(prompt("<p>Please <a href='/l'>Login</p></a>"))
 
+    def test_an_unclosed_chrome_link_and_modal_links_are_not_skipped(self):
+        self.assertTrue(prompt("<nav><a href='/l'>Login"))
+        self.assertFalse(prompt("<nav><a href='/l'>Login</a></nav>"))
+        self.assertTrue(prompt("<div class='modal-header'><a href='/l'>Login</a></div>"))
+        self.assertTrue(prompt("<div id=loginModal class='modal'><nav><a href='/l'>Bidder Login</a></nav></div>"))
+        self.assertTrue(prompt("<div role='dialog'><ul><li><a>Login</a></li></ul></div>"))
+        self.assertFalse(prompt("<div class='nav'><a href='/l'>Bidder Login</a></div>"))
+
     def test_a_phrase_across_a_feed_boundary_is_still_found(self):
         known = table(["Tender ID", "Title"], [["T-9", "Known"]])
         for phrase in ("Your session has ended", "Please login again", "You have been logged out"):
@@ -273,7 +281,9 @@ class InconclusiveTests(unittest.TestCase):
             "Please sign-in", "Enter Kaptcha", "reCAPTCHA", "Enter the characters shown in the image",
             "An error has occurred", "Bad Request", "404 Page Not Found", "Page not found",
             "Too many requests", "java.lang.NullPointerException", "javax.servlet.ServletException",
-            "500 Internal Server Error", "Site under maintenance", "Temporarily unavailable", "Please try again later", "Your account has been locked", "expired session",
+            "500 Internal Server Error", "Site under maintenance", "Your session is no longer active", "Closed due to inactivity",
+            "Request failed. Please try again.", "Loading...", "An error occurred while processing your request",
+            "url=/sso/login", "redirecting to /auth/start", "OAuth consent", "Temporarily unavailable", "Please try again later", "Your account has been locked", "expired session",
             "\u0906\u092a\u0915\u093e \u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u092f\u093e",
             "\u0906\u092a\u0915\u0947 \u0938\u0924\u094d\u0930 \u0915\u0940 \u0905\u0935\u0927\u093f "
             "\u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u0908",

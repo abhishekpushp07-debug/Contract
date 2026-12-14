@@ -41,11 +41,13 @@ _ACCESS = re.compile(
     r"|characters\s{1,8}shown\s{1,8}in\s{1,8}(?:the\s{1,8})?image|an\s{1,8}error\s{1,8}has\s{1,8}occurred"
     r"|bad\s{1,8}request|404|page\s{1,8}not\s{1,8}found|too\s{1,8}many\s{1,8}requests"
     r"|internal\s{1,8}server\s{1,8}error|service\s{1,8}unavailable|maintenance"
-    r"|temporar(?:y|ily)\s{1,8}unavailable|try\s{1,8}again\s{1,8}later"
+    r"|temporar(?:y|ily)\s{1,8}unavailable|try\s{1,8}again|request\s{1,8}failed|loading"
+    r"|error\s{1,8}(?:has\s{1,8})?occurred|no\s{1,8}longer\s{1,8}active|inactivity|sso|oauth"
     r"|account\s{1,8}(?:is\s{1,8}|has\s{1,8}been\s{1,8})?locked|java\.[a-z.]{2,60}|\w{0,40}exception"
     r"|(?:expired|invalid|timed[\s-]{0,3}out)\s{1,8}session"
     r"|session[\s\S]{0,40}?(?:expir|ended|time[ds]?[\s-]{0,3}out|timeout|over|invalid|terminat"
-    r"|no\s{1,8}longer\s{1,8}valid|has\s{1,8}been))", re.I)
+    r"|no\s{1,8}longer\s{1,8}valid|has\s{1,8}been))"
+    r"|/(?:sso|auth)\b", re.I)
 _HINDI_SESSION = re.compile("\u0938\u0924\u094d\u0930[\\s\\S]{0,40}?\u0938\u092e\u093e\u092a\u094d\u0924")
 _HINDI = ("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
           "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e",
@@ -56,6 +58,7 @@ _CHROME = re.compile(
 _CHROME_LABELS = frozenset(("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
                             "bidder enrollment", "bidder enrolment"))
 _CHROME_TOKENS = frozenset("nav navbar navigation menu header topnav topbar navmenu".split())
+_WALL_TOKENS = frozenset("modal dialog popup overlay lightbox".split())
 _SEPARATORS = re.compile(r"[\s|/\\\u00b7\u2022\-\u2013\u2014,.:;>\u00bb\u203a]*")
 _JUNK = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]")
 _FIELD_WORDS = frozenset("otp mobile captcha password passwd pwd login userid username".split())
@@ -125,10 +128,11 @@ def _chrome_container(tag, attributes):
 
 class _Frame:
     """An open element: its first text characters, plain text and links awaiting a verdict."""
-    __slots__ = ("tag", "text", "chrome", "plain", "pending", "open")
+    __slots__ = ("tag", "text", "chrome", "plain", "pending", "open", "wall")
 
-    def __init__(self, tag, chrome):
+    def __init__(self, tag, chrome, wall):
         self.tag, self.text, self.chrome, self.plain, self.pending, self.open = tag, "", chrome, "", [], True
+        self.wall = wall  # inside a modal, dialog or overlay: a login link there is a prompt
 
 
 class _Scan(HTMLParser):
@@ -171,7 +175,7 @@ class _Scan(HTMLParser):
         label, tight = "".join(self.anchor), "".join(self.anchor_tight)
         parent = self.anchor_parent
         self.anchor = self.anchor_tight = self.anchor_parent = None
-        if closed and _is_chrome(label):
+        if closed and _is_chrome(label) and not (parent is not None and parent.wall):
             if parent is not None and parent.chrome:
                 return  # a login link in a navigation, header or menu container
             if parent is not None and parent.open:
@@ -210,7 +214,10 @@ class _Scan(HTMLParser):
             self.anchor, self.anchor_tight, self.anchor_parent = [], [], parent
         if not void and tag not in _VOID:
             inherited = parent is not None and parent.chrome
-            self.frames.append(_Frame(tag, inherited or _chrome_container(tag, attributes)))
+            tokens = re.split(r"[^a-z0-9]+", (attributes.get("class", "") + " " + attributes.get("id", "")
+                                              + " " + attributes.get("role", "")).lower())
+            wall = (parent is not None and parent.wall) or bool(_WALL_TOKENS.intersection(tokens))
+            self.frames.append(_Frame(tag, inherited or _chrome_container(tag, attributes), wall))
         self.script = tag in ("script", "style")
         self._space()
         for key, value in attributes.items():
