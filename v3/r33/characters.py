@@ -121,7 +121,7 @@ def amount_review(transcript, ledger=None):
                 else:
                     parsed = amount(token)
                     reason = parsed["reason"]
-                item = {"page": page["page"], "token": token, "box": word["box"],
+                item = {"page": page["page"], "token": token, "box": word["box"], "locator": word["locator"],
                         "crop_sha256": word["locator"]["crop_sha256"], "review": reason,
                         "decimal": None if reason else amount(token)["decimal"]}
                 out.append(item)

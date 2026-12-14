@@ -214,7 +214,7 @@ def detail_page(tender_id="2026_CPWD_810001_1", redirect_to=None):
     body = ("Tender Details. Organisation Chain: CPWD||New Delhi Zone. Tender ID : %s. "
             "Title: Boundary wall at staff quarters. Work Value: 4,10,000." % shown)
     return {"requested": CPPP + "/app/detail/" + tender_id[10:16], "final": CPPP + "/app/detail/" + shown[10:16],
-            "body": body, "fields": {"work_value": "4,10,000", "title": "Boundary wall at staff quarters"}}
+            "body": body, "fields": {"work_value": "4,10,000", "detail_title": "Boundary wall at staff quarters"}}
 
 
 def tender_events(add_award=False):

@@ -40,7 +40,10 @@ class _Page(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "tr" and self._row is not None:
-            (self.rows if self.headers else self.headers).extend([self._row] if self.headers else self._row)
+            if self.headers:
+                self.rows.append(self._row)
+            else:
+                self.headers = self._row
             self._row = None
         self._tag = None
 
@@ -53,6 +56,9 @@ class _Page(HTMLParser):
             self.text.append(data.strip())
         if self._tag in ("h2", "h3") and self.heading is None:
             self.heading = data.strip()
+
+
+PAGER = re.compile(r"Page (\d+) of (\d+)")
 
 
 def check_listing(page, org, heading="Latest Tenders"):
@@ -69,7 +75,7 @@ def check_listing(page, org, heading="Latest Tenders"):
     shown = next((t.split(":", 1)[1].strip() for t in parsed.text if t.startswith("Organisation:")), None)
     if shown is None or _key(shown) != _key(org):
         raise Rejected("wrong-organisation", found=shown)
-    pager = next((re.search(r"Page (\d+) of (\d+)", t) for t in parsed.text if re.search(r"Page \d+ of \d+", t)), None)
+    pager = next(filter(None, (PAGER.search(t) for t in parsed.text)), None)
     if pager is None:
         raise Rejected("page-controls-missing")
     names = [_NAMES.get(_key(h)) for h in parsed.headers]
@@ -145,3 +151,16 @@ def trace_events(tender_id, events):
             for e in events if e["tender_id"] != tender_id and e["title"] in titles]
     missing = [k for k in ("enquiry", "award") if slots[k] is None]
     return {"tender_id": tender_id, "slots": slots, "unresolved": missing, "not_linked": near}
+
+
+def chain_view(records, codes, details, events):
+    """B05-2 Repeated references stay separate per organisation chain through detail matching and event slots."""
+    chains = chain_records(records, codes)
+    out = {}
+    for key, rec in sorted(chains["records"].items()):
+        row = out.setdefault(key, {"reference": rec["reference"], "issuer": rec["issuer"], "status": rec["status"],
+                                   "tenders": {}})
+        for tid in rec["tender_ids"]:
+            detail = attach_detail({"raw_id": tid}, details[tid])
+            row["tenders"][tid] = {"detail_url": detail["detail_url"], "slots": trace_events(tid, events)["slots"]}
+    return {"chains": out, "repeated": chains["repeated"]}

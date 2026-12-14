@@ -207,10 +207,11 @@ def tax_table(tax_span=3):
     return read_grids([(matrix, dict(merges=merges, widths=[60, 60, 70, 70, 70, 80]))])
 
 
-def split_table(continuation_item="3"):
+def split_table(continuation_item="3", repeat_mid=False):
     """R33.13 A row split across two pages under a repeated heading; the change renumbers the continuation."""
     second = [[continuation_item, *SPLIT_PAGE_2[0][1:]], SPLIT_PAGE_2[1]]
-    return read_grids([([BOQ_HEAD, *SPLIT_PAGE_1], dict(ruled=False, widths=WIDTHS)),
+    first = [SPLIT_PAGE_1[0], BOQ_HEAD, *SPLIT_PAGE_1[1:]] if repeat_mid else SPLIT_PAGE_1
+    return read_grids([([BOQ_HEAD, *first], dict(ruled=False, widths=WIDTHS)),
                        ([BOQ_HEAD, *second], dict(ruled=False, widths=WIDTHS))])
 
 
@@ -221,3 +222,160 @@ def unit_tables(backfill_unit="m3"):
     headed = [["Item", "Description", "Qty (cum)", "Rate"], ["5", "Sand filling", "30", "210.00"]]
     return read_grids([([BOQ_HEAD, *rows], dict(ruled=False, widths=WIDTHS)),
                        (headed, dict(ruled=False, widths=[40, 160, 70, 80]))])
+
+# ---------------------------------------------------------------- group 4: spreadsheet reading
+
+def _xml_text(text):
+    from xml.sax.saxutils import escape
+    return escape(text)
+
+
+def text_cell(ref, text):
+    return f'<c r="{ref}" t="inlineStr"><is><t>{_xml_text(text)}</t></is></c>'
+
+
+def formula_cell(ref, formula, cache=None):
+    return f'<c r="{ref}"><f>{formula}</f>' + (f"<v>{cache}</v>" if cache is not None else "") + "</c>"
+
+
+def _cells(row_number, values, start="A"):
+    from workbook.fixtures import num
+    out = ""
+    for i, value in enumerate(values):
+        ref = f"{chr(ord(start)+i)}{row_number}"
+        if value is None:
+            continue
+        out += num(ref, value) if isinstance(value, (int, float)) or (
+            isinstance(value, str) and value.replace(".", "", 1).isdigit()) else text_cell(ref, value)
+    return out
+
+
+def xlsx(sheets):
+    """R33 Deterministic OOXML from (name, rows, options) with rows as (number, values, attributes)."""
+    from workbook.fixtures import package, row, sheet
+    parts = []
+    for name, rows, options in sheets:
+        xml = "".join(row(n, _cells(n, values, options.get("start", "A")) + options.get("extra", {}).get(n, ""), attrs)
+                      for n, values, attrs in rows)
+        parts.append((name, options.get("state", "visible"), sheet(xml, options.get("prefix", ""))))
+    return package(parts)
+
+
+SCHEDULE_HEAD = ["Item", "Description", "Qty", "Rate", "Amount"]
+
+
+def two_schedules(moved=False):
+    """R33.16 Two schedules on two sheets; the change moves the second one to H20 with a stale dimension."""
+    first = [(1, SCHEDULE_HEAD, ""), (2, ["1", "Earthwork", "120", "450.00", "54000.00"], ""),
+             (3, ["2", "Backfill", "60", "180.00", "10800.00"], "")]
+    second_rows = [(1, SCHEDULE_HEAD, ""), (2, ["1", "Kerb", "12", "450.00", "5400.00"], "")]
+    options = {}
+    if moved:
+        second_rows = [(n+19, values, a) for n, values, a in second_rows]
+        options = {"start": "H", "prefix": '<dimension ref="A1:E3"/>'}
+    return xlsx([("Schedule A", first, {}), ("Schedule B", second_rows, options)])
+
+
+def subtotal_sheet(hide=False):
+    """R33.17 Two work items around a subtotal row; the change hides the subtotal."""
+    rows = [(1, SCHEDULE_HEAD, ""), (2, ["1", "Earthwork", "120", "450.00", "54000.00"], ""),
+            (3, [None, "Subtotal", None, None, "54000.00"], ' hidden="1"' if hide else ""),
+            (4, ["2", "Backfill", "60", "180.00", "10800.00"], ""),
+            (5, [None, "Total", None, None, "64800.00"], "")]
+    return xlsx([("BOQ", rows, {})])
+
+
+def formula_sheet(cache_b4=True):
+    """R33.18 Two formulas with cached results; the change deletes one cache."""
+    extra = {4: formula_cell("B4", "B2+B3", "12" if cache_b4 else None), 5: formula_cell("B5", "B2*2", "10")}
+    rows = [(1, ["Name", "Value"], ""), (2, ["Base", "5"], ""), (3, ["Extra", "7"], ""),
+            (4, ["Sum"], ""), (5, ["Double"], "")]
+    return xlsx([("Calc", rows, {"extra": extra})])
+
+
+def verification(sha, cell, formula, cached, sheet="Calc"):
+    """R33.18 A synthetic manual check that a cached result was confirmed for these exact bytes."""
+    return {"sha256": sha, "sheet": sheet, "cell": cell, "formula": formula, "cached": cached,
+            "checked_by": "synthetic-reviewer"}
+
+
+def scaled_sheet(civil="₹1.20 lakh"):
+    """R33.19 Estimates printed with a lakh scale; the change drops the label from one cell."""
+    rows = [(1, ["Component", "Estimate"], ""), (2, ["Civil", civil], ""), (3, ["Electrical", "₹3.45 lakh"], "")]
+    return xlsx([("Estimate", rows, {})])
+
+
+def twin_d8(summary="43.75"):
+    """R33.20 Cell D8 on two worksheets; the change gives the second sheet a different value."""
+    return xlsx([("Rates", [(8, [None, None, None, "43.75"], "")], {}),
+                 ("Summary", [(8, [None, None, None, summary], "")], {})])
+
+# ---------------------------------------------------------------- group 5: BOQ interpretation
+
+def lot_schedule(restart=False):
+    """R33.21 Two lots in one schedule; the change restarts item numbering at 1 under lot 2."""
+    second = ("1", "2") if restart else ("3", "4")
+    rows = [(1, ["Lot 1 Approach road"], ""), (2, ["Item", "Description", "Qty", "Unit", "Rate"], ""),
+            (3, ["1", "Earthwork", "120", "m3", "450.00"], ""), (4, ["2", "Backfill", "60", "m3", "180.00"], ""),
+            (5, ["Lot 2 Culvert"], ""), (6, [second[0], "Excavation", "40", "m3", "350.00"], ""),
+            (7, [second[1], "Plain cement concrete", "45", "m3", "5200.00"], "")]
+    return xlsx([("BOQ", rows, {})])
+
+
+def kerb_schedule(swap=False):
+    """R33.22 Quantity and rate columns; the change swaps the two headed columns."""
+    head = ["Item", "Description", "Qty", "Unit", "Rate"]
+    rows = [["1", "Kerb", "12", "m", "450.00"], ["2", "Drain", "30", "m", "800.00"]]
+    if swap:
+        head = ["Item", "Description", "Rate", "Unit", "Qty"]
+        rows = [[r[0], r[1], r[4], r[3], r[2]] for r in rows]
+    return xlsx([("BOQ", [(1, head, ""), *[(n, r, "") for n, r in enumerate(rows, 2)]], {})])
+
+
+def rate_schedule(clear=False):
+    """R33.23 A fixed zero rate beside a quoted bidder rate; the change clears the bidder rate."""
+    rows = [(1, ["Item", "Description", "Qty", "Unit", "Rate", "Rate type"], ""),
+            (2, ["1", "Mobilisation", "1", "job", "0", "Fixed"], ""),
+            (3, ["2", "Earthwork", "120", "m3", None if clear else "125.00", "Quoted"], ""),
+            (4, ["3", "Backfill", "60", "m3", "180.00", "Quoted"], "")]
+    return xlsx([("BOQ", rows, {})])
+
+
+ROUNDING = {"stage": "line", "places": 2, "tolerance": "0.05",
+            "citation": "BOQ note 3 (synthetic): line amounts rounded to paise; subtotals within 0.05"}
+
+
+def rounding_schedule(supplied="150.07"):
+    """R33.24 Line-rounded items under a supplied subtotal; the change raises it a paise past tolerance."""
+    head = ["Item", "Description", "Qty", "Unit", "Rate", "Amount"]
+    rows = [(1, ["Lot 1 Works"], ""), (2, head, ""), (3, ["1", "Item A", "3", "no", "33.335", "100.01"], ""),
+            (4, ["2", "Item B", "1", "no", "50.005", "50.01"], ""), (5, [None, "Subtotal", None, None, None, supplied], ""),
+            (6, ["Lot 2 Works"], ""), (7, head, ""), (8, ["1", "Item C", "2", "no", "10.00", "20.00"], ""),
+            (9, [None, "Subtotal", None, None, None, "20.00"], "")]
+    return xlsx([("BOQ", rows, {})])
+
+
+def notice_page_estimates():
+    """R33.25 A searchable notice page printing both lot estimates (synthetic)."""
+    spec = dict(runs=[(60, 720, f"Notice {NOTICE} (synthetic)"),
+                      (60, 700, "Lot 1 estimated cost ₹12,50,000 excluding GST"),
+                      (60, 680, "Lot 2 estimated cost ₹8,40,000 excluding GST")])
+    saved = pdf_request([spec])
+    with bind(saved["source"]):
+        return saved["hash"], extract_page(saved["hash"], 1)
+
+
+def estimate_summary(lot1="1250000.00"):
+    """R33.25 BOQ summary with an estimate column per lot; the change raises lot 1 only."""
+    rows = [(1, ["Lot", "Description", "Estimated amount (₹)", "Tax basis"], ""),
+            (2, ["1", "Approach road", lot1, "excluding GST"], ""),
+            (3, ["2", "Culvert", "840000.00", "excluding GST"], "")]
+    return xlsx([("Summary", rows, {})])
+
+
+def bidder_schedule():
+    """R33-5 A schedule whose only price column is the bidder's, left blank as issued."""
+    rows = [(1, ["Lot 1 Approach road"], ""), (2, ["Item", "Description", "Qty", "Unit", "Rate (to be quoted)", "Amount"], ""),
+            (3, ["1", "Earthwork", "120", "m3", None, None], ""), (4, ["2", "Backfill", "60", "m3", None, None], ""),
+            (5, [None, "Subtotal", None, None, None, None], "")]
+    return xlsx([("BOQ", rows, {})])

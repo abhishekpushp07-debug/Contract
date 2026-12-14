@@ -17,20 +17,21 @@ def exit_check(tree, observations, lead, nits, records, history, recall, lists, 
     work = coverage["packages"][key]
     resolved = O.resolve_lead(tree, lead, nits if "nit" in routes["verified"] else [])
     direct = {"reference": lead["reference"], "covered": work["covered"], "office": resolved.get("office"),
-              "circle": resolved.get("circle"), "lot": resolved.get("lot"), "sources": work["sources"]}
+              "circle": resolved.get("circle"), "lot": resolved.get("lot"), "basis": work["basis"],
+              "copies": work["copies"]}
     channel = routes["routes"]["corrigendum"]
     official = channel["verified"] and recall["source"] == channel["url"]
     rounds = O.apply_recall(history, recall)
     change = {"order": recall["order"], "official_channel": official, "status": rounds["rounds"][0].get("status")}
     divisions = C.reconcile_divisions(tree, lists, observed, issued)
     state = next(n["state"] for n in tree["nodes"] if n["id"] == direct["office"]) if direct["office"] else None
-    second = sorted(d for d, v in divisions.items() if d != direct["office"] and v["state"] != state)
+    second = sorted(d for d, v in divisions.items() if state and d != direct["office"] and v["state"] != state)
     cppp = [r for r in records if r["source"] == "cppp" and comparison(r["reference"]) == comparison(lead["reference"])
             and r["package"] == lead["package"] and r["office"] == direct["office"]]
     checks = {"direct_work": direct["covered"] and resolved["status"] == "verified",
               "official_change": official and change["status"] == "recalled",
               "second_division": bool(second), "cppp_publication": len(cppp) == 1,
-              "marketplace_not_substituted": "gem" not in work["sources"]}
+              "marketplace_not_substituted": all("gem" not in b for b in work["basis"] + work["copies"])}
     passed = all(checks.values())
     links = sorted("%s>%s" % (o, O.parent_on(tree, o, d)) for o, d in
                    ([(direct["office"], lead["date"])] if direct["office"] else []) +

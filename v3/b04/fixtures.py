@@ -99,3 +99,54 @@ def corrections(with_processed=False):
     if with_processed:
         rows.append({"correction_id": "CORR-0101-1", "published": "2026-06-14T05:50:00Z"})
     return rows
+
+# Group 5 (run evidence)
+STARTS = ["2026-06-14T06:00:00Z", "2026-06-14T12:00:00Z", "2026-06-14T18:00:00Z", "2026-06-15T00:00:00Z",
+          "2026-06-15T06:00:00Z"]
+SIX_HOURS = 21600
+AS_OF = at("2026-06-15T06:30:00Z")
+PAGES = {1: [{"notice": "SYN-BR-2026-0103", "correction": "CORR-0103-1"}],
+         2: [{"notice": "SYN-BR-2026-0105", "correction": "CORR-0105-1"},
+             {"notice": "SYN-BR-2026-0107", "correction": "CORR-0107-1"}]}
+LATE_CLOSE = at("2026-06-15T09:30:00Z")          # prior close 15:00 IST (synthetic)
+LATE_EVENT = {"notice": "SYN-BR-LATE-EXT-01", "version": "v2-extension", "published": "2026-06-15T08:15:00Z"}
+
+
+def timeline_events(publisher=True, delayed_search=False):
+    events = [{"kind": "planned", "at": "2026-06-14T06:00:00Z"}]
+    if publisher:
+        events.append({"kind": "publisher", "at": "2026-06-14T05:52:00Z"})
+    events.append({"kind": "fetched", "at": "2026-06-14T06:00:40Z"})
+    if delayed_search:
+        events += [{"kind": "indexed", "at": "2026-06-14T06:03:00Z", "confirmed": True},
+                   {"kind": "searchable", "at": "2026-06-14T06:04:00Z", "confirmed": False}]
+    return events
+
+
+def window_runs(source, starts, offset_min=1):
+    return [{"run_id": f"RUN-{source}-{s[5:7]}{s[8:10]}{s[11:13]}", "started": s[:14] + f"{offset_min:02d}:00Z",
+             "completed": s[:14] + f"{offset_min + 2:02d}:00Z", "complete": True} for s in starts]
+
+
+def short_runs():
+    """Three successes within 23 hours; the 18:00 window has no run (synthetic)."""
+    return window_runs(BR, STARTS[:2]) + [{"run_id": f"RUN-{BR}-061500-late", "started": "2026-06-15T05:01:00Z",
+                                            "completed": "2026-06-15T05:03:00Z", "complete": True}]
+
+
+def late_runs(delayed=False):
+    rows = [("08:00", "complete", 2), ("08:05", "missed", 0), ("08:10", "complete", 2), ("08:15", "complete", 2),
+            ("08:20", "complete", 3), ("08:25", "complete", 2), ("08:30", "complete", 2)]
+    if delayed:
+        rows[4] = ("08:20", "complete", 3)        # two listing pages plus one retry, notice not yet seen
+        rows[6] = ("08:30", "complete", 3)        # listing pages plus the detail read
+    return [{"window": f"2026-06-15T{w}:00Z", "outcome": o, "requests": n} for w, o, n in rows]
+
+
+def late_sightings(delayed=False):
+    seen = "2026-06-15T08:30:30Z" if delayed else "2026-06-15T08:20:30Z"
+    return [{"notice": LATE_EVENT["notice"], "version": LATE_EVENT["version"], "seen": seen},
+            {"notice": LATE_EVENT["notice"], "version": LATE_EVENT["version"], "seen": "2026-06-15T08:35:30Z"}]
+
+# Exit (offline)
+EXIT_STARTS = ["2026-06-14T06:00:00Z", "2026-06-14T18:00:00Z", "2026-06-15T06:00:00Z", "2026-06-15T18:00:00Z"]

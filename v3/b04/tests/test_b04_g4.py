@@ -156,6 +156,10 @@ class TestB04_18(B04Case):
         self.assertEqual((out["window"]["count"], out["window"]["outcome"]), (3, "failed"))
         self.assertEqual(out["success"], {"run_id": "RUN-BR-0545", "checkpoint": "page-4",
                                           "at": "2026-06-14T05:45:00Z"})
+        conn = E.open_failures(self.folder() / "crash.sqlite")        # three dispatches, no report reached
+        crashed = [E.dispatch_attempt(conn, W, BR, 3) for _ in range(4)]
+        conn.close()
+        self.assertEqual(crashed[-1], {"window": W, "dispatched": False, "reason": "attempts-exhausted"})
         self.assertEqual(digest(out), D18)
 
     def test_b_changed(self):

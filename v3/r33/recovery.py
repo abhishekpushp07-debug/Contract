@@ -97,13 +97,13 @@ def _role(label):
     return ROLES.get(fold(base))
 
 
-def records(table):
-    """R33.13 Split a recovered page table into its header roles and body rows with cell locators."""
-    head, *body = table["rows"]
-    labels = [c["text"] if c else None for c in head["cells"]]
+def records(table, labels=None):
+    """R33.13 Rows with header roles and cell locators; a row equal to the heading is marked, never priced."""
+    if labels is None:
+        labels = [c["text"] if c else None for c in table["rows"][0]["cells"]]
     roles = [_role(label) for label in labels]
     out = []
-    for row in body:
+    for row in table["rows"]:
         texts = [c["text"] if c else None for c in row["cells"]]
         values = {role: text for role, text in zip(roles, texts) if role}
         cells = {role: (None if c is None else {"page": table["page"], "table": table["table"], "row": row["row"],
@@ -120,18 +120,19 @@ PRICED = ("quantity", "rate")
 
 
 def join_pages(tables):
-    """R33.13 Drop repeated headers; join a split row only if item, alignment and open fields agree."""
-    items, review, dropped, previous = [], [], 0, None
+    """R33.13 Drop repeated headings; join a split row only if item, alignment and open fields agree."""
+    items, review, repeated, first = [], [], 0, None
     for table in tables:
-        page = records(table)
-        if previous and (page["roles"] != previous["roles"] or any(
-                abs(a-b) > ALIGN_TOL for a, b in zip(page["starts"], previous["starts"]))):
+        page = records(table, first["labels"] if first else None)
+        if first and (len(page["starts"]) != len(first["starts"]) or any(
+                abs(a-b) > ALIGN_TOL for a, b in zip(page["starts"], first["starts"]))):
             raise Rejected("columns_misaligned", page=table["page"])
+        heads = [r for r in page["rows"] if r["header"]]
         body = [r for r in page["rows"] if not r["header"]]
-        dropped += len(page["rows"]) - len(body)
+        repeated += len(heads) - (0 if first else 1)
         for k, row in enumerate(body):
             last = items[-1] if items else None
-            if k == 0 and last and last["open"]:
+            if k == 0 and first and last and last["open"]:
                 reason = None
                 if row["values"].get("item") != last["item"]:
                     reason = "item_identity_mismatch"
@@ -151,10 +152,10 @@ def join_pages(tables):
             items.append({"item": row["values"].get("item"), "values": dict(row["values"]),
                           "fragments": [row["cells"]],
                           "open": not all(row["values"].get(f) for f in PRICED)})
-        previous = page
+        first = first or page
     priced = [i for i in items if not i["open"]]
     return {"items": items, "priced": [i["item"] for i in priced], "count": len(priced),
-            "headers_dropped": dropped, "review": review}
+            "headers_dropped": repeated, "review": review}
 
 
 def bind_units(table):
@@ -185,8 +186,11 @@ def bind_units(table):
 def rates(tables):
     """R33.15 Every recovered rate with page, table bounds, row ordinal and value box, taken before any sort."""
     out = []
+    labels = None
     for table in tables:
-        for row in records(table)["rows"]:
+        page = records(table, labels)
+        labels = page["labels"]
+        for row in page["rows"]:
             cell = row["cells"].get("rate")
             if not row["header"] and cell:
                 out.append(dict(cell, item=row["values"].get("item")))

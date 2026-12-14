@@ -110,8 +110,8 @@ def group_copies(records):
     non_qualifying = []
     for r in rejected:
         reasons = (["goods-scope"] if r["kind"] != "works" else []) + (["no-package"] if not r["package"] else [])
-        non_qualifying.append({"source": r["source"], "reference": r["reference"], "reasons": reasons,
-                               "same_site_as": keys.get((r["office"], r["site"]))})
+        non_qualifying.append({"source": r["source"], "office": r["office"], "reference": r["reference"],
+                               "reasons": reasons, "same_site_as": keys.get((r["office"], r["site"]))})
     return {"coverage": coverage, "non_qualifying": non_qualifying}
 
 
@@ -149,13 +149,16 @@ def works_coverage(tree, observations, leads, nits, records):
     routes = verify_routes(observations)
     usable = nits if "nit" in routes["verified"] else []
     copies = group_copies(records)
+    alias = {a.upper(): n["id"] for n in tree["nodes"] for a in n["aliases"]}
     out = {}
     for item in leads:
+        office = alias.get(item["division"].upper())
         resolved = resolve_lead(tree, item, usable)
         key = "%s#%s" % (comparison(item["reference"]), item["package"])
-        group = copies["coverage"].get(key, {"sources": [], "status": "absent"})
-        verified = resolved["status"] == "verified" and group["status"] == "verified"
-        out[key] = {"lead": resolved["status"], "mismatch": resolved.get("mismatch", []), "sources": group["sources"],
-                    "covered": verified,
-                    "ignored": sorted(n["source"] for n in copies["non_qualifying"] if n["same_site_as"] == key)}
+        group = copies["coverage"].get(key, {"sources": []})
+        covered = resolved["status"] == "verified"
+        out[key] = {"lead": resolved["status"], "mismatch": resolved.get("mismatch", []),
+                    "basis": [resolved["nit"]] if covered else [], "copies": group["sources"], "covered": covered,
+                    "ignored": sorted(n["source"] for n in copies["non_qualifying"]
+                                      if n["same_site_as"] == key or n["office"] == office)}
     return {"routes": routes["verified"], "packages": out}

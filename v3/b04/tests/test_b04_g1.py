@@ -107,6 +107,8 @@ def run_05(folder, together=False):
         seen_a, seen_b = R.scan_abandoned(a, now), R.scan_abandoned(b, now)   # both restart together
         out["recover"] = {"runner-a": R.recover(a, "runner-a", now, F.TTL, seen_a),
                           "runner-b": R.recover(b, "runner-b", now, F.TTL, seen_b)}
+        stale = [c for c in seen_b if c["window"] == w]          # runner-b retries its pre-race scan later
+        out["stale"] = R.recover(b, "runner-b", plus(F.T0, seconds=601), F.TTL, stale)
     out.update(ids={"abandoned": w, "done": done, "live": live}, windows=R.windows(a))
     a.close()
     b.close()
@@ -268,6 +270,7 @@ class TestB04_05(B04Case):
         actions = {k: {r["window"]: r["action"] for r in v} for k, v in out["recover"].items()}
         self.assertEqual((actions["runner-a"][ids["abandoned"]], actions["runner-b"][ids["abandoned"]]),
                          ("claimed", "lost-race"))
+        self.assertEqual(out["stale"], [{"window": ids["abandoned"], "action": "lost-race", "generation": 1}])
         self.assertEqual(owners(out["windows"], ids["abandoned"]), ["runner-a"])
         self.assertEqual([r["generation"] for r in out["windows"] if r["window_id"] == ids["abandoned"]], [2])
         for key in ("done", "live"):

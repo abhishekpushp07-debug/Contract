@@ -6,8 +6,8 @@ Under the V3 Rules a decision counts only after the mandated independent reviewe
 roles review the exact final revision. Those roles have not reviewed this work, so
 every `offline-pass` here is private pending work, not a verified decision.
 
-| Kind | Total | not-started | verified-prior |
-|---|---|---|---|
-| pocket | 1250 | 1200 | 50 |
-| check | 250 | 240 | 10 |
-| exit | 50 | 48 | 2 |
+| Kind | Total | blocked | field-pending | not-started | offline-pass | verified-prior |
+|---|---|---|---|---|---|---|
+| pocket | 1250 | 1 | 68 | 925 | 206 | 50 |
+| check | 250 | 1 | 12 | 185 | 42 | 10 |
+| exit | 50 | 0 | 11 | 37 | 0 | 2 |
