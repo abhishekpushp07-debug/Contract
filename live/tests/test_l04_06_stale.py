@@ -1,5 +1,6 @@
 """L04.06 Never show a closed tender: with no open row the edition is empty, and current.json says
-from when the site must stop serving it (the earliest open deadline, at most 6 h after export)."""
+from when the site must stop serving it (L04.08: exactly 6 h after export, whatever the deadlines,
+since the site drops each lot at its own)."""
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 
@@ -12,6 +13,7 @@ NAME = f"gepnic-{SHA[:16]}.json"
 EMPTY = sha256(b"[]").hexdigest()
 LATER = datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc)  # every synthetic tender has closed
 DUE = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)  # the earliest open closing time
+TOO_LATE = datetime(9999, 12, 31, 18, 0, tzinfo=timezone.utc)  # 6 h on leaves the calendar
 
 
 def manifest(count, edition, generated, stale):
@@ -33,13 +35,18 @@ class Stale(f.Offline):
                          manifest(0, EMPTY, "2026-12-25T00:00:00Z", "2026-12-25T06:00:00Z"))
         self.assertTrue((self.editions / NAME).exists())  # kept, but no longer named
 
-    def test_stale_after_is_the_earliest_deadline_capped_at_six_hours_after_export(self):
-        self.export(f.NOW)
+    def test_stale_after_is_six_hours_after_export_even_past_a_deadline(self):
+        self.export(DUE - timedelta(hours=4))  # the laptops close at DUE, 2 h before stale_after
         self.assertEqual((self.editions / "current.json").read_bytes(),
-                         manifest(3, SHA, "2026-12-20T06:00:00Z", "2026-12-20T12:00:00Z"))
-        self.export(DUE - timedelta(hours=4))  # 6 h later would be after the deadline
+                         manifest(3, SHA, "2026-12-21T08:00:00Z", "2026-12-21T14:00:00Z"))
         self.assertEqual((self.editions / "current.json").read_bytes(), f.MANIFEST.read_bytes())
-        self.assertEqual(ex.stale_after(None, f.NOW.replace(microsecond=7)), f.NOW + ex.CAP)
+        self.assertEqual(ex.stale_after(f.NOW.replace(microsecond=7)), f.NOW + ex.CAP)
+        before = f.files(self.dir)
+        code, summary = self.export(TOO_LATE)
+        self.assertEqual((code, summary["reasons"]), (2, ["date-out-of-range"]))
+        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(self.export(DUE - timedelta(hours=1))[1]["status"], "unchanged")  # 3 h left
+        self.assertEqual(f.files(self.dir), before)
 
     def test_an_unread_store_never_blanks_the_site(self):
         self.export(f.NOW)
@@ -59,12 +66,20 @@ class Stale(f.Offline):
         self.assertEqual((self.editions / "current.json").read_bytes(),
                          manifest(3, SHA, "2026-12-20T09:00:01Z", "2026-12-20T15:00:01Z"))
 
-    def test_a_replay_keeps_a_manifest_that_already_ends_at_the_deadline(self):
+    def test_a_deadline_inside_the_window_does_not_hold_back_a_refresh(self):
         self.export(DUE - timedelta(hours=4))
+        edition = f.files(self.editions)[NAME]
+        refresh = DUE - timedelta(minutes=59, seconds=59)  # 2 h 59 min 59 s left, the laptops still open
+        self.assertEqual(self.export(refresh)[1]["status"], "written")
+        self.assertEqual(f.files(self.editions)[NAME], edition)  # only current.json moved on
+        self.assertEqual((self.editions / "current.json").read_bytes(),
+                         manifest(3, SHA, "2026-12-21T11:00:01Z", "2026-12-21T17:00:01Z"))
+        f.write_state(self.state, origins=f.ORIGINS | {"alt": "ftp://demo-tenders.example"})
         before = f.files(self.dir)
-        self.assertEqual(self.export(DUE - timedelta(minutes=1))[1]["status"], "unchanged")  # 1 min left
+        code, summary = self.export(refresh)
+        self.assertEqual((code, summary["reasons"]), (2, ["record-invalid"]))
         self.assertEqual(f.files(self.dir), before)
-        self.export(LATER)
+        f.write_state(self.state)
         before = f.files(self.dir)
-        self.assertEqual(self.export(LATER + timedelta(hours=3))[1]["status"], "unchanged")
+        self.assertEqual(self.export(DUE - timedelta(minutes=1))[1]["status"], "unchanged")
         self.assertEqual(f.files(self.dir), before)

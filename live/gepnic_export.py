@@ -19,14 +19,14 @@ Write: records sorted by (deadline, id) as canonical JSON (sorted keys, no space
 newline) in a file named gepnic-<first 16 hex digits of its sha256>.json, so equal content has an
 equal name. With no open row the edition is empty ([], count 0), so closed tenders vanish. The
 edition goes to a temp file in E, is fsynced and renamed, then current.json follows the same way.
-current.json also carries stale_after: the earliest open closing time, capped at generated_at + 6
-h. From that instant the site serves no live records (X-Edition-Refresh: stale) until a newer
+current.json also carries stale_after, generated_at + 6 h. The site drops each lot at its own IST
+deadline and, from stale_after on, serves no live records (X-Edition-Refresh: stale) until a newer
 manifest arrives, so neither a passed deadline nor a stopped exporter shows a closed tender as open.
-Nothing is written while current.json names the same bytes with a stale_after that is still within
-both limits and either is the earliest deadline or has at least 3 h left. After a write the 3
-newest gepnic-*.json files are kept, by modification time and best effort, the one current.json
-names is never deleted, and .gepnic-*.tmp files over an hour old are removed. Run one exporter at
-a time per editions directory.
+Nothing is written while current.json names the same bytes with a stale_after no later than a
+fresh one and at least 3 h away; with less left, current.json alone is rewritten. After a write
+the 3 newest gepnic-*.json files are kept, by modification time and best effort, the one
+current.json names is never deleted, and .gepnic-*.tmp files over an hour old are removed. Run one
+exporter at a time per editions directory.
 
 Exit codes: 0 written or unchanged; 2 refused, with nothing written and the last good edition
 kept (a record that fails the checks of validate() in lib/search.ts, a URL that WHATWG would
@@ -112,12 +112,6 @@ def merged(entry):
     read again every round, the detail only once."""
     fields = entry["fields"]
     return fields.get("detail", {}) | fields.get("page", {})
-
-
-def _deadline(record):
-    """A record's IST deadline as an aware UTC instant."""
-    local = datetime.strptime(record["lots"][0]["deadline"], "%Y-%m-%dT%H:%M").replace(tzinfo=IST)
-    return local.astimezone(timezone.utc)
 
 
 # L04.01 Map.
@@ -288,23 +282,22 @@ def write_atomic(path, data):
     _sync_dir(path.parent)
 
 
-def stale_after(earliest, now):
-    """From this instant the site must stop serving the edition: its earliest open closing time,
-    capped at CAP after the export. Raises OverflowError near year 9999."""
-    limit = now.replace(microsecond=0) + CAP
-    return limit if earliest is None else min(earliest, limit)
+def stale_after(now):
+    """From this instant the site must stop serving the edition: CAP after the export, whatever the
+    deadlines, since the site drops each lot at its own. Raises OverflowError near year 9999."""
+    return now.replace(microsecond=0) + CAP
 
 
-def _kept(root, digest, name, count, earliest, until, now):
+def _kept(root, digest, name, count, until, now):
     """True when current.json is a manifest the site accepts that names this edition with a
-    stale_after that is within both limits and either is the earliest deadline or has half the cap
-    left. Anything else, an older or damaged manifest included, is rewritten."""
+    stale_after no later than until and at least half the cap away. Anything else, an older or
+    damaged manifest included, is rewritten."""
     try:
         m = json.loads((root / "current.json").read_bytes())
         old = _instant(m["stale_after"])
         return (set(m) == _MANIFEST_KEYS and (m["edition"], m["file"], m["count"]) == (digest, name, count)
                 and isinstance(m["generated_at"], str) and _STAMP.fullmatch(m["generated_at"]) is not None
-                and old is not None and old <= until and (old == earliest or old >= now + CAP / 2))
+                and old is not None and now + CAP / 2 <= old <= until)
     except (OSError, ValueError, TypeError, KeyError):
         return False
 
@@ -336,10 +329,9 @@ def publish(root, payload, records, now):
     unless the manifest can be kept."""
     digest, count = sha256(payload).hexdigest(), len(records)
     name = f"gepnic-{digest[:16]}.json"
-    earliest = _deadline(records[0]) if records else None
-    until = stale_after(earliest, now)  # before any write: it can overflow
+    until = stale_after(now)  # before any write: it can overflow
     in_place = _bytes(root / name) == payload
-    if in_place and _kept(root, digest, name, count, earliest, until, now):
+    if in_place and _kept(root, digest, name, count, until, now):
         return digest, False
     if not in_place:
         write_atomic(root / name, payload)
