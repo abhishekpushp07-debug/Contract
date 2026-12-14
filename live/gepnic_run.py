@@ -1,11 +1,13 @@
 """GePNIC executor and portal run. This is the only module that can reach the network, and only
 through an injectable transport: transport(method, url, headers, body) -> (status, body)."""
+import argparse
 from collections import namedtuple
 import http.client
 import json
 from pathlib import Path
 import re
 import ssl
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -17,6 +19,8 @@ from live import gepnic_store as st
 TIMEOUT = 30.0  # seconds for one request
 MAX_WAIT = 300.0  # a planned time further ahead than this is not a plan
 AGENT = "contract-l03 (public tender research; contact via the project repository)"
+TOKEN = "contract-l03"  # our robots.txt product token
+KILL = "STOP"  # a file of this name in the state directory stops everything before any request
 Reply = namedtuple("Reply", "status body refusal")  # refusal is None or a short reason
 
 
@@ -102,7 +106,37 @@ class Executor:
 # L03.03 Portal run.
 
 class Stop(Exception):
-    """The whole run ends cleanly: budget, wall time (and, from L03.05, the kill switch)."""
+    """The whole run ends cleanly: kill switch, budget or wall time."""
+
+
+def _match(pattern, path):
+    rx = ".*".join(re.escape(part) for part in pattern.removesuffix("$").split("*"))
+    return re.match(rx + ("$" if pattern.endswith("$") else ""), path) is not None
+
+
+def robots_rules(text):
+    """The Allow/Disallow rules that apply to our token (else to *) as [(allow, pattern)]."""
+    groups, fresh = [], True
+    for line in text.splitlines():
+        key, sep, value = line.split("#", 1)[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if key == "user-agent" and sep:
+            if fresh:
+                groups.append(([], []))
+            groups[-1][0].append(value.lower())
+            fresh = False
+        elif key in ("allow", "disallow") and sep and groups:
+            groups[-1][1].append((key == "allow", value))
+            fresh = True
+    mine = [r for a, r in groups if any(x and x != "*" and TOKEN.startswith(x) for x in a)] \
+        or [r for a, r in groups if "*" in a]
+    return [rule for rules in mine for rule in rules if rule[1]]
+
+
+def robots_allows(rules, path):
+    """The longest matching rule wins, Allow on a tie; no match means allowed."""
+    hits = [(len(pattern), allow) for allow, pattern in rules if _match(pattern, path)]
+    return max(hits)[1] if hits else True
 
 
 class Run:
@@ -112,12 +146,19 @@ class Run:
         self.registry = st.load(self.dir / "registry.json", "registry")
         self.cursor = st.load(self.dir / "cursor.json", "cursor")
         self.store = st.load(self.dir / "store.json", "store")
-        self.report = {}
+        self.report, self.robots = {}, {}  # robots: origin -> rules, or None when closed
+
+    def allows(self, url):
+        parts = urlsplit(url)
+        rules = self.robots.get(f"{parts.scheme}://{parts.netloc}")
+        return rules is not None and (parts.path == "/robots.txt" or robots_allows(rules, parts.path))
 
     def now(self):
         return st.utc(self.ex.clock())
 
     def check(self, planned=0.0):
+        if (self.dir / KILL).exists():
+            raise Stop("kill-switch")
         if self.ex.count >= self.budget:
             raise Stop("budget")
         if self.ex.clock() >= self.t0 + self.wall or planned >= self.t0 + self.wall:
@@ -131,7 +172,18 @@ class Run:
 
 def _get(run, origin, path):
     run.check(run.ex.free_at(origin[len("https://"):]))
+    if path != "/robots.txt" and not run.allows(origin + path):
+        return Reply(None, b"", "robots-disallow")
     return run.ex.get_page(origin, path)
+
+
+def _robots_open(run, origin):
+    """robots.txt: 200 parse and obey, 404 open, anything else closed (the portal is skipped)."""
+    if origin not in run.robots:
+        reply = _get(run, origin, "/robots.txt")
+        run.robots[origin] = (robots_rules(reply.body.decode("utf-8", "replace")) if reply.status == 200
+                              else [] if reply.status == 404 else None) if not reply.refusal else None
+    return run.robots[origin] is not None
 
 
 def _ask(run, make):
@@ -141,6 +193,8 @@ def _ask(run, make):
     if request is None:
         return None, Reply(None, b"", "nothing-to-ask")
     run.check(max(request.not_before, run.ex.free_at(request.host)))
+    if not run.allows(request.url):
+        return request, Reply(None, b"", "robots-disallow")
     return request, run.ex.send(request)
 
 
@@ -195,6 +249,8 @@ def run_portal(run, name, home):
 
     try:
         origin = _origin(home)
+        if not _robots_open(run, origin):
+            return skip("robots-closed")
         found = g.discover(_page(run, origin).body, origin=origin, source_key=f"gepnic:{name}", tenant=name)
     except ValueError as error:
         return skip(f"bad-portal:{error}")
@@ -209,7 +265,7 @@ def run_portal(run, name, home):
     if found.service is None:
         return skip(*found.reasons)
     service, code = found.service, found.code
-    key, rep["status"] = f"gepnic:{code}", "ok"
+    key, rep["status"], rep["code"] = f"gepnic:{code}", "ok", code
     cur = run.cursor.setdefault(code, {"idx": 0, "listing": None})
 
     request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "feed", now=now))
@@ -258,3 +314,66 @@ def _orgs(run, rep, service, key, code, cur):
             run.store = st.reconcile(run.store, listing, run.now())
             rep["reasons"] += ["listing-incomplete"] * (not listing.complete)
         cur["listing"], cur["idx"] = None, (i + 1) % len(orgs)
+
+
+# L03.05 Entry point.
+
+def summary(run, stopped):
+    """Counts and reasons only: no titles, no tender text."""
+    portals = {}
+    for name, rep in sorted(run.report.items()):
+        code, entries = rep.get("code"), run.store.get(rep.get("code"), {})
+        portals[name] = rep | ({} if code is None else dict(
+            tenders=len(entries), not_listed=sum(e["not_listed_since"] is not None for e in entries.values()),
+            coverage=st.coverage(run.registry, code)))
+    return dict(status="stopped" if stopped else "done", stopped=stopped, requests=run.ex.count, portals=portals)
+
+
+def _emit(doc):
+    print(json.dumps(doc, sort_keys=True, separators=(",", ":")))
+
+
+def main(argv=None, *, transport=default_transport, clock=time.time, sleep=time.sleep):
+    """Run the listed portals once. Exit 0 whatever portals were skipped; 2 and 3 are refusals
+    of the input or of damaged state, before any request."""
+    ap = argparse.ArgumentParser(prog="gepnic_run", description="One polite pass over public GePNIC portals.")
+    ap.add_argument("--state-dir", required=True)
+    ap.add_argument("--portals", required=True, help="JSON file: portal name -> home URL")
+    ap.add_argument("--budget", type=int, default=30, help="requests in this run, in all")
+    ap.add_argument("--wall", type=float, default=300.0, help="seconds of wall time in all")
+    ap.add_argument("--details", type=int, default=3, help="new tender details to read per portal")
+    args = ap.parse_args(argv)
+    if args.budget < 1 or args.wall <= 0 or args.details < 0:
+        ap.error("budget and wall must be positive and details not negative")
+    state = Path(args.state_dir)
+    if (state / KILL).exists():
+        _emit(dict(status="stopped", stopped="kill-switch", requests=0, portals={}))
+        return 0
+    try:
+        portals = json.loads(Path(args.portals).read_text("utf-8"))
+        if not (isinstance(portals, dict) and all(isinstance(v, str) for v in portals.values())):
+            raise ValueError("not a name -> URL object")
+    except (OSError, ValueError):
+        _emit(dict(status="refused", reasons=["portals-file-unreadable"]))
+        return 2
+    state.mkdir(parents=True, exist_ok=True)
+    try:
+        run = Run(state, Executor(transport, clock, sleep), budget=args.budget, wall=args.wall,
+                  details=args.details)
+    except st.Corrupt:
+        _emit(dict(status="refused", reasons=["state-corrupt"]))
+        return 3
+    stopped = None
+    try:
+        for name in sorted(portals):
+            run_portal(run, name, portals[name])
+    except Stop as stop:
+        stopped = stop.args[0]
+    finally:
+        run.save()
+    _emit(summary(run, stopped))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

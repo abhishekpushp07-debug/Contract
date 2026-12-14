@@ -27,25 +27,25 @@ class PortalRun(s.Offline):
     def test_a_portal_is_run_in_order_to_a_complete_list(self):
         fabric = s.Fabric(PORTALS)
         r = self.go(fabric)
-        self.assertEqual(kinds(fabric), ["home", "get-home-page-content-by-portal-url",
+        self.assertEqual(kinds(fabric), ["robots.txt", "home", "get-home-page-content-by-portal-url",
                                          "get-home-page-active-tenders", "tender-details"]
                          + ["front-end-latest-active-tenders-orgwise"] * 3)
-        self.assertEqual(r.report["demo"], dict(status="ok", reasons=[], details=1, pages=3,
+        self.assertEqual(r.report["demo"], dict(status="ok", code="demo", reasons=[], details=1, pages=3,
                                                 orgs_known=1, orgs_complete=1))
-        self.assertEqual(r.registry, {"demo": {s.ORG: {"first_seen": "2027-01-15T08:00:24Z", "last_seen": "2027-01-15T08:00:48Z"}}})
+        self.assertEqual(r.registry, {"demo": {s.ORG: {"first_seen": "2027-01-15T08:00:32Z", "last_seen": "2027-01-15T08:00:56Z"}}})
         offsets = [json.loads(b)["offset"] for _, u, b in fabric.log if u.endswith("orgwise")]
         self.assertEqual(offsets, [0, 10, 20])
-        self.assertEqual([at for _, at in r.ex.pace.sent], [s.NOW + 8 * n for n in range(1, 7)])
+        self.assertEqual([at for _, at in r.ex.pace.sent], [s.NOW + 8 * n for n in range(2, 8)])
         self.assertEqual(st.load(self.dir / "cursor.json", "cursor")["demo"]["idx"], 0)
 
     def test_the_budget_stops_cleanly_and_the_next_run_continues(self):
         fabric = s.Fabric(PORTALS)
         clock = s.Clock()
-        first = s.make_run(self.dir, fabric, clock, budget=6)
+        first = s.make_run(self.dir, fabric, clock, budget=7)
         with self.assertRaises(run.Stop) as stop:
             run.run_portal(first, "demo", s.ORIGIN + "/")
         first.save()
-        self.assertEqual((stop.exception.args, first.ex.count, first.report["demo"]["pages"]), (("budget",), 6, 2))
+        self.assertEqual((stop.exception.args, first.ex.count, first.report["demo"]["pages"]), (("budget",), 7, 2))
         saved = st.load(self.dir / "cursor.json", "cursor")["demo"]
         self.assertEqual([p[0] for p in saved["listing"]["pages"]], [0, 10])
         fabric.log.clear()
@@ -68,7 +68,7 @@ class PortalRun(s.Offline):
         other = {s.ORIGIN: s.portal(portal_url="https://elsewhere.example/")}
         fabric = s.Fabric(other)
         r = self.go(fabric)
-        self.assertEqual(kinds(fabric), ["home", "get-home-page-content-by-portal-url"])
+        self.assertEqual(kinds(fabric), ["robots.txt", "home", "get-home-page-content-by-portal-url"])
         self.assertEqual((r.report["demo"]["status"], r.report["demo"]["reasons"]), ("skipped", ["portal-url-mismatch"]))
         self.assertEqual(self.snapshot(), before)
 
@@ -84,7 +84,7 @@ class PortalRun(s.Offline):
         fabric = s.Fabric(PORTALS)
         self.go(fabric)
         for _, url, _ in fabric.log:
-            self.assertRegex(url, r"^https://etenders\.demo\.example/(nggepnic_home_service/home/"
+            self.assertRegex(url, r"^https://etenders\.demo\.example/(robots\.txt|nggepnic_home_service/home/"
                                   r"(get-home-page-content-by-portal-url|get-home-page-active-tenders|"
                                   r"tender-details|front-end-latest-active-tenders-orgwise))?$")
 

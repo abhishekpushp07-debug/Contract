@@ -101,18 +101,24 @@ def make_run(dirpath, fabric, clock, *, budget=100, wall=3600.0, details=1):
 
 class Fabric:
     """A fake transport for several synthetic portals. `portals` maps an origin to a dict with
-    orgs (name -> work item numbers), feed (numbers), code, portal_url, robots (status, body),
+    orgs (name -> work item numbers), feed (numbers), code, portal_url, robots (status, body, or an exception to raise),
     home status and lie_from (offset from which tendersCount is one too high). Every call is logged."""
-    def __init__(self, portals):
-        self.portals, self.log = portals, []
+    def __init__(self, portals, clock=None, hook=None):
+        self.portals, self.log, self.clock, self.hook, self.times = portals, [], clock, hook, []
 
     def __call__(self, method, url, headers, body):
         self.log.append((method, url, body.decode() if body else None))
+        self.times.append(self.clock() if self.clock else None)
+        if self.hook:
+            self.hook(len(self.log))
         parts = urlsplit(url)
         origin, path = f"{parts.scheme}://{parts.netloc}", parts.path
         cfg = self.portals[origin]
         if path == "/robots.txt":
-            return cfg.get("robots", (404, b""))
+            robots = cfg.get("robots", (404, b""))
+            if isinstance(robots, Exception):
+                raise robots
+            return robots
         if path == "/":
             return cfg.get("home", 200), l2.home_page(SERVICE + "/")
         if dict(headers).get("Referer") != origin + "/":
