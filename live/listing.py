@@ -17,12 +17,13 @@ from nic.reader import _NAMES, ListingReader, _key, _literal
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
 MAX_BODY = MAX_BYTES  # the adapter limit, 512 KiB
 BUDGET_NS = MAX_MS * 1_000_000  # the adapter budget, 5 s
-_SECRET_PARTS = frozenset("token secret password passwd pwd signature sig apikey credential "
-                          "credentials session sessionid sid jsessionid phpsessid cookie".split())
-_SECRET_NAMES = frozenset("auth access_key accesskey api_key client_secret auth_token cfid "
-                          "cftoken".split())
+# Shared rule v2 for URL parameter names. B02-2's live/urls.py carries the identical rule.
+SESSION_NAMES = frozenset("jsessionid phpsessid aspnetsessionid sessionid sessid cfid cftoken".split())
+CREDENTIAL_STEMS = ("token", "secret", "passw", "credential", "jwt", "bearer", "apikey", "accesskey",
+                    "privatekey", "signature", "saml")
+CREDENTIAL_NAMES = frozenset("key auth authorization sig pwd pass otp ticket csrf xsrf".split())
+CREDENTIAL_PARTS = frozenset("key auth sig pwd pass otp ticket csrf xsrf".split())
 _PAGER = re.compile(r"\bpage\s*(\d{1,9})\s*(?:of|/)\s*(\d{1,9})", re.I)
-_PARAM = re.compile(r"[?&;]([^=&;#?]*)=")
 _ACCESS = re.compile(
     r"(?:log\s?in|sign\s?in|session\s+(?:has\s+|is\s+|was\s+)?(?:ended|expired|invalid|timed?\s?out|timeout)"
     r"|invalid\s+session|\botp\b|one[\s-]?time\s+password|captcha|password|verification\s+code"
@@ -180,17 +181,34 @@ def _unresolved(reason, href=None):
     return detail
 
 
+def _param_kind(name):
+    """Classify a parameter name as "session", "credential" or "plain"."""
+    for _ in range(3):  # decode until stable so double encoding cannot hide a name
+        decoded = unquote(name)
+        if decoded == name:
+            break
+        name = decoded
+    n = "".join(c for c in name.lower() if c.isalnum())
+    # camelCase boundaries are split before lowercasing
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name)
+    parts = {part.lower() for part in re.split(r"[^A-Za-z0-9]+", spaced) if part}
+    if n in SESSION_NAMES or n.startswith("aspsessionid"):
+        return "session"
+    if (any(stem in n for stem in CREDENTIAL_STEMS) or n in CREDENTIAL_NAMES
+            or parts & CREDENTIAL_PARTS or name.lower().startswith(("x-amz-", "x-goog-"))):
+        return "credential"
+    return "plain"
+
+
 def _credential(href):
-    """True when the link carries userinfo or a credential-like parameter name."""
+    """True when the link carries userinfo or a session or credential parameter name.
+
+    Query parameters and path-segment parameters (;name=value) are both checked.
+    """
     if "@" in urlsplit(href).netloc:
         return True
-    for raw in _PARAM.findall(unquote(unquote(href))):
-        name = raw.lower()
-        if (_SECRET_PARTS.intersection(re.split(r"[_.-]", name))
-                or re.sub(r"[-.]", "_", name) in _SECRET_NAMES
-                or name.startswith(("x-amz-", "x-goog-", "x_amz_", "x_goog_"))):
-            return True
-    return False
+    return any(_param_kind(piece.partition("=")[0]) != "plain"
+               for piece in re.split(r"[?&;#]", href) if "=" in piece)
 
 
 def _detail(row_links, scope):

@@ -2,7 +2,7 @@
 from hashlib import sha256
 import unittest
 
-from live.listing import Capture, read_listing
+from live.listing import Capture, _param_kind, read_listing
 from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 DELTA = "https://delta.example/public/"
@@ -68,9 +68,10 @@ class LocatorTests(unittest.TestCase):
             "view?sessionid=SECRET", "view?token=SECRET", "view?SESSION_ID=SECRET",
             "view?api-key=SECRET", "view?api_key=SECRET", "view?auth=SECRET", "view?pwd=pa55",
             "view?client_secret=SECRET", "view?X-Amz-Signature=SECRET", "view?x-goog-credential=SECRET",
-            "view?%73ession=SECRET", "view?to%6Ben=SECRET", "view?cftoken=SECRET",
+            "view?%2573essionToken=SECRET", "view?to%6Ben=SECRET", "view?cftoken=SECRET",
             "view;jsessionid=SECRET?id=1", "view;JSESSIONID=SECRET", "view?id=1&phpsessid=SECRET",
-            "view?access_key=SECRET", "view?cookie=cookie", "view?passwd=pa55", "view?sig=SECRET",
+            "view?access_key=SECRET", "view;token=SECRET/x?id=1", "view?passwd=pa55", "view?sig=SECRET",
+            "view?sessionToken=SECRET", "view?AWSAccessKeyId=SECRET", "view;jsessionid=cookie",
             "https://user:pa55@delta.example/public/view",
         )
         for href in cases:
@@ -89,9 +90,31 @@ class LocatorTests(unittest.TestCase):
                 self.assertEqual(set(outcome.rows[0].detail), {"unresolved", "reason", "href_sha256"})
                 self.assertNotIn("secret", repr(outcome).lower())
 
+    def test_shared_parameter_rule_v2(self):
+        credential = """sessionToken authToken accessToken refreshToken idToken userToken csrfToken
+            csrftoken clientSecret secretKey privateKey authorization jwt bearer key ticket otp pass
+            AWSAccessKeyId SAMLResponse api-key api.key x-api-key page_token sig_date X-Amz-Signature
+            X-Goog-Credential %2573essionToken userKey myAuth appSig x-amz-date X-Goog-Algorithm user_pass xsrf PASSWORD""".split()
+        session = "JSESSIONID PHPSESSID ASPSESSIONIDQASDF sessid CFTOKEN cfid ASP.NET_SessionId".split()
+        plain = """id page sid tenderid sp service component session author authority keyword monkey
+            passage footprint tid""".split()
+        for name in credential:
+            self.assertEqual(_param_kind(name), "credential", name)
+        for name in session:
+            self.assertEqual(_param_kind(name), "session", name)
+        for name in plain:
+            self.assertEqual(_param_kind(name), "plain", name)
+        self.assertEqual(_param_kind("%252573essionToken"), "credential")  # triple encoding
+        self.assertEqual(_param_kind("%256Asessionid"), "session")  # only double decoding reveals it
+        self.assertEqual(_param_kind("%25256Asessionid"), "session")
+        for name in plain:
+            self.assertEqual(detail(f"view?{name}=7"), {"url": f"https://delta.example/public/view?{name}=7"})
+        for name in session + credential[:6]:
+            self.assertEqual(detail(f"view?{name}=7")["reason"], "credential_in_link", name)
+
     def test_credential_check_runs_before_the_scope_check(self):
-        rows = read_listing(Capture("s", "t", "active", 200, page(markup("view?sid=SECRET")))).rows
-        self.assertEqual(rows[0].detail, hashed("view?sid=SECRET", "credential_in_link"))
+        rows = read_listing(Capture("s", "t", "active", 200, page(markup("view?sig=SECRET")))).rows
+        self.assertEqual(rows[0].detail, hashed("view?sig=SECRET", "credential_in_link"))
         rows = read_listing(Capture("s", "t", "active", 200, page(markup("view?id=7")))).rows
         self.assertEqual(rows[0].detail, hashed("view?id=7", "no_tenant_scope"))
 
