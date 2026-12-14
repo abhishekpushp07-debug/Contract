@@ -48,7 +48,7 @@ class InconclusiveTests(unittest.TestCase):
     def test_non_200_and_garbage_are_unknown(self):
         self.assertEqual(read_listing(capture(GOOD, status=503)).reasons, ("http_status",))
         self.assertEqual(read_listing(Capture("k", "t", "active", 200, b"\xff\xfe<p>")).reasons,
-                         ("unreadable",))
+                         ("undecodable",))
 
     def test_mutation_login_form_over_real_table_is_refused(self):
         # Domain mutation: a good listing gains a password input; it must stop being trusted.
