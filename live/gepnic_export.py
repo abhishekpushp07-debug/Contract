@@ -4,7 +4,10 @@ It never opens a socket. Map: id "gepnic-<portal code>-<tenderId>"; buyer and di
 first and last parts of the organisation chain; source is the portal origin + "/", because GePNIC
 has no stable public link to one tender; one lot "notice" has the closing time in IST as its
 deadline. State, district and city are never set: an issuer's office is not a worksite.
+Select: a row is exported only when it is still listed, not withdrawn, has a title, a buyer and a
+closing time, and closes after `now`. Each excluded row is counted under its first reason.
 """
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 import re
 
@@ -15,6 +18,7 @@ _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _JS_SPACE = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
              "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")  # what JS trim() removes
+_WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -81,3 +85,44 @@ def _buyer(value):
 def _row_refusal(record):
     """A mapped row the site would refuse for its id or buyer is refused alone."""
     return "id-invalid" if not _ID.fullmatch(record["id"]) else None if _buyer(record["buyer"]) else "buyer-invalid"
+
+
+# L04.02 Select.
+
+def exclusion(entry, origin, now):
+    """Why a stored row is not exported at `now`, or None. Precision beats recall."""
+    f = merged(entry)
+    if entry["not_listed_since"] is not None:
+        return "absent"
+    if any(_WITHDRAWN.search(f.get(key) or "") for key in ("status", "stage")):
+        return "withdrawn"
+    if (f.get("status") or "Published").strip().casefold() != "published":
+        return "not-published"
+    if not (f.get("title") or "").strip():
+        return "missing-title"
+    if not f.get("org_chain"):
+        return "missing-buyer"
+    if not f.get("closing"):
+        return "missing-closing"
+    for key in ("closing", "published"):
+        if f.get(key) is not None and _instant(f[key]) is None:
+            return key + "-invalid"
+    if _instant(f["closing"]) <= now:
+        return "closed"
+    return "no-origin" if origin is None else None
+
+
+def select(store, origins, now):
+    """(records sorted by (deadline, id), {reason: count}) for the rows open at `now`."""
+    records, excluded = [], Counter()
+    for code in sorted(store):
+        for tender_id, entry in sorted(store[code].items()):
+            reason = exclusion(entry, origins.get(code), now)
+            record = None if reason else to_tender(code, origins[code], tender_id, entry)
+            reason = reason or _row_refusal(record)
+            if reason:
+                excluded[reason] += 1
+            else:
+                records.append(record)
+    records.sort(key=lambda r: (r["lots"][0]["deadline"], r["id"]))
+    return records, dict(sorted(excluded.items()))
