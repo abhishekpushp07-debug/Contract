@@ -1,11 +1,15 @@
-"""B02.15: zero results need the official marker, complete pagination and a passing control."""
+"""B02.15: zero results need the official marker, page 1 of 1 with no next page, and a control
+capture that returns the known record. The caller supplies bytes, never proof strings."""
+from hashlib import sha256
 import unittest
 
-from live.listing import Capture, read_listing
-from _b02_3_support import arm_tripwire, disarm_tripwire, page, tripwire_is_armed
+from live.listing import Capture, confirm_empty, read_listing
+from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 MARKER = "<html><body><p>No Results</p></body></html>"
 CONTROL = "PWD/2026-27/001"
+CONTROL_PAGE = table(["Tender ID", "Tender Reference Number", "Title"],
+                     [["T-9", CONTROL, "Known record"], ["T-10", "PWD/2026-27/002", "Another"]])
 
 
 def setUpModule():
@@ -16,55 +20,96 @@ def tearDownModule():
     disarm_tripwire()
 
 
-def read(markup=MARKER, **over):
-    fields = dict(page=3, total_pages=3, pages_seen=(1, 2, 3),
-                  control_reference=CONTROL, control_found=CONTROL)
-    fields.update(over)
-    return read_listing(Capture("src", "t", "active", 200, page(markup), **fields))
+def cap(markup, number=1, tenant="delta", route="active", status=200):
+    return Capture("src", tenant, route, status, page(markup), page=number)
+
+
+def confirm(markup=MARKER, control=CONTROL_PAGE, reference=CONTROL, **over):
+    return confirm_empty(cap(markup, **over), cap(control), reference)
 
 
 class EmptyTests(unittest.TestCase):
     def test_tripwire_is_armed(self):
         self.assertTrue(tripwire_is_armed())
 
-    def test_fixed_input_exact_result(self):
-        outcome = read()
+    def test_fixed_input_exact_result_and_binding(self):
+        outcome = confirm()
         self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
-                         ("empty_confirmed", ("official_marker",), ()))
-        single = read(page=1, total_pages=1, pages_seen=(1,))
-        self.assertEqual(single.coverage, "empty_confirmed")
+                         ("empty_confirmed", ("official_marker", "pagination_complete", "control_passed"), ()))
+        self.assertEqual((outcome.source_key, outcome.tenant, outcome.route),
+                         ("src", "delta", "active"))
+        self.assertEqual(outcome.body_sha256, sha256(MARKER.encode()).hexdigest())
+        self.assertEqual(confirm(MARKER.replace("<body>", "<body>Page 1 of 1")).coverage, "empty_confirmed")
+        by_reference = confirm(control=table(["Tender Reference Number", "Title"], [[CONTROL, "t"]]))
+        self.assertEqual(by_reference.coverage, "empty_confirmed")
 
-    def test_each_missing_proof_leaves_coverage_unknown(self):
+    def test_read_listing_never_confirms_empty(self):
+        outcome = read_listing(cap(MARKER))
+        self.assertEqual(outcome, read_listing(cap(MARKER)))
+        self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("empty_unproven",)))
+        self.assertEqual(outcome.body_sha256, sha256(MARKER.encode()).hexdigest())
+
+    def test_pagination_must_be_exactly_page_one_of_one(self):
+        nxt = "<a rel='next' href='list?p=2' data-page='2'>Next</a>"
         cases = {
-            "no marker": (dict(markup="<html><body><div id='app'></div></body></html>"), "empty_shell"),
-            "header-only table": (dict(markup="<table><tr><th>Tender ID</th><th>Title</th></tr></table>"),
-                                  "empty_shell"),
-            "pagination not printed": (dict(total_pages=None), "pagination_unproven"),
-            "not the last page": (dict(page=2), "pagination_incomplete"),
-            "page missing": (dict(pages_seen=(1, 3)), "pagination_incomplete"),
-            "nothing seen": (dict(pages_seen=()), "pagination_incomplete"),
-            "no control": (dict(control_reference=None, control_found=None), "control_missing"),
-            "blank control": (dict(control_reference="  ", control_found="  "), "control_missing"),
-            "control not found": (dict(control_found=None), "control_failed"),
-            "other control": (dict(control_found="PWD/2026-27/002"), "control_failed"),
+            "page 3": dict(number=3),
+            "page 2": dict(number=2),
+            "next link": dict(markup=MARKER.replace("</body>", nxt + "</body>")),
+            "1 of 2": dict(markup=MARKER.replace("<body>", "<body>Page 1 of 2")),
+            "3 of 3 printed": dict(markup=MARKER.replace("<body>", "<body>Page 3 of 3")),
+            "1/4 printed": dict(markup=MARKER.replace("<body>", "<body>Page 1/4")),
         }
-        for name, (over, reason) in cases.items():
+        for name, over in cases.items():
             with self.subTest(name):
-                outcome = read(**over)
+                outcome = confirm(**over)
                 self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()))
-                self.assertIn(reason, outcome.reasons)
+                self.assertIn("pagination_incomplete", outcome.reasons)
+        beyond = confirm(MARKER.replace("<body>", "<body>Page 1 of 1"), number=2)
+        self.assertEqual(beyond.reasons, ("page_beyond_total",))
+        self.assertEqual(read_listing(cap(MARKER.replace("<body>", "<body>Page 3 of 2"), number=3)).reasons,
+                         ("page_beyond_total",))
 
-    def test_mutation_marker_beside_a_table_or_bad_numbers(self):
-        with_table = "<p>No Results</p><table><tr><th>Tender ID</th></tr></table>"
-        self.assertEqual(read(with_table).coverage, "unknown")
-        for over in (dict(page=4), dict(page=0), dict(total_pages=True), dict(pages_seen=[1, 2, 3]),
-                     dict(pages_seen=(1, 9)), dict(control_found=5)):
-            with self.assertRaises(ValueError, msg=over):
-                read(**over)
+    def test_the_control_must_return_the_exact_known_record(self):
+        cases = {
+            "other record": (CONTROL_PAGE, "PWD/2026-27/003"),
+            "lowercase": (CONTROL_PAGE, CONTROL.lower()),
+            "padded": (CONTROL_PAGE, " " + CONTROL + " "),
+            "prefix only": (CONTROL_PAGE, CONTROL[:-1]),
+            "control is empty": (MARKER, CONTROL),
+            "control is a login page": ("<form><input type=password></form>", CONTROL),
+            "control is a shell": ("<div id=app></div>", CONTROL),
+        }
+        for name, (control, reference) in cases.items():
+            with self.subTest(name):
+                outcome = confirm(control=control, reference=reference)
+                self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("control_failed",)))
+        for reference in ("", "   "):
+            self.assertEqual(confirm(reference=reference).reasons, ("control_missing",))
+        for key, other in (("tenant", "cedar"), ("route", "latest")):
+            mismatch = confirm_empty(cap(MARKER), cap(CONTROL_PAGE, **{key: other}), CONTROL)
+            self.assertEqual(mismatch.reasons, ("control_mismatch",))
+        self.assertEqual(confirm_empty(cap(MARKER), Capture("other", "delta", "active", 200,
+                                                           page(CONTROL_PAGE)), CONTROL).reasons,
+                         ("control_mismatch",))
+
+    def test_mutation_failed_page_never_confirms_and_bad_arguments_are_refused(self):
+        self.assertEqual(confirm(MARKER.replace("<body>", "<form><input type=password></form>")).reasons,
+                         ("login_form",))
+        self.assertEqual(confirm(MARKER.replace("<body>", "<script>'Session expired'</script>")).reasons,
+                         ("access_prompt",))
+        self.assertEqual(confirm_empty(cap(MARKER, status=503), cap(CONTROL_PAGE), CONTROL).reasons,
+                         ("http_status",))
+        self.assertEqual(confirm(CONTROL_PAGE).coverage, "rows")
+        for args in ((cap(MARKER), page(CONTROL_PAGE), CONTROL), (cap(MARKER), cap(CONTROL_PAGE), None),
+                     (cap(MARKER), cap(CONTROL_PAGE), b"x")):
+            with self.assertRaises(ValueError):
+                confirm_empty(*args)
+        with self.assertRaises(ValueError):
+            confirm(number=0)
 
     def test_replay_is_byte_identical(self):
-        self.assertEqual(repr(read()).encode(), repr(read()).encode())
-        self.assertEqual(repr(read(page=1)).encode(), repr(read(page=1)).encode())
+        self.assertEqual(repr(confirm()).encode(), repr(confirm()).encode())
+        self.assertEqual(repr(confirm(number=3)).encode(), repr(confirm(number=3)).encode())
 
 
 if __name__ == "__main__":
