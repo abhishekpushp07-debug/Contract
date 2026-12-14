@@ -14,6 +14,17 @@ EOI = item("Expression of Interest for empanelment of architects for district ho
 SHORTLIST = item("List of pre-qualified bidders for construction of ROB at Km 12; financial bids "
                  "of short-listed firms will be opened on 12.05.2026",
                  notice_type="Pre-qualification", reference="RWD3/PQ-02/2026-27")
+# Stage results: qualified or eligible bidders, evaluations and shortlists, in English and Hindi.
+STAGE_RESULTS = {
+    "Eligible bidders for construction of ROB at Km 12": "eligible bidders",
+    "Qualified bidders - supply of 40 desktop computers": "qualified bidders",
+    "Technically qualified firms for construction of ROB at Km 12": "technically qualified",
+    "Evaluation of EOI for empanelment of architects": "evaluation of eoi",
+    "Result of evaluation - housekeeping services at Community Health Centre":
+        "result of evaluation",
+    "Shortlist of consultants for preparation of DPR": "shortlist",
+    "शॉर्टलिस्ट फर्मों की सूची - भवन निर्माण": "शॉर्टलिस्ट",
+}
 _UNSTATED = dict(submission="conflict_review", parent=None, reasons=["submission_unstated"])
 EXPECTED_EOI = dict(_UNSTATED, kind="eoi", category="services",
                     evidence=["notice_type:eoi:eoi", "title:eoi:expression of interest"])
@@ -48,6 +59,18 @@ class PrequalificationTests(unittest.TestCase):
             "title:prequalification_result:financial bids invited from short-listed"]),
             classify(mutated))
         self.assertEqual("excluded", admit(register, mutated))
+        self.assertEqual({}, register)
+
+    def test_stage_results_open_nothing(self):
+        register = {}
+        for title, cue in STAGE_RESULTS.items():
+            with self.subTest(title=title):
+                notice = item(title, notice_type="Tender")
+                decision = classify(notice)
+                self.assertEqual(("prequalification_result", ["submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+                self.assertIn("title:prequalification_result:" + cue, decision["evidence"])
+                self.assertEqual("excluded", admit(register, notice))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):

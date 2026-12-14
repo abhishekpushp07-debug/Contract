@@ -104,8 +104,14 @@ _CUES = (
         r"\blease of\b", r"\bleas(?:e|ing) out\b", r"\bon lease\b", r"\bletting out\b",
         r"\blicen[cs](?:e|ing) (?:of|for)\b", r"\bsettlement of\b", r"\bdisposal of\b",
         r"पट्टा", r"पट्टे", r"बंदोबस्त", r"बन्दोबस्त", r"निस्तारण", r"निपटान")),
+    # Stage results: shortlists, qualified bidders, evaluations and bids already opened.
     ("prequalification_result", _rx(
-        r"\bshort-? ?listed\b", r"\bfinal short-? ?list\b",
+        r"\bshort-? ?list(?:s|ed)?\b", r"\b(?:eligible|qualified) (?:bidders|tenderers|applicants)\b",
+        r"\btechnically (?:qualified|responsive|accepted)\b",
+        r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
+        r"\bevaluation of (?:the )?(?:eois?|expressions? of interest|bids?|tenders?|responses|"
+        r"proposals?|applications?|offers?|quotations?)\b",
+        r"\bresults? of (?:the )?(?:technical |financial |bid |tender )?evaluation\b",
         r"\b(?:list|names?|details) of (?:the )?(?:pre-? ?qualified|qualified|technically "
         r"(?:qualified|responsive)|eligible|empanell?ed|selected) (?:bidders|firms|agencies|"
         r"applicants|contractors|vendors|consultants|parties|tenderers)\b",
@@ -153,14 +159,13 @@ _CUES = (
 _PROCUREMENT = _rx(r"\b(?:e-? ?|re-?)?(?:tenders?|bids?|quotations?|nit)\b", r"निविदा", r"दरपत्र",
                    r"कोटेशन")
 _RESULTS = frozenset(("award", "auction_sale", "prequalification_result"))
-# A person decides these. Reverse auctions and auctioneers procure; openings,
-# pre-bid replies and clarifications follow an invitation without opening one.
+# A person decides these. Reverse auctions and auctioneers procure; scheduled
+# openings, pre-bid replies and clarifications follow an invitation without opening one.
 _AMBIGUOUS = _rx(
     r"\b(?:e-?)?reverse[- ]?auctions?\b", r"\bauctioneers?\b",
     r"\bauction (?:agency|agencies|house|services?|platform|service providers?)\b",
     r"\b(?:bid|tender)s? opening\b",
     r"\bopening of (?:the )?(?:technical |financial |price |commercial )?(?:bids?|tenders?)\b",
-    r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
     r"\bpre-?bid\b", r"\bclarifications?\b", r"\bminutes of\b", r"\bblacklist\w*",
     r"\bdebar\w*", r"\bshow[- ]cause\b", r"\b(?:refund|release) of (?:the )?(?:emd|earnest money|"
     r"security deposit|performance (?:security|guarantee))\b", r"\bprocurement plan\b",
