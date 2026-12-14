@@ -78,6 +78,11 @@ def _tally(items):
     return Tally(len(items), *(counts[name] for name in DISPOSITIONS))
 
 
+def _reasons(items):
+    counts = Counter((row.disposition, row.reason) for row in items if row.reason)
+    return tuple((disposition, reason, n) for (disposition, reason), n in sorted(counts.items()))
+
+
 @dataclass(frozen=True)
 class Page:
     """Counts for one page key. Coverage is "rows" only when every complete
@@ -89,9 +94,12 @@ class Page:
 
 @dataclass(frozen=True)
 class Account:
+    """Every row with its disposition, page counts, totals and a breakdown of
+    (disposition, reason, rows) for each row set aside with a reason."""
     rows: tuple[Row, ...]
     pages: tuple[Page, ...]
     totals: Tally
+    reasons: tuple[tuple[str, str, int], ...]
 
     def encode(self):
         """Canonical JSON bytes. Equal accounts give identical bytes."""
@@ -186,4 +194,4 @@ class Book:
             full = [fingerprints for coverage, fingerprints in reads if coverage == "rows"]
             coverage = "rows" if full and all(found == listed for found in full) else "partial"
             pages.append(Page(page, coverage, _tally(by_page[page])))
-        return Account(tuple(result), tuple(pages), _tally(result))
+        return Account(tuple(result), tuple(pages), _tally(result), _reasons(result))
