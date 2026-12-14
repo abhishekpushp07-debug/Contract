@@ -1,7 +1,9 @@
 """Account for every listing row once, keyed by page and row fingerprint.
 
-Inputs are plain data from earlier live stages. Nothing here fetches, stores
-or reads a clock. Keep one Book per listing scan and one writer per Book.
+Inputs are plain data from earlier live stages: page captures from the
+listing parser and the classifier's kind for each row fingerprint. Nothing
+here fetches, stores or reads a clock. Keep one Book per listing scan and
+one writer per Book.
 """
 from collections import Counter, defaultdict
 from dataclasses import asdict, astuple, dataclass
@@ -11,6 +13,9 @@ from pages import evidence
 from policy.model import fields, require, rows, text
 
 
+ACCEPTED = ("invitation", "eoi")  # An EOI is an open opportunity.
+EXCLUDED = ("award", "auction_sale", "prequalification_result", "corrigendum", "cancellation")
+KINDS = (*ACCEPTED, *EXCLUDED, "unknown_review")
 DISPOSITIONS = ("accepted", "excluded", "duplicate", "unresolved", "unclassified")
 MAX_ROWS = 10_000     # distinct rows in one Book
 MAX_CAPTURE = 1_000   # rows in one page capture
@@ -47,6 +52,7 @@ class Row:
     tender_id: str
     reference_number: str | None
     title: str
+    kind: str | None
     disposition: str
     reason: str | None
 
@@ -96,13 +102,14 @@ class Book:
     """Rows of one listing scan keyed by (page key, row fingerprint).
 
     Each call validates its whole input before changing anything. A repeated
-    capture that is already recorded writes nothing.
+    capture or kind that is already recorded writes nothing.
     """
 
     def __init__(self):
         self._rows = {}      # (page, fingerprint) -> facts, in first-seen order
         self._content = {}   # fingerprint -> facts
         self._reads = {}     # page -> {(coverage, frozenset of fingerprints)}
+        self._kinds = {}     # fingerprint -> classifier kind
         self._writes = []
 
     @property
@@ -138,17 +145,38 @@ class Book:
             self._writes.append(("read", page, coverage, evidence.digest(sorted(seen))))
         return dict(page=page, rows=len(seen), new=len(new), repeated=len(seen) - len(new))
 
+    def categorize(self, kinds):
+        """Record the classifier's kind for each observed row fingerprint."""
+        require(isinstance(kinds, dict) and len(kinds) <= MAX_ROWS,
+                "Expected classifier kinds by row fingerprint")
+        new = {}
+        for fingerprint, kind in kinds.items():
+            require(fingerprint in self._content, "Classification for an unobserved row")
+            require(kind in KINDS, "Unknown classification kind")
+            require(self._kinds.get(fingerprint, kind) == kind, "Conflicting classification for a row")
+            if fingerprint not in self._kinds:
+                new[fingerprint] = kind
+        self._kinds.update(new)
+        self._writes.extend(("kind", fingerprint, kind) for fingerprint, kind in new.items())
+        return dict(rows=len(kinds), new=len(new), repeated=len(kinds) - len(new))
+
     def account(self):
         """Give every recorded row exactly one disposition and count them."""
         clashes = Counter((page, facts["tender_id"]) for (page, _), facts in self._rows.items())
         result = []
         for (page, fingerprint), facts in self._rows.items():
+            kind = self._kinds.get(fingerprint)
             if clashes[page, facts["tender_id"]] > 1:
                 # A retry showed this tender with other content. Keep both versions.
                 outcome = "unresolved", "conflicting_row"
+            elif kind in (None, "unknown_review"):
+                outcome = "unclassified", kind or "awaiting_classification"
+            elif kind in EXCLUDED:
+                outcome = "excluded", kind
             else:
-                outcome = "unclassified", "awaiting_classification"
-            result.append(Row(page, fingerprint, **facts, disposition=outcome[0], reason=outcome[1]))
+                outcome = "accepted", None
+            result.append(Row(page, fingerprint, **facts, kind=kind,
+                              disposition=outcome[0], reason=outcome[1]))
         by_page = defaultdict(list)
         for row in result:
             by_page[row.page].append(row)
