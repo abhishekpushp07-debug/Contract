@@ -1,6 +1,8 @@
 """GePNIC executor and portal run. This is the only module that can reach the network, and only
 through an injectable transport: transport(method, url, headers, body, timeout) -> (status, body)
-or (status, body, {"Retry-After": text})."""
+or (status, body, {"Retry-After": text}). A single request can take up to twice its timeout: the
+deadline thread closes the response, but close() may wait for one socket read that is already
+blocked (at most one socket timeout)."""
 import argparse
 from collections import namedtuple
 from email.utils import parsedate_to_datetime
