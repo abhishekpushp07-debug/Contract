@@ -81,6 +81,28 @@ _CUES = (
         r"\b(?:highest|h-?1) (?:bidder|bid|offer|tenderer|quote|rate|price|party)s?\b",
         r"\bupset price\b", r"\breserve price\b", r"नीलामी", r"लिलाव", r"कबाड़",
         r"(?:उच्चतम|अधिकतम) (?:बोली|बोलीदाता)")),
+    ("prequalification_result", _rx(
+        r"\bshort-? ?listed\b", r"\bfinal short-? ?list\b",
+        r"\b(?:list|names?|details) of (?:the )?(?:pre-? ?qualified|qualified|technically "
+        r"(?:qualified|responsive)|eligible|empanell?ed|selected) (?:bidders|firms|agencies|"
+        r"applicants|contractors|vendors|consultants|parties|tenderers)\b",
+        r"\b(?:pre-? ?qualified|technically (?:qualified|responsive|accepted)|empanell?ed) "
+        r"(?:bidders|firms|agencies|applicants|contractors|vendors|consultants|parties|tenderers)\b",
+        r"\b(?:pre-? ?qualification|pq|eoi|technical evaluation|empanelment) (?:results?|outcome)\b",
+        r"\bresults? of (?:the )?(?:pre-? ?qualification|pq|eoi|expression of interest|"
+        r"technical evaluation|empanelment)\b",
+        r"\b(?:financial|price|commercial) (?:bids?|offers?|proposals?) (?:\w+ ){0,4}"
+        r"(?:pre-? ?qualified|qualified|short-? ?listed|eligible|empanell?ed)\b",
+        r"शॉर्टलिस्ट", r"चयनित (?:फर्म|निविदादाता|एजेंसी|आवेदक)", r"योग्य (?:निविदादाता|फर्म|आवेदक)",
+        r"पूर्व[- ]?अर्हता परिणाम")),
+    ("eoi", _rx(
+        r"\bexpressions? of interest\b", r"\beois?\b", r"\be\.o\.i\b",
+        r"\brequest for (?:qualification|expressions? of interest|empanelment)\b",
+        r"\bpre-? ?qualification (?:of|for|notice|documents?|applications?)\b",
+        r"\b(?:invitation|request|call) for pre-? ?qualification\b",
+        r"\bpq (?:notice|documents?|applications?)\b", r"\bempanel(?:l)?ment\b",
+        r"\b(?:registration|enlistment) of (?:contractors|vendors|suppliers|firms|agencies)\b",
+        r"अभिरुचि की अभिव्यक्ति", r"रुचि की अभिव्यक्ति", r"ईओआई", r"पूर्व[- ]?अर्हता")),
     ("invitation", _rx(
         r"\b(?:e-?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
         r"\binviting (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
