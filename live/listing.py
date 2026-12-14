@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import re
 
 from adapter import Context, UnexpectedContent, Unreadable
-from nic.reader import ListingReader
+from nic.reader import _NAMES, ListingReader, _key
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
 MAX_BODY = 4 * 1024 * 1024
@@ -21,6 +21,13 @@ class Capture:
     route: str
     status: int
     body: bytes
+
+
+@dataclass(frozen=True)
+class ListingRow:
+    reference: str
+    title: str
+    detail: dict  # {"url": ...} or {"unresolved": True, "reason": ...}
 
 
 @dataclass(frozen=True)
@@ -64,6 +71,19 @@ def _prompt_reason(reader, markup):
     return "access_limited"
 
 
+def _rows(page):
+    """Take text verbatim from the labelled cells: no case, script or Unicode normalisation."""
+    rows = []
+    for row in page.rows:
+        by_name = {}
+        for cell in row.cells:
+            by_name.setdefault(_NAMES.get(_key(cell.label)), cell)
+        source = by_name.get("raw_id") or by_name.get("tender_reference")
+        rows.append(ListingRow(source.raw.strip(), by_name["title"].raw.strip(),
+                               {"unresolved": True, "reason": "not_resolved"}))
+    return tuple(rows)
+
+
 def read_listing(capture):
     """Return an Outcome. A failed observation can never prove zero results."""
     _validate(capture)
@@ -81,7 +101,7 @@ def read_listing(capture):
     except Unreadable:
         return _unknown("unreadable")
     if page.rows:
-        return _unknown("rows_not_extracted")
+        return Outcome("rows", (), _rows(page))
     if page.empty:
         return _unknown("empty_unproven")
     return _unknown("empty_shell")
