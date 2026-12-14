@@ -1,0 +1,499 @@
+{
+ "phase": "B21",
+ "pockets": [
+  {
+   "id": "B21.01",
+   "status": "field-pending",
+   "control": "v3/b21/punjab.py:service_qualifies",
+   "test": "v3.b21.tests.test_b21_g1.TestB21_01",
+   "predict": {
+    "A": "R1/R2 frozen first, both match dated in-window Punjab rows; service qualifies",
+    "B": "R1 match-outside-window, service does not qualify; R2 row unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "R1->SYN-PBEP-2026-118204, R2->SYN-PBEP-2026-118377, both matched-in-window, qualifies true",
+    "B": "R1 match-outside-window (SYN-PBEP-2026-097512@2026-10-02), result None, qualifies false; R2 row identical; reference frozen after the query rejected reference-not-frozen-first; dropped row gives no-match",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "An irrigation reference frozen from a real issuing office and the real dated Punjab procurement service result, both observed through a permitted route (B04 route rights) in the independent audit window. Offline proves only the frozen-first order and the dated window rule on synthetic rows.",
+   "review": ""
+  },
+  {
+   "id": "B21.02",
+   "status": "field-pending",
+   "control": "v3/b21/punjab.py:irrigation_example",
+   "test": "v3.b21.tests.test_b21_g1.TestB21_02",
+   "predict": {
+    "A": "canal, RD reach and signing division read; worksite districts from the reach; office in reach",
+    "B": "office moves to Patiala: office_in_reach false, canal/reach/division/worksite unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "Synthetic Abohar Branch RD 98000-131500, PB-WRD-DIV-SIRHIND, worksite [PB-D-FDK, PB-D-MOG], office PB-D-FDK in reach",
+    "B": "office PB-D-PTA, office_in_reach false; canal, reach, division and worksite identical; header/signature division mismatch rejected division-mismatch",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real authorised Punjab irrigation invitation (work schedule with canal and reach, signed division block) captured in the independent audit window under route rights. Canal reach bands here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.03",
+   "status": "field-pending",
+   "control": "v3/b21/punjab.py:mandi_buyer",
+   "test": "v3.b21.tests.test_b21_g1.TestB21_03",
+   "predict": {
+    "A": "buyer = mandi board from the contract clause; agriculture site an additional publisher",
+    "B": "agriculture banner above the notice: buyer stays the board, banner recorded as a mention; agriculture notice unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-PB-MB-0031 buyer PB-MANDI-BOARD (market-board), publishers [PB-AGRI-DEPT, PB-MANDI-BOARD], no banner mentions; SYN-PB-AGRI-0009 buyer PB-AGRI-DEPT",
+    "B": "buyer PB-MANDI-BOARD, banner_mentions [PB-AGRI-DEPT]; agriculture notice identical; clause naming both bodies rejected contract-clause-buyer-unresolved",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real signed mandi board notice and its real agriculture department republication observed in the independent audit window, with the board and department identities from official records. Names here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.04",
+   "status": "field-pending",
+   "control": "v3/b21/punjab.py:civic_register",
+   "test": "v3.b21.tests.test_b21_g1.TestB21_04",
+   "predict": {
+    "A": "PB-D-LDH originals 3 / copies 1, PB-D-PTA originals 1; 5 invitations",
+    "B": "repost of a municipal invitation on the district board next day: copies 2, originals 3, invitations still 5; repost linked to its original",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "counts LDH {original 3, copy 1}, PTA {original 1, copy 0}; invitations 5",
+    "B": "LDH {original 3, copy 2}; SYN-LDH-P5 copy, signer PB-MC-LDH, host PB-DA-LDH, same_as SYN-LDH-P1; PTA and prior postings identical; unsigned posting rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Punjab district-level civic register and the municipal originals it copies, sampled in the independent audit window (private per-area register). Postings here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.05",
+   "status": "field-pending",
+   "control": "v3/b21/punjab.py:corrigendum_link",
+   "test": "v3.b21.tests.test_b21_g1.TestB21_05",
+   "predict": {
+    "A": "corrigenda link by cited NIT, office and year to SYN-PB-COMP-0141 and -0145",
+    "B": "renamed file scan_000731.pdf still links to SYN-PB-COMP-0141; sibling unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-PB-CORR-01 -> SYN-PB-COMP-0141 (2026, not the 2025 namesake), SYN-PB-CORR-02 -> SYN-PB-COMP-0145",
+    "B": "file scan_000731.pdf, original SYN-PB-COMP-0141 linked; CORR-02 identical; 2025-dated citation picks SYN-PB-COMP-0098; body without NIT rejected no-cited-nit",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Punjab corrigendum and its original competition observed through the permitted corrigendum route in the independent audit window. Bodies and filenames here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.06",
+   "status": "field-pending",
+   "control": "v3/b21/haryana.py:register_search",
+   "test": "v3.b21.tests.test_b21_g2.TestB21_06",
+   "predict": {
+    "A": "25-row search complete over 3 pages; 0-row range verified-empty with indicator",
+    "B": "interruption after page 1 of 3: interrupted, not empty; empty-range log unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-HR-Q-0116 complete 3/3 pages 25 rows; SYN-HR-Q-0123 verified-empty",
+    "B": "SYN-HR-Q-0116 interrupted, last page 1, rows 10, is_empty false; empty log identical; zero without indicator unconfirmed-zero; unread total interrupted",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Haryana e-tender register query logs (bounds, total, last page, empty indicator) from a permitted run in the independent audit window. Logs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.07",
+   "status": "field-pending",
+   "control": "v3/b21/haryana.py:urban_notice",
+   "test": "v3.b21.tests.test_b21_g2.TestB21_07",
+   "predict": {
+    "A": "HSVP from the inviting officer title; city HR-C-GGN as location; MCG notice separate",
+    "B": "title city changed to Faridabad: authority still HSVP, location HR-C-FBD; MCG unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-HR-UD-0412 HR-HSVP (development-authority) city HR-C-GGN; SYN-HR-MCG-0207 HR-MCG city HR-C-GGN",
+    "B": "HR-HSVP with city HR-C-FBD; MCG result identical; officer title without a body rejected officer-title-unresolved",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real permitted Haryana urban development notice with the inviting officer's title, read in the independent audit window under route rights. Officer titles here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.08",
+   "status": "field-pending",
+   "control": "v3/b21/haryana.py:purchasing_offices",
+   "test": "v3.b21.tests.test_b21_g2.TestB21_08",
+   "predict": {
+    "A": "two purchasing offices from mandate records; wards W12/W14 city engineer, W13 water board",
+    "B": "water board given W12: ward W12 links both, still 2 offices with separate mandates",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "count 2; wards W12 [MCF], W13 [FWB], W14 [MCF]; mandates roads-and-drains / water-supply-and-sewerage",
+    "B": "count 2; W12 [FWB, MCF], W14 [MCF]; mandates identical; city engineer office row identical; conflicting mandate rejected mandate-conflict",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Haryana mandate records (orders or notifications) for a city engineer and a water board and the official ward/area links, observed in the independent audit window. Mandates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.09",
+   "status": "field-pending",
+   "control": "v3/b21/haryana.py:reconcile_posting",
+   "test": "v3.b21.tests.test_b21_g2.TestB21_09",
+   "predict": {
+    "A": "3 bids; MCF/EE-II/2026/88 joined once with state and municipal publications",
+    "B": "state date +1 day: still 3 bids, one bid keeps both dated records; others unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "count 3, cross_listed [MCF/EE-II/2026/88] with HR-ETENDERS 2026-11-18 and HR-MCF-SITE 2026-11-17",
+    "B": "count 3; state publication 2026-11-19, municipal publication identical; other bids identical; undated row rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real municipal invitation and its real Haryana state list row, both dated, observed in the independent audit window. URLs here are .invalid replicas.",
+   "review": ""
+  },
+  {
+   "id": "B21.10",
+   "status": "field-pending",
+   "control": "v3/b21/haryana.py:lot_extension",
+   "test": "v3.b21.tests.test_b21_g2.TestB21_10",
+   "predict": {
+    "A": "three lots close 2026-11-28 15:00; other-tender correction ignored",
+    "B": "lot 2 extended to 2026-12-05 15:00 with history; lots 1 and 3 intact",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "lots 1-3 at 2026-11-28T15:00+05:30, applied [], ignored [SYN-HR-CORR-07]",
+    "B": "lot 2 2026-12-05T15:00+05:30 (history CORR-08), lots 1/3 identical, ignored unchanged; Lot 4 rejected unknown-lot",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Haryana deadline correction for one lot of a multi-lot invitation, read from the official source in the independent audit window. Tender IDs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B21.11",
+   "status": "field-pending",
+   "control": "v3/b21/himachal.py:pwd_omissions",
+   "test": "v3.b21.tests.test_b21_g3.TestB21_11",
+   "predict": {
+    "A": "3 PWD refs reconcile to portal; no omissions; one portal-only row",
+    "B": "hill works ref deleted from state extract only: it becomes a state-portal omission; others unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "matched 77012/77019/77031, omissions [], portal_only [2026_HPJSV_55102_1]",
+    "B": "EE/Kullu-II/2026-27/11 state-portal-omission (HP-PWD-KULLU-2); other matches and PWD extract bytes identical; date mismatch and unreconciled office rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real frozen Himachal PWD and state portal extracts for the same dates and the official office reconciliation, taken in the independent audit window. Extracts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.12",
+   "status": "field-pending",
+   "control": "v3/b21/himachal.py:hill_section",
+   "test": "v3.b21.tests.test_b21_g3.TestB21_12",
+   "predict": {
+    "A": "section = road + chainage 19.500-27.250 + named endpoints; district from chainage (Kullu); town Kotlu context only",
+    "B": "town replaced (Bhadrol) with fixed limits: same section key and districts",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-HP-MDR-37 19.500-27.250 (7.750 km), Ghati nala culvert to Dhar chowk, districts [HP-D-KULLU], town Kotlu in HP-D-MANDI not on section",
+    "B": "section and districts identical; town Bhadrol recorded only; missing chainage rejected no-chainage, reversed chainage bad-chainage",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Himachal hill-road package engineering schedule (road ID, chainage, landmarks) and official chainage-to-district evidence, captured in the independent audit window. Road and towns here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.13",
+   "status": "field-pending",
+   "control": "v3/b21/himachal.py:river_agencies",
+   "test": "v3.b21.tests.test_b21_g3.TestB21_13",
+   "predict": {
+    "A": "HPPCL and JSV keep separate histories; rivers only geography",
+    "B": "water and hydropower notices on the same river: histories unchanged, river groups both",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "histories HP-HPPCL [0019, 0021], HP-JSV [0044]; 2 entities; rivers Beas/Parbati/Sutlej",
+    "B": "histories identical; Parbati [HPPCL-0019, JSV-0044]; river-only entity rejected contracting-entity-unresolved",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Himachal hydropower and water agency notices naming their contracting entities, observed in the independent audit window. Entities and rivers here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.14",
+   "status": "field-pending",
+   "control": "v3/b21/himachal.py:rural_board_notice",
+   "test": "v3.b21.tests.test_b21_g3.TestB21_14",
+   "predict": {
+    "A": "issuer = rural board division from signed attachment; district host kept on publication",
+    "B": "district heading becomes the DC office: issuer unchanged, heading mention recorded; DC notice unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-HP-RDB-0071 issuer HP-RDB-KULLU, host HP-DC-KULLU, no heading mentions; SYN-HP-DC-0012 issuer HP-DC-KULLU",
+    "B": "issuer HP-RDB-KULLU, heading mentions [HP-DC-KULLU], url/host identical; DC notice identical; unsigned attachment rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real rural board notice hosted on a Himachal district site with its signed attachment, captured in the independent audit window. Pages here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.15",
+   "status": "field-pending",
+   "control": "v3/b21/himachal.py:revision_chain",
+   "test": "v3.b21.tests.test_b21_g3.TestB21_15",
+   "predict": {
+    "A": "REV-01 superseded, REV-02 current; clause-7 from REV-02",
+    "B": "REV-01 redelivered after REV-02: recorded as redelivery, not re-applied; chain and terms unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "chain REV-01 (superseded, pred NIT-0055), REV-02 (current, pred REV-01); clause-7 'Bids close 2026-12-11'",
+    "B": "redelivered [REV-01]; chain, terms, head identical; altered digest rejected revision-digest-conflict; REV-02 alone rejected predecessor-mismatch",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real successive official Himachal revisions of one notice from the official revision channel in the independent audit window. Revisions and digests here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.16",
+   "status": "field-pending",
+   "control": "v3/b21/uttarakhand.py:buyer_roster",
+   "test": "v3.b21.tests.test_b21_g4.TestB21_16",
+   "predict": {
+    "A": "roster left-joins verified portal offices; unverified JS office queued",
+    "B": "IRR office removed from portal: UK-IRR stays in roster, queued and listed absent",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "departments [UK-IRR, UK-JS, UK-PWD], matched 3, queue {UK-JS}, absent [UK-JS]",
+    "B": "departments unchanged, matched 2, 4 roster rows kept, queue {UK-IRR, UK-JS}, absent [UK-IRR, UK-JS]; PWD rows identical; department conflict rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Uttarakhand department roster from independent official sources and the real verified e-procurement office directory, observed in the independent audit window. Office IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.17",
+   "status": "field-pending",
+   "control": "v3/b21/uttarakhand.py:bridge_district",
+   "test": "v3.b21.tests.test_b21_g4.TestB21_17",
+   "predict": {
+    "A": "bridge district from schedule site line (Bageshwar, p.3); water project Nainital despite Almora in its name",
+    "B": "site clause omitted: bridge district unresolved, only name candidates listed; water project unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-UK-BRG-014 UK-D-BGS cited p.3; SYN-UK-WTR-022 UK-D-NTL cited p.4, name candidate UK-D-ALM",
+    "B": "bridge district None, unresolved-no-site-evidence, candidates [ALM, BGS, PTH]; single candidate still None; water identical; two site districts rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real permitted Uttarakhand bridge or water project with its schedule and cited page, captured in the independent audit window. Bridge names and sites here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.18",
+   "status": "field-pending",
+   "control": "v3/b21/uttarakhand.py:board_contracts",
+   "test": "v3.b21.tests.test_b21_g4.TestB21_18",
+   "predict": {
+    "A": "3 board-scoped contracts; Tehri shared by JS and UJVNL",
+    "B": "power board reuses the JS number: still 3 distinct contracts, number flagged as shared",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "contracts JS/NTL/2026/02, JS/TEH/2026/07 (drinking-water), UJVN/TEH/2026/19 (energy); shared_numbers {}",
+    "B": "count 3; UK-UJVNL JS/TEH/2026/07 energy with a distinct key; JS contracts identical; same-board conflict rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Uttarakhand drinking-water and energy board notices at one reservoir, observed in the independent audit window. Numbers here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.19",
+   "status": "field-pending",
+   "control": "v3/b21/uttarakhand.py:district_copies",
+   "test": "v3.b21.tests.test_b21_g4.TestB21_19",
+   "predict": {
+    "A": "invitations keep enclosure reference and issue date; uploads are events",
+    "B": "district upload date moved to 2027-02-10: invitation unchanged, only the event date changes",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "NND/CE/2026-27/58 issued 2026-11-17 and NPPM/2026/12 issued 2026-11-18; uploads 11-19 / 11-20",
+    "B": "invitations identical; event 1 uploaded_on 2027-02-10; event 2 identical; upload before issue rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Uttarakhand district postings of municipal invitations with their enclosures, captured in the independent audit window. References here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.20",
+   "status": "field-pending",
+   "control": "v3/b21/uttarakhand.py:amendment_match",
+   "test": "v3.b21.tests.test_b21_g4.TestB21_20",
+   "predict": {
+    "A": "amendment matched by full tender ID 2026_PWDUK_118540_1; sibling 118544_1",
+    "B": "final digit changed: unmatched despite equal title; title-only candidate listed; sibling unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "AMD-09 -> 2026_PWDUK_118540_1 matched-by-tender-id; AMD-10 -> 2026_PWDUK_118544_1",
+    "B": "AMD-09 cites 2026_PWDUK_118540_2: match None, unmatched-tender-id-conflict, title_only [118540_1]; AMD-10 identical; no cited ID rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Uttarakhand amendment and its candidate tenders from the state source in the independent audit window. IDs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B21.21",
+   "status": "offline-pass",
+   "control": "v3/b21/regional.py:script_names",
+   "test": "v3.b21.tests.test_b21_g5.TestB21_21",
+   "predict": {
+    "A": "names kept by script; join only by office code or confirming order; English-only name held",
+    "B": "two Punjabi names share an English transliteration: buyers unchanged, collision flagged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "3 buyers; PB-MB-HQ Gurmukhi/Devanagari/Latin; PB-MKC-KHN joined by order; SYN-NM-07 held",
+    "B": "3 buyers identical; collision 'Khanna Committee' -> [PB-MKC-KHN, PB-NC-KHN]; held identical; mixed script rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real Punjabi/Hindi/English buyer names and office codes; records here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.22",
+   "status": "offline-pass",
+   "control": "v3/b21/regional.py:road_packages",
+   "test": "v3.b21.tests.test_b21_g5.TestB21_22",
+   "predict": {
+    "A": "2 packages, 1 district each, counted by distinct package ID",
+    "B": "second district segment added to PKG-11: count stays 2, PKG-11 keeps both cited districts",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "count 2; PKG-11 [HP-D-MANDI], PKG-12 [HP-D-MANDI]",
+    "B": "count 2; PKG-11 2 segments [KULLU, MANDI] with both citations; PKG-12 identical; 3 district links; uncited and overlapping segments rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real multi-district road package schedules; segments and citations here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.23",
+   "status": "field-pending",
+   "control": "v3/b21/regional.py:directory_reconcile",
+   "test": "v3.b21.tests.test_b21_g5.TestB21_23",
+   "predict": {
+    "A": "PB Bist division missing; UK office alias-matched within its state",
+    "B": "Haryana namesake added: Punjab office still missing; namesake shown as unexpected in HR",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "PB matched [SIRHIND], missing [PB-WRD-DIV-BIST]; UK alias [UK-PWD-EE-DDN]",
+    "B": "PB identical; HR unexpected [Bist Doab Canal Division], HR matches identical; same-state namesake would alias-match",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real dated expected office lists and observed official directories for Punjab, Haryana, Himachal Pradesh and Uttarakhand (private per-area register). Offline proves only the within-state ID-first matching on synthetic directories.",
+   "review": ""
+  },
+  {
+   "id": "B21.24",
+   "status": "field-pending",
+   "control": "v3/b21/regional.py:non_works_sample",
+   "test": "v3.b21.tests.test_b21_g5.TestB21_24",
+   "predict": {
+    "A": "one supply or service invitation per state; works contract and its cement line excluded",
+    "B": "HR offers only cement line items of a road works contract: HR has no example; others unchanged",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "PB supply SUP-0004, HR service SVC-0011, HP supply SUP-0007, UK service SVC-0003; complete",
+    "B": "HR None, gaps [HR], incomplete; BOQ-4 excluded incidental-material-in-works; PB/HP/UK identical; orphan line item rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real sample of one supply or service invitation per available state (private local sample) with each scope read from the official invitation. Invitations here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B21.25",
+   "status": "field-pending",
+   "control": "v3/b21/regional.py:utility_exceptions",
+   "test": "v3.b21.tests.test_b21_g5.TestB21_25",
+   "predict": {
+    "A": "HP utility verified-empty at 2026-11-25; UK listing",
+    "B": "timeout after the verified scan: access-exception with district and last verified date; not empty",
+    "A2": "same digest as A, one receipt, replay duplicate"
+   },
+   "observed": {
+    "A": "SYN-HP-JSV-SML verified-empty, last_verified 2026-11-25; SYN-UK-JS-NTL listing",
+    "B": "HP access-exception, HP-D-SHIMLA, last_verified 2026-11-25, failures [timeout], reported_empty false; UK identical; unknown outcome rejected",
+    "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real dated scan log from an authorised runner for a hill utility (a verified scan followed by a failed or paused attempt) and the private gap log. Offline proves only the status rule on synthetic attempts.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B21-1",
+   "status": "offline-pass",
+   "test": "v3.b21.tests.test_b21_g1.TestGroupB21_1",
+   "evidence_need": "Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B21-2",
+   "status": "offline-pass",
+   "test": "v3.b21.tests.test_b21_g2.TestGroupB21_2",
+   "evidence_need": "Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B21-3",
+   "status": "offline-pass",
+   "test": "v3.b21.tests.test_b21_g3.TestGroupB21_3",
+   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while the town it passes lies in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B21-4",
+   "status": "offline-pass",
+   "test": "v3.b21.tests.test_b21_g4.TestGroupB21_4",
+   "evidence_need": "Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B21-5",
+   "status": "offline-pass",
+   "test": "v3.b21.tests.test_b21_g5.TestGroupB21_5",
+   "evidence_need": "Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B21-exit",
+  "status": "field-pending",
+  "test": "v3.b21.tests.test_b21_exit.TestExitB21",
+  "evidence_need": "Offline on synthetic inputs: eight procurement/local routes for PB, HR, HP and UK verify only with a dated metadata grant (rights.evaluate) and a readable observation; a hill section, an urban work (HR-HSVP, HR-C-GGN) and a supply invitation match synthetic evidence; town- or name-based site assignments are removed and their sources held. Field: real route rights for each state's procurement and local routes (B04 + route rights), real official evidence for a hill worksite, an urban work and a public supply invitation, the private per-area register, local sample and gap log, the historical references C002/C024/C026/C072 (private), and the independent V3 reviewer.",
+  "review": ""
+ }
+}

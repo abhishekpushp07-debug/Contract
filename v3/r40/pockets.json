@@ -1,0 +1,499 @@
+{
+ "phase": "R40",
+ "pockets": [
+  {
+   "id": "R40.01",
+   "status": "offline-pass",
+   "control": "v3/r40/updates.py:reassess,candidates,lot_matches",
+   "test": "v3.r40.tests.test_r40_g1.TestR40_01",
+   "predict": {
+    "A": "deadline-only change on lot 01 reassesses the two queries covering Darbhanga",
+    "B": "moving lot 01 Darbhanga->Madhubani reassesses queries of both districts: Darbhanga left, Madhubani entered",
+    "A2": "fresh replay digest equal, two reassessment rows"
+   },
+   "observed": {
+    "A": "candidates [Q-BIH, Q-DBG]; both 'still' for lot 01",
+    "B": "candidates [Q-BIH, Q-DBG, Q-MDB]; Q-BIH still, Q-DBG left, Q-MDB entered; lot 02 and Q-SAH untouched; prior fixture digest unchanged; other tender -> different_tender",
+    "A2": "digest equal; 2 rows (A' run after B in the same test)"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.02",
+   "status": "offline-pass",
+   "control": "v3/r40/updates.py:UpdateStore,record_matches",
+   "test": "v3.r40.tests.test_r40_g1.TestR40_02",
+   "predict": {
+    "A": "one revision for two matching queries creates two updates",
+    "B": "replaying the revision for both queries creates nothing; table rejects a raw duplicate pair",
+    "A2": "fresh store digest equal; replay on it creates nothing"
+   },
+   "observed": {
+    "A": "created [Q-BIH, Q-DBG]; pairs [[Q-BIH, rev-2], [Q-DBG, rev-2]]",
+    "B": "replay created [], repeated [Q-BIH, Q-DBG]; 3 rows incl. sibling Q-SAH/rev-1 byte-identical; raw INSERT -> sqlite IntegrityError; rev-3 creates a new update",
+    "A2": "rows digest equal; replay created []; 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.03",
+   "status": "offline-pass",
+   "control": "v3/r40/updates.py:deadline_pairs",
+   "test": "v3.r40.tests.test_r40_g1.TestR40_03",
+   "predict": {
+    "A": "uniform extension: both packages listed with 10 June -> 15 June",
+    "B": "single-package extension: only package 02 listed with both deadlines; package 01 shown unaffected",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "affected 01 and 02, each 2026-06-10T15:00 -> 2026-06-15T15:00",
+    "B": "affected [02 Museum building: prior 2026-06-10T15:00, effective 2026-06-15T15:00, extended]; unaffected [01 at 2026-06-10T15:00]; unknown lot 03 -> unknown_lot",
+    "A2": "digest equal; 2 pairs"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.04",
+   "status": "offline-pass",
+   "control": "v3/r40/updates.py:AlertBoard",
+   "test": "v3.r40.tests.test_r40_g1.TestR40_04",
+   "predict": {
+    "A": "visible alert for Q-SAH on rev-2 is current",
+    "B": "withdrawing rev-2 moves the alert to 'earlier' with its original change and withdrawal ID; Q-DBG alert untouched",
+    "A2": "digest equal; re-raising the alert adds nothing"
+   },
+   "observed": {
+    "A": "current [rev-2 change 02 10 June -> 15 June]; earlier []",
+    "B": "current []; earlier [rev-2, original change kept, state withdrawn, removed_by W-1, current false]; Q-DBG view digest equal; repeat W-1 -> 0; unknown revision -> unknown_revision",
+    "A2": "view digest equal; raise_alert False; 2 alerts"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.05",
+   "status": "offline-pass",
+   "control": "v3/r40/updates.py:InProductWriter",
+   "test": "v3.r40.tests.test_r40_g1.TestR40_05",
+   "predict": {
+    "A": "matching saved query gets one in-product update, no outbound call",
+    "B": "email+sms preference stored on the query: still one in-product update, channels recorded as suppressed, zero outbound calls",
+    "A2": "fresh writer digest equal; repeat write creates nothing"
+   },
+   "observed": {
+    "A": "created True, channel in_product, external [], suppressed []; outbound calls {}",
+    "B": "created True, suppressed [email, sms] (external_messaging_disabled); socket/HTTP/SMTP/dispatch.deliver calls {}; sibling Q-BIH row unchanged; module imports only sqlite3, identity.model, .core",
+    "A2": "rows digest equal; created False; 1 row; outbound {} both runs"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.06",
+   "status": "offline-pass",
+   "control": "v3/r40/board.py:expected_windows,window_board",
+   "test": "v3.r40.tests.test_r40_g2.TestR40_06",
+   "predict": {
+    "A": "3 expected windows per channel, all observed",
+    "B": "dropping the 09:00 correction check leaves exactly that window missed; invitation channel 3/3",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "missed []; both channels expected 3 observed 3",
+    "B": "missed [bsbccl:correction 09:00-10:00]; correction 3/2/1; invitation 3/3/0; a failed check does not fill the window",
+    "A2": "digest equal; 6 windows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.07",
+   "status": "offline-pass",
+   "control": "v3/r40/board.py:discovery_lag",
+   "test": "v3.r40.tests.test_r40_g2.TestR40_07",
+   "predict": {
+    "A": "two exact instants give 12 and 30 minutes",
+    "B": "date-only publication gives lag None and leaves minute stats to the exact record",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "lags [12.0, 30.0]; count 2, median 21.0, max 30.0",
+    "B": "N2 {basis date_only, lag None}; stats count 1, unknown 1, median 12.0; N1 row unchanged; '14/12/2026' -> unparsed_publication_time",
+    "A2": "digest equal; 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.08",
+   "status": "offline-pass",
+   "control": "v3/r40/board.py:search_latency",
+   "test": "v3.r40.tests.test_r40_g2.TestR40_08",
+   "predict": {
+    "A": "delay measured from first observation (08:10, 08:15) for both revisions",
+    "B": "delaying index visibility of the revision without issue time gives 2160 s from first observation",
+    "A2": "digest equal with observations reordered"
+   },
+   "observed": {
+    "A": "r-01 360 s (issue->observation 600 s); r-02 360 s (issue unknown)",
+    "B": "r-02 search_delay 2160 s, issue_time None; r-01 row unchanged; searchable before observed -> searchable_before_observed",
+    "A2": "digest equal; 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.09",
+   "status": "offline-pass",
+   "control": "v3/r40/board.py:MissRegister",
+   "test": "v3.r40.tests.test_r40_g2.TestR40_09",
+   "predict": {
+    "A": "two misses, one open conflict",
+    "B": "recovering A-7 keeps it in historical misses with a recovery time; K-3 still open separately",
+    "A2": "digest equal; re-recording a miss adds nothing"
+   },
+   "observed": {
+    "A": "missed 2, recovered 0, unrecovered [A-7, A-8], open_conflicts [K-3]",
+    "B": "A-7 recovered_at 10:30 kept in history; missed 2, recovered 1, unrecovered [A-8]; open_conflicts [K-3] (1); A-8 unchanged; later repeat keeps 10:30",
+    "A2": "report digest equal; missed 2"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.10",
+   "status": "offline-pass",
+   "control": "v3/r40/board.py:outages,verified",
+   "test": "v3.r40.tests.test_r40_g2.TestR40_10",
+   "predict": {
+    "A": "bsbccl outage 09:00-11:00 closed by a complete listing",
+    "B": "partial listing at 11:00 leaves the outage open and provisional",
+    "A2": "digest equal with checks reordered"
+   },
+   "observed": {
+    "A": "brpnnl 09:00-10:00 3600 s; bsbccl 09:00-11:00 7200 s; provisional False",
+    "B": "bsbccl end None, partial_checks 1, provisional True, 10800 s to as_of 12:00; brpnnl unchanged",
+    "A2": "digest equal; 2 intervals"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.11",
+   "status": "offline-pass",
+   "control": "v3/r40/costs.py:TransferLedger,with_retries,response",
+   "test": "v3.r40.tests.test_r40_g3.TestR40_11",
+   "predict": {
+    "A": "failed connect then complete retry: 2 requests, 1000 bytes",
+    "B": "retry interrupted half-way: still 2 requests, the 512 bytes actually read are counted",
+    "A2": "attempt digest equal"
+   },
+   "observed": {
+    "A": "invitation {requests 2, bytes 1000}; outcomes [interrupted, complete]",
+    "B": "retries_exhausted; last attempt {bytes 512, interrupted}; invitation {requests 2, bytes 512}; correction channel unchanged {1, 400}",
+    "A2": "digest equal; 3 attempts"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.12",
+   "status": "offline-pass",
+   "control": "v3/r40/costs.py:StorageAccount",
+   "test": "v3.r40.tests.test_r40_g3.TestR40_12",
+   "predict": {
+    "A": "intake 2400 bytes (3 files), retained 1400 (2 unique objects)",
+    "B": "expiring the only reference of the 400-byte file: retained 1000, intake still 2400",
+    "A2": "digest equal; replayed intake adds nothing"
+   },
+   "observed": {
+    "A": "intake 2400/3, retained 1400/2, expired 0",
+    "B": "intake 2400/3, retained 1000/1, expired 1; expiring one of two references to the shared file keeps it; conflicting reference refused",
+    "A2": "report digest equal; put returns False"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.13",
+   "status": "offline-pass",
+   "control": "v3/r40/costs.py:OcrAccount,revision_of",
+   "test": "v3.r40.tests.test_r40_g3.TestR40_13",
+   "predict": {
+    "A": "changed notice charges only its new page; two cache hits",
+    "B": "replaying the unchanged notice under a mirror URL adds 3 cache hits and no pages",
+    "A2": "totals digest equal"
+   },
+   "observed": {
+    "A": "rev1 3 pages; changed rev 1 page, cpu 100+len, 2 hits",
+    "B": "same revision ID; changed rev pages 1, hits 5; all-revision pages 4; rev1 totals unchanged; 3 retrievals logged",
+    "A2": "digest equal; 2 revisions"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.14",
+   "status": "offline-pass",
+   "control": "v3/r40/costs.py:AssistLedger",
+   "test": "v3.r40.tests.test_r40_g3.TestR40_14",
+   "predict": {
+    "A": "one successful simulated attempt: revision 1/2, day 1/10, spend 0 of ceiling 0",
+    "B": "failed first attempt counts: 2/2 after retry; third refused; any priced quote refused at zero ceiling",
+    "A2": "attempt digest equal"
+   },
+   "observed": {
+    "A": "revision 1/2, day 1/10, spent 0, ceiling 0; outbound {}",
+    "B": "revision 2/2, day 2/10, spent 0, ceiling 0; third -> revision_allowance_exhausted; quote 1 INR -> spend_ceiling; rev-1 0/2; default ceiling 0; outbound {}",
+    "A2": "digest equal; 1 attempt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.15",
+   "status": "offline-pass",
+   "control": "v3/r40/costs.py:WorkerPool",
+   "test": "v3.r40.tests.test_r40_g3.TestR40_15",
+   "predict": {
+    "A": "two OCR jobs admitted, third waits for reserved core slots, notice and amendment admitted",
+    "B": "OCR quota already spent: all OCR paused, notice and amendment checks admitted",
+    "A2": "decision digest equal; repeated admission does not run twice"
+   },
+   "observed": {
+    "A": "[ocr-1 admitted, ocr-2 admitted, ocr-3 waiting:reserved_for_core, notice-1 admitted, amendment-1 admitted]",
+    "B": "ocr-1..3 paused:optional_budget_exhausted; notice-1 and amendment-1 admitted; notice decision same as A",
+    "A2": "digest equal; 'running'; 4 running"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.16",
+   "status": "offline-pass",
+   "control": "v3/r40/drill.py:StagedPipeline",
+   "test": "v3.r40.tests.test_r40_g4.TestR40_16",
+   "predict": {
+    "A": "two observations committed, acknowledged and indexed",
+    "B": "stop after observation commit: a fresh worker finds the observation and its pending row, then indexes it",
+    "A2": "state digest equal; replayed observation indexes nothing"
+   },
+   "observed": {
+    "A": "observations/indexed/acks [obs-1, obs-2]; pending []",
+    "B": "reopened: observations [obs-1, obs-2], pending [obs-2], indexed [obs-1]; index_pending -> [obs-2]; obs-1 index row unchanged",
+    "A2": "digest equal; run(obs-2) -> []; 2 indexed"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.17",
+   "status": "field-pending",
+   "control": "v3/r40/drill.py:Editions,restore; v3/r40/site.py:observe",
+   "test": "v3.r40.tests.test_r40_g4.TestR40_17",
+   "predict": {
+    "A": "restoring the verified edition makes website and API read lot 02 revision 2",
+    "B": "API pinned to the newer snapshot: mismatch r2 vs r3 reported, restore not accepted; unverified snapshot cannot be pointed at",
+    "A2": "restore digest equal; snapshot files not duplicated"
+   },
+   "observed": {
+    "A": "status restored; both {bsbccl-nit04-2026/02: [..@r2, 2026-06-15T15:00]}",
+    "B": "status edition_mismatch: website ..@r2, API ..@r3; pointer stays E-2026-12-10; pointing at unverified -> unverified_snapshot",
+    "A2": "digest equal; 2 snapshot files. Site (RUN_BROWSER=1, port 3140): q='Saharsa museum' shows 1 tender with 22 June; API lot 02 deadline 2026-06-22T15:00 with 2 changes; neither names an edition, snapshot or revision"
+   },
+   "evidence_need": "The served website and API (port 3140 observation) both read one built edition and expose no edition, snapshot or revision identifier, so there is no shared read-edition pointer to restore. Needs adoption in app/ or lib/ (pre-R06 product hold, owner decision) and a real restore of the deployed website and API by an authorised runner; no deployment is authorised by this phase.",
+   "review": ""
+  },
+  {
+   "id": "R40.18",
+   "status": "offline-pass",
+   "control": "v3/r40/drill.py:rebuild,verify_rebuild; v3/r40/reuse.py:indexing_rebuild",
+   "test": "v3.r40.tests.test_r40_g4.TestR40_18",
+   "predict": {
+    "A": "shuffled retained events rebuild to the 4 reference open lots; cancelled lot excluded",
+    "B": "omitting the cancellation leaves lot C open and the comparison reports rebuild_mismatch",
+    "A2": "digest equal with reversed input"
+   },
+   "observed": {
+    "A": "matches_reference; cancelled [SYN-CANAL-2026/C]; lot 02 deadline 2026-06-22T15:00; existing indexing: [[3 indexed], [2 stale]]",
+    "B": "rebuild_mismatch, unexpected_open [SYN-CANAL-2026/C]; lot 02 deadline unchanged; missing notice -> event_before_notice",
+    "A2": "digest equal; 4 open"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.19",
+   "status": "offline-pass",
+   "control": "v3/r40/drill.py:DurableQueue",
+   "test": "v3.r40.tests.test_r40_g4.TestR40_19",
+   "predict": {
+    "A": "5 observations in 3 batches, cursor 5",
+    "B": "restart after reading batch 2 before commit: cursor 2, then resumes to 5 with no skip or duplicate",
+    "A2": "state digest equal; second work() processes nothing"
+   },
+   "observed": {
+    "A": "3 batches; cursor 5; results obs-1..5",
+    "B": "after stop cursor 2, results [obs-1, obs-2]; restart re-enqueues (ignored) and runs 2 batches; cursor 5; obs-1..5 once; first two rows unchanged",
+    "A2": "digest equal; work() -> 0; 5 results"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.20",
+   "status": "offline-pass",
+   "control": "v3/r40/drill.py:compare_runs",
+   "test": "v3.r40.tests.test_r40_g4.TestR40_20",
+   "predict": {
+    "A": "recovered history (reordered) equals uninterrupted; 5 distinct pairs",
+    "B": "duplicating the final update is reported and the comparison fails",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "history_equal True, duplicates [], match True",
+    "B": "duplicates [[Q-DBG, rev-4]], match False, history still equal; dropping it -> missing [[Q-DBG, rev-4]]",
+    "A2": "digest equal; match True"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R40.21",
+   "status": "field-pending",
+   "control": "v3/r40/evidence.py:operating_period,live",
+   "test": "v3.r40.tests.test_r40_g5.TestR40_21",
+   "predict": {
+    "A": "seven synthetic 'real' days after the 14-day audit qualify; the gap on day 3 is listed",
+    "B": "a simulated run on day 4 breaks the run (longest 3) and the period does not qualify",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "first_day 2026-12-07; longest 7; qualified True; day 3 gaps [GAP-1]",
+    "B": "day 4 simulated_only; longest 3; qualified False; not_counted [2026-12-10]; day 3 unchanged; incomplete audit -> audit_incomplete",
+    "A2": "digest equal; 7 calendar days"
+   },
+   "evidence_need": "The 14-day initial audit and at least seven consecutive real operating days with real update checks have not happened; no real check or gap record exists in this repo (fixture rows only exercise the join). Needs the real audit, the operating days run by an authorised runner, and the independent V3 reviewer.",
+   "review": ""
+  },
+  {
+   "id": "R40.22",
+   "status": "offline-pass",
+   "control": "v3/r40/evidence.py:scorecard",
+   "test": "v3.r40.tests.test_r40_g5.TestR40_22",
+   "predict": {
+    "A": "three registry entries listed; blocked family and open district unresolved",
+    "B": "removing the blocked family's outcome row keeps it listed as unresolved",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "rows D-Saharsa open, F-roads blocked, F-water covered; unresolved [D-Saharsa, F-roads]",
+    "B": "F-roads {prior blocked, final unresolved, outcome_row False}; 3 rows; F-water unchanged",
+    "A2": "digest equal; 3 rows"
+   },
+   "evidence_need": "The real final scorecard depends on the 14-day audit and operating days (carried by R40-exit).",
+   "review": ""
+  },
+  {
+   "id": "R40.23",
+   "status": "offline-pass",
+   "control": "v3/r40/evidence.py:FrozenAudit",
+   "test": "v3.r40.tests.test_r40_g5.TestR40_23",
+   "predict": {
+    "A": "frozen at cutoff: N1 found (1200 s), N2 missing",
+    "B": "backfilling N2 after the cutoff adds a linked repair; frozen counts, timings and digest unchanged",
+    "A2": "digest equal; repeated repair adds nothing"
+   },
+   "observed": {
+    "A": "counts expected 2, found 1, missing 1; missing [N2]; N1 1200 s",
+    "B": "frozen and frozen_digest equal to A; repairs [N2 at 2026-12-15T09:00:00Z]; still_missing []; N1 unchanged; before-cutoff -> repair_before_cutoff; N1 -> not_a_frozen_miss",
+    "A2": "digest equal; repair False; 1 repair"
+   },
+   "evidence_need": "The real cutoff metrics depend on the 14-day audit (carried by R40-exit).",
+   "review": ""
+  },
+  {
+   "id": "R40.24",
+   "status": "field-pending",
+   "control": "v3/r40/evidence.py:verification_gate",
+   "test": "v3.r40.tests.test_r40_g5.TestR40_24",
+   "predict": {
+    "A": "regressions, type check and clean build passing on one revision: complete",
+    "B": "failing type check beside a passing clean build: incomplete",
+    "A2": "digest equal; duplicate result refused"
+   },
+   "observed": {
+    "A": "complete; failing [], missing [], other_revision []",
+    "B": "incomplete, failing [typecheck]; clean_build still pass; older-revision build -> other_revision [clean_build]; missing -> [clean_build]",
+    "A2": "digest equal; duplicate_result"
+   },
+   "evidence_need": "The gate passes offline, but the full regressions, type check and clean website build were not re-run on the final revision: this builder must not rebuild the shared .next build, and the final revision is set by the coordinator. Needs an authorised clean build and type check on the final revision fed into the gate, plus the independent V3 reviewer.",
+   "review": ""
+  },
+  {
+   "id": "R40.25",
+   "status": "field-pending",
+   "control": "v3/r40/evidence.py:owner_report",
+   "test": "v3.r40.tests.test_r40_g5.TestR40_25",
+   "predict": {
+    "A": "two scopes verified by live citations, one pending, three approvals outstanding; nothing sent",
+    "B": "removing one live citation moves that scope to pending (missing_live_citation)",
+    "A2": "digest equal"
+   },
+   "observed": {
+    "A": "verified [BRPNNL, BSBCCL] (synthetic); pending [UPSIDC pending_live_example]; outstanding [R40 phase decision, deployment, independent V3 review]; sent False",
+    "B": "verified [BRPNNL]; pending [BSBCCL missing_live_citation, UPSIDC]",
+    "A2": "digest equal; 2 verified"
+   },
+   "evidence_need": "The report is a draft only: it has not been submitted and no outbound message is allowed. Needs real live citations for each verified scope, the owner's review, the R40 phase decision and the independent V3 reviewer.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R40-1",
+   "status": "offline-pass",
+   "test": "v3.r40.tests.test_r40_g1.TestGroupR40_1",
+   "evidence_need": "Offline: a revision moving lot 01 to Madhubani and extending lot 02, delivered then replayed twice, creates updates [Q-BIH, Q-DBG, Q-MDB, Q-SAH] once each (replays create none), one current alert per query, the email preference suppressed, zero outbound calls; existing auditflow replay of a duplicated event: duplicates 1, 4 distinct intents, external_sends 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R40-2",
+   "status": "offline-pass",
+   "test": "v3.r40.tests.test_r40_g2.TestGroupR40_2",
+   "evidence_need": "Offline: with brpnnl and upsidc healthy, bsbccl stays on the board as stale (2 missed correction windows, open outage from 10:05) and is listed first; all_healthy False. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R40-3",
+   "status": "offline-pass",
+   "test": "v3.r40.tests.test_r40_g3.TestGroupR40_3",
+   "evidence_need": "Offline: with the OCR quota spent and the model allowance exhausted, all OCR is paused and the next assisted attempt refused, while notice and amendment checks are admitted and collected (1000 + 400 bytes, 1 request each); spend 0 of ceiling 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R40-4",
+   "status": "offline-pass",
+   "test": "v3.r40.tests.test_r40_g4.TestGroupR40_4",
+   "evidence_need": "Offline: an injected stop after observation commit and a restart after reading a queue batch give the same history and 7 distinct updates as the uninterrupted run, with no lost observation and no duplicate; verified edition restored and index rebuild matches; existing recovery rehearsal: 0 duplicate deliveries, 0 production sends. A drill on the real runner is part of R40-exit. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R40-5",
+   "status": "offline-pass",
+   "test": "v3.r40.tests.test_r40_g5.TestGroupR40_5",
+   "evidence_need": "Offline: simulated records (including ones labelled real but flagged simulated) qualify nothing: day 4 stays simulated_only, a simulated outcome leaves the blocked family unresolved, simulated backfills are refused (N2 still missing), a simulated clean build counts as missing, and a simulated citation leaves the scope pending. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R40-exit",
+  "status": "field-pending",
+  "test": "v3.r40.tests.test_r40_exit.TestExitR40",
+  "evidence_need": "Not available here: the initial 14-day comparison, at least seven consecutive days of real update checks after it, the private pre-repair misses and recovery report, a rollback rehearsal on the authorised runner, live examples for each verified scope, prerequisites B30 + R30 + R35 + R39 with a recorded phase decision (none recorded), the owner's review and the independent V3 reviewer. This phase does not authorise deployment. Offline stand-in (not V3-verified): audit gate -> audit_incomplete; seven simulated drill days -> not qualified; a revision replayed three times -> updates [2, 0, 0]; a date-only publication stays unknown while search delay is 360 s; rollback pauses updates (2 held, 0 created, no outbound path), refuses the unverified newer edition, restores the verified edition (website and API on lot 02 r2), rebuilds the index (cancelled lot excluded), replays 4 retained observations after a restart (cursor 4) and flushes the held updates once (no duplicates); blocked, sparse and inaccessible families [F-roads, F-up, F-water] carried forward as open; owner report draft with no verified scope; 0 outbound calls; replay digest equal.",
+  "review": ""
+ }
+}

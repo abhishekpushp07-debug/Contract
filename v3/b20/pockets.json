@@ -1,0 +1,505 @@
+{
+ "phase": "B20",
+ "pockets": [
+  {
+   "id": "B20.01",
+   "status": "field-pending",
+   "control": "v3/b20/bihar.py:qualify_eproc2",
+   "test": "v3.b20.tests.test_b20_g1.TestB20_01",
+   "predict": {
+    "A": "list, detail, files and amendments verified from their own dated artifacts; cancellations and archive unverified; a list-only probe set leaves the other five unverified",
+    "B": "denying amendment AMD-02 marks amendments denied while list, detail and files stay verified",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "list/detail/files/amendments verified, cancellations unverified (its only probe is outside BR-W1), archive unverified; list-only run verifies list alone (digest d1c2c080...)",
+    "B": "amendments denied (AMD-01 ok, AMD-02 denied, no artifact); other five operations byte-identical; reusing one artifact for files gives artifact-reused",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d1c2c080..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated eProc2 probes for each of the six operations inside the independent audit window, each tied to its own capture (private Bihar route report). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.02",
+   "status": "field-pending",
+   "control": "v3/b20/bihar.py:index_bsptcl",
+   "test": "v3.b20.tests.test_b20_g1.TestB20_02",
+   "predict": {
+    "A": "NIT 46 extension moves its deadline to 21 December; NIT 35 cancelled; only GEM/2026/B/7987573 cancelled; control IDs leave the unseen sample",
+    "B": "listing tag NIT 35 on the NIT 46 extension is recorded as a mismatch; the extension stays on NIT 46",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "NIT 46 deadline 2026-12-21T15:00 via EV-46-EXT; NIT 35 cancelled; GEM 7987573 cancelled, 7987574 open; unseen sample U-02, U-03, U-04, U-06 (U-01, U-05 excluded) (digest 9905adfc...)",
+    "B": "EV-46-EXT still on NIT 46; NIT 35 unchanged (only EV-35-CAN, deadline 2026-11-20); mismatch {listing 35, signed 46}; GeM 7987574 and unseen sample unchanged",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 9905adfc..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real signed BSPTCL NIT 46 extension and NIT 35 cancellation orders, BSPTCL's GeM cancellation for GEM/2026/B/7987573 and a real unseen utility-event sample (historical C-series references); the fiscal year and times here are assumed. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.03",
+   "status": "field-pending",
+   "control": "v3/b20/bihar.py:resolve_districts",
+   "test": "v3.b20.tests.test_b20_g1.TestB20_03",
+   "predict": {
+    "A": "76 checks over the 38 districts from the repository geography directory; every district has separate current and archive outcomes",
+    "B": "Madhubani archive serving its current page becomes returns-current; its current outcome and the other 37 districts unchanged",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "38 districts, 76 checks; current board 38; archive board 37, Sheohar unavailable (404); Muzaffarpur, Madhubani, Samastipur board/board (digest b5b4ff29...)",
+    "B": "Madhubani archive returns-current with its current URL; archive counts board 36 / returns-current 1 / unavailable 1; 37 other districts identical; a 37-row roster is rejected roster-not-38",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b5b4ff29..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Dated current and archive observations with final URLs for all 38 Bihar district boards in the independent audit window, including Muzaffarpur, Madhubani and Samastipur, and a dated official district list. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.04",
+   "status": "field-pending",
+   "control": "v3/b20/bihar.py:join_orders",
+   "test": "v3.b20.tests.test_b20_g1.TestB20_04",
+   "predict": {
+    "A": "six orders join their invitations on legal buyer, year and cited reference across building, power, water, road, rural and health",
+    "B": "a road agency reusing NIT-04/2026-27 is noted but the BSBCCL order still joins the BSBCCL invitation",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "6 links, 0 unlinked; ORD-BSBCCL-17 -> BSBCCL NIT-04/2026-27 District hospital block (digest b98e89e1...)",
+    "B": "ORD-BSBCCL-17 link unchanged; same_reference_elsewhere {ORD-BSBCCL-17: [BSRDCL]}; all six links identical; a BSRDCL order citing the same number joins the road invitation",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b98e89e1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real BSBCCL invitations and orders and the power, water, road, rural and health agency registers for the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.05",
+   "status": "field-pending",
+   "control": "v3/b20/bihar.py:blind_spots",
+   "test": "v3.b20.tests.test_b20_g1.TestB20_05",
+   "predict": {
+    "A": "three PR groups from four adverts; anti-join leaves PR PHED, GeM, municipal and BRLPS sealed bids as eProc2 blind spots",
+    "B": "a Hindi copy of the BSBCCL PR advert adds a language, not a sample row",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "pr_groups 3, adverts 4, sample 6; matched BSBCCL and RWD; blind spots gem 1, municipal 1, pr 1, sealed 1 (digest 6c418bad...)",
+    "B": "adverts 5 but pr_groups 3 and sample 6; PR 004512 languages en+hi; blind spots and matches identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 6c418bad..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real PR identifiers with both language editions, GeM, municipal and BRLPS sealed bids and a dated eProc2 listing for the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.06",
+   "status": "field-pending",
+   "control": "v3/b20/uttar.py:trace_routes",
+   "test": "v3.b20.tests.test_b20_g2.TestB20_06",
+   "predict": {
+    "A": "both dated UP tenders resolve through the organisation chain to the division that signed the notice",
+    "B": "detail pointing at the adjacent Construction Division 2 is a division-mismatch; the Sitapur tender unaffected",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "2026_UPPWD_871234_1 and 2026_UPPWD_871240_1 verified (UP-PWD-LKO-PD, UP-PWD-SPR-PD) (digest c2865f29...)",
+    "B": "871234 division-mismatch (detail UP-PWD-LKO-CD2, notice UP-PWD-LKO-PD); 871240 route identical; verified list shrinks to 871240",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c2865f29..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real dated UP e-tender ID with its organisation chain, the signed department notice and the state division register in the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.07",
+   "status": "field-pending",
+   "control": "v3/b20/uttar.py:capture_pwd",
+   "test": "v3.b20.tests.test_b20_g2.TestB20_07",
+   "predict": {
+    "A": "division (p2), road km 12.000-18.500 (p1), estimate 2.45 crore = 24500000 and EMD 4.90 lakh = 490000 kept with units and pages",
+    "B": "a portal estimate equal to the EMD is a discrepancy; the contract keeps the signed estimate",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "contract from signed notice; estimate raw '2.45 crore' unit crore rupees 24500000 p1; no discrepancies (digest 4b526023...)",
+    "B": "contract byte-identical; discrepancy estimate portal 490000 vs signed 24500000 note equals-emd; division and road still confirmed; missing estimate line rejected missing-signed-field",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 4b526023..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted real UP PWD signed notice with signature block, road limits and estimate captured in the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.08",
+   "status": "field-pending",
+   "control": "v3/b20/uttar.py:water_buyer",
+   "test": "v3.b20.tests.test_b20_g2.TestB20_08",
+   "predict": {
+    "A": "Jal Nigam (Urban) is buyer where it signs and receives bids; Nagar Nigam Agra is the beneficiary",
+    "B": "with Jal Nigam only in the scheme text the buyer becomes Nagar Nigam Agra and Jal Nigam is mention-only",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "UPW-AGRA-01 buyer UP Jal Nigam (Urban), beneficiary Nagar Nigam Agra; UPW-JHS-02 buyer Jal Nigam (Rural) (digest 96523d7e...)",
+    "B": "UPW-AGRA-01 buyer Nagar Nigam Agra, Jal Nigam mentioned_only; UPW-JHS-02 identical; split signature/recipient gives unconfirmed",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 96523d7e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real UP Jal Nigam and municipal water notices with signature and bid-recipient clauses from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.09",
+   "status": "field-pending",
+   "control": "v3/b20/uttar.py:compare_registers",
+   "test": "v3.b20.tests.test_b20_g2.TestB20_09",
+   "predict": {
+    "A": "union of dated authority and municipal registers keeps origin flags; LDA 121 authority-only",
+    "B": "removing the municipal copy of LDA 118 keeps it in the union as authority-only",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "union 3; LDA 118 origins authority+municipal; authority_only [LDA/EE-5/2026-27/121] (digest 83e14871...)",
+    "B": "union still 3; LDA 118 origins [authority]; authority_only 118 and 121; municipal LMC row identical; undated register rejected",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 83e14871..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated UP development authority and municipal registers for the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.10",
+   "status": "field-pending",
+   "control": "v3/b20/uttar.py:apply_correction",
+   "test": "v3.b20.tests.test_b20_g2.TestB20_10",
+   "predict": {
+    "A": "corrigendum for D-114 moves only UPC-T1 submission_end to 2026-12-22T15:00; identical reference in D-115 untouched",
+    "B": "changing the corrigendum division to D-115 patches UPC-T2 and leaves UPC-T1 at its old deadline",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "patched UPC-T1 (history old 2026-12-15T15:00); UPC-T2 and UPC-T3 unchanged; opening untouched (digest 21c3808e...)",
+    "B": "patched UPC-T2; UPC-T1 keeps 2026-12-15T15:00 with empty history; UPC-T3 identical; unknown division D-199 rejected unresolved-correction",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 21c3808e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real official UP corrigendum with issuing division, year and original reference, and the tenders it could match. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.11",
+   "status": "field-pending",
+   "control": "v3/b20/madhya.py:mp_inventory",
+   "test": "v3.b20.tests.test_b20_g3.TestB20_11",
+   "predict": {
+    "A": "six sampled MP departments each get a dated MP-W1 outcome (listing, access-failure or empty); directory entries are informational",
+    "B": "a department with only a historic directory entry and no window query is no-window-query",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "6 dated outcomes: 4 listing, MP-RES access-failure HTTP 503, MP-UADD empty; out-of-window MP-PWD query ignored (digest fb1fbcfd...)",
+    "B": "MP-WRD no-window-query with in_historic_directory true; undated [MP-WRD]; other five identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest fb1fbcfd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real frozen MP department sample and dated window queries or access failures against the audit window ID. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.12",
+   "status": "field-pending",
+   "control": "v3/b20/madhya.py:road_limits",
+   "test": "v3.b20.tests.test_b20_g3.TestB20_12",
+   "predict": {
+    "A": "package schedule gives Ch. 12+400 (12400 m) to Ch. 18+050 (18050 m) with source notation",
+    "B": "a title naming only the start keeps both limits from the schedule and flags title_partial",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PKG-07 12400-18050 m, length 5650, title_partial false; PKG-08 0-7250 m (digest ab81d4b2...)",
+    "B": "PKG-07 end still Ch. 18+050 / 18050 m; title_limits [Ch. 12+400], title_partial true; PKG-08 identical; schedule without end rejected missing-end-chainage",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ab81d4b2..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted real MP road or building package schedule with chainage captured in the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.13",
+   "status": "field-pending",
+   "control": "v3/b20/madhya.py:rural_bodies",
+   "test": "v3.b20.tests.test_b20_g3.TestB20_13",
+   "predict": {
+    "A": "PHED Division Sehore contracts from the signing clause; the Khajuri village committee is the beneficiary",
+    "B": "putting the committee first in the heading changes neither contracting body nor beneficiary",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "MPW-01 PHED Division Sehore / Gram Jal evam Swachhata Samiti, Khajuri; MPW-02 RES Division Vidisha (digest 1a146505...)",
+    "B": "MPW-01 heading_first is the committee but contracting body PHED Division Sehore and beneficiary unchanged; MPW-02 identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1a146505..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real MP rural water notices with signing clauses and village committee wording from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.14",
+   "status": "field-pending",
+   "control": "v3/b20/madhya.py:mp_records",
+   "test": "v3.b20.tests.test_b20_g3.TestB20_14",
+   "predict": {
+    "A": "notice key MP|district|body|serial; Sehore 05/2026-27 cross-post merges to one record with two hosts; Raisen separate",
+    "B": "Raisen reusing Sehore's department serial 05/2026-27 still yields two records",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "2 records; Sehore hosts district-site + mp-state; Raisen 09/2026-27 (digest bdff08a1...)",
+    "B": "2 records with keys MP|MP-RAISEN|MP-PWD|05/2026-27 and MP|MP-SEHORE|MP-PWD|05/2026-27; Sehore record identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest bdff08a1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real MP district and urban local-body postings that share a department serial, from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.15",
+   "status": "field-pending",
+   "control": "v3/b20/madhya.py:apply_schedule",
+   "test": "v3.b20.tests.test_b20_g3.TestB20_15",
+   "predict": {
+    "A": "a restating amendment changes nothing; all three milestones carried forward",
+    "B": "opening moved 11:00 to 12:00 changes only Technical bid opening; submission and download carried",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "schedule unchanged, changed [], history [] (digest b1471c8c...)",
+    "B": "Technical bid opening 2026-12-19T12:00 with history; Bid submission end 2026-12-18T17:30 and download end unchanged; unknown milestone rejected",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b1471c8c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real MP deadline amendment and the source schedule records it revises, from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.16",
+   "status": "field-pending",
+   "control": "v3/b20/chhattisgarh.py:access_formats",
+   "test": "v3.b20.tests.test_b20_g4.TestB20_16",
+   "predict": {
+    "A": "host redirect and listing URL both land on a login form: listing not established; pdf and xlsx established only by file signatures",
+    "B": "a login form served at the .xlsx URL leaves xlsx not established; pdf and listing outcome unchanged",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "redirects recorded; pages login/login; listing not-established; formats pdf and xlsx established (digest 5c9720b6...)",
+    "B": "BOQ-311.xlsx signature html-login, match false; formats pdf established, xlsx not-established; redirects and listing identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 5c9720b6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Chhattisgarh host redirect, listing and downloaded-file observations in the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.17",
+   "status": "field-pending",
+   "control": "v3/b20/chhattisgarh.py:works_schedule",
+   "test": "v3.b20.tests.test_b20_g4.TestB20_17",
+   "predict": {
+    "A": "division, package and value 34567890 taken from the works schedule (p3) and confirmed by the portal summary",
+    "B": "one changed digit in the portal value marks value portal-differs while the schedule value stays",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "RPR-2026-14 value 34567890 p3 all fields confirmed; DRG-2026-03 12000000 confirmed (digest 09e0a78d...)",
+    "B": "RPR value_rupees 34567890, portal 34562890, value portal-differs; division and package confirmed; DRG package identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 09e0a78d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "An authorised real Chhattisgarh public works schedule and its portal summary from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.18",
+   "status": "field-pending",
+   "control": "v3/b20/chhattisgarh.py:state_rosters",
+   "test": "v3.b20.tests.test_b20_g4.TestB20_18",
+   "predict": {
+    "A": "state rosters hold the state-controlled mineral and power bodies with dated evidence; an undated body is excluded",
+    "B": "a central operator with a Korba mine address is excluded as controller-central; rosters unchanged",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "electricity [CG-POWER-DIST, CG-POWER-GEN], mineral [CG-MINERAL-CORP]; CG-STONE-COOP excluded no-dated-ownership-evidence (digest 666c5f28...)",
+    "B": "rosters identical; CENTRAL-COAL-OP excluded controller-central with site CG; prior exclusion unchanged",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 666c5f28..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Dated ownership evidence for Chhattisgarh mineral and electricity bodies and a real central operator with a local worksite. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.19",
+   "status": "field-pending",
+   "control": "v3/b20/chhattisgarh.py:link_copies",
+   "test": "v3.b20.tests.test_b20_g4.TestB20_19",
+   "predict": {
+    "A": "municipal notice and its same-day district repost link on reference and signing office; buyer municipality; one event per host-date",
+    "B": "a district repost two days later keeps the municipality as buyer and records both dates",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "NPNB/PWD/2026/112 buyer Municipal Corporation Bilaspur, publications district 12-01 and municipal 12-01 (duplicate observation collapsed); Collector tender separate (digest f4211d21...)",
+    "B": "publications municipal 2026-12-01 and district 2026-12-03; buyer unchanged; Collector tender identical; two tenders",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f4211d21..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Chhattisgarh municipal notice and its district repost with posting dates from the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.20",
+   "status": "field-pending",
+   "control": "v3/b20/chhattisgarh.py:amendment_route",
+   "test": "v3.b20.tests.test_b20_g4.TestB20_20",
+   "predict": {
+    "A": "both in-window buyer amendments appear on the state change list; no gap",
+    "B": "suppressing amendment 02 on the state list while its invitation is visible yields one state-route-gap",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "matched 01 and 02; gaps []; out-of-window amendment 00 ignored; state_route_complete true (digest 38a79ac7...)",
+    "B": "gap CGBUYER/AMD/2026/02 -> CG-T-317 state-route-gap; 01 still matched; hidden invitation gives invitation-missing",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 38a79ac7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real buyer-board amendment list and state change list for the same dates in the independent audit window. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.21",
+   "status": "offline-pass",
+   "control": "v3/b20/regional.py:hindi_vs_official",
+   "test": "v3.b20.tests.test_b20_g5.TestB20_21",
+   "predict": {
+    "A": "Hindi १२/२०२६-२७ and २ लाख match the official 12/2026-27 and 200000",
+    "B": "Hindi ००७/२०२६-२७ and १.२५ लाख read as 007/2026-27 and 125000, matching the official original",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "HI-01 ref 12/2026-27 rupees 200000 unit lakh, matches; HI-02 031/2026-27 450000 (digest 142ae55d...)",
+    "B": "HI-01 ref 007/2026-27 (zeros kept), rupees 125000, sources retained; HI-02 identical; official 7/2026-27 fails ref_match; mixed digits rejected",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 142ae55d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20.22",
+   "status": "offline-pass",
+   "control": "v3/b20/regional.py:coverage_rates",
+   "test": "v3.b20.tests.test_b20_g5.TestB20_22",
+   "predict": {
+    "A": "eight state/type cells with weighted matched over sampled weight",
+    "B": "removing every UP supply match drops UP supply to 0 with its denominator 4.5; UP works stays 0.7778",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "UP works and supply 3.5/4.5 = 0.7778; 8 cells (digest 11bea0fa...)",
+    "B": "UP supply matched 0, rate 0.0000, sampled 4.5; all seven other cells identical; a match outside the sample rejected",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 11bea0fa..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20.23",
+   "status": "field-pending",
+   "control": "v3/b20/regional.py:omission_sample",
+   "test": "v3.b20.tests.test_b20_g5.TestB20_23",
+   "predict": {
+    "A": "three pre-selected local keys all found by issuer and reference: zero omissions",
+    "B": "hiding Muzaffarpur 12/2026-27 while a look-alike title remains gives exactly one omission",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "sample 3, omissions 0, feed rows 4 (digest 5f747d7c...)",
+    "B": "omissions 1 [DRDA Muzaffarpur|12/2026-27], flagged as title-only lookalike; a sample selected after the feed read is rejected",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 5f747d7c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real independently selected, dated local district sample drawn before the product feed is read. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20.24",
+   "status": "offline-pass",
+   "control": "v3/b20/regional.py:cross_state_records",
+   "test": "v3.b20.tests.test_b20_g5.TestB20_24",
+   "predict": {
+    "A": "state-prefixed keys: Bihar cross-post merges to one record; UP notice separate",
+    "B": "a UP notice copying Bihar's buyer label, FY 2026-27 and serial 112 is still a second record",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "2 records; BR record hosts br-district + br-state (digest 1a447817...)",
+    "B": "2 records BR|...|112 and UP|...|112; BR record identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1a447817..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20.25",
+   "status": "field-pending",
+   "control": "v3/b20/regional.py:gap_breakdown",
+   "test": "v3.b20.tests.test_b20_g5.TestB20_25",
+   "predict": {
+    "A": "misses summed by one primary channel per state over disclosed denominators BR 40, UP 50, MP 25, CG 20",
+    "B": "a sealed bid with two primary labels is held as unassigned, not double counted; totals still reconcile",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BR missed 4.5/40 = 0.1125 (sealed 3.5, gem 1); UP 4/50; MP 2/25; CG 1/20; all reconcile (digest f62b2ecf...)",
+    "B": "BR sealed 2 (0.0500), gem 1, unassigned M-BR-3 1.5 with channels pr+sealed; missed 4.5 and denominator 40 unchanged; UP, MP, CG identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f62b2ecf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real four-state miss list with original sample weights and disclosed denominators (private four-state gaps evidence). Inputs here are synthetic replicas.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B20-1",
+   "status": "offline-pass",
+   "test": "v3.b20.tests.test_b20_g1.TestGroupB20_1",
+   "observed": "list-only eProc2 probes plus a BSPTCL buyer-site extension leave eProc2 change coverage unproven; removing the extension changes nothing; full eProc2 amendment probes are what move it to verified, and even then no complete claim without all six operations; replay diff empty, review record pending (digest 210dc439...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20-2",
+   "status": "field-pending",
+   "test": "v3.b20.tests.test_b20_g2.TestGroupB20_2",
+   "observed": "union of dated state, authority and municipal registers keeps LDA/EE-5/2026-27/121 outside the state register and authority-only; still outside after the municipal copy of 118 is dropped; replay diff empty, review record pending (digest 516562b8...)",
+   "evidence_need": "Real dated UP state, development authority and municipal registers showing an authority bid outside the state register, and the mandated private review of the diff. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B20-3",
+   "status": "offline-pass",
+   "test": "v3.b20.tests.test_b20_g3.TestGroupB20_3",
+   "observed": "two districts sharing department name and serial 05/2026-27 stay two records; a Sehore opening amendment leaves Raisen's schedule unchanged; stray amendment rejected; replay diff empty, review record pending (digest 1e91d7f4...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20-4",
+   "status": "offline-pass",
+   "test": "v3.b20.tests.test_b20_g4.TestGroupB20_4",
+   "observed": "central operator tender with a Chhattisgarh worksite stays level central and off the state roster; district repost keeps the central issuer as buyer; replay diff empty, review record pending (digest 4538e486...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B20-5",
+   "status": "offline-pass",
+   "test": "v3.b20.tests.test_b20_g5.TestGroupB20_5",
+   "observed": "Hindi amounts 1.25 lakh, 4,50,000 and 12.34567 lakh keep 125000, 450000 and 1234567 exactly; 2.5 crore = 25000000; serial ००७ and ७ stay two records (007, 7); replay diff empty, review record pending (digest 5e2d01d4...)",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B20-exit",
+  "status": "field-pending",
+  "test": "v3.b20.tests.test_b20_exit.TestExitB20",
+  "observed": "offline_pass true on synthetic inputs (digest bc6351d8...): 38 districts / 76 checks (Sheohar archive withheld as unavailable, all 38 current boards available); direct eProc2 notice 2026_BSPTCL_0046_1 and change AMD-01 traced through verified list, detail and amendment probes; BSPTCL NIT 46 deadline 2026-12-21T15:00, NIT 35 cancelled, only GEM/2026/B/7987573 cancelled; Muzaffarpur current and archive boards with no local omission; UP authority bid outside the state register retained; MP 2 district-scoped records with all sampled departments dated; Chhattisgarh route complete and repost buyer kept. Rollback run (amendment denied, Muzaffarpur archive silent) withholds eproc2 amendments, the direct chain and Muzaffarpur archive while all 38 districts stay available; replay writes one receipt then duplicate.",
+  "evidence_need": "Field: real dated observations of all 38 Bihar district starting points, a real direct eProc2 notice and change in the independent audit window, the real BSPTCL and Muzaffarpur cases, real state and local registers for UP, MP and Chhattisgarh, the private Bihar route report and four-state gaps, and the mandated V3 reviewer. Inputs here are synthetic replicas.",
+  "review": ""
+ }
+}

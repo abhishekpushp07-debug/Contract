@@ -1,0 +1,505 @@
+{
+ "phase": "B22",
+ "pockets": [
+  {
+   "id": "B22.01",
+   "status": "field-pending",
+   "control": "v3/b22/delhi.py:delhi_buyers",
+   "test": "v3.b22.tests.test_b22_g1.TestB22_01",
+   "predict": {
+    "A": "3 distinct Delhi government buyers (DJB, PWD, DoE) from 4 in-window notices; one pre-window notice set aside",
+    "B": "a central ministry notice with pin 110001 is listed outside (controlling government gov:IN); count stays 3",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "buyer_count 3: dl:djb [DL-N1, DL-N2], dl:pwd [DL-N3], dl:doe [DL-N4]; DL-N5 out of window; 4 Delhi-pin notices (digest 76503884...)",
+    "B": "DL-N6 (in:moc) outside with reason controlling-government-not-delhi; Delhi-pin notices 5 but buyer_count still 3 and buyers unchanged; an unknown office is refused unknown-entity",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 76503884..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Delhi notices observed inside the independent audit window (B22-W1 here is a synthetic window), each issuer resolved against the real GNCTD offices directory (DL evidence), plus a real central ministry notice carrying a Delhi address. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.02",
+   "status": "field-pending",
+   "control": "v3/b22/delhi.py:authority_records",
+   "test": "v3.b22.tests.test_b22_g1.TestB22_02",
+   "predict": {
+    "A": "MCD, NDMC (council) and DDA resolve to three authority IDs from full legal names; MCD history holds two references",
+    "B": "giving all three bodies one road repair title leaves keys and histories unchanged; a bare NDMC acronym is refused",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "4 records keyed authority|reference; histories gov:MCD [2026_MCD_288001_1, 2026_MCD_300112_1], in:ndmc [2026_NDMC_301903_1], in:dda [2026_DDA_300457_1] (digest dab4abbf...)",
+    "B": "three records share 'Road repair, Ring Road segment (synthetic)' yet keep gov:MCD, in:ndmc, in:dda; histories and CIV-0 identical; 'NDMC' alone refused acronym-only [gov:NDMC-N, in:ndmc]; the expired North DMC name refused on 2026-12-04",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest dab4abbf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real MCD, NDMC and DDA board observations observed inside the independent audit window (B22-W1 here is a synthetic window), and the dated legal names that separate the two NDMC meanings (DL evidence); the from/to dates here are assumptions. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.03",
+   "status": "field-pending",
+   "control": "v3/b22/delhi.py:civic_invitation",
+   "test": "v3.b22.tests.test_b22_g1.TestB22_03",
+   "predict": {
+    "A": "signature gives gov:MCD, schedule gives ward W-012, filing address kept apart (same ward)",
+    "B": "moving the filing office to Ward 041 changes only filing_ward and filing_in_work_ward; body and ward stay",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "CIV-1 body gov:MCD, ward W-012, filing ward W-012; CIV-2 in:ndmc ward N-03 (digest b2dc33a8...)",
+    "B": "CIV-1 body gov:MCD and ward W-012 unchanged, filing_ward W-041, filing_in_work_ward false; CIV-2 identical; no schedule ward refused no-schedule-ward; an NDMC ward under an MCD signature refused ward-not-of-signing-body",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b2dc33a8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real authorised Delhi civic invitation (signature block, ward schedule, delivery instructions) observed inside the independent audit window (B22-W1 here is a synthetic window) under a confirmed rights grant, and a dated official ward list. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.04",
+   "status": "field-pending",
+   "control": "v3/b22/delhi.py:hosted_buyer",
+   "test": "v3.b22.tests.test_b22_g1.TestB22_04",
+   "predict": {
+    "A": "the transit operator is the buyer from the attached notice; its own domain is the publication source",
+    "B": "rehosting the unchanged purchase on the utility domain changes only publication_source/host_owner",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PWR-1 buyer dl:transit on transit.invalid (host is buyer); PWR-2 buyer dl:power (digest 6bf5aa82...)",
+    "B": "PWR-1 buyer dl:transit, publication_source utility.invalid, host_owner dl:power, host_is_buyer false; PWR-2 identical; a notice with no inviting party refused no-inviting-party",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 6bf5aa82..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Delhi transit electricity purchase hosted on a utility site observed inside the independent audit window (B22-W1 here is a synthetic window), with its attached notice and verified domain owners. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.05",
+   "status": "field-pending",
+   "control": "v3/b22/delhi.py:apply_correction",
+   "test": "v3.b22.tests.test_b22_g1.TestB22_05",
+   "predict": {
+    "A": "a correction from Branch EE-1 of Division M-11 moves 2026_PWD_299120_1 to 2026-12-22T15:00",
+    "B": "the same correction filed by sibling Branch EE-2 is unmatched issuer-path-mismatch and changes nothing",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "2026_PWD_299120_1 closing 2026-12-22T15:00 via CORR-1; 2026_PWD_299121_1 stays 2026-12-19T15:00 (digest bc6ef5cf...)",
+    "B": "CORR-1 unmatched issuer-path-mismatch (tender path ...b1 vs correction path ...b2); 2026_PWD_299120_1 keeps 2026-12-18T15:00; sibling tender identical; an unknown tender ID gives tender-id-not-found",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest bc6ef5cf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Delhi correction and its original observed inside the independent audit window (B22-W1 here is a synthetic window), with the full department, division and branch path from the official organisation chain. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.06",
+   "status": "field-pending",
+   "control": "v3/b22/chandigarh.py:ut_route_coverage",
+   "test": "v3.b22.tests.test_b22_g2.TestB22_06",
+   "predict": {
+    "A": "UT coverage 2/4 from two dated in-window UT office matches; CPWD result classified under gov:IN; undated match unusable",
+    "B": "an inserted Punjab department result with a dated match is excluded parent-not-ut; coverage stays 2/4",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "by_parent gov:CH [CH-R1..R3], gov:IN [CH-R4]; covered ch:edu, ch:eng-cd1 = 2/4; CH-R3 undated-match (digest 499e6dbf...)",
+    "B": "CH-R5 under gov:PB, excluded and its match unusable parent-not-ut; coverage 2/4 and UT results unchanged; a match dated 2026-11-20 drops coverage to 1/4 (outside-window)",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 499e6dbf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Chandigarh search results with dated UT office matches observed inside the independent audit window (B22-W1 here is a synthetic window), a dated UT office register, and a real Punjab result surfacing in the UT search. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.07",
+   "status": "field-pending",
+   "control": "v3/b22/chandigarh.py:ut_contracting_office",
+   "test": "v3.b22.tests.test_b22_g2.TestB22_07",
+   "predict": {
+    "A": "signed officer + department map CH-T1 to ch:eng-cd1 and CH-T2 to ch:edu via the UT office register",
+    "B": "removing CH-T1's signing department while keeping the Chandigarh address gives rejected no-signing-department",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "CH-T1 ch:eng-cd1 (gov:CH), CH-T2 ch:edu, both resolved (digest 34f47d28...)",
+    "B": "CH-T1 rejected no-signing-department with its address kept; CH-T2 identical; a Punjab department pair at a Chandigarh address refused pair-not-in-ut-register",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 34f47d28..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real signed Chandigarh administration invitation observed inside the independent audit window (B22-W1 here is a synthetic window) and the official UT contracting office register. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.08",
+   "status": "field-pending",
+   "control": "v3/b22/chandigarh.py:municipal_sample",
+   "test": "v3.b22.tests.test_b22_g2.TestB22_08",
+   "predict": {
+    "A": "2 corporation references in the municipal sample, the UT-portal copy linked to MCC/ENG/2026-27/44; UT works UT-W1, UT-W2",
+    "B": "filing the corporation copy under UT works keeps it in the municipal sample; UT works unchanged",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "municipal MCC/ENG/2026-27/44 copies [MC-1, UT-C1], MCC/ENG/2026-27/51 [MC-2]; ut_works [UT-W1, UT-W2] (digest f7405eb4...)",
+    "B": "UT-C1 category 'UT works' yet still a copy of MCC/ENG/2026-27/44; municipal_count 2; ut_works and /51 identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f7405eb4..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Municipal Corporation Chandigarh invitations and their UT-portal link copies observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.09",
+   "status": "field-pending",
+   "control": "v3/b22/chandigarh.py:hospital_project",
+   "test": "v3.b22.tests.test_b22_g2.TestB22_09",
+   "predict": {
+    "A": "purchaser = signing Construction Division No. 1; beneficiary = hospital cited on page 2",
+    "B": "a headline showing only the hospital name changes neither purchaser nor beneficiary",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "CH-H1 purchaser ch:eng-cd1 (gov:CH), beneficiary ch:gmsh pages [2]; CH-H2 no beneficiary (digest e1440554...)",
+    "B": "CH-H1 purchaser ch:eng-cd1, beneficiary ch:gmsh [2]; CH-H2 identical; hospital named only in the headline refused beneficiary-without-page; a hospital signature refused facility-not-purchaser",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest e1440554..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Chandigarh hospital project contracted by an engineering unit observed inside the independent audit window (B22-W1 here is a synthetic window), with page evidence for the beneficiary. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.10",
+   "status": "field-pending",
+   "control": "v3/b22/chandigarh.py:apply_extensions",
+   "test": "v3.b22.tests.test_b22_g2.TestB22_10",
+   "predict": {
+    "A": "the Punjab extension (serial 14) moves PB-14 only; CH-27 untouched",
+    "B": "copying Chandigarh serial 27 into the Punjab extension leaves CH-27 untouched and the extension unmatched",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PB-14 closing 2026-12-23T15:00 via EXT-PB; CH-27 2026-12-16T15:00 and CH-31 unchanged (digest d6081ec8...)",
+    "B": "EXT-PB unmatched no-exact-issuer-match, key [gov:PB, pb:pwd-chd, 2026-27, 27], same-serial other issuer [CH-27]; CH-27 and CH-31 identical; PB-14 keeps its own 2026-12-17T15:00",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d6081ec8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Chandigarh administration tender and a real Punjab extension with a similar number observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.11",
+   "status": "field-pending",
+   "control": "v3/b22/jk.py:current_host",
+   "test": "v3.b22.tests.test_b22_g3.TestB22_11",
+   "predict": {
+    "A": "a dated current department notice and its linked, dated, matching detail page confirm jk-tenders.invalid; the legacy footer label is recorded, not used",
+    "B": "replacing the destination with an archived regional page leaves the host unconfirmed (reference and date fail)",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "JK-N1 and JK-N2 confirmed on jk-tenders.invalid; JK-N1 labels kept as recorded only (digest 69135b26...)",
+    "B": "JK-N1 unconfirmed: reference-mismatch, detail-not-dated-in-window; JK-N2 identical; relabelling the current page as the old state still confirms; a different URL gives not-the-linked-page",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 69135b26..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted live observation of a dated current J&K department notice and its matching detail URL observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.12",
+   "status": "field-pending",
+   "control": "v3/b22/jk.py:work_district",
+   "test": "v3.b22.tests.test_b22_g3.TestB22_12",
+   "predict": {
+    "A": "work district Samba from the site schedule; the Samba division address kept as buyer contact",
+    "B": "moving the issuing division to neighbouring Kathua changes only the contact; work district stays Samba",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "JK-L1 work [Samba], contact jk:pwd-samba (Samba); JK-L2 work [Jammu] (digest c2757c69...)",
+    "B": "JK-L1 work [Samba], contact jk:pwd-kathua (Kathua), division_outside_work_district true; JK-L2 identical; a blank site district refused no-site-district (no fallback); Mohali refused unknown-district",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c2757c69..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real J&K public works listing with its site schedule and division address observed inside the independent audit window (B22-W1 here is a synthetic window), and a dated official J&K district list (the 20-name list here is a fixture). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.13",
+   "status": "field-pending",
+   "control": "v3/b22/jk.py:group_civic",
+   "test": "v3.b22.tests.test_b22_g3.TestB22_13",
+   "predict": {
+    "A": "two records for e-NIT 07 of 2026-27: Anantnag council (with its own-page cross-post) and Bijbehara committee",
+    "B": "filing both under 'District Anantnag' keeps two records because different local bodies signed them",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "records gov:MC-ANT [JK-C1, JK-C3] and gov:MC-BJB [JK-C2] (digest c8116c9c...)",
+    "B": "count 2, no conflicts; Bijbehara record heading now District Anantnag, postings [JK-C2]; Anantnag record identical; a forged same-number notice from the same body sends the whole key to review (same-number-different-signed-original) instead of letting the first ID win",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c8116c9c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real J&K district and local civic registers with separately signed notices under a shared district heading observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.14",
+   "status": "field-pending",
+   "control": "v3/b22/jk.py:procurement_history",
+   "test": "v3.b22.tests.test_b22_g3.TestB22_14",
+   "predict": {
+    "A": "histories keyed jk:pdd|PDD-ED-02 (2 refs) and jk:jsd|JSD-WD-04 (1 ref); no shared site",
+    "B": "giving the water project the power division's coordinates adds a shared-site relation; histories unchanged",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "history jk:pdd|PDD-ED-02 [/03, /09], jk:jsd|JSD-WD-04 [/15]; shared_sites [] (digest cf38109f...)",
+    "B": "history identical; shared_sites [{site 32.7301,74.8605, projects [JSD-P1, PDD-P1], two divisions}]",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest cf38109f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real J&K power and water division procurement histories with division codes and site data observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.15",
+   "status": "field-pending",
+   "control": "v3/b22/jk.py:apply_scope_correction",
+   "test": "v3.b22.tests.test_b22_g3.TestB22_15",
+   "predict": {
+    "A": "'Schedule A, item 3.2, quantity revised to 150 cum' changes only A/3.2 qty 120 -> 150",
+    "B": "repeating item 3.2 in Schedule B leaves B/3.2 untouched",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "changed {A/3.2/qty: 120 -> 150}; Schedule B unchanged (digest d108812c...)",
+    "B": "changed only A/3.2; B/3.2 keeps qty 60; A/3.1 identical; no schedule named refused schedule-not-named; wrong unit refused unit-mismatch. A first mutation run showed an item-only lookup survived, so Schedule B now comes first and its 3.2 has another unit",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d108812c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real J&K scope-specific correction and the original bill of quantities it amends observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.16",
+   "status": "field-pending",
+   "control": "v3/b22/ladakh.py:ladakh_coverage",
+   "test": "v3.b22.tests.test_b22_g4.TestB22_16",
+   "predict": {
+    "A": "PWD and Power both covered by a dated notice traced to a matching dated bid; the legacy link kept as a historical lead",
+    "B": "removing PWD's current bid leaves only the legacy link: PWD not covered (legacy-link-only)",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "covered [la:ped, la:pwd]; la:pwd trace LA-N1 -> UTL/PWD/LEH/2026-27/112, lead legacy-region.invalid (digest 621f9679...)",
+    "B": "la:pwd covered false, reason legacy-link-only, lead kept; la:ped identical; a bid dated before the window gives no-current-channel",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 621f9679..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted live observation of a current Ladakh department notice and its matching dated bid observed inside the independent audit window (B22-W1 here is a synthetic window), and of the older regional links. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.17",
+   "status": "field-pending",
+   "control": "v3/b22/ladakh.py:ladakh_works",
+   "test": "v3.b22.tests.test_b22_g4.TestB22_17",
+   "predict": {
+    "A": "authority la:pwd-leh (gov:LA) from the signed invitation; no legacy prefix",
+    "B": "inserting a JK prefix keeps authority and government; the prefix is stored verbatim pointing to the historical state",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "LA-W1 la:pwd-leh / gov:LA, LA-W2 la:pwd-kargil (digest 9a9ce9ca...)",
+    "B": "LA-W1 la:pwd-leh / gov:LA, reference JK/UTL/PWD/LEH/2026-27/112, legacy_prefix JK -> hist:JK-STATE; LA-W2 identical; no signature refused no-signing-authority",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 9a9ce9ca..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real signed Ladakh works invitation observed inside the independent audit window (B22-W1 here is a synthetic window), ideally one carrying an older regional reference prefix. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.18",
+   "status": "field-pending",
+   "control": "v3/b22/ladakh.py:district_notices",
+   "test": "v3.b22.tests.test_b22_g4.TestB22_18",
+   "predict": {
+    "A": "records Leh|07 (Leh board plus its reproduction on the Kargil board) and Kargil|11",
+    "B": "giving the Kargil notice serial 07 keeps two records, Kargil|07 and Leh|07",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "Leh|07 postings [KGL-X kargil, LEH-1 leh], Kargil|11 [KGL-1] (digest ef81969d...)",
+    "B": "Kargil|07 [KGL-1] and Leh|07 identical, no conflicts; a reproduction with a different signed original sends the whole Leh|07 key to review. The first run let the first notice ID keep the key on such a conflict; fixed",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ef81969d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Leh and Kargil district board notices observed inside the independent audit window (B22-W1 here is a synthetic window), including a genuine cross-posting of one signed invitation. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.19",
+   "status": "field-pending",
+   "control": "v3/b22/ladakh.py:council_purchase",
+   "test": "v3.b22.tests.test_b22_g4.TestB22_19",
+   "predict": {
+    "A": "LC-1 links to lahdc-l:works (gov:LAHDC-L) from its signing clause; banner recorded on the evidence row",
+    "B": "publishing LC-1 under the Deputy Commissioner Leh banner changes only the evidence host",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "LC-1 lahdc-l:works / gov:LAHDC-L, KC-1 lahdc-k:works / gov:LAHDC-K (digest 00e72667...)",
+    "B": "LC-1 office unchanged, evidence host la:dc-leh; KC-1 identical; a clause naming only the district office refused no-council-office-in-signing-clause",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 00e72667..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real LAHDC Leh and Kargil purchases with signing clauses and their district hosting observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.20",
+   "status": "field-pending",
+   "control": "v3/b22/ladakh.py:apply_season_extensions",
+   "test": "v3.b22.tests.test_b22_g4.TestB22_20",
+   "predict": {
+    "A": "an explicit submissions extension moves LA-S1 bid closing to 2026-12-28T15:00; season unchanged",
+    "B": "a one-month work-season extension without bid wording moves season end to 2027-11-15 and leaves bid closing alone",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "LA-S1 bid_closing 2026-12-28T15:00, season_end 2027-10-15 (digest 730b8a8b...)",
+    "B": "LA-S1 season_end 2027-11-15, bid_closing still 2026-12-28T15:00; LA-S2 identical; mixed bid+season wording goes to review; unclear subject goes to review",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 730b8a8b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real Ladakh seasonal extension notices observed inside the independent audit window (B22-W1 here is a synthetic window), including one that extends the work season without bid wording. Inputs here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B22.21",
+   "status": "offline-pass",
+   "control": "v3/b22/regional.py:resolve_offices",
+   "test": "v3.b22.tests.test_b22_g5.TestB22_21",
+   "predict": {
+    "A": "E1 CH-OFF-7, E2 IN-OFF-3, E3 PB-OFF-4, all in Chandigarh, three distinct offices",
+    "B": "giving the national office the UT office's exact name keeps both IDs distinct under their parents",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "three distinct offices, city kept as a separate column (digest be9cbdae...)",
+    "B": "E1 and E2 share the name yet stay CH-OFF-7 (gov:CH) and IN-OFF-3 (gov:IN); E1, E3 identical; no parent refused parent-required; a duplicate name inside one parent refused",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest be9cbdae..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22.22",
+   "status": "offline-pass",
+   "control": "v3/b22/regional.py:buyer_subtotals",
+   "test": "v3.b22.tests.test_b22_g5.TestB22_22",
+   "predict": {
+    "A": "national subtotal 1 buyer / 1 invitation; UT 3 buyers / 3 invitations; unverified P5 not counted",
+    "B": "reposting the national invitation on a second UT board adds one dl-board posting only",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "national [in:mohua], ut [ch:eng, dl:djb, la:pwd]; routes ch 2, dl 1, jk 1, la 1 (digest 2b0abf34...)",
+    "B": "subtotals identical; routes dl-board 2, other boards identical; unverified unchanged",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 2b0abf34..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22.23",
+   "status": "offline-pass",
+   "control": "v3/b22/regional.py:authority_on",
+   "test": "v3.b22.tests.test_b22_g5.TestB22_23",
+   "predict": {
+    "A": "J-1 issued the day before the W-017 transfer is accepted under gov:NDMC-N; the C-05 gap and C-09 overlap are flagged",
+    "B": "moving J-1 to the day after the transfer sends it to review against gov:MCD",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "J-1 accepted gov:NDMC-N; J-3 review uncovered-date; gaps C-05 2024-01-01..31; conflicts C-09 (digest ea8dd221...)",
+    "B": "J-1 review authority-differs-on-issue-date, effective gov:MCD (order-B); J-2 and interval flags identical; a C-09 date gives conflicting-assignments",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ea8dd221..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22.24",
+   "status": "offline-pass",
+   "control": "v3/b22/regional.py:institution_role",
+   "test": "v3.b22.tests.test_b22_g5.TestB22_24",
+   "predict": {
+    "A": "INST-1 purchaser in:univ from the signing clause; INST-2 cites both clauses because the recipient is CPWD",
+    "B": "moving INST-1's campus address onto CPWD premises changes only the campus mention",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "INST-1 in:univ, one citation; INST-2 recipient in:cpwd-nd3, citations signing + recipient (digest 1e77f194...)",
+    "B": "INST-1 campus_mentions [in:cpwd-nd3], role fields identical; INST-2 identical; no institution in the signing clause refused",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1e77f194..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22.25",
+   "status": "offline-pass",
+   "control": "v3/b22/regional.py:correction_channel_status",
+   "test": "v3.b22.tests.test_b22_g5.TestB22_25",
+   "predict": {
+    "A": "DoE invitation and corrections verified; ch:edu queued no-amendment-proof; jk:jsd invitation unverified so not eligible",
+    "B": "removing DoE's corrections URL flags and queues the channel while DoE stays eligible",
+    "A2": "same digest after B, no duplicate receipt"
+   },
+   "observed": {
+    "A": "eligible [ch:edu, dl:doe]; queue [ch:edu no-amendment-proof] (digest ce89caa1...)",
+    "B": "dl:doe eligible true, corrections unverified no-corrections-url, queued; eligible list and other offices identical",
+    "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ce89caa1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B22-1",
+   "status": "offline-pass",
+   "test": "v3.b22.tests.test_b22_g1.TestGroupB22_1",
+   "observed": "central ministry notice DL-N6 with pin 110001, hosted on the GNCTD board (host owner dl:eproc) stays outside Delhi: buyer_count 3, hosted buyer in:moc under gov:IN, a GNCTD branch correction naming its tender is unmatched issuer-path-mismatch; replay diff empty, review record pending (digest d18c5376...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22-2",
+   "status": "offline-pass",
+   "test": "v3.b22.tests.test_b22_g2.TestGroupB22_2",
+   "observed": "Punjab office at the same Sector 9 Chandigarh address: excluded parent-not-ut (coverage stays 2/4), its signed pair refused pair-not-in-ut-register, its extension with serial 27 leaves CH-27 untouched; replay diff empty, review record pending (digest ffad0540...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22-3",
+   "status": "offline-pass",
+   "test": "v3.b22.tests.test_b22_g3.TestGroupB22_3",
+   "observed": "a Jammu division working in Reasi gets work district Reasi with Jammu kept as contact; a listing with no site district stays unresolved no-site-district instead of borrowing the division; division histories unchanged by a shared site; replay diff empty, review record pending (digest 9d102261...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22-4",
+   "status": "offline-pass",
+   "test": "v3.b22.tests.test_b22_g4.TestGroupB22_4",
+   "observed": "with only a legacy link PWD Ladakh is not covered (legacy-link-only); a JK reference prefix keeps gov:LA; a council purchase under the district banner stays gov:LAHDC-L; nothing assigned to the historical state; replay diff empty, review record pending (digest 0425d2ea...)",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B22-5",
+   "status": "offline-pass",
+   "test": "v3.b22.tests.test_b22_g5.TestGroupB22_5",
+   "observed": "four directory rows at one Mini Secretariat address, three of them with the same office name, resolve to four distinct offices; UT and state subtotals stay separate (ch:eng, pb:pwd); the institution stays purchaser on CPWD premises; replay diff empty, review record pending (digest cb92258b...)",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B22-exit",
+  "status": "field-pending",
+  "test": "v3.b22.tests.test_b22_exit.TestExitB22",
+  "observed": "offline_pass true on synthetic inputs (digest 51a3e721...): local footprints DL [dl:djb, gov:MCD], CH [ch:eng, gov:MCC], JK [gov:MC-ANT, jk:pwd], LA [la:pwd, lahdc-k:works]; national offices in the same cities kept apart (DL in:cpwd-nd3, in:ndmc; CH in:cpwd-chd; JK in:cpwd-sxr; LA in:cpwd-leh); the Punjab office in Chandigarh listed as another government; two folded-identical 'Road repair ... Ring Road segment 4' titles stay gov:MCD and in:ndmc records; gap log one unsampled office per UT. Rollback run (division-address location, unknown issuer) quarantines X-JK4 location and X-LA4 issuer, offline_pass false, footprints/national/gap log/titles unchanged (digest 83754a16...); replay writes one receipt then duplicate.",
+  "evidence_need": "Field: the private per-area register, local sample and gap log for Delhi, Chandigarh, Jammu and Kashmir and Ladakh observed in the independent audit window; real national offices in the same cities; a real pair of similar titles from different issuers; and the mandated V3 reviewer. Inputs here are synthetic replicas.",
+  "review": ""
+ }
+}
