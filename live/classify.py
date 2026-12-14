@@ -163,7 +163,8 @@ _CUES = (
         r"(?:date|time|deadline|period)s?\b",
         r"\b(?:date|deadline|time)s? (?:is |are |has been |have been )?(?:extended|postponed|"
         r"rescheduled|preponed)\b", r"\bpostpone(?:d|ment)\b",
-        r"\brevised (?:nit|tender notice|bid document|boq|schedule|dates?|last date)\b",
+        r"\brevised\b", r"\bre-? ?(?:issued?|published)\b",
+        r"\b(?:(?:last|closing|due|submission) )?dates? extension\b",
         r"शुद्धि[- ]?पत्र", r"संशोधन", r"परिशिष्ट", r"तिथि (?:में )?विस्तार", r"स्थगित")),
     # Only a positive invitation counts. A bare "tender", "bid" or "निविदा" opens nothing.
     ("invitation", _rx(

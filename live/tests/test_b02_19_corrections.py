@@ -104,6 +104,8 @@ class CorrectionRoutingTests(unittest.TestCase):
         single = dict(CORRECTION, parents=[ROAD, SCHOOL])
         opening = dict(single, title="Corrigendum No. 3: revised opening date and time")
         self.assertUnchanged(opening, "unchanged", ["no_closing_change"])
+        due = dict(single, title="Corrigendum No. 3: revised due date of opening")
+        self.assertUnchanged(due, "unchanged", ["no_closing_change"])
         earlier = dict(single, dates=dict(published="2026-06-05", closing="2026-06-08T15:00"))
         self.assertUnchanged(earlier, "held", ["closing_earlier_than_current"])
         both = dict(single, title="Corrigendum No. 3: revised opening date and last date of "
@@ -111,6 +113,33 @@ class CorrectionRoutingTests(unittest.TestCase):
         routed = route_correction(both)
         self.assertEqual("applied", routed["status"])
         self.assertEqual("2026-06-22T15:00", deadlines(routed["parents"])["rwd3-nit-07-road"])
+
+    def test_unknown_references_deadlines_and_closing_times_are_held_not_guessed(self):
+        # A placeholder reference matches nothing, even an identical placeholder.
+        placeholder = dict(CORRECTION, reference="N/A", parents=[dict(ROAD, reference="N/A")])
+        self.assertEqual(dict(status="pending", candidates=[]), classify(placeholder)["parent"])
+        self.assertUnchanged(placeholder, "pending", ["parent_unmatched"])
+        undated = {name: value for name, value in ROAD.items() if name != "deadline"}
+        for parent in (undated, dict(ROAD, deadline="15/06/2026 3 PM")):
+            with self.subTest(deadline=parent.get("deadline")):
+                self.assertUnchanged(dict(CORRECTION, parents=[parent, SCHOOL]), "held",
+                                     ["parent_deadline_unknown"])
+        self.assertUnchanged(dict(CORRECTION, dates=dict(published="2026-06-05"), parents=[ROAD, SCHOOL]),
+                             "held", ["closing_missing"])
+        # A malformed closing time or a repeated candidate id is refused outright.
+        with self.assertRaises(ValueError):
+            route_correction(dict(CORRECTION, dates=dict(closing="22/06/2026"), parents=[ROAD, SCHOOL]))
+        with self.assertRaises(ValueError):
+            classify(dict(CORRECTION, parents=[ROAD, dict(DRAIN, id=ROAD["id"])]))
+
+    def test_revision_words_are_corrections(self):
+        for title in ("NIT 5 Revised", "NIT 5 Re-issued", "NIT 5 Reissue", "NIT 5 Reissued",
+                      "NIT 5 Re-published", "NIT 5 last date extension"):
+            with self.subTest(title=title):
+                notice = {name: value for name, value in CORRECTION.items() if name != "notice_type"}
+                decision = classify(dict(notice, title=title))
+                self.assertEqual("corrigendum", decision["kind"])
+                self.assertIn("title:corrigendum:" + title[6:].casefold(), decision["evidence"])
 
     def test_title_naming_one_candidate_cannot_break_the_tie(self):
         mutated = dict(CORRECTION, title="Corrigendum No. 2 for Construction of PCC road at Ward 4: "
