@@ -1,0 +1,308 @@
+"""Classify one parsed live listing or detail item. Prefer review to a false invitation.
+
+A thin live-stage layer over the offline classifiers: taxonomy for the
+procurement scope, awards, documents, sector and cancellation wording for
+exact issuer labels, the district and state-portal readers as independent
+vetoes, detail for category labels, and linking and identity for register
+references. It adds only the cues the live stage needs. It never
+fetches, never changes its input and writes only to a register the caller
+passes to admit().
+"""
+from html import unescape
+import json
+import re
+from unicodedata import normalize
+
+from awards.reader import _KINDS as AWARD_LABELS
+from cancellations.evidence import _classify as order_wording
+from detail.values import interpret
+from district.notices import classify as district_label
+from documents.classify import TITLES as HEADINGS
+from identity.model import comparison, encode, key
+from linking.evidence import literal
+from policy.model import fields, require
+from sector.notice import _STAGES as STAGES
+from state_portals.listings import _category as state_label
+from taxonomy.rules import path, read_scope
+
+KINDS = ("invitation", "award", "auction_sale", "eoi", "prequalification_result",
+         "corrigendum", "cancellation", "unknown_review")
+CATEGORIES = ("works", "goods", "services", "unknown")
+SUBMISSIONS = ("online", "sealed", "both", "conflict_review")
+OPEN = ("invitation", "eoi")  # The only kinds a purchase register may hold.
+_NEGATIVE = frozenset(("award", "auction_sale", "prequalification_result", "corrigendum",
+                       "cancellation"))
+_TEXT = {"title": 2048, "notice_type": 512, "reference": 256, "issuer": 512,
+         "category": 256, "submission": 16384}
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_HIDDEN = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+_DASHES = re.compile("[\u2010-\u2015\u2212]")
+
+
+def _unweb(value):
+    """Undo web flattening: entities, no-break spaces, soft hyphens and dash variants."""
+    text = normalize("NFKC", unescape(value or "")).translate(_HIDDEN)
+    return _DASHES.sub("-", text)
+
+
+def _clean(value):
+    return " ".join(_unweb(value).casefold().split())
+
+
+def _rx(*patterns):
+    return re.compile("|".join("(?:%s)" % normalize("NFKC", p) for p in patterns))
+
+
+# Printed cues. Devanagari has no reliable \b, so Hindi cues are plain substrings.
+_CUES = (
+    ("award", _rx(
+        r"\bletters? of (?:acceptance|award|intent)\b", r"\b(?:loa|loi|aoc)\b",
+        r"\baward(?:ed)? of (?:the )?(?:contract|work|tender|bid|order)s?\b",
+        r"\b(?:contract|work|tender|bid|order)s? (?:is |are |has been |have been |was |were )?awarded\b",
+        r"\bawarded to\b", r"\b(?:notification|notice|letter) of award\b",
+        r"\baward (?:notice|notification|letter)s?\b", r"\b(?:work|supply|purchase) orders?\b",
+        r"\b(?:tender|bid|e-?tender|nit|quotation|financial|price|commercial|final)(?: bid)? results?\b",
+        r"\bresults? (?:of|for) (?:the )?(?:e-?)?(?:tender|bid|nit|quotation|financial|price|commercial)",
+        r"\b(?:successful|selected|winning) (?:bidder|tenderer|vendor|firm|agency|contractor)s?\b",
+        r"\b(?:contract|tender|bid|rate|offer)s? (?:is |are |has been |have been |was |were )?"
+        r"(?:finali[sz]ed|concluded|approved|accepted|executed|signed)\b",
+        r"\ballot(?:ment|ted) of (?:the )?(?:work|contract|tender)s?\b", r"\bl-?1\b",
+        r"\bcomparative statements?\b", r"\bacceptance (?:of (?:the )?(?:tender|bid|offer)s?|letter)\b",
+        r"कार्यादेश", r"कार्य आदेश", r"आपूर्ति आदेश", r"क्रय आदेश", r"निविदा परिणाम",
+        r"परिणाम घोषित", r"स्वीकृति[- ]?पत्र", r"आशय[- ]?पत्र", r"निविदा स्वीकृति",
+        r"सफल (?:निविदादाता|बोलीदाता)", r"(?:कार्य|अनुबंध|ठेका) आवंटित", r"एल-? ?1")),
+    ("cancellation", _rx(
+        r"\bcancel(?:l?ed|l?ation|s)?\b", r"\bwithdrawn\b",
+        r"\bwithdrawal of (?:the )?(?:e-?)?(?:tender|nit|bid|notice)", r"\bannul(?:led|ment)\b",
+        r"रद्द", r"निरस्त")),
+    ("invitation", _rx(
+        r"\b(?:e-?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
+        r"\binviting (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
+        r"\b(?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?) (?:are |is )?(?:hereby )?invited\b",
+        r"\binvitation (?:to|for|of) (?:e-?)?(?:tenders?|bids?|quotations?|offers?)\b",
+        r"\b(?:e-? ?|re-?)?tenders?\b", r"\be-?tendering\b", r"\bbids?\b", r"\brfp\b", r"\brfq\b",
+        r"\brequest for (?:proposals?|quotations?|bids?)\b",
+        r"निविदा", r"दरपत्र", r"कोटेशन")),
+)
+# A person decides these. Openings, pre-bid replies and clarifications follow
+# an invitation without opening one.
+_AMBIGUOUS = _rx(
+    r"\b(?:bid|tender)s? opening\b",
+    r"\bopening of (?:the )?(?:technical |financial |price |commercial )?(?:bids?|tenders?)\b",
+    r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
+    r"\bpre-?bid\b", r"\bclarifications?\b", r"\bminutes of\b", r"\bblacklist\w*",
+    r"\bdebar\w*", r"\bshow[- ]cause\b", r"\b(?:refund|release) of (?:the )?(?:emd|earnest money|"
+    r"security deposit|performance (?:security|guarantee))\b", r"\bprocurement plan\b",
+    r"खोलने", r"खुलने")
+_ORDERS = {"cancelled": ("cancellation",), "withdrawn": ("cancellation",)}
+
+
+def _labels():
+    """Exact issuer labels already defined by the awards, documents and sector readers."""
+    table = {}
+    for label, kind in AWARD_LABELS.items():
+        table.setdefault(_clean(label), set()).update(
+            {"invitation": ("invitation",), "pending": ("review",),
+             "award_cancellation": ("award", "cancellation")}.get(kind, ("award",)))
+    for label, role in HEADINGS.items():
+        table.setdefault(_clean(label), set()).add(
+            {"nit": "invitation", "short_notice": "invitation", "detailed_notice": "invitation",
+             "letter_of_award": "award"}.get(role, "review"))
+    for label, stage in STAGES.items():
+        table.setdefault(_clean(label), set()).add(
+            {"award": "award", "cancelled": "cancellation"}.get(stage, "review"))
+    # Whole-field labels too short to be a cue inside a sentence.
+    for label in ("award", "awards", "awarded", "result", "results", "परिणाम"):
+        table.setdefault(label, set()).add("award")
+    return table
+
+
+_LABELS = _labels()
+
+
+def _signals(raw):
+    """Map one printed field to {kind: matched text}. 'review' marks a cue for a person."""
+    text = _clean(raw)
+    found = {}
+    if not text:
+        return found
+    for kind in sorted(_LABELS.get(text, ())):
+        found[kind] = text
+    try:
+        action = order_wording(" ".join(_unweb(raw).split()))[0]
+    except ValueError:
+        action = None
+    for kind in _ORDERS.get(action, ("review",) if action else ()):
+        found.setdefault(kind, text)
+    match = _AMBIGUOUS.search(text)
+    if match:
+        found.setdefault("review", match[0])
+    rest = _AMBIGUOUS.sub(" ", text)
+    for kind, pattern in _CUES:
+        match = pattern.search(rest)
+        if match:
+            found.setdefault(kind, match[0])
+    return found
+
+
+def _vetoes(texts):
+    """The district and state-portal readers may object to an opening. Never overrule them."""
+    texts = [t for t in texts if t]
+    found = set()
+    label = district_label([dict(raw=t, column=n) for n, t in enumerate(texts)], [])["kind"]
+    if label in ("recruitment", "result", "disposal", "revision"):
+        found.add("veto_district_" + label)
+    for text in texts:
+        label = state_label(text)
+        if label in ("lifecycle", "outside_scope"):
+            found.add("veto_state_" + label)
+    return found
+
+
+# Category: taxonomy first, then a short fallback vocabulary, then the
+# publisher's declared label. Any disagreement leaves the category unknown.
+_REFERENCE = re.compile(r"\b(?:no|nos|number)\b\.?\s*:?\s*[\w./()-]*\d[\w./()-]*")
+_PARTS = re.compile(r" (?:for|of|regarding|towards) |: | - ")
+_ROOTS = (
+    ("works", _rx(r"\bconstruction of\b", r"\b(?:civil|electrical|road|building|drainage|plumbing|"
+                  r"sanitary|construction|repair) works?\b", r"\bworks? of\b",
+                  r"\b(?:repairs?|renovation|strengthening|widening|resurfacing) (?:of|to)\b",
+                  r"निर्माण", r"मरम्मत")),
+    ("goods", _rx(r"\b(?:supply|purchase|procurement) of\b", r"आपूर्ति", r"क्रय")),
+    ("services", _rx(r"\bservices?\b", r"\b(?:hiring|outsourcing|engagement) of\b",
+                     r"\b(?:manpower|housekeeping|security guards?|catering|sanitation)\b", r"सेवा")),
+)
+_DECLARED = {"work": "works", "service": "services"}
+
+
+def _scope(title):
+    """Return the procurement roots a title supports."""
+    subject = " ".join(_REFERENCE.sub(" ", _clean(title)).split())
+    found, warning = read_scope(subject, "T3") if subject else ([], None)
+    if warning == "uncertain_scope":
+        return set()
+    if not found:
+        for part in list(_PARTS.finditer(subject))[:4]:
+            found, _ = read_scope(subject[part.end():], "T3")
+            if found:
+                break
+    roots = {path(code, "T3")[0] for code, _, _ in found}
+    return roots or {root for root, pattern in _ROOTS if pattern.search(subject)}
+
+
+def _category(roots, declared):
+    stated = None
+    if _clean(declared):
+        stated = (interpret("category", _unweb(declared))[0].get("code")
+                  or _DECLARED.get(_clean(declared)))
+    if stated:
+        return stated if roots <= {stated} else "unknown"
+    return next(iter(roots)) if len(roots) == 1 else "unknown"
+
+
+def _submission(item):
+    """Submission directions are not read yet, so every item asks for them."""
+    return "conflict_review", ["submission_unstated"], []
+
+
+def _reference(raw):
+    value = comparison(_unweb(raw))
+    try:
+        return literal(value) if value else None
+    except ValueError:
+        return None
+
+
+def _decide(by_field, vetoes):
+    kinds = set().union(*by_field.values())
+    negatives = kinds & _NEGATIVE
+    if "review" in kinds:
+        return "unknown_review", ["ambiguous_cue"]
+    if len(negatives) > 1:
+        return "unknown_review", ["conflicting_kinds"]
+    if negatives:
+        return next(iter(negatives)), []
+    if vetoes:
+        return "unknown_review", sorted(vetoes)
+    for kind in OPEN[::-1]:
+        if kind in kinds:
+            return kind, []
+    return "unknown_review", ["no_invitation_cue"]
+
+
+def _string(value, limit, name):
+    require(isinstance(value, str) and len(value) <= limit and not _CONTROL.search(value),
+            "Invalid " + name)
+
+
+def _validated(item):
+    fields(item, "title", "notice_type reference issuer dates submission category parents")
+    raw = encode(item).encode()
+    require(len(raw) <= 262144, "Item too large")
+    item = json.loads(raw)
+    for name, limit in _TEXT.items():
+        if name in item:
+            _string(item[name], limit, name)
+    require(item["title"].strip(), "Missing title")
+    dates = item.get("dates", {})
+    fields(dates, "", "published closing opening")
+    for name, value in dates.items():
+        _string(value, 64, name)
+    parents = item.get("parents", [])
+    require(isinstance(parents, list) and len(parents) <= 16, "Expected up to 16 candidate parents")
+    for parent in parents:
+        fields(parent, "id reference", "issuer title deadline")
+        for name, value in parent.items():
+            _string(value, _TEXT.get(name, 128 if name == "id" else 64), "parent " + name)
+        require(parent["id"].strip(), "Missing parent id")
+    require(len({p["id"] for p in parents}) == len(parents), "Repeated parent id")
+    return item
+
+
+def _classify(item):
+    by_field = {name: _signals(item.get(name)) for name in ("title", "notice_type")}
+    roots = _scope(item["title"])
+    vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
+    kind, reasons = _decide(by_field, vetoes)
+    submission, notes, cues = _submission(item)
+    evidence = sorted(f"{name}:{kind}:{match}" for name, found in by_field.items()
+                      for kind, match in found.items())
+    return dict(kind=kind, category=_category(roots, item.get("category")), submission=submission,
+                parent=None, reasons=sorted(set(reasons + notes)),
+                evidence=evidence + sorted(vetoes) + cues)
+
+
+def _run(item):
+    try:
+        checked = _validated(item)
+        return checked, _classify(checked)
+    except (TypeError, KeyError, AttributeError, RecursionError, OverflowError) as error:
+        raise ValueError("Invalid live item") from error
+
+
+def classify(item):
+    """Return one detached decision. Invalid input raises ValueError and changes nothing."""
+    return _run(item)[1]
+
+
+def admit(register, item):
+    """Write an open invitation or EOI once into the caller's purchase register.
+
+    Return "added", "duplicate", or "excluded" for every other kind.
+    """
+    require(isinstance(register, dict), "Expected a register mapping")
+    checked, decision = _run(item)
+    if decision["kind"] not in OPEN:
+        return "excluded"
+    entry = dict(kind=decision["kind"], category=decision["category"],
+                 submission=decision["submission"], issuer=_clean(checked.get("issuer")),
+                 reference=_reference(checked.get("reference")), title=_clean(checked["title"]))
+    name = key("purchase", entry)
+    if name in register:
+        require(register[name] == entry, "Conflicting purchase register entry")
+        return "duplicate"
+    register[name] = entry
+    return "added"
+
+
+__all__ = ["CATEGORIES", "KINDS", "OPEN", "SUBMISSIONS", "admit", "classify"]
