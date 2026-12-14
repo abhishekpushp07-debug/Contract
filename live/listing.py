@@ -26,8 +26,8 @@ CREDENTIAL_NAMES = frozenset("key auth authorization sig pwd pass otp ticket csr
 CREDENTIAL_PARTS = frozenset("key auth sig pwd pass otp ticket csrf xsrf".split())
 CHUNK = 64 * 1024  # every pre-scan checks the deadline at least this often
 # Every pattern below is bounded: no unbounded repeat sits in front of a literal.
-_PAGER = re.compile(r"\b(?:page|pg)\.?\s{0,4}(?:no\.?)?\s{0,4}:?\s{0,4}(\d{1,9})\s{0,8}(?:of|/)\s{0,8}(\d{1,9})",
-                    re.I)
+_PAGER = re.compile(r"(?:\b(?:page|pg)|\u092a\u0943\u0937\u094d\u0920)\.?\s{0,4}(?:no\.?)?\s{0,4}:?\s{0,4}(\d{1,9})\s{0,8}"
+                    r"(?:of|/|\u0915\u093e)\s{0,8}(\d{1,9})", re.I)
 _OF = re.compile(r"\bof\s{0,8}(\d{1,9})\b", re.I)
 _NEXT_TEXT = frozenset(("next", "\u203a", "\u00bb", "\u0905\u0917\u0932\u093e", ">", ">>"))
 _NEXT_HINTS = ("page=2", "pageno=2", "__dopostback")

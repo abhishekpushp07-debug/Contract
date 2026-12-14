@@ -79,6 +79,19 @@ class EmptyTests(unittest.TestCase):
             outcome = confirm(MARKER.replace("<body>", "<body><div>" + text + "</div>"))
             self.assertEqual(outcome.coverage, "empty_confirmed", text)
 
+    def test_hindi_pager_forms_refuse_empty(self):
+        page_word = "\u092a\u0943\u0937\u094d\u0920"
+        of_word = "\u0915\u093e"
+        for text in (f"{page_word} 1 / 5", f"{page_word} 2 {of_word} 5", f"{page_word} 1 {of_word} 3",
+                     f"{page_word}: 3 / 9", f"{page_word} 1/2"):
+            outcome = confirm(MARKER.replace("<body>", "<body><div>" + text + "</div>"))
+            self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("pagination_incomplete",)), text)
+        for text in (f"{page_word} 1 / 1", f"{page_word} 1 {of_word} 1"):
+            outcome = confirm(MARKER.replace("<body>", "<body><div>" + text + "</div>"))
+            self.assertEqual(outcome.coverage, "empty_confirmed", text)
+        beyond = confirm(MARKER.replace("<body>", f"<body>{page_word} 2 {of_word} 1"), number=2)
+        self.assertEqual(beyond.reasons, ("page_beyond_total",))
+
     def test_any_next_page_control_refuses_empty_even_hidden_or_without_rel(self):
         controls = (
             "<a href='list?x=1'>Next</a>", "<a href='#'>  next </a>", "<a href='#'>\u203a</a>",
