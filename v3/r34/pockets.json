@@ -1,0 +1,505 @@
+{
+ "phase": "R34",
+ "pockets": [
+  {
+   "id": "R34.01",
+   "status": "offline-pass",
+   "control": "v3/r34/experience.py:similar_work",
+   "test": "v3.r34.tests.test_r34_g1.TestR34_01",
+   "predict": {
+    "A": "definition 2.1 -> includes [construction of bituminous roads], exclusions [maintenance contracts]; title note resembles",
+    "B": "exclusion matching title added -> both exclusions kept, note title_matches_exclusion; rule 2.2 unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "includes ['construction of bituminous roads'], exclusions ['maintenance contracts'], cited 2.1 page 1 with full span; note title_resembles_definition",
+    "B": "exclusions ['maintenance contracts','strengthening works']; resembles still listed but note title_matches_exclusion, excluded_by ['strengthening works']; a strengthening work probes excluded_type; rule 2.2 and window equal without file identity; with the exclusion check removed B fails",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.02",
+   "status": "offline-pass",
+   "control": "v3/r34/experience.py:experience_rule",
+   "test": "v3.r34.tests.test_r34_g1.TestR34_02",
+   "predict": {
+    "A": "two-work branch count 2, noun similar works, completion completed; W1+W2 counted",
+    "B": "W2 ongoing -> W2 excluded for completion, branch not reached; rule digest unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "P2 (2, 'similar works', 'completed'), P1 also inherits completed from the shared verb; P2 counted [W1,W2], paths [P2]",
+    "B": "P2 {counted [W1], excluded {W2: completion}, reached False}; paths []; rule digest equal; W1 still counted; with the completion check removed B fails",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.03",
+   "status": "offline-pass",
+   "control": "v3/r34/experience.py:probe",
+   "test": "v3.r34.tests.test_r34_g1.TestR34_03",
+   "predict": {
+    "A": "per-work ₹50 lakh threshold stored with per_work scope; two works of 55/60 lakh reach P2",
+    "B": "one work split into two 27.5 lakh contracts -> only W2 counted, P2 not reached",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "per_work {token ₹50 lakh, decimal 5000000, scope per_work}; P2 reached",
+    "B": "P2 counted [W2], W1a/W1b below_per_work_minimum, paths []; P1 result unchanged; with the per-contract comparison removed B fails",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.04",
+   "status": "offline-pass",
+   "control": "v3/r34/experience.py:lookback",
+   "test": "v3.r34.tests.test_r34_g1.TestR34_04",
+   "predict": {
+    "A": "7 years before original publication 10.04.2026 -> 2019-04-10..2026-04-10, anchor cited at 1.1",
+    "B": "republication moved to 10.06.2026 -> window and anchor citation unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "resolved, anchor original_publication, 2019-04-10..2026-04-10, anchor quote 'NIT originally published on 10.04.2026' (1.1); work completed 2019-05-01 counted",
+    "B": "republication event now 2026-06-10, window equal without file identity, 2019-05-01 work still counted, rule 2.2 unchanged; anchoring to the latest publication fails A and B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.05",
+   "status": "offline-pass",
+   "control": "v3/r34/experience.py:experience_rule",
+   "test": "v3.r34.tests.test_r34_g1.TestR34_05",
+   "predict": {
+    "A": "OR node with P1 (1 x ₹80 lakh) and P2 (2 x ₹50 lakh each); two small works reach P2",
+    "B": "one small work removed -> no path reached; a single large work still reaches P1",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "OR [(P1,1,8000000),(P2,2,5000000)]; paths [P2]",
+    "B": "P1 excluded {W2: below_per_work_minimum}, P2 counted [W2] not reached, paths []; ₹85 lakh work -> [P1]; rule digest equal; pooled evaluation fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.06",
+   "status": "offline-pass",
+   "control": "v3/r34/turnover.py:threshold",
+   "test": "v3.r34.tests.test_r34_g2.TestR34_06",
+   "predict": {
+    "A": "₹2 crore selected from clause 3.1 with its span",
+    "B": "₹12 crore estimate inserted before the turnover amount -> still ₹2 crore, span after the estimate",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "token ₹2 crore, decimal 20000000, span text '₹2 crore', quote cited at 3.1",
+    "B": "text holds ₹12 crore first; selected ₹2 crore, span start beyond the estimate; clause 3.4 rule equal; first-amount selection fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.07",
+   "status": "offline-pass",
+   "control": "v3/r34/turnover.py:periods",
+   "test": "v3.r34.tests.test_r34_g2.TestR34_07",
+   "predict": {
+    "A": "three completed FYs 2022-23..2024-25 as April-March dates; reference 2025-11-30 separate",
+    "B": "reference moved to 15.01.2026 (same FY) -> same periods, new reference date",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[(2022-23, 2022-04-01, 2023-03-31), (2023-24, ...), (2024-25, 2024-04-01, 2025-03-31)], reference 2025-11-30 cited 'reference date 30.11.2025'",
+    "B": "reference 2026-01-15, periods identical, basis completed_before_reference; threshold 3.1 unchanged; calendar-year counting fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.08",
+   "status": "offline-pass",
+   "control": "v3/r34/turnover.py:probe",
+   "test": "v3.r34.tests.test_r34_g2.TestR34_08",
+   "predict": {
+    "A": "even sample (3,3,3 crore) reaches both average and each-year rules",
+    "B": "one year at 1.5 crore with average 3 crore -> average reached, each-year not reached for 2022-23",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "average reached measured 30000000; each_year reached over exactly [2022-23, 2023-24, 2024-25]",
+    "B": "average reached 30000000; each_year not_reached below [2022-23]; a sample missing 2022-23 -> unknown; treating each-year as average fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.09",
+   "status": "offline-pass",
+   "control": "v3/r34/turnover.py:proofs",
+   "test": "v3.r34.tests.test_r34_g2.TestR34_09",
+   "predict": {
+    "A": "proof clause 3.3 linked to fin.turnover:3.1 and 3.4: certificate by chartered accountant in Form T-1",
+    "B": "self-declaration offered -> evidence, issuer and form differ; requirement and links unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "one proof requirement (3.5 blacklisting self-declaration not linked), links [fin.turnover:3.1, fin.turnover:3.4], CA certificate probe []",
+    "B": "probe ['evidence','issuer','form']; requirement digest equal; link still to rule 3.1 ID; comparing form only fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.10",
+   "status": "offline-pass",
+   "control": "v3/r34/turnover.py:card_amount",
+   "test": "v3.r34.tests.test_r34_g2.TestR34_10",
+   "predict": {
+    "A": "card shows printed ₹2 crore, currency INR, scale crore; compare decimal 20000000 separately",
+    "B": "printed scale lakh -> card shows ₹2 lakh, compare 200000; clause 3.4 card unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "display 'Average annual turnover, last 3 completed financial years: ₹2 crore', compare 20000000",
+    "B": "display ends ': ₹2 lakh', scale lakh, compare 200000, no 'crore' in text; 3.4 card equal; rendering from the decimal fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.11",
+   "status": "offline-pass",
+   "control": "v3/r34/conditions.py:licences",
+   "test": "v3.r34.tests.test_r34_g3.TestR34_11",
+   "predict": {
+    "A": "licence 4.1 indexed [Bihar, Class I, contractor registration] with full wording",
+    "B": "same class from another state -> mismatch on jurisdiction only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "key ['Bihar','Class I','contractor registration'], authority Government of Bihar, wording kept; matching licence probe []",
+    "B": "Jharkhand Class I -> ['jurisdiction']; requirement keeps Class I and Bihar; EMD rule digest equal; class-only matching fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.12",
+   "status": "offline-pass",
+   "control": "v3/r34/conditions.py:bid_security",
+   "test": "v3.r34.tests.test_r34_g3.TestR34_12",
+   "predict": {
+    "A": "EMD ₹4 lakh base with MSE exception, conditional, evidence Udyam registration certificate",
+    "B": "certificate phrase removed -> MSE exception still conditional, evidence gap shown explicitly, base kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "base 400000; exception MSE conditional on base; line 'EMD ₹4 lakh (clause 4.2). Exemption only for MSE bidders, with Udyam registration certificate (clause 4.2).'",
+    "B": "evidence [], evidence_state not_stated, line '... supporting evidence not stated; read the clause (clause 4.2).'; base equal; licence 4.1 equal; dropping the gap text fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.13",
+   "status": "offline-pass",
+   "control": "v3/r34/conditions.py:resources",
+   "test": "v3.r34.tests.test_r34_g3.TestR34_13",
+   "predict": {
+    "A": "equipment OR(own, lease) for hot mix plant; staffing AND(site engineer, quality engineer) mandatory",
+    "B": "quality engineer removed from leased example -> staffing missing it, lease still held",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "equipment {lease held}, staffing complete",
+    "B": "staffing {missing ['quality engineer'], complete False}; equipment result equal; staffing as OR fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.14",
+   "status": "offline-pass",
+   "control": "v3/r34/conditions.py:joint_venture",
+   "test": "v3.r34.tests.test_r34_g3.TestR34_14",
+   "predict": {
+    "A": "lead partner min 51% as party rule; JV together meets turnover as group rule",
+    "B": "lead 45 / junior 55 -> lead below minimum, group obligation unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "party [lead partner 51], group [turnover together]; 55/45 lead not below, total 100",
+    "B": "lead share 45 below True; group {total 100, obligations [turnover]} equal; max-share evaluation fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.15",
+   "status": "offline-pass",
+   "control": "v3/r34/conditions.py:checklist",
+   "test": "v3.r34.tests.test_r34_g3.TestR34_15",
+   "predict": {
+    "A": "mandatory: pre-bid meeting (shall), site inspection certificate (shall); optional: briefing (may)",
+    "B": "pre-bid meeting changed to may -> only the certificate stays mandatory",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "mandatory [(4.6 pre-bid meeting shall), (4.7 site inspection certificate shall)], not_mandatory [(4.8 briefing may optional)]; the waiver's Udyam certificate is not listed",
+    "B": "mandatory [4.7], not_mandatory [4.6 may, 4.8 may]; certificate entry equal; listing every modal as mandatory fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.16",
+   "status": "offline-pass",
+   "control": "v3/r34/structure.py:obligations",
+   "test": "v3.r34.tests.test_r34_g4.TestR34_16",
+   "predict": {
+    "A": "5.1 site visit and 5.2 inspection certificate both mandatory with phrase shall",
+    "B": "site visit 'should' -> recommended, optional; certificate unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5.1 (mandatory, shall), 5.2 (mandatory, shall)",
+    "B": "5.1 (recommended, 'should', optional True, reader meaning review); 5.2 equal; mapping every modal to mandatory fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.17",
+   "status": "offline-pass",
+   "control": "v3/r34/structure.py:tree",
+   "test": "v3.r34.tests.test_r34_g4.TestR34_17",
+   "predict": {
+    "A": "AND(OR(civil, electrical), GST); 8-row truth table matches (c or e) and g",
+    "B": "electrical licence without GST -> false, GST missing; civil without GST also false",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "tree AND[OR[Class I civil licence, Class I electrical licence], GST registration]; all 8 rows equal the oracle",
+    "B": "evaluate False, missing [GST registration] for either licence; civil+GST True; attaching GST to the first licence only fails B",
+    "A2": "tree and truth-table digests equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.18",
+   "status": "offline-pass",
+   "control": "v3/r34/structure.py:effective",
+   "test": "v3.r34.tests.test_r34_g4.TestR34_18",
+   "predict": {
+    "A": "corrigendum for all lots -> lots A and B both revision 1, ₹60 lakh",
+    "B": "corrigendum limited to lot A -> lot B stays on revision 0 ₹40 lakh at SBD 5.4",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "A (1, ₹60 lakh, Corrigendum-1, 1.1), B (1, ₹60 lakh, Corrigendum-1, 1.1)",
+    "B": "A (1, ₹60 lakh, Corrigendum-1 1.1), B (0, ₹40 lakh, SBD 5.4) equal to the no-amendment result; lot A branches equal; Lot C scope -> lot_not_in_tender; ignoring scope fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.19",
+   "status": "offline-pass",
+   "control": "v3/r34/structure.py:references",
+   "test": "v3.r34.tests.test_r34_g4.TestR34_19",
+   "predict": {
+    "A": "5.5 -> Annexure B on page 2 resolved; 5.6 -> clause 5.5 resolved",
+    "B": "Annexure B removed -> 5.5 unresolved and 5.6 unresolved through 5.5",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "edge Annexure B page 2 bound to the file digest; 5.5 and 5.6 resolved",
+    "B": "5.5 {unresolved, [5.5, Annexure B], missing_target}; 5.6 path [5.6, 5.5, Annexure B]; clause index also warns unresolved_reference; 5.7 equal; without propagation B fails",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.20",
+   "status": "offline-pass",
+   "control": "v3/r34/structure.py:publish",
+   "test": "v3.r34.tests.test_r34_g4.TestR34_20",
+   "predict": {
+    "A": "NIT and SBD agree -> turnover ₹2 crore and experience ₹40 lakh published with both citations",
+    "B": "NIT turnover ₹3 crore without supersession -> conflict, nothing published for turnover; experience still published",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "experience published ₹40 lakh [NIT, SBD]; turnover published ₹2 crore [NIT, SBD]",
+    "B": "turnover conflict, value None, inconsistent_thresholds_without_supersession, citations [₹3 crore, ₹2 crore]; experience equal; with an explicit supersession link ₹3 crore publishes; picking the first value fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.21",
+   "status": "offline-pass",
+   "control": "v3/r34/display.py:card",
+   "test": "v3.r34.tests.test_r34_g5.TestR34_21",
+   "predict": {
+    "A": "fixed sections experience, turnover, other each with one rule",
+    "B": "turnover rules removed -> turnover section present with explicit gap; other sections unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[(experience,1,None),(turnover,1,None),(other,1,None)]",
+    "B": "turnover rules [] with gap 'No clause located ... not a waiver and no eligibility is inferred.'; experience/other section digests equal; unknown category refused; dropping empty sections fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.22",
+   "status": "offline-pass",
+   "control": "v3/r34/display.py:resolve",
+   "test": "v3.r34.tests.test_r34_g5.TestR34_22",
+   "predict": {
+    "A": "PDF span, table row and workbook cell locators all reopen at the exact file version",
+    "B": "same cell address on another sheet -> quote_mismatch; PDF and table locators unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "pdf_span 3.1 page 1 contains ₹2 crore; table row 1 '1 | Average annual turnover | ₹2 crore'; Turnover!C4 '2.00'",
+    "B": "Experience!C4 -> quote_mismatch found 50.00; other two resolve with equal digests; a newer workbook version -> version_unavailable; first-sheet lookup fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.23",
+   "status": "field-pending",
+   "control": "v3/r34/display.py:governing",
+   "test": "v3.r34.tests.test_r34_g5.TestR34_23",
+   "predict": {
+    "A": "BRLPS trusts and societies clause 2.4 governed by clarification 2 dated 2026-03-20 (printed, cited 1.1) at clause 1.2",
+    "B": "register date replaced with invitation date 2026-03-02 -> card keeps printed 2026-03-20 and warns register_date_mismatch",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "state governed_by_clarification, text 'registered trusts and societies are eligible to bid.', date 2026-03-20, date quote 'Date of order: 20.03.2026', citation 1.2, base 2.4",
+    "B": "date 2026-03-20, warnings [register_date_mismatch], date citation equal; invitation 2.5 unchanged; a clarification printed with the invitation date is withheld and the card falls back to official refs [2.4, 1.2]; using the register date fails B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Synthetic replica only. Needs the real BRLPS invitation and the governing clarification order (private evidence: requirement text and clause references), a permitted copy of each, and the order's printed date and citation observed on the official channel.",
+   "review": ""
+  },
+  {
+   "id": "R34.24",
+   "status": "offline-pass",
+   "control": "v3/r34/display.py:shown",
+   "test": "v3.r34.tests.test_r34_g5.TestR34_24",
+   "predict": {
+    "A": "7.1 legible+verified -> no warning; 7.2 runs onto a scanned page -> illegible warning, no text",
+    "B": "7.1 marked pending -> awaiting_verification, distinct from 7.2's illegible",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "7.1 (legible, verified, None); 7.2 (illegible, pending, illegible, text None) from the clause index's incomplete/following_page_unavailable state",
+    "B": "7.1 (legible, pending, awaiting_verification) with its own message; 7.2 digest equal; verification-only warnings fail B",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R34.25",
+   "status": "offline-pass",
+   "control": "v3/r34/display.py:render",
+   "test": "v3.r34.tests.test_r34_g5.TestR34_25",
+   "predict": {
+    "A": "card rendered from tender and lot IDs only, no verdict/profile keys, AI calls 0 and spend ceiling 0",
+    "B": "eligibility_verdict added to the fixture -> verdict_field_refused; profile input refused; original card unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "keys [ai, lot, sections, synthetic, tender], ai {calls 0, spend_ceiling '0'}",
+    "B": "verdict_field_refused at eligibility_verdict; annual_turnover -> profile_input_refused; original card digest equal; no-op schema check fails B. The public site at this revision serves no requirement cards and app/ and lib/ contain no eligibility, verdict or profile field (grep).",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R34-1",
+   "status": "offline-pass",
+   "test": "v3.r34.tests.test_r34_g1.TestGroupR34_1",
+   "observed": "R34.01-05: two-path experience rule: 70+45 lakh reach no path (never pooled), 85 lakh -> P1 only, 55+60 lakh -> P2 only; maintenance and pre-window works excluded; replay adds no ledger row",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R34-2",
+   "status": "offline-pass",
+   "test": "v3.r34.tests.test_r34_g2.TestGroupR34_2",
+   "observed": "R34.06-10: same three-year sample: average reached while each-year not reached (2022-23 below); boundary 2 crore reaches both; partial years unknown for both; distinct card lines",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R34-3",
+   "status": "offline-pass",
+   "test": "v3.r34.tests.test_r34_g3.TestGroupR34_3",
+   "observed": "R34.11-15: MSE EMD exemption shown as conditional with evidence or an explicit evidence gap; base ₹4 lakh kept; waiver certificate never enters the mandatory checklist",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R34-4",
+   "status": "offline-pass",
+   "test": "v3.r34.tests.test_r34_g4.TestGroupR34_4",
+   "observed": "R34.16-20: lot-A-only corrigendum changes only lot B's resolution vs the common one; lot B equals revision 0; per-lot publication gives A ₹60 lakh and B ₹40 lakh with no cross-lot conflict",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R34-5",
+   "status": "offline-pass",
+   "test": "v3.r34.tests.test_r34_g5.TestGroupR34_5",
+   "observed": "R34.21-25: lot 1 without a turnover clause shows an explicit turnover gap, lot 9 shows three gaps; no verdict/profile key; gap text states it is not a waiver",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R34-exit",
+  "status": "field-pending",
+  "test": "v3.r34.tests.test_r34_exit.TestExitR34",
+  "observed": "Offline stand-in on synthetic replica SYN-R34/2026/0001: lot 1 card shows 10 rules; 9 reopen at their source (PDF spans 2.1, 2.2, 3.1, 4.1, 4.2, 4.7, 7.1; table row 1; Turnover!C4) and clause 7.2 on the scanned page is an explicit unknown (illegible, page 1); unverified rules carry awaiting_verification; lot 2 shows explicit experience and other gaps; no verdict/profile key; AI calls 0, spend ceiling 0; replay digest equal with no duplicate review record.",
+  "evidence_need": "Needs a real permitted tender: the private requirement text and clause references named by the phase, a permitted copy of its documents (rights grant), R33 prerequisite (tracker: no recorded phase decision) and the independent V3 reviewer. No live document was read here.",
+  "review": ""
+ }
+}

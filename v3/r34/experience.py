@@ -1,8 +1,5 @@
-"""R34 Group 1 (experience): similar-work definition, counts, per-work minima, lookback anchor and OR paths.
-
-`probe` evaluates a parsed rule against synthetic work records to test the rule's structure; it is an
-internal fidelity check and is never rendered on a contractor card.
-"""
+"""R34 Group 1 (experience): similar-work definition, counts, per-work minima, lookback anchor and OR paths."""
+# `probe` checks rule structure on synthetic work records only; it is never rendered on a contractor card.
 from datetime import date
 from decimal import Decimal
 import re

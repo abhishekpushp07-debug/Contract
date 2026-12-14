@@ -1,6 +1,5 @@
 """R34 Clause source: read synthetic PDFs with the existing clause index and cite every passage it returns."""
 from hashlib import sha256
-import re
 
 from clauses import extract_sections  # reuse the clause index over the private PDF reader
 from clauses.fixtures import sample
@@ -71,8 +70,3 @@ def reopen(packet, citation):
     if fold(citation["quote"]) not in fold(text):
         raise Rejected("quote_mismatch", clause=citation["clause"])
     return {"page": citation["page"], "clause": citation["clause"], "text": " ".join(text.split())}
-
-
-def find(packet, pattern, flags=re.I):
-    """R34 Clause numbers whose body matches the pattern, in document order."""
-    return [n for n in packet.numbers() if re.search(pattern, packet.text(n), flags)]

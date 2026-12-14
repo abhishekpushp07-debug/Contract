@@ -4,12 +4,12 @@ from v3.b13 import fixtures as F
 from v3.b13.common import digest
 from v3.b13.tests.base import B13Case
 
-D06 = "TBD"
-D07 = "TBD"
-D08 = "TBD"
-D09 = "TBD"
-D10 = "TBD"
-DG2 = "TBD"
+D06 = "105b3a3d8a757c341887c1e6764bd8cb63bb48dfbc76701aa37a2ee39489a505"
+D07 = "004fc84bf711f9b6e6d47aae54a50507eff1d1c83ccd7ad5f766aa530872fe43"
+D08 = "4f7fd6219c691d76a850ba7ce5df2a6677fbf89fdb9fc6f78bdd5b8bf671e045"
+D09 = "1dbe6dc81558bd5db9b47e6de688e3ab94805e3dfd49744feff01329aafe56f6"
+D10 = "aadcfab5f8bec445961a208f8e47901ca10f004ef6e24688969a06fca1e25dbc"
+DG2 = "f926d1e1b7d01d84a7c0509447712c7f2491403c3af24ac3d5f6574eba0f445e"
 ORGS = {"SYN Public Works Department": 12, "SYN UP Jal Nigam": 4, "SYN UPEIDA": 0,
         "SYN Irrigation and Water Resources": 7}
 
@@ -55,6 +55,8 @@ class TestB13_06(B13Case):
         out = run_06("stale")
         self.assertEqual(out, {"state": "stale-session", "status": 200, "count": None, "organisations": None})
         self.assertNotEqual(out["count"], 0)
+        unknown = run_06("stale-unknown-wording")
+        self.assertEqual((unknown["state"], unknown["count"]), ("unconfirmed-empty", None))
         self.assertEqual(run_06("empty")["count"], 0)
         self.assertEqual(run_06()["organisations"], ORGS)
 
@@ -170,6 +172,8 @@ class TestGroupB13_2(B13Case):
         self.assertEqual([(g["at"], g["reason"], len(g["kept_active"])) for g in out["gaps"]],
                          [("2026-12-14T10:00", "stale-session", 4), ("2026-12-14T11:00", "unexpected-headers", 4)])
         self.assertFalse(out["applied"])
+        unknown = E.refresh_organisations(out, run_06("stale-unknown-wording"), "2026-12-14T11:30")
+        self.assertEqual((unknown["records"], unknown["gaps"][-1]["reason"]), (out["records"], "unconfirmed-empty"))
         fresh = E.refresh_organisations(out, run_06("changed"), "2026-12-14T12:00")
         self.assertEqual(fresh["records"]["SYN UP Jal Nigam"], {"state": "active", "tenders": 5,
                                                                 "last_seen": "2026-12-14T12:00"})

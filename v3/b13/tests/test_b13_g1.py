@@ -4,12 +4,12 @@ from v3.b13 import fixtures as F
 from v3.b13.common import digest
 from v3.b13.tests.base import B13Case
 
-D01 = "TBD"
-D02 = "TBD"
-D03 = "TBD"
-D04 = "TBD"
-D05 = "TBD"
-DG1 = "TBD"
+D01 = "bd96ef276f47d4e212b4221d60ed30a5f3a72c49671a81b48325013b0ebcd70d"
+D02 = "7fe9c1154bc0dd57b47fbd97756a5b194250714e1facd790a6f646867fee0c9e"
+D03 = "88700427445fcff2d239d7b351222f38c4efb450aa5a4379d1c38e33fd3ed9a6"
+D04 = "92f496aedb511eb39efedc5702538c1377c5856e655825e71ece18e21e0c58ef"
+D05 = "0e6fb007ed4811b043a7c277e3513f1611e204597ca8b9697ae8ed2124e4fecd"
+DG1 = "06d9739b14893cf6701cf34000dff8de3f97ee63e6dbc1ea8536c55cb7d08c35"
 HOSPITALS = {"value": "1142", "label": "Hospitals"}
 
 

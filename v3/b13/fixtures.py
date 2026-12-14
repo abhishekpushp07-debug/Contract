@@ -140,7 +140,9 @@ def org_page(kind="ok"):
         return {"status": 200, "headers": list(ORG_HEADERS), "rows": [],
                 "text": "Your session has expired. Please login again to continue."}
     if kind == "empty":
-        return {"status": 200, "headers": list(ORG_HEADERS), "rows": [], "text": "Organisation wise tenders"}
+        return {"status": 200, "headers": list(ORG_HEADERS), "rows": [], "text": "Organisation wise tenders. No records found"}
+    if kind == "stale-unknown-wording":
+        return {"status": 200, "headers": list(ORG_HEADERS), "rows": [], "text": "Please login again to continue."}
     if kind == "renamed":
         return {"status": 200, "headers": ["S.No", "Department", "Count"], "rows": rows, "text": ""}
     return {"status": 200, "headers": list(ORG_HEADERS), "rows": [rows[0], ["2", "SYN UP Jal Nigam", "5"]],
@@ -176,6 +178,7 @@ ETENDER_RECORDS = [
     {"tender_id": "2026_SYN_NOIDA_700077_1", "issuer": "SYN NOIDA", "scope": "SYN sector 62 drain works",
      "reference": "SYN/NOIDA/2026/77", "close": "2026-12-05T15:00"},
 ]
+# Spec-quoted public references (GEM/2026/B/8355364, BDL 67145) appear here only as synthetic replicas, never observed.
 DAVOS_BID = "GEM/2026/B/8355364"
 
 

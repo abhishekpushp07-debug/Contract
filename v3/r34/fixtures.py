@@ -1,5 +1,8 @@
 """R34 Synthetic tender documents, tables and workbooks; every value here is invented for offline tests."""
-from v3.r34.source import read
+from ocr.fixtures import scan  # reuse the bundled scan painter for an unreadable page
+from tables.fixtures import grid, request as table_request
+from workbook.fixtures import num, package, row, sheet
+from v3.r34.source import read, read_pages
 
 SYNTHETIC = True
 NOTICE = "SYN-R34/2026/0001"   # synthetic replica reference, not an observed notice
@@ -116,3 +119,51 @@ def nit_doc(turnover="₹2 crore"):
                  f"1.4 Average annual turnover shall be at least {turnover}.",
                  "1.5 Experience: two similar works each of value not",
                  "less than ₹40 lakh."], name="NIT")
+
+# ---------------------------------------------------------------- group 5: contractor display
+
+def qualification_table():
+    """R34.22 One-page qualification summary drawn as a real PDF table."""
+    return table_request([grid([["Sl No", "Particulars", "Amount"],
+                                ["1", "Average annual turnover", "₹2 crore"],
+                                ["2", "Value of each similar work", "₹50 lakh"]])])
+
+
+def _inline(ref, text):
+    return f'<c r="{ref}" t="inlineStr"><is><t>{text}</t></is></c>'
+
+
+def qualification_book(turnover="2.00"):
+    """R34.22 Two sheets share the cell address C4 but hold different criteria."""
+    first = sheet(row(4, _inline("B4", "Average annual turnover (Rs crore)") + num("C4", turnover)))
+    second = sheet(row(4, _inline("B4", "Value of each similar work (Rs lakh)") + num("C4", "50.00")))
+    return package([("Turnover", "visible", first), ("Experience", "visible", second)])
+
+
+def invitation_doc():
+    """R34.23 Synthetic replica of a society's invitation; not an observed notice."""
+    return read(["1 Invitation for proposals (synthetic replica, BRLPS)",
+                 "1.1 Date of issue: 02.03.2026.",
+                 "2 Eligibility",
+                 "2.4 Trusts and societies are not eligible to bid.",
+                 "2.5 Average annual turnover shall be at least ₹50 lakh."], name="BRLPS-invitation")
+
+
+def clarification_doc(printed="20.03.2026"):
+    return read(["1 Clarification 2 (synthetic replica, BRLPS)",
+                 f"1.1 Date of order: {printed}.",
+                 "1.2 Clause 2.4 is revised: registered trusts and",
+                 "societies are eligible to bid."], name="BRLPS-clarification-2")
+
+
+CLARIFICATION_RECORD = {"document": "BRLPS-clarification-2", "date": "2026-03-20", "synthetic": True}
+
+
+def scanned_doc():
+    """R34.24 Clause 7.2 runs onto a scanned page, so its full text cannot be read."""
+    image, _ = scan(["LAST 3 YEARS"], width=480)
+    return read_pages([dict(runs=[(40, 680, "7 Other conditions (synthetic)"),
+                                  (40, 664, "7.1 Bidders shall submit a bank solvency"),
+                                  (40, 648, "certificate."),
+                                  (40, 632, "7.2 Bidders shall submit income tax returns")]),
+                       dict(image=image["image"], runs=[(40, 40, "Scanned page (synthetic)")])], name="SBD-scan")

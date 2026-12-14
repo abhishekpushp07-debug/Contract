@@ -1,7 +1,5 @@
-"""R34 Group 3 (other conditions): licences, EMD waivers, equipment and staff, joint ventures and checklists.
-
-The `*_probe` helpers test rule structure on synthetic inputs only; they are never rendered on a card.
-"""
+"""R34 Group 3 (other conditions): licences, EMD waivers, equipment and staff, joint ventures and checklists."""
+# The `*_probe` helpers test rule structure on synthetic inputs only; they are never rendered on a card.
 from decimal import Decimal
 import re
 

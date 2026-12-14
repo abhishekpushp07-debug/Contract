@@ -1,0 +1,499 @@
+{
+ "phase": "R37",
+ "pockets": [
+  {
+   "id": "R37.01",
+   "status": "offline-pass",
+   "control": "v3/r37/schedule.py:Calendar.patch",
+   "test": "v3.r37.tests.test_r37_g1.TestR37_01",
+   "predict": {
+    "A": "P1 submission 09:30Z, pre-bid 05:30Z, opening 10:30Z on 21/10 Dec kept per event type; ambiguous label and listing patch refused",
+    "B": "opening patched to 22 Dec 05:30Z with predecessor link; submission, pre-bid, EMD and lot P2 unchanged; repeat adds nothing",
+    "A2": "fresh calendar digest equal, every event at one version"
+   },
+   "observed": {
+    "A": "4 events keyed separately; 'submission and technical opening' -> ambiguous_label; 'Listed on' -> not_a_calendar_event",
+    "B": "technical_opening 2026-12-22T05:30:00Z (2 versions, predecessor = NIT rev); submission/pre_bid/emd_intimation and P2 equal; repeat -> None",
+    "A2": "digest equal, all versions 1"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.02",
+   "status": "offline-pass",
+   "control": "v3/r37/schedule.py:apply_extension",
+   "test": "v3.r37.tests.test_r37_g1.TestR37_02",
+   "predict": {
+    "A": "verified EXT-1 advances submission to 28 Dec 09:30Z with history [21 Dec, 28 Dec] and predecessor = NIT",
+    "B": "empty locator (and missing citation) -> extension_unverified; calendar view unchanged; P2 unchanged",
+    "A2": "second apply -> predecessor_mismatch, still 2 versions; fresh run digest equal"
+   },
+   "observed": {
+    "A": "current 2026-12-28T09:30:00Z; history [2026-12-21T09:30:00Z, 2026-12-28T09:30:00Z]; predecessor NIT rev; citation EXT-1",
+    "B": "extension_unverified for empty locator and for citation None; view equal; P2 submission equal",
+    "A2": "predecessor_mismatch; versions 2; fresh digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.03",
+   "status": "offline-pass",
+   "control": "v3/r37/schedule.py:governing_cutoff",
+   "test": "v3.r37.tests.test_r37_g1.TestR37_03",
+   "predict": {
+    "A": "NIT seq1 21 Dec 09:30Z governs; listing agrees; results TND-1 21 Dec, TND-2 18 Dec",
+    "B": "signed COR-2 seq2 20 Dec governs although listing still says 21 Dec and a portal-listing 'seq3' says 22 Dec; 21 Dec superseded and absent from results; TND-2 unchanged",
+    "A2": "same decision and rows digest, 2 rows"
+   },
+   "observed": {
+    "A": "cutoff 2026-12-21T09:30:00Z rev NIT, superseded [], listing_disagrees []; refresh outcome [added, added, kept]",
+    "B": "cutoff 2026-12-20T09:30:00Z rev COR-2, superseded [21 Dec 09:30Z], listing_disagrees [21 Dec 09:30Z]; refresh 'replaced'; warning listing_disagrees; TND-2 18 Dec 11:30Z; duplicate seq -> duplicate_governing_order",
+    "A2": "digest equal, 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.04",
+   "status": "offline-pass",
+   "control": "v3/r37/schedule.py:calendar_value",
+   "test": "v3.r37.tests.test_r37_g1.TestR37_04",
+   "predict": {
+    "A": "submission instant 21 Dec 09:30Z; bid validity (+120 d from submission) 2027-04-20T09:30:00Z; EMD proof (-2 d from opening) 21 Dec 10:00Z",
+    "B": "time removed -> local_date 2026-12-21 with utc None; bid validity resolves to 2027-04-20 (day) and keeps anchor 'submission'; EMD proof unchanged; missing anchor resolves to None",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "instant 2026-12-21T09:30:00Z; bid_validity relative/submission/120 -> 2027-04-20T09:30:00Z precision instant; emd_proof 2026-12-21T10:00:00Z",
+    "B": "{type local_date, date 2026-12-21, utc None, precision day}; bid_validity -> 2027-04-20 precision day, anchor kept; emd_proof equal; pre_bid anchor -> None",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.05",
+   "status": "field-pending",
+   "control": "v3/r37/schedule.py:map_order",
+   "test": "v3.r37.tests.test_r37_g1.TestR37_05",
+   "predict": {
+    "A": "replica order -> submission 21 Dec 09:30Z, EMD intimation 22 Dec 09:30Z, technical opening 23 Dec 10:00Z; listing 12 Dec 06:30Z only metadata; 4 distinct values",
+    "B": "EMD row replaced by the listing time (listing-sourced, or order-sourced but equal to listed_at) -> emd_intimation unresolved listing_time_not_event; submission/opening/metadata unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "fields as predicted, unresolved {}, metadata listed_at 2026-12-12T06:30:00Z, 4 distinct instants",
+    "B": "both substitution forms -> unresolved {emd_intimation: listing_time_not_event}; other fields and metadata equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Needs the real signed BSPTCL late-change (notice 46) order with its submission, EMD-intimation and technical-opening labels and the listing observation, pinned by digest from the issuer (private evidence); this repo has only a labelled synthetic replica, so the test proves the mapping code, not the BSPTCL example. R36.24 is also field-pending.",
+   "review": ""
+  },
+  {
+   "id": "R37.06",
+   "status": "offline-pass",
+   "control": "v3/r37/scope.py:LotSchedule.apply",
+   "test": "v3.r37.tests.test_r37_g2.TestR37_06",
+   "predict": {
+    "A": "whole-tender EXT-W listing L1-L4 applies to active L1, L2, L3 once each; cancelled L4 skipped; incomplete whole-tender list refused",
+    "B": "P2 repeated in the list -> still 3 ledger rows, L2 one history entry, repeated [L2]; L4 and tender TND-8 unchanged",
+    "A2": "re-applying EXT-W adds nothing (all repeated); fresh digest equal"
+   },
+   "observed": {
+    "A": "applied [L1,L2,L3]; 3 rows; L4 history []; missing L3 -> scope_incomplete {missing: [L3]}",
+    "B": "applied [L1,L2,L3], repeated [L2]; 3 rows; L2 history 1 entry 10 Dec -> 18 Dec; L4 cancelled; TND-8 equal",
+    "A2": "second apply {applied [], repeated [L1,L2,L3]}; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.07",
+   "status": "offline-pass",
+   "control": "v3/r37/scope.py:LotSchedule.effective_cutoff",
+   "test": "v3.r37.tests.test_r37_g2.TestR37_07",
+   "predict": {
+    "A": "at 11 Dec 06:00Z all active lots closed at tender-wide 10 Dec 09:30Z; L4 cancelled with cutoff 10 Dec 09:30Z",
+    "B": "EXT-L2 opens only L2 to 18 Dec 09:30Z; L1 and L3 closure unchanged; tender-wide date unchanged; lot outside the tender-wide scope -> unknown",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "L1-L3 closed at 2026-12-10T09:30:00Z; L4 cancelled with cutoff None (prediction wrong: the fixture's tender-wide date covers only L1-L3, so no fallback; test corrected)",
+    "B": "L2 open 2026-12-18T09:30:00Z; L1/L3 equal to A; tender cutoff equal; narrow tender L2 -> unknown/None",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.08",
+   "status": "offline-pass",
+   "control": "v3/r37/scope.py:DeadlineIndex",
+   "test": "v3.r37.tests.test_r37_g2.TestR37_08",
+   "predict": {
+    "A": "48 h window from 14 Dec 06:00Z returns P1 (15 Dec) and P2 (16 Dec 05:00Z); boundary 16 Dec 06:00Z still inside",
+    "B": "P1 moved to 16 Dec 06:01Z -> only P2; prior P1 entry removed, 3 entries",
+    "A2": "same entries and result digest"
+   },
+   "observed": {
+    "A": "[TND-1/P1, TND-1/P2]; at boundary [TND-1/P2, TND-1/P1]",
+    "B": "[TND-1/P2]; 3 entries; old (15 Dec, P1) entry absent; P2 unchanged",
+    "A2": "digest equal, 3 entries"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.09",
+   "status": "offline-pass",
+   "control": "v3/r37/scope.py:is_open+ActiveResults",
+   "test": "v3.r37.tests.test_r37_g2.TestR37_09",
+   "predict": {
+    "A": "one second before cutoff both tenders active; cache expires at 21 Dec 09:30Z; unverified cutoff -> None",
+    "B": "clock exactly 21 Dec 09:30:00Z -> TND-1 leaves (strict <), cache rebuilt, TND-2 stays",
+    "A2": "fresh cache digest equal, 1 build"
+   },
+   "observed": {
+    "A": "[TND-1, TND-2]; builds 1, expires 2026-12-21T09:30:00Z; unverified -> None",
+    "B": "[TND-2]; is_open False; builds 2, expires 2026-12-22T09:30:00Z; TND-2 True",
+    "A2": "digest equal, builds 1"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.10",
+   "status": "offline-pass",
+   "control": "v3/r37/scope.py:gem_deadline",
+   "test": "v3.r37.tests.test_r37_g2.TestR37_10",
+   "predict": {
+    "A": "bid document and listing agree on 21 Dec 09:30Z -> resolved, countdown 3600 s; claim without locator refused",
+    "B": "listing 30 min earlier -> disputed, warning 09:00Z, both citations with locators, no countdown; sibling bid resolved",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "resolved 2026-12-21T09:30:00Z, countdown 3600; empty locator -> claim_without_locator",
+    "B": "disputed, warning_at 2026-12-21T09:00:00Z, cutoff None, citations [gem_listing 09:00Z, gem_bid_document 09:30Z], countdown None",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.11",
+   "status": "offline-pass",
+   "control": "v3/r37/files.py:content_identity",
+   "test": "v3.r37.tests.test_r37_g3.TestR37_11",
+   "predict": {
+    "A": "identical re-upload -> same digest 1c33cf3c..., reuse_fields; forged digest refused",
+    "B": "PCC rate 410 -> 425 under the same filename -> digest 26f79f47..., re_extract",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "same_content True, decision reuse_fields; claimed V1 for changed bytes -> digest_unverified",
+    "B": "same_name True, 1c33cf3c... -> 26f79f47..., re_extract; drawings record unaffected",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.12",
+   "status": "offline-pass",
+   "control": "v3/r37/files.py:review_set",
+   "test": "v3.r37.tests.test_r37_g3.TestR37_12",
+   "predict": {
+    "A": "4 sections (page:1, Rates-1, Rates-2, Summary); identical files -> empty review set",
+    "B": "one rate edit -> review set [sheet:Rates-2] cell D2; page:1, Rates-1 and Summary hashes equal",
+    "A2": "same section hashes"
+   },
+   "observed": {
+    "A": "sections as predicted; review set empty",
+    "B": "changed [sheet:Rates-2], cells {Rates-2: [D2]}; other hashes equal; locators [Rates-2!D2]",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.13",
+   "status": "offline-pass",
+   "control": "v3/r37/files.py:affected+Extractor",
+   "test": "v3.r37.tests.test_r37_g3.TestR37_13",
+   "predict": {
+    "A": "first extraction computes 5 fields (total 48470.50); rerun on identical file extracts nothing",
+    "B": "Rates-2!D2 feeds two amounts -> only item_2_amount, item_2_freight and total re-extracted (19125.00, 21.25, 49146.25); item_1 and work_name carried",
+    "A2": "fresh run equal, 5 calls"
+   },
+   "observed": {
+    "A": "5 calls, values as predicted; rerun todo [] and calls 5",
+    "B": "todo [item_2_amount, item_2_freight, total]; 3 new calls; values 19125.00/21.25/49146.25; item_1 30000.00 kept; Rates-1!C2 -> [item_1_amount, total]",
+    "A2": "digest equal, 5 calls"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.14",
+   "status": "offline-pass",
+   "control": "v3/r37/files.py:EvidenceLinks",
+   "test": "v3.r37.tests.test_r37_g3.TestR37_14",
+   "predict": {
+    "A": "after replacement the amount 19125.00 cites V2 from 8 Dec; old link closed at 8 Dec; audit empty",
+    "B": "keeping the amount on the old schedule -> link refused cites_superseded_schedule and audit flags item_2_amount; EMD link on the NIT unchanged",
+    "A2": "identical link adds nothing; fresh digest equal"
+   },
+   "observed": {
+    "A": "current {19125.00, V2, from 2026-12-08}; history [(18450.00, V1, to 2026-12-08), (19125.00, V2, open)]; audit []",
+    "B": "Rejected cites_superseded_schedule; audit [{item_2_amount, V1}]; history 1; emd link equal",
+    "A2": "link returns None; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.15",
+   "status": "offline-pass",
+   "control": "v3/r37/files.py:FileRefs.replace",
+   "test": "v3.r37.tests.test_r37_g3.TestR37_15",
+   "predict": {
+    "A": "BOQ V1 [1 Dec, 8 Dec), V2 from 8 Dec",
+    "B": "replacement discovered 12 Dec still closes V1 at effective 8 Dec; 10 Dec resolves to V2; drawings unchanged; unknown effective falls back to discovery and is flagged",
+    "A2": "repeat replace is a no-op; fresh digest equal"
+   },
+   "observed": {
+    "A": "[(V1, 2026-12-01, 2026-12-08), (V2, 2026-12-08, None)]",
+    "B": "V1 valid_to 2026-12-08, V2 from 2026-12-08 discovered 2026-12-12; at 07 Dec V1, 10 Dec V2; DRG equal; effective None -> 2026-12-12, effective_known False",
+    "A2": "None on repeat; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.16",
+   "status": "offline-pass",
+   "control": "v3/r37/requirements.py:patch_branch",
+   "test": "v3.r37.tests.test_r37_g4.TestR37_16",
+   "predict": {
+    "A": "OR group 4.2 with branches a, b, c; missing/unknown branch or wrong clause refused",
+    "B": "branch b min share 50 -> 60 with history and COR-3 citation; branches a and c identical; input group not mutated",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "op OR, branches [a,b,c]; branch_required, unknown_branch, clause_mismatch",
+    "B": "b {works 2, min 60, citation COR-3 item 4, history [{COR-3, before 50}]}; a, c equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.17",
+   "status": "offline-pass",
+   "control": "v3/r37/requirements.py:FinancialSummary",
+   "test": "v3.r37.tests.test_r37_g4.TestR37_17",
+   "predict": {
+    "A": "restating 2.5 crore as 250 lakh is unchanged: no rebuild",
+    "B": "doubling to 5 crore replaces the summary figure (INR 5,00,00,000), old 2,50,00,000 only in history; net worth unchanged; period change needs review",
+    "A2": "same summary digest"
+   },
+   "observed": {
+    "A": "unchanged, builds 1, history []",
+    "B": "replaced; turnover '... >= INR 5,00,00,000'; history [25000000]; net worth equal; 'any 3 of last 5 FY' -> review_needed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.18",
+   "status": "offline-pass",
+   "control": "v3/r37/requirements.py:EmdConditions",
+   "test": "v3.r37.tests.test_r37_g4.TestR37_18",
+   "predict": {
+    "A": "MSE and Startup exempt on 11 Dec, EMD 464000",
+    "B": "Startup withdrawn 10 Dec -> current exempt [MSE]; 9 Dec still both; Startup row end-dated with COR-4; MSE row unchanged",
+    "A2": "second withdrawal refused; fresh history digest equal"
+   },
+   "observed": {
+    "A": "{emd 464000, exempt [MSE, Startup]}",
+    "B": "11 Dec [MSE]; 9 Dec [MSE, Startup]; Startup valid_to 2026-12-10 withdrawn_by COR-4; MSE equal",
+    "A2": "no_live_exemption; 2 rows; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.19",
+   "status": "offline-pass",
+   "control": "v3/r37/requirements.py:apply_answer",
+   "test": "v3.r37.tests.test_r37_g4.TestR37_19",
+   "predict": {
+    "A": "answer citing grant G-ITB-8 amends bid validity 90 -> 120",
+    "B": "authority removed -> advisory note flagged binding_claim_without_authority; terms unchanged; other-issuer answer also only noted",
+    "A2": "same digest, no notes"
+   },
+   "observed": {
+    "A": "amended {120, PBQ-7, G-ITB-8}; notes []",
+    "B": "noted; terms equal; note {PBQ-7, advisory, flag binding_claim_without_authority}; AUTH-OTHER -> noted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.20",
+   "status": "offline-pass",
+   "control": "v3/r37/requirements.py:RequirementSummary",
+   "test": "v3.r37.tests.test_r37_g4.TestR37_20",
+   "predict": {
+    "A": "readable replacement of clause 4.3 becomes the current turnover summary",
+    "B": "unreadable replacement -> clause pending_verification, turnover summary suspended (old text not shown); experience and EMD unchanged; low confidence also held",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "verified; turnover current = new text",
+    "B": "pending_verification; turnover {suspended, None, pending [4.3]}; old text absent; experience/emd equal; confidence 0.5 -> pending",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.21",
+   "status": "offline-pass",
+   "control": "v3/r37/publication.py:Store.commit",
+   "test": "v3.r37.tests.test_r37_g5.TestR37_21",
+   "predict": {
+    "A": "r2 committed with event ev-r2 and predecessor r1; no orphans",
+    "B": "fault before outbox -> rolled_back: r1 still effective, no r2 row, no event, store dump equal; TND-2 unchanged; indexing store with the same fault keeps archive revision 2",
+    "A2": "duplicate commit refused; fresh digest equal"
+   },
+   "observed": {
+    "A": "effective r2 (pred r1); events [ev-r1, ev-s1, ev-r2]; orphans ([], [])",
+    "B": "rolled_back; effective r1; revision r2 None; dump equal; orphans ([], []); indexing fault -> rolled_back, served (2, 2026-06-15T15:00)",
+    "A2": "duplicate; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.22",
+   "status": "offline-pass",
+   "control": "v3/r37/publication.py:SearchIndex.consume",
+   "test": "v3.r37.tests.test_r37_g5.TestR37_22",
+   "predict": {
+    "A": "ev-r2 upserts TND-1/P2 to 20 Dec keeping package id; P1 and TND-2 unchanged",
+    "B": "after r3 (22 Dec) a replayed r2 event is stale; rows and package ids unchanged; indexing archive replay 3 then 2 -> indexed, stale",
+    "A2": "replay of consumed event stale; fresh digest equal"
+   },
+   "observed": {
+    "A": "[(P2, upserted)]; P2 2026-12-20T15:00 pkg-tnd1-p2; P1/TND-2 equal",
+    "B": "[(P2, stale)]; rows equal to latest; P2 2026-12-22T15:00; ids [pkg-tnd1-p1, pkg-tnd1-p2, pkg-tnd2-w]; indexing [(3, indexed), (2, stale)]",
+    "A2": "[(P2, stale)]; digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.23",
+   "status": "offline-pass",
+   "control": "v3/r37/publication.py:TaggedCache+on_committed",
+   "test": "v3.r37.tests.test_r37_g5.TestR37_23",
+   "predict": {
+    "A": "detail and closing-soon results cached (3 builds, then 3 hits)",
+    "B": "committing r2 expires detail:TND-1/P2 and the filter; rebuilt detail shows 20 Dec and the filter drops P2; TND-2 detail stays a hit",
+    "A2": "fresh cache digest equal, 3 builds"
+   },
+   "observed": {
+    "A": "{TND-1/P2: 15 Dec 15:00, TND-2/W: 15 Dec 12:00}, [TND-1/P2, TND-2/W]; builds 3, hits 3",
+    "B": "expired [detail:TND-1/P2, filter:closing_soon]; detail 2026-12-20T15:00; filter [TND-2/W]; builds 5, hits 1",
+    "A2": "digest equal, builds 3"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.24",
+   "status": "offline-pass",
+   "control": "v3/r37/publication.py:deadline_pair+check_display",
+   "test": "v3.r37.tests.test_r37_g5.TestR37_24",
+   "predict": {
+    "A": "'Previous deadline 15 Dec 2026, 15:00 IST' / 'Revised deadline 28 Dec 2026, 15:00 IST'; wrong predecessor refused",
+    "B": "labels swapped in the display fixture -> labels_swapped; texts unchanged; date-only side renders both at day precision",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "pair as predicted (r1, r2); check []; not_predecessor",
+    "B": "['labels_swapped']; original check []; '15 Dec 2026 (time not stated)' / '28 Dec 2026 (time not stated)'. Local build (RUN_BROWSER=1, port 3137): lot 02 'Deadline history' shows From 10 Jun -> To 15 Jun and From 15 Jun -> To 22 Jun, 15:00 IST",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R37.25",
+   "status": "field-pending",
+   "control": "v3/r37/publication.py:compare_surfaces",
+   "test": "v3.r37.tests.test_r37_g5.TestR37_25",
+   "predict": {
+    "A": "pinned archive revision 3 of NIT-04 lot 02 (22 Jun 15:00) matches synthetic API, card and detail",
+    "B": "previous cutoff on the card only -> one card/deadline mismatch; API and detail still match; wrong lot on detail is caught",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "issuer {02, 2026-06-22T15:00}; agree, []",
+    "B": "[{card, deadline, expected 2026-06-22T15:00, got 2026-06-15T15:00}]; api/detail match; detail lot 01 -> lot mismatch. Local build observed once: API, card and detail agree for lot 02 (22 Jun) and lot 01 (10 Jun)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "The comparison uses the archive's transcribed issuer trace (sources/data/traces.json), not a freshly pinned issuer document: needs one real published deadline revision pinned by digest from the issuer (private evidence) and the same comparison on the deployed edition's API, search card and detail view. The local build agreed with the archive pins in one opt-in browser run; no government site was fetched.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R37-1",
+   "status": "offline-pass",
+   "test": "v3.r37.tests.test_r37_g1.TestGroupR37_1",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R37-2",
+   "status": "offline-pass",
+   "test": "v3.r37.tests.test_r37_g2.TestGroupR37_2",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R37-3",
+   "status": "offline-pass",
+   "test": "v3.r37.tests.test_r37_g3.TestGroupR37_3",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R37-4",
+   "status": "offline-pass",
+   "test": "v3.r37.tests.test_r37_g4.TestGroupR37_4",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R37-5",
+   "status": "offline-pass",
+   "test": "v3.r37.tests.test_r37_g5.TestGroupR37_5",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R37-exit",
+  "status": "field-pending",
+  "test": "v3.r37.tests.test_r37_exit.TestExitR37",
+  "evidence_need": "Needs an actual published deadline change verified from issuer evidence (private evidence: version comparison on all surfaces of a deployed edition), R27 + R35 + R36 prerequisites with a recorded phase decision (none recorded), and the independent V3 reviewer. Offline stand-in on the archive's NIT-04/2026-27 lot 02 trace: four pinned revisions committed with outbox events, search card upserted, detail cache expired (15 Jun -> 22 Jun), labelled pair shown, API/card/detail agree for lots 02 and 01, only lot 02 dates and experience terms recomputed (lot 01 digest unchanged), existing indexing store and milestones projector agree, rollback reverts lot 02 to 15 Jun flagged needs_confirmation, replay equal. Opt-in browser run on the local build (port 3137) matched API, card and detail with the archive pins for both lots.",
+  "review": ""
+ }
+}

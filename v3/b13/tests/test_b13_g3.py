@@ -5,12 +5,12 @@ from v3.b13 import publicity as P
 from v3.b13.common import digest
 from v3.b13.tests.base import B13Case
 
-D11 = "TBD"
-D12 = "TBD"
-D13 = "TBD"
-D14 = "TBD"
-D15 = "TBD"
-DG3 = "TBD"
+D11 = "f88a399c0c0b576c6ef99b6c9f595c7798fe557a11e3208de4444c69cb30f592"
+D12 = "04bf009f62e33b8657a9a12d39f19c65eba34c2945f84485d608d7d24821b1d3"
+D13 = "74b85e755b43323b426d3b2e2bdb101ec88fcb374f3b242bc00334268f170aa1"
+D14 = "dc52cc451662852153c8092d690728636c5ef2627466a50b3b00a598f6605c60"
+D15 = "2de17156be7bd5653570bc83631c8272159d99d9602d56aae9d97abe8ef6ead7"
+DG3 = "d7db39e19efd3ac54ed2d5c5c986aafd8f5d8835a202853931b7fc65433f1ce5"
 
 
 def run_11(drop_deadline=False):

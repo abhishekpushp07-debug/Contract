@@ -1,7 +1,5 @@
-"""R34 Group 2 (turnover): governed threshold, fiscal periods, test operators, proof documents and printed scale.
-
-`probe` and `proof_probe` check rule structure on synthetic figures only; they are never rendered on a card.
-"""
+"""R34 Group 2 (turnover): governed threshold, fiscal periods, test operators, proof documents and printed scale."""
+# `probe` and `proof_probe` check rule structure on synthetic figures only; they are never rendered on a card.
 from datetime import date
 from decimal import Decimal
 import re

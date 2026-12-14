@@ -5,10 +5,11 @@ from nic.reader import _prompt  # reuse the repository's session-expiry and acce
 from v3.b13.common import Rejected, fold, host, ref
 
 LISTED = ("listed", "verified-empty")
+EMPTY = re.compile(r"\bno (?:records?|organi[sz]ations?|data|tenders?) (?:found|available)\b", re.I)
 
 
 def read_org_view(page, expected_headers):
-    """B13.06 Check the expiry/access message first, then headers; only a clean page may report a count, even zero."""
+    """B13.06 Check the expiry/access message first, then headers; zero counts only with an explicit empty notice."""
     prompt = _prompt([page.get("text", "")])
     if prompt:
         state = "stale-session" if prompt == "stale_session" else "access-limited"
@@ -18,12 +19,14 @@ def read_org_view(page, expected_headers):
         state = "unexpected-headers"
     else:
         orgs = {}
-        for serial, name, count in page["rows"]:
+        for _, name, count in page["rows"]:
             if name in orgs:
                 raise Rejected("duplicate-organisation", name=name)
             orgs[name] = int(count)
-        return {"state": "listed" if orgs else "verified-empty", "status": page["status"], "count": len(orgs),
-                "organisations": orgs}
+        if orgs or EMPTY.search(page.get("text", "")):
+            return {"state": "listed" if orgs else "verified-empty", "status": page["status"], "count": len(orgs),
+                    "organisations": orgs}
+        state = "unconfirmed-empty"  # zero rows without the portal's own empty-state notice prove nothing
     return {"state": state, "status": page["status"], "count": None, "organisations": None}
 
 
