@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit
 from adapter import Context, UnexpectedContent, Unreadable
 from adapter.contract import MAX_BYTES, MAX_MS
 from network.policy import Blocked, parse
+from adapter.html import _VOID
 from nic.reader import _NAMES, ListingReader, _key, _literal
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
@@ -25,7 +26,11 @@ CREDENTIAL_NAMES = frozenset("key auth authorization sig pwd pass otp ticket csr
 CREDENTIAL_PARTS = frozenset("key auth sig pwd pass otp ticket csrf xsrf".split())
 CHUNK = 64 * 1024  # every pre-scan checks the deadline at least this often
 # Every pattern below is bounded: no unbounded repeat sits in front of a literal.
-_PAGER = re.compile(r"\bpage\s{0,8}(\d{1,9})\s{0,8}(?:of|/)\s{0,8}(\d{1,9})", re.I)
+_PAGER = re.compile(r"\b(?:page|pg)\.?\s{0,4}(?:no\.?)?\s{0,4}:?\s{0,4}(\d{1,9})\s{0,8}(?:of|/)\s{0,8}(\d{1,9})",
+                    re.I)
+_OF = re.compile(r"\bof\s{0,8}(\d{1,9})\b", re.I)
+_NEXT_TEXT = frozenset(("next", "\u203a", "\u00bb", "\u0905\u0917\u0932\u093e", ">", ">>"))
+_NEXT_HINTS = ("page=2", "pageno=2", "__dopostback")
 _ACCESS = re.compile(
     r"\b(?:log\s{0,2}in|sign\s{0,2}in|logged\s{1,8}out|re-?authenticat\w{0,8}|forbidden|otp|captcha"
     r"|password|unauthori[sz]ed|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password"
@@ -101,6 +106,9 @@ class _Scan(HTMLParser):
         self.charsets = []
         self.text = []
         self.anchor = None
+        self.page_text = []  # all visible and hidden text, link labels included
+        self.frames = []  # open elements with the first characters of their text
+        self.next_marker = False
 
     def _end_anchor(self, closed):
         if self.anchor is not None:
@@ -110,8 +118,30 @@ class _Scan(HTMLParser):
                 self.text.append(label)
             self.anchor = None
 
-    def handle_starttag(self, tag, attrs):
+    def _frames_end(self, depth):
+        """Close the top frames down to depth and test each element's own text."""
+        text = ""
+        while len(self.frames) > depth:
+            _, own = self.frames.pop()
+            text = (own + text)[:65]
+            if " ".join(text.split()).casefold() in _NEXT_TEXT:
+                self.next_marker = True
+            if self.frames:
+                self.frames[-1][1] = (self.frames[-1][1] + text)[:65]
+            text = ""
+
+    def _next_hint(self, attributes):
+        for key, value in attributes.items():
+            low = value.lower()
+            if (any(hint in low for hint in _NEXT_HINTS) or "next" in re.split(r"[^a-z0-9]+", low)
+                    or "next" in re.split(r"[^a-z0-9]+", key.lower())):
+                self.next_marker = True
+
+    def handle_starttag(self, tag, attrs, *, void=False):
         attributes = {k: (v or "") for k, v in attrs}
+        self._next_hint(attributes)
+        if not void and tag not in _VOID:
+            self.frames.append([tag, ""])
         if tag == "a":
             self._end_anchor(False)  # an unclosed link ends where the next one starts
             self.anchor = []
@@ -126,21 +156,32 @@ class _Scan(HTMLParser):
             if declared:
                 self.charsets.append(declared.strip().lower())
 
-    handle_startendtag = handle_starttag
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs, void=True)
 
     def handle_endtag(self, tag):
         if tag == "a":
             self._end_anchor(True)
+        for depth in range(len(self.frames) - 1, max(len(self.frames) - 33, -1), -1):
+            if self.frames[depth][0] == tag:
+                self._frames_end(depth)
+                break
 
     def handle_data(self, data):
         (self.text if self.anchor is None else self.anchor).append(data)
+        self.page_text.append(data)
+        if self.frames:
+            self.frames[-1][1] = (self.frames[-1][1] + data)[:65]
 
     def handle_comment(self, data):
         self.text.append(data)
+        self.page_text.append(data)
 
     def finish(self):
         self.close()
         self._end_anchor(False)
+        self._frames_end(0)
+        self.page_text = " ".join(self.page_text)
         return " ".join(self.text)
 
 
@@ -376,8 +417,15 @@ def _u(*reasons):
 
 
 def _pagers(scan, checkpoint):
-    return [(int(a), int(b)) for window in _windows(scan.text_all, checkpoint)
+    return [(int(a), int(b)) for window in _windows(scan.page_text, checkpoint)
             for a, b in _PAGER.findall(window)]
+
+
+def _more_pages(scan, pagers, checkpoint):
+    """True when the page hints at another page in any form, hidden or not."""
+    return (scan.next_marker or any(pair != (1, 1) for pair in pagers)
+            or any(int(n) > 1 for window in _windows(scan.page_text, checkpoint)
+                   for n in _OF.findall(window)))
 
 
 def _observe(capture, checkpoint):
@@ -424,7 +472,7 @@ def _read(capture, markup, checkpoint, scope, pagers, scan):
     if _access_prompt(scan, checkpoint):
         return _u("access_prompt"), None
     # A marker alone never proves zero results: confirm_empty adds the other two proofs.
-    facts = dict(next_page=page.next_page is not None, pagers=pagers)
+    facts = dict(more_pages=page.next_page is not None or _more_pages(scan, pagers, checkpoint))
     return _u("empty_unproven"), facts
 
 
@@ -442,7 +490,7 @@ def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_n
     if facts is None:
         return _bind(page, verdict)  # already unknown or rows: never an empty result
     reasons = []
-    if page.page != 1 or facts["next_page"] or any(pair != (1, 1) for pair in facts["pagers"]):
+    if page.page != 1 or facts["more_pages"]:
         reasons.append("pagination_incomplete")
     if not control_reference.strip():
         reasons.append("control_missing")
