@@ -4,15 +4,26 @@ Parsing is delegated to nic.reader.ListingReader. Every doubt resolves to "unkno
 """
 from dataclasses import dataclass
 from hashlib import sha256
+from html.parser import HTMLParser
 import re
+import time
 
 from adapter import Context, UnexpectedContent, Unreadable
+from adapter.contract import MAX_BYTES, MAX_MS
 from network.policy import Blocked, parse
 from nic.reader import _NAMES, ListingReader, _key, _literal
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
-MAX_BODY = 4 * 1024 * 1024
+MAX_BODY = MAX_BYTES  # the adapter limit, 512 KiB
+BUDGET_NS = MAX_MS * 1_000_000  # the adapter budget, 5 s
 _SESSION = re.compile(r"[?&;](?:session|sessionid|jsessionid|sid)=", re.I)
+_ACCESS = re.compile(
+    r"(?:log\s?in|sign\s?in|session\s+(?:has\s+|is\s+|was\s+)?(?:ended|expired|invalid|timed?\s?out|timeout)"
+    r"|invalid\s+session|\botp\b|one[\s-]?time\s+password|captcha|password|verification\s+code"
+    r"|security\s+code|unauthori[sz]ed|access\s+denied)", re.I)
+_FIELD = re.compile(r"otp|mobile|captcha|code|user|login|pass", re.I)
+_CHARSET = re.compile(r"charset\s*=\s*[\"']?\s*([A-Za-z0-9_.:-]+)", re.I)
+_XML = re.compile(r"<\?xml[^>]*?encoding\s*=\s*[\"']\s*([^\"'\s]+)", re.I)
 _PASSWORD = re.compile(r"""type\s*=\s*["']?password""")
 
 
@@ -45,6 +56,46 @@ class Outcome:
     coverage: str  # "rows" | "empty_confirmed" | "unknown"
     reasons: tuple
     rows: tuple = ()
+
+
+class _Inputs(HTMLParser):
+    """Collect every input and meta tag, visible or not, including those in hidden elements."""
+
+    def __init__(self):
+        super().__init__()
+        self.suspect = False
+        self.charsets = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = {k: (v or "") for k, v in attrs}
+        if tag == "input":
+            if (attributes.get("type", "").strip().lower() in ("password", "tel", "email", "number")
+                    or any(_FIELD.search(attributes.get(k, "")) for k in ("name", "id"))):
+                self.suspect = True
+        elif tag == "meta":
+            declared = attributes.get("charset") or "".join(
+                m.group(1) for m in [_CHARSET.search(attributes.get("content", ""))] if m)
+            if declared:
+                self.charsets.append(declared.strip().lower())
+
+    handle_startendtag = handle_starttag
+
+
+def _access_prompt(markup):
+    """Scan the whole page, scripts, hidden parts and attributes included. Over-blocking is safe."""
+    if _ACCESS.search(markup):
+        return True
+    scan = _Inputs()
+    scan.feed(markup)
+    scan.close()
+    return scan.suspect
+
+
+def _charsets(markup):
+    scan = _Inputs()
+    scan.feed(markup)
+    scan.close()
+    return scan.charsets + [m.lower() for m in _XML.findall(markup)]
 
 
 def _unknown(*reasons):
@@ -186,19 +237,34 @@ def _empty_proof(capture):
     return tuple(reasons)
 
 
-def read_listing(capture):
+def read_listing(capture, *, clock_ns=time.monotonic_ns):
     """Return an Outcome. A failed observation can never prove zero results."""
     _validate(capture)
     if capture.status != 200:
         return _unknown("http_status")
     if len(capture.body) > MAX_BODY:
         return _unknown("oversize")
+    markup = capture.body.decode("utf-8-sig", errors="replace")
+    if any(name.replace("_", "-") not in ("utf-8", "utf8") for name in _charsets(markup)):
+        return _unknown("unsupported_charset")
+    deadline = clock_ns() + BUDGET_NS
+
+    def checkpoint():
+        if clock_ns() >= deadline:
+            raise TimeoutError()
+
+    try:
+        return _read(capture, markup, checkpoint)
+    except TimeoutError:
+        return _unknown("timeout")
+
+
+def _read(capture, markup, checkpoint):
     reader = ListingReader(capture.route, capture.status)
     context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
     try:
-        page = reader.parse(capture.body, context=context, checkpoint=lambda: None)
+        page = reader.parse(capture.body, context=context, checkpoint=checkpoint)
     except UnexpectedContent:
-        markup = capture.body.decode("utf-8-sig", errors="replace")
         return _unknown(_prompt_reason(reader, markup))
     except Unreadable:
         return _unknown("unreadable")
@@ -206,6 +272,8 @@ def read_listing(capture):
         rows = _rows(page, _scope(capture) if capture.listing_url else None)
         return Outcome("rows", (), rows) if rows else _unknown("missing_reference_or_title")
     if page.empty:
+        if _access_prompt(markup):
+            return _unknown("access_prompt")
         reasons = _empty_proof(capture)
         return _unknown(*reasons) if reasons else Outcome("empty_confirmed", ("official_marker",))
     return _unknown("empty_shell")

@@ -8,7 +8,8 @@ _PATCHES = []
 def arm_tripwire():
     def refuse(*args, **kwargs):
         raise AssertionError("network used in an offline test")
-    for target in ("socket.socket.connect", "socket.create_connection", "socket.getaddrinfo"):
+    for target in ("socket.socket.connect", "socket.create_connection", "socket.getaddrinfo",
+                   "socket.socket.connect_ex", "socket.socket.sendto"):
         patch = mock.patch(target, refuse)
         patch.start()
         _PATCHES.append(patch)
@@ -20,11 +21,21 @@ def disarm_tripwire():
 
 
 def tripwire_is_armed():
-    try:
-        socket.getaddrinfo("delta.example", 443)
-    except AssertionError:
-        return True
-    return False
+    def on_socket(method, *args):
+        with socket.socket() as sock:
+            return getattr(sock, method)(*args)
+    probes = (lambda: socket.getaddrinfo("delta.example", 443),
+              lambda: socket.create_connection(("delta.example", 443)),
+              lambda: on_socket("connect", ("192.0.2.1", 1)),
+              lambda: on_socket("connect_ex", ("192.0.2.1", 1)),
+              lambda: on_socket("sendto", b"x", ("192.0.2.1", 1)))
+    for probe in probes:
+        try:
+            probe()
+        except AssertionError:
+            continue
+        return False
+    return True
 
 
 def table(headers, rows):
