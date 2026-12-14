@@ -2,7 +2,7 @@ import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Tender } from '../lib/catalogue.ts';
@@ -17,21 +17,32 @@ const records: Tender[] = JSON.parse(sample.toString('utf8'));
 const marked = JSON.stringify(records.map(t => t.id === 'bsbccl-nit04-2026' ? { ...t, title: t.title + ' Quillwort' } : t));
 
 // A fresh editions directory outside the repository, with an injected clock.
+// Its parent is private to the test, so files beside the directory stay contained.
 function editions(t: TestContext) {
-  const dir = mkdtempSync(join(tmpdir(), 'contract-editions-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const root = mkdtempSync(join(tmpdir(), 'contract-editions-'));
+  const dir = join(root, 'editions');
+  mkdirSync(dir);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   const log = t.mock.method(console, 'error', () => {});
   let time = 0;
-  return { dir, log, current: liveEditions(dir, archive, () => time), later: () => { time += 30_000; } };
+  return { root, dir, log, current: liveEditions(dir, archive, () => time),
+    later: () => { time += 30_000; }, rewind: () => { time -= 60_000; } };
+}
+
+// Point the manifest at a file, with the digest and count of the given body.
+function point(dir: string, file: string, body: Buffer | string, manifest: object = {}) {
+  writeFileSync(join(dir, 'current.json'), JSON.stringify({
+    edition: sha256(body), file, generated_at: '2026-12-14T06:00:00Z',
+    count: JSON.parse(body.toString()).length, ...manifest,
+  }));
 }
 
 function publish(dir: string, name: string, body: Buffer | string, manifest: object = {}) {
   writeFileSync(join(dir, name), body);
-  writeFileSync(join(dir, 'current.json'), JSON.stringify({
-    edition: sha256(body), file: name, generated_at: '2026-12-14T06:00:00Z',
-    count: JSON.parse(body.toString()).length, ...manifest,
-  }));
+  point(dir, name, body, manifest);
 }
+
+const lastLog = (log: ReturnType<typeof editions>['log']) => String(log.mock.calls.at(-1)?.arguments[0]);
 
 test('without a valid edition the bundled sample is served and labelled as the archive', t => {
   const { current, log } = editions(t);
@@ -44,10 +55,10 @@ test('without a valid edition the bundled sample is served and labelled as the a
     assert.equal(fallback.edition?.source, 'archive');
     assert.equal(fallback.edition?.refreshFailed, true);
   }
-  assert.match(String(log.mock.calls.at(-1)?.arguments[0]), /absolute path outside the repository/);
+  assert.equal(lastLog(log), 'Live edition refresh failed: directory-not-allowed');
   // The ignored editions folder is accepted. This one has no manifest yet.
   liveEditions(join(process.cwd(), 'editions', 'missing'), archive, () => 0)();
-  assert.match(String(log.mock.calls.at(-1)?.arguments[0]), /ENOENT/);
+  assert.equal(lastLog(log), 'Live edition refresh failed: manifest-unreadable (Error ENOENT)');
 });
 
 test('an edition swap is picked up without a rebuild and changes the revision', t => {
@@ -154,4 +165,72 @@ test('the bundled archive stays pinned to its build in sample and live modes', (
       if (!ok) assert.match(run.stderr, /Archive changed since compilation/);
     }
   }
+});
+
+test('the manifest can only name a file inside the editions directory', t => {
+  const { root, dir, current, later } = editions(t);
+  publish(dir, 'a.json', sample);
+  const a = current();
+  // Valid editions beside and below the directory would load without the file name check.
+  mkdirSync(join(dir, 'sub'));
+  writeFileSync(join(root, 'x.json'), marked);
+  writeFileSync(join(dir, 'sub', 'x.json'), marked);
+  for (const file of ['../x.json', join(root, 'x.json'), 'sub/x.json', 'current.json']) {
+    point(dir, file, marked);
+    later();
+    assert.equal(current().search, a.search, file);
+    assert.deepEqual(current().edition, { ...a.edition, refreshFailed: true }, file);
+  }
+});
+
+test('a clock that moves back still picks up a new edition', t => {
+  const { dir, current, later, rewind } = editions(t);
+  publish(dir, 'a.json', sample);
+  later();
+  const a = current();
+  publish(dir, 'b.json', marked);
+  rewind();
+  assert.notEqual(current().search, a.search);
+  assert.equal(current().edition?.digest, sha256(marked));
+});
+
+test('non-regular and oversized files are refused before they are read', t => {
+  const { dir, log, current, later } = editions(t);
+  publish(dir, 'a.json', sample);
+  const a = current();
+  mkdirSync(join(dir, 'x.json'));
+  point(dir, 'x.json', marked);
+  later();
+  assert.equal(current().search, a.search);
+  assert.equal(lastLog(log), 'Live edition refresh failed: edition-not-a-file');
+  // Valid JSON padded past 64 MiB, and a valid manifest padded past 4 KiB.
+  publish(dir, 'big.json', marked + ' '.repeat(64 * 1024 * 1024 + 1 - Buffer.byteLength(marked)));
+  later();
+  assert.equal(current().search, a.search);
+  assert.equal(lastLog(log), 'Live edition refresh failed: edition-too-large');
+  publish(dir, 'b.json', marked);
+  writeFileSync(join(dir, 'current.json'), readFileSync(join(dir, 'current.json'), 'utf8') + ' '.repeat(4096));
+  later();
+  assert.equal(current().search, a.search);
+  assert.equal(current().edition?.refreshFailed, true);
+  assert.equal(lastLog(log), 'Live edition refresh failed: manifest-too-large');
+});
+
+test('a rejected edition is not read again until its manifest changes', t => {
+  const { dir, log, current, later } = editions(t);
+  publish(dir, 'a.json', sample);
+  const a = current();
+  writeFileSync(join(dir, 'b.json'), sample);
+  point(dir, 'b.json', marked);
+  later();
+  assert.equal(current().edition?.refreshFailed, true);
+  // The file now matches, but the same manifest is not retried.
+  writeFileSync(join(dir, 'b.json'), marked);
+  later();
+  assert.equal(current().search, a.search);
+  assert.equal(current().edition?.refreshFailed, true);
+  point(dir, 'b.json', marked, { generated_at: '2026-12-14T07:00:00Z' });
+  later();
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+  assert.deepEqual(log.mock.calls.map(call => call.arguments[0]), ['Live edition refresh failed: digest-mismatch']);
 });

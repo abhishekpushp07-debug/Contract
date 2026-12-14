@@ -4,7 +4,7 @@ import { register } from './register.ts';
 import { sourceTraceFor } from './source-trace.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { buyerNameLimit, type BuyerQuery, type BuyerResults, type Query, type Results,
   type Tender, type Lot, type WorksiteDistrict } from './catalogue.ts';
@@ -383,36 +383,63 @@ type Manifest = { edition: string; file: string; generated_at: string; count: nu
 const sha256 = (payload: string | Buffer) => createHash('sha256').update(payload).digest('hex');
 const text = (value: unknown, pattern: RegExp) => typeof value === 'string' && pattern.test(value);
 const refreshInterval = 30_000;
+// Upper bounds on what a refresh will read. A larger edition file is refused.
+const editionLimit = 64 * 1024 * 1024, manifestLimit = 4096;
+
+// A refusal names a short reason. Logs omit paths, JSON snippets and record text.
+class Refusal extends Error {}
+function attempt<T>(reason: string, step: () => T): T {
+  try {
+    return step();
+  } catch (error) {
+    throw error instanceof Refusal ? error : new Refusal(reason, { cause: error });
+  }
+}
+function describe(error: unknown) {
+  const cause = error instanceof Refusal ? error.cause : error;
+  const kind = cause instanceof Error ? [cause.name, (cause as NodeJS.ErrnoException).code].filter(Boolean).join(' ') : '';
+  return (error instanceof Refusal ? error.message : 'unexpected') + (kind ? ' (' + kind + ')' : '');
+}
 
 // Live data stays outside the repository, or in its ignored editions folder.
 function editionsDir(dir = '') {
   const path = relative(process.cwd(), dir);
   const outside = path === '..' || path.startsWith('..' + sep) || isAbsolute(path);
   if (!isAbsolute(dir) || !(outside || path === 'editions' || path.startsWith('editions' + sep))) {
-    throw new Error('CONTRACT_EDITIONS_DIR must be an absolute path outside the repository or in editions/');
+    throw new Refusal('directory-not-allowed');
   }
   return dir;
 }
 
+// Read only a regular file within its limit. The digest check catches a later change.
+function readLimited(path: string, limit: number, label: string) {
+  const info = statSync(path);
+  if (!info.isFile()) throw new Refusal(label + '-not-a-file');
+  if (info.size > limit) throw new Refusal(label + '-too-large');
+  return readFileSync(path);
+}
+
 function readManifest(dir: string): Manifest {
-  const manifest = JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8'));
+  const manifest = attempt('manifest-unreadable', () =>
+    JSON.parse(readLimited(join(dir, 'current.json'), manifestLimit, 'manifest').toString('utf8')));
   if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).sort().join() !== 'count,edition,file,generated_at' ||
       !text(manifest.edition, /^[0-9a-f]{64}$/) ||
       !text(manifest.file, /^[\w-][\w.-]{0,122}\.json$/) || manifest.file === 'current.json' ||
       !text(manifest.generated_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/) ||
       Number.isNaN(Date.parse(manifest.generated_at)) || !Number.isSafeInteger(manifest.count) || manifest.count < 1) {
-    throw new Error('Invalid edition manifest');
+    throw new Refusal('manifest-invalid');
   }
   return manifest;
 }
 
 // Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
 function loadEdition(dir: string, { edition, file, count }: Manifest): Labelled {
-  const payload = readFileSync(join(dir, file));
-  if (sha256(payload) !== edition) throw new Error('Edition digest does not match its manifest');
-  const data = JSON.parse(payload.toString('utf8'));
-  if (!Array.isArray(data) || data.length !== count) throw new Error('Edition count does not match its manifest');
-  return { ...publish(data), edition: { digest: edition, source: 'live', refreshFailed: false } };
+  const payload = attempt('edition-unreadable', () => readLimited(join(dir, file), editionLimit, 'edition'));
+  if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
+  const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
+  if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
+  const catalogue = attempt('records-invalid', () => publish(data));
+  return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
 }
 
 const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalogue.edition.refreshFailed === refreshFailed
@@ -421,20 +448,26 @@ const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalo
 // Serve one verified edition at a time. A failed refresh keeps the last good
 // catalogue and says so. The bundled archive is never labelled as live.
 export function liveEditions(dir: string | undefined, archive: Labelled, now = () => Date.now()) {
-  let served = archive, checked = -Infinity, failure = '';
+  let served = archive, checked = -Infinity, failure = '', rejected = '';
   function refresh() {
+    let identity = '';
     try {
       const root = editionsDir(dir);
       const manifest = readManifest(root);
+      identity = [manifest.edition, manifest.file, manifest.count, manifest.generated_at].join(' ');
       const known = served.edition.source === 'live' && served.edition.digest === manifest.edition &&
         served.coverage.records === manifest.count;
+      // A rejected edition is not read again until its manifest changes.
+      if (!known && identity === rejected) return status(served, true);
       const next = known ? served : loadEdition(root, manifest);
       failure = '';
+      rejected = '';
       return status(next, false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (message !== failure) console.error('Live edition refresh failed: ' + message);
-      failure = message;
+      rejected = identity;
+      const reason = describe(error);
+      if (reason !== failure) console.error('Live edition refresh failed: ' + reason);
+      failure = reason;
       return status(served, true);
     }
   }

@@ -24,7 +24,7 @@ Curated lot records take priority over matching issuer references. Additional li
 
 ## Live editions
 
-`CONTRACT_ARCHIVE=live` lets a running server switch to a new edition without a rebuild. It never fetches tender sources.
+`CONTRACT_ARCHIVE=live` lets a running server switch to a new edition without a rebuild. It never fetches tender sources. Set it for both the build and the server.
 
 ```sh
 CONTRACT_ARCHIVE=live npm run build
@@ -37,7 +37,7 @@ Set `CONTRACT_EDITIONS_DIR` to an absolute path outside the repository, or to th
 {"edition": "<SHA-256 of the edition file>", "file": "2026-12-14.json", "generated_at": "2026-12-14T06:00:00Z", "count": 18}
 ```
 
-Write the edition file first, then replace `current.json` with an atomic rename. The server reads the manifest at most every 30 seconds. It checks the digest, the count and every record before it switches. A failed check keeps the last good edition. Until the first edition passes, the server uses the pinned sample. API responses name the edition in `X-Edition`, its origin in `X-Edition-Source` (`live` or `archive`) and the last refresh in `X-Edition-Refresh` (`ok` or `failed`). A search cursor from an earlier edition returns HTTP 400. The home and worksite pages render on each request. The coverage register still describes the reviewed public sample, and live coverage remains unverified.
+Write the edition file first, then replace `current.json` with an atomic rename. The server reads the manifest at most every 30 seconds. It accepts only a regular edition file of at most 64 MiB, and checks the digest, the count and every record before it switches. A failed check keeps the last good edition. A rejected edition is retried only after `current.json` changes. Until the first edition passes, the server uses the pinned sample. API responses name the edition in `X-Edition`, its origin in `X-Edition-Source` (`live` or `archive`) and the last refresh in `X-Edition-Refresh` (`ok` or `failed`). In this release, response bodies keep `"mode": "archive"` and the page banner is unchanged, so read the edition source from `X-Edition-Source`. A search cursor from an earlier edition returns HTTP 400. The home and worksite pages render on each request. The coverage register still describes the reviewed public sample, and live coverage remains unverified.
 
 
 ## Worksite evidence
