@@ -44,6 +44,15 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual((row.title, row.reference), (title, reference), form)
         self.assertNotEqual(unicodedata.normalize("NFC", mixed), unicodedata.normalize("NFD", mixed))
 
+    def test_ascii_whitespace_collapses_and_unicode_spaces_stay(self):
+        row = read("  सड़क\n\t निर्माण\r\n  कार्य ", "PWD/\n      रोड/04").rows[0]
+        self.assertEqual(row.reference, "PWD/ रोड/04")
+        self.assertEqual(row.title, "सड़क निर्माण कार्य")
+        kept = read("Road\u00a0works\u2003Block", "R\u00a0/1").rows[0]
+        self.assertEqual((kept.title, kept.reference), ("Road\u00a0works\u2003Block", "R\u00a0/1"))
+        edge = read("\u00a0Road\u00a0", "R/1").rows[0]
+        self.assertEqual(edge.title, "\u00a0Road\u00a0")  # not ASCII space: untouched
+
     def test_mutation_non_utf8_bytes_are_refused_not_mangled(self):
         # Same text in a legacy encoding would be mojibake; it must not be read as rows.
         legacy = table(["Tender ID", "Title"], [["A/1", TITLE]]).encode("utf-16")
