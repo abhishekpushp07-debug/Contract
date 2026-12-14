@@ -2,11 +2,11 @@
 from dataclasses import dataclass
 import unittest
 
-from _b02_4_support import ISSUER, admitted, arm, check_tripwire, dump, item
+from _b02_4_support import ISSUER, OBSERVED, admitted, arm, check_tripwire, dump, item
 from awards import reader
 from cancellations import evidence
 from live import classify as layer
-from live.classify import OPEN, classify, from_listing_row
+from live.classify import OPEN, admit, classify, from_listing_row
 from sector import notice as sector_notice
 from state_portals import listings
 
@@ -248,6 +248,10 @@ class AwardLetterGroupCheck(unittest.TestCase):
         register = {}
         self.assertEqual(ROW_ITEM, from_listing_row(ROW, issuer=ISSUER, notice_type="Tender"))
         self.assertEqual(ROW_ITEM, from_listing_row(ListingRow(**ROW), ISSUER, "Tender"))
+        # A listing row carries no closing time: it waits for its detail page, unwritten.
+        self.assertEqual(dict(status="held", reasons=["no_open_deadline"]),
+                         admit(register, from_listing_row(ROW, ISSUER, "Tender"), OBSERVED))
+        self.assertEqual({}, register)
         self.assertEqual("added", admitted(register, from_listing_row(ROW, ISSUER, "Tender")))
         unresolved = dict(ROW, tender_id=None, detail={"unresolved": True, "reason": "no_detail_link"})
         self.assertEqual(dict(title=ROW["title"], reference=ROW["reference_number"]),
