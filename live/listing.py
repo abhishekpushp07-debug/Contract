@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import re
 
 from adapter import Context, UnexpectedContent, Unreadable
-from nic.reader import _NAMES, ListingReader, _key
+from nic.reader import _NAMES, ListingReader, _key, _literal
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
 MAX_BODY = 4 * 1024 * 1024
@@ -72,14 +72,23 @@ def _prompt_reason(reader, markup):
 
 
 def _rows(page):
-    """Take text verbatim from the labelled cells: no case, script or Unicode normalisation."""
+    """Take text verbatim from the labelled cells: no case, script or Unicode normalisation.
+
+    The reference is the printed Tender ID, else the printed reference number, as the
+    reader anchors it. The serial column is never read, so a row number cannot leak in.
+    Returns None when any row has no usable reference or title.
+    """
     rows = []
     for row in page.rows:
         by_name = {}
         for cell in row.cells:
             by_name.setdefault(_NAMES.get(_key(cell.label)), cell)
-        source = by_name.get("raw_id") or by_name.get("tender_reference")
-        rows.append(ListingRow(source.raw.strip(), by_name["title"].raw.strip(),
+        source = next((by_name[n] for n in ("raw_id", "tender_reference")
+                       if n in by_name and _literal(by_name[n].raw)), None)
+        title = by_name["title"].raw.strip()
+        if source is None or not title:
+            return None
+        rows.append(ListingRow(source.raw.strip(), title,
                                {"unresolved": True, "reason": "not_resolved"}))
     return tuple(rows)
 
@@ -101,7 +110,8 @@ def read_listing(capture):
     except Unreadable:
         return _unknown("unreadable")
     if page.rows:
-        return Outcome("rows", (), _rows(page))
+        rows = _rows(page)
+        return Outcome("rows", (), rows) if rows else _unknown("missing_reference_or_title")
     if page.empty:
         return _unknown("empty_unproven")
     return _unknown("empty_shell")
