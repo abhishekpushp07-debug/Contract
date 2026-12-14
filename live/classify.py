@@ -13,7 +13,8 @@ from dataclasses import fields as row_fields, is_dataclass
 from html import unescape
 import json
 import re
-from unicodedata import normalize
+import sys
+from unicodedata import category, normalize
 
 from awards.reader import _KINDS as AWARD_LABELS
 from cancellations.evidence import _classify as order_wording
@@ -38,12 +39,13 @@ _NEGATIVE = frozenset(("award", "auction_sale", "prequalification_result", "corr
 _TEXT = {"title": 2048, "notice_type": 512, "reference": 256, "issuer": 512,
          "category": 256, "submission": 16384}
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-_HIDDEN = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+# Every format (Cf) character: soft hyphens, zero-width joiners and spaces, bidi marks.
+_HIDDEN = dict.fromkeys(c for c in range(sys.maxunicode + 1) if category(chr(c)) == "Cf")
 _DASHES = re.compile("[\u2010-\u2015\u2212]")
 
 
 def _unweb(value):
-    """Undo web flattening: entities, no-break spaces, soft hyphens and dash variants."""
+    """Undo web flattening: entities, no-break spaces, format characters and dash variants."""
     text = normalize("NFKC", unescape(value or "")).translate(_HIDDEN)
     return _DASHES.sub("-", text)
 
@@ -59,7 +61,9 @@ def _rx(*patterns):
 # Printed cues. Devanagari has no reliable \b, so Hindi cues are plain substrings.
 _CUES = (
     ("award", _rx(
-        r"\bletters? of (?:acceptance|award|intent)\b", r"\b(?:loa|loi|aoc)\b",
+        r"\bletters? of (?:acceptance|award|intent|allotment)\b", r"\b(?:loa|loi|aoc)\b",
+        r"\bl\.o\.[ai]\b", r"\bnotices? of intent\b", r"\bkarya ?a?desh\b",
+        r"(?<![\w./])w ?[./] ?o\b", r"\bwork-?orders?\b",
         r"\baward(?:ed)? of (?:the )?(?:contract|work|tender|bid|order)s?\b",
         r"\b(?:contract|work|tender|bid|order)s? (?:is |are |has been |have been |was |were )?awarded\b",
         r"\bawarded to\b", r"\b(?:notification|notice|letter) of award\b",
@@ -82,14 +86,24 @@ _CUES = (
         r"\b(?:contract|agreement)s?(?: \S+){1,8}? (?:concluded|finali[sz]ed|executed|signed)\b",
         r"\b(?:tender|bid|purchase|procurement) decisions?\b",
         r"\bdecisions? (?:on|of) (?:the )?(?:tender|bid)s?\b",
+        r"\b(?:contract|work|order|tender)s? (?:is |are |has been |have been |was |were )?given to\b",
+        r"\b(?:agency|agencies|firms?|vendors?|contractors?|bidders?|consultants?|party|parties) "
+        r"(?:is |are |has been |have been |was |were )?(?:selected|finali[sz]ed|appointed|engaged)\b",
+        r"\bwinners?\b", r"\blowest (?:bidder|tenderer|bid|offer)s?\b", r"\bdeclared successful\b",
+        r"\bresults? (?:is |are |has been |have been )?declared\b", r"\baward(?:s|ed)?\b",
         r"कार्यादेश", r"कार्य आदेश", r"आपूर्ति आदेश", r"क्रय आदेश", r"निविदा परिणाम",
-        r"परिणाम घोषित", r"स्वीकृति[- ]?पत्र", r"आशय[- ]?पत्र", r"निविदा स्वीकृति",
+        r"परिणाम घोषित", r"स्वीकृति[- ]?पत्र", r"आशय[- ]?पत्र", r"निविदा स्वीकृत",
+        r"(?:निविदा|टेंडर)(?: का)? परिणाम", r"वर्क ?ऑर्डर", r"अवार्ड", r"एवार्ड", r"कार्य सौंपा",
+        r"ठेका दिया",
         r"सफल (?:निविदादाता|बोलीदाता)", r"(?:कार्य|अनुबंध|ठेका) आवंटित", r"एल-? ?1",
         r"आदेश जारी", r"अनुबंध प्रदान")),
     ("cancellation", _rx(
-        r"\bcancel(?:l?ed|l?ation|s)?\b", r"\bwithdrawn\b",
-        r"\bwithdrawal of (?:the )?(?:e-?)?(?:tender|nit|bid|notice)", r"\bannul(?:led|ment)\b",
-        r"रद्द", r"निरस्त")),
+        r"\bcanc(?:el|le)\w*", r"\bwithdraw(?:n|al)\b", r"\bannul(?:led|ment)\b",
+        r"\bterminat(?:ed|ion)\b", r"\breject(?:ed|ion)\b", r"\bvoid\b", r"\brevoked\b",
+        r"\bstayed\b", r"\bclosed\b(?! (?:circuit|drains?|conduits?|loop))", r"\bexpired\b",
+        r"\bscrapped\b", r"\bdropped\b", r"\binactive\b", r"\barchived\b", r"\babandoned\b",
+        r"रद्द", r"(?<![\u0900-\u097f])रद(?![\u0900-\u097f])", r"निरस्त", r"खारिज", r"अस्वीकृत",
+        r"निविदा वापस", r"निविदा समाप्त")),
     # Explicit sale or highest-bid wording. "Sale of tender documents" sells nothing.
     ("auction_sale", _rx(
         r"\b(?:e-?)?auction(?:s|ed|ing)?\b", r"\bscrap sale\b",
@@ -146,7 +160,7 @@ _CUES = (
         r"शुद्धि[- ]?पत्र", r"संशोधन", r"परिशिष्ट", r"तिथि (?:में )?विस्तार", r"स्थगित")),
     # Only a positive invitation counts. A bare "tender", "bid" or "निविदा" opens nothing.
     ("invitation", _rx(
-        r"\b(?:e-? ?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
+        r"(?<!re-)(?<!re )(?<!re)\b(?:e-? ?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
         r"\binvit(?:es?|ing)(?: \S+){0,4}? (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
         r"\b(?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?) (?:are |is )?(?:hereby )?invited\b",
         r"\binvitation (?:to|for|of) (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
@@ -154,7 +168,38 @@ _CUES = (
         r"\brequest for (?:proposals?|quotations?|bids?)\b",
         r"निविदा (?:आमंत्रण|आमन्त्रण|सूचना)", r"ई-? ?निविदा",
         r"(?:निविदा|निविदाएं|निविदाएँ|दरपत्र|कोटेशन) आमंत्रित")),
+    # Weaker invitation wording. It opens a notice only beside a work-type subject.
+    ("invitation_weak", _rx(
+        r"\bapplications? (?:are |is )?(?:hereby )?invited\b", r"\bquotations? for\b",
+        r"\b(?:e-? ?)?tenders? (?:no|nos|id|ref|reference|number)\b", r"\bre-? ?tenders?\b",
+        r"\bre-? ?invited\b", r"\bre-? ?ni[tb]\b",
+        r"^(?:e-? ?|re-? ?)?tenders?(?: notice)?(?= ?[-:|])",  # "Tender - Construction of Road"
+        r"आमंत्रण निविदा", r"ई-? ?टेंडर",  # "टेंडर सूचना" opens through the टेंडर token.
+        r"(?<![\u0900-\u097f])टेंडर(?![\u0900-\u097f])")),
 )
+_INVITING = frozenset(("invitation", "invitation_weak"))
+# Work-type subjects. A subject phrase starts with one of these words; Hindi puts
+# the noun last ("सड़क निर्माण"), so a Hindi subject may hold it anywhere.
+_SUBJECT_WORDS = (r"construction|supply|repairs?|maintenance|providing|procurement|purchase|hiring|"
+                  r"installation|renovation|development|works|services|improvement|widening|"
+                  r"strengthening|upgradation|laying|painting|cleaning|transportation|consultancy|"
+                  r"design|operation")
+_SUBJECT = _rx(r"\b(?:%s)\b" % _SUBJECT_WORDS, r"निर्माण", r"आपूर्ति", r"मरम्मत", r"रखरखाव")
+_SUBJECT_START = _rx(r"^(?:(?:for|the|of) )*(?:%s)\b" % _SUBJECT_WORDS)
+_HINDI_SUBJECT = _rx(r"निर्माण", r"आपूर्ति", r"मरम्मत", r"रखरखाव")
+_PLACE = _rx(r"^(?:at|near|ward|village|vill|gram|block|tehsil|taluka?|mandal|district|dist|zone|"
+             r"division|sub-?division|circle|sector|panchayat|mohalla|colony|town|city)\b",
+             r"^(?:ग्राम|गांव|गाँव|वार्ड|जिला|जनपद|प्रखंड|प्रखण्ड|ब्लॉक|तहसील|पंचायत|नगर|मोहल्ला)")
+_NUMBER_WORDS = frozenset((
+    "no", "nos", "number", "ref", "reference", "id", "dated", "date", "dt", "sl", "s.no", "lot",
+    "item", "items", "package", "pkg", "group", "schedule", "part", "phase", "call", "nit", "e-nit",
+    "tender", "e-tender", "bid", "fy", "year", "of", "and", "to", "january", "february", "march",
+    "april", "may", "june", "july", "august", "september", "october", "november", "december",
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"))
+# Title separators: " - ", ":", "|" and up to four trailing "(...)" or "[...]".
+_SPLIT = re.compile(r" - |\s*[:|]\s*")
+_LEADING = re.compile(r"(?:e-? ?|re-? ?)?tenders?(?: notice)?")  # A title that opens "Tender - ..."
+_TRAILING = re.compile(r" ?[(\[]([^()\[\]]*)[)\]] ?$")
 # Plain procurement words. They never open anything, but a label listing them
 # beside another kind ("Tender/Auction") is still a label of two kinds.
 _PROCUREMENT = _rx(r"\b(?:e-? ?|re-?)?(?:tenders?|bids?|quotations?|nit)\b", r"निविदा", r"दरपत्र",
@@ -201,6 +246,7 @@ def _labels():
 
 
 _LABELS = _labels()
+_CUE = dict(_CUES)
 
 
 def _signals(raw):
@@ -490,7 +536,7 @@ def _lead(kinds):
     negatives = set(kinds) & _NEGATIVE
     if "review" in kinds or len(negatives) > 1:
         return "review"
-    return negatives.pop() if negatives else "open" if set(kinds) & set(OPEN) else None
+    return negatives.pop() if negatives else "open" if set(kinds) & (_INVITING | {"eoi"}) else None
 
 
 def _alternatives(notice_type):
@@ -500,7 +546,47 @@ def _alternatives(notice_type):
     return len(leads - {None}) > 1
 
 
-def _decide(by_field, vetoes, purchase, ambiguous_type, truncated):
+def _segments(title):
+    """Split a title on " - ", ":", "|" and trailing "(...)" or "[...]" groups."""
+    text, tail = _clean(title), []
+    for _ in range(4):
+        match = _TRAILING.search(text)
+        if not match:
+            break
+        tail.insert(0, match[1])
+        text = text[:match.start()]
+    return _SPLIT.split(text) + tail
+
+
+def _neutral(segment):
+    """A date, number or reference, a place, a lot, a work-type subject, or an invitation."""
+    text = segment.strip(" .,;#*()[]")
+    words = [word.strip(".,;#:()[]") for word in text.split()]
+    if not text or (any(c.isdigit() for c in text)
+                     and all(any(c.isdigit() for c in w) or w in _NUMBER_WORDS for w in words)):
+        return True
+    if _PLACE.match(text) or _SUBJECT_START.match(text) or _HINDI_SUBJECT.search(text):
+        return True
+    cues = _CUE["invitation"].search(text) or _CUE["eoi"].search(text)
+    return bool(cues or (_CUE["invitation_weak"].search(text) and _SUBJECT.search(text)))
+
+
+def _suffix(title):
+    """True when a segment after the first invitation or EOI segment is not neutral.
+
+    "Tender for Road - Workorder" reports a status; "Tender - Construction of Road"
+    names a subject. A title split into more than 16 parts is not trusted at all.
+    """
+    segments = _segments(title)
+    opening = [n for n, segment in enumerate(segments)
+               if any(_CUE[kind].search(segment) for kind in ("invitation", "invitation_weak", "eoi"))
+               or (n == 0 and _LEADING.fullmatch(segment))]
+    if not opening:
+        return False
+    return len(segments) > 16 or not all(map(_neutral, segments[opening[0] + 1:]))
+
+
+def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False, subject=False):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
     if truncated:
@@ -511,7 +597,7 @@ def _decide(by_field, vetoes, purchase, ambiguous_type, truncated):
         return "unknown_review", ["ambiguous_notice_type"]
     if len(negatives) > 1:
         return "unknown_review", ["conflicting_kinds"]
-    if "invitation" in kinds and negatives & _RESULTS:
+    if kinds & _INVITING and negatives & _RESULTS:
         return "unknown_review", ["cue_conflict"]  # Never exclude it silently: a person decides.
     if negatives == {"auction_sale"} and purchase:
         return "unknown_review", ["sale_with_purchase_scope"]
@@ -521,9 +607,13 @@ def _decide(by_field, vetoes, purchase, ambiguous_type, truncated):
         return "unknown_review", ["revenue_contract"]
     if vetoes:
         return "unknown_review", sorted(vetoes)
+    if suffix and kinds & (_INVITING | {"eoi"}):
+        return "unknown_review", ["status_suffix"]  # "Tender for Road - Workorder".
     for kind in OPEN[::-1]:
         if kind in kinds:
             return kind, []
+    if "invitation_weak" in kinds:
+        return ("invitation", []) if subject else ("unknown_review", ["no_subject"])
     return "unknown_review", ["no_invitation_cue"]
 
 
@@ -564,7 +654,8 @@ def _classify(item):
     purchase = bool(roots) or TRANSACTIONS.get(_clean(item.get("notice_type"))) == "procurement"
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
     kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")),
-                            item.get("title_truncated", False))
+                            item.get("title_truncated", False), _suffix(item["title"]),
+                            bool(_SUBJECT.search(_clean(item["title"]))))
     submission, notes, cues = _submission(item)
     parent = None
     if kind == "corrigendum":

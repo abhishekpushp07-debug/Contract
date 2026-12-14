@@ -57,6 +57,50 @@ CUE_CONFLICTS = (
     "Bids invited from short-listed firms for construction of ROB at Km 12",
 )
 
+# Round-two review: invitation wording followed by a status the cue lists missed.
+STATUS_SUFFIXES = (
+    "Tender for Road - Opened", "Tender for Road - Negotiation", "Tender for Road - Handover",
+    "Tender for Road - Work started", "Tender for Road - Agreement", "Tender for Road (Selection)",
+    "Tender for Road | Retendered", "Tender for Road: Evaluation report", "NIT 12 - Re-tender (2nd call)",
+    "NIT 12 - Re-NIT", "Tender for Road - अनुबंध", "Tender for Road - बंद",
+    "EOI for empanelment of architects - Negotiation",
+)
+# Separated parts that are neutral: subjects, places, numbers, lots and invitations.
+NEUTRAL_SUFFIXES = (
+    "Tender - Construction of Road", "Tender for construction of road - Ward 4",
+    "NIT for construction of road (Ward 4, Village Rampur)", "NIT for construction of road - 2nd call",
+    "NIT No. 12/2026-27 dated 01.06.2026 - Construction of CC road",
+    "NIT for construction of road | Lot 2", "निविदा आमंत्रण - सड़क निर्माण",
+    "NIT No. 7: Tender for supply of 40 desktop computers",
+    "Tender for supply of CCTV closed circuit cameras", "NIT for construction of closed drain at Ward 4",
+)
+# Status words with no separator at all.
+STATUS_WORDS = {
+    "cue_conflict": (
+        "NIT 12 Karyadesh", "NIT 12 W.O. issued", "NIT 12 W/O issued", "NIT 12 Workorder",
+        "NIT 12 L.O.A.", "NIT 12 Letter of Allotment", "NIT 5 वर्क ऑर्डर", "NIT 5 वर्कऑर्डर जारी",
+        "NIT 5 अवार्ड", "NIT 5 एवार्ड", "NIT 5 कार्य सौंपा", "NIT 5 निविदा स्वीकृत", "NIT 5 ठेका दिया गया",
+        "NIT 12 contract given to M/s X", "NIT 12 work given to M/s X", "NIT 12 agency selected",
+        "NIT 12 agency finalised", "NIT 12 firm appointed", "NIT 12 winner declared",
+        "NIT 12 lowest bidder is M/s X", "NIT 12 L1 declared", "Tender for Road A\u200bwarded",
+        "Tender for Road Award\u00a0ed"),
+    "cancellation": (
+        "NIT 5 खारिज", "NIT 5 निविदा वापस", "NIT 5 निविदा समाप्त", "NIT 5 रद", "NIT 5 रद्द",
+        "NIT 5 withdrawal", "NIT 5 withdrawn", "NIT 5 cancled", "NIT 5 canceled", "NIT 5 cancelled",
+        "NIT 5 terminated", "NIT 5 rejected", "NIT 5 void", "NIT 5 revoked", "NIT 5 stayed",
+        "NIT 5 closed", "NIT 5 expired", "NIT 5 scrapped", "NIT 5 dropped", "NIT 5 inactive",
+        "NIT 5 archived", "NIT 5 Can\u200fcelled"),
+}
+# Weaker invitation wording opens a notice only beside a work-type subject.
+RECALL = (
+    "Applications invited for construction of community hall", "Quotation for supply of stationery",
+    "Tender No. 5: Construction of CC road", "Tender ID 2026_RWD3_12345_1: Repair of school building",
+    "Re-tender for construction of culvert", "Re-Tender Repair of Panchayat Bhawan",
+    "आमंत्रण निविदा - सड़क निर्माण", "ई-टेंडर सड़क निर्माण", "टेंडर सूचना - भवन मरम्मत", "टेंडर सड़क निर्माण",
+    "ईटेंडर सड़क निर्माण",
+)
+NO_SUBJECT = ("Tender No. 5", "Re-tender (2nd call)", "Quotation for M/s ABC", "टेंडर")
+
 
 def opened(register):
     return Counter(entry["category"] for entry in register.values() if entry["kind"] == "invitation")
@@ -123,6 +167,58 @@ class AwardCategoryTests(unittest.TestCase):
                                  (decision["kind"], decision["reasons"], decision["evidence"]))
                 self.assertEqual("excluded", admit(register, notice))
         self.assertEqual({}, register)
+
+    def test_status_after_an_invitation_goes_to_review_unwritten(self):
+        register = {}
+        for title in STATUS_SUFFIXES:
+            with self.subTest(title=title):
+                decision = classify(item(title))
+                self.assertEqual(("unknown_review", ["status_suffix", "submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+                self.assertEqual("excluded", admit(register, item(title)))
+        for reason, titles in STATUS_WORDS.items():
+            for title in titles:
+                with self.subTest(title=title):
+                    decision = classify(item(title))
+                    expected = ("unknown_review", [reason]) if reason == "cue_conflict" else (reason, [])
+                    self.assertEqual(expected, (decision["kind"], decision["reasons"][:-1]))
+                    self.assertEqual("excluded", admit(register, item(title)))
+        self.assertEqual({}, register)
+
+    def test_neutral_parts_and_weaker_wording_with_a_subject_still_open(self):
+        register = {}
+        for title in NEUTRAL_SUFFIXES + RECALL:
+            with self.subTest(title=title):
+                self.assertEqual(("invitation", ["submission_unstated"]),
+                                 (classify(item(title))["kind"], classify(item(title))["reasons"]))
+                self.assertEqual("added", admit(register, item(title)))
+        self.assertEqual(len(NEUTRAL_SUFFIXES + RECALL), len(register))
+        before = dump(register)
+        for title in NO_SUBJECT:
+            with self.subTest(title=title):
+                self.assertEqual(("unknown_review", ["no_subject", "submission_unstated"]),
+                                 (classify(item(title))["kind"], classify(item(title))["reasons"]))
+                self.assertEqual("excluded", admit(register, item(title)))
+        # Mutation: the same invitations with a status appended open nothing more.
+        for title in NEUTRAL_SUFFIXES + RECALL:
+            with self.subTest(title=title):
+                self.assertEqual("excluded", admit(register, item(title + " - Negotiation")))
+        self.assertEqual(before, dump(register))
+
+    def test_overlong_titles_and_labels_of_two_kinds_go_to_review(self):
+        # A title in more than 16 parts is not trusted, even when every part is neutral.
+        road = "Tender for construction of road"
+        sixteen = road + "".join(" - Ward %d" % n for n in range(1, 16))
+        self.assertEqual("invitation", classify(item(sixteen))["kind"])
+        decision = classify(item(sixteen + " - Ward 16"))
+        self.assertEqual(("unknown_review", ["status_suffix", "submission_unstated"]),
+                         (decision["kind"], decision["reasons"]))
+        # Weaker invitation wording beside another kind is still a label of two kinds.
+        for label in ("टेंडर/नीलामी", "Applications invited / Auction"):
+            with self.subTest(label=label):
+                decision = classify(item("Construction of road", notice_type=label))
+                self.assertEqual(("unknown_review", ["ambiguous_notice_type", "submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
 
     def test_conflicting_declared_category_leaves_award_unknown_and_unwritten(self):
         mutated = dict(AWARDS["works"], category="Goods")
