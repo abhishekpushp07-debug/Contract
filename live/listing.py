@@ -26,6 +26,11 @@ class Capture:
     body: bytes
     listing_url: str | None = None  # where this page was fetched; relative links start here
     tenant_directory: str | None = None  # the tenant's own directory, ending in "/"
+    page: int = 1
+    total_pages: int | None = None  # as the publisher prints it; None when not printed
+    pages_seen: tuple = ()  # page numbers actually captured for this query
+    control_reference: str | None = None  # a record known to exist for this query
+    control_found: str | None = None  # the reference the control probe actually returned
 
 
 @dataclass(frozen=True)
@@ -66,6 +71,25 @@ def _validate(capture):
         raise ValueError("Supply both listing_url and tenant_directory, or neither")
     if capture.listing_url is not None:
         _scope(capture)
+    _paging(capture)
+
+
+def _paging(capture):
+    def whole(value):
+        return type(value) is int and 1 <= value <= 1_000_000
+    if not whole(capture.page) or not (capture.total_pages is None or whole(capture.total_pages)):
+        raise ValueError("Invalid page numbers")
+    if capture.total_pages is not None and capture.page > capture.total_pages:
+        raise ValueError("Page beyond the declared total")
+    if not isinstance(capture.pages_seen, tuple) or len(capture.pages_seen) > 10_000:
+        raise ValueError("Invalid pages seen")
+    if not all(whole(n) and (capture.total_pages is None or n <= capture.total_pages)
+               for n in capture.pages_seen):
+        raise ValueError("Invalid pages seen")
+    for name in ("control_reference", "control_found"):
+        value = getattr(capture, name)
+        if value is not None and not isinstance(value, str):
+            raise ValueError("Invalid " + name)
 
 
 def _scope(capture):
@@ -147,6 +171,21 @@ def _rows(page, scope):
     return tuple(rows)
 
 
+def _empty_proof(capture):
+    """Reasons the marker alone cannot prove zero results; empty means all three hold."""
+    reasons = []
+    total = capture.total_pages
+    if total is None:
+        reasons.append("pagination_unproven")
+    elif capture.page != total or set(capture.pages_seen) != set(range(1, total + 1)):
+        reasons.append("pagination_incomplete")
+    if not (capture.control_reference or "").strip():
+        reasons.append("control_missing")
+    elif capture.control_found != capture.control_reference:
+        reasons.append("control_failed")
+    return tuple(reasons)
+
+
 def read_listing(capture):
     """Return an Outcome. A failed observation can never prove zero results."""
     _validate(capture)
@@ -167,5 +206,6 @@ def read_listing(capture):
         rows = _rows(page, _scope(capture) if capture.listing_url else None)
         return Outcome("rows", (), rows) if rows else _unknown("missing_reference_or_title")
     if page.empty:
-        return _unknown("empty_unproven")
+        reasons = _empty_proof(capture)
+        return _unknown(*reasons) if reasons else Outcome("empty_confirmed", ("official_marker",))
     return _unknown("empty_shell")
