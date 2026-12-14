@@ -50,6 +50,15 @@ def outcomes(account):
     return [(r.page, r.tender_id, r.disposition, r.reason) for r in account.rows]
 
 
+def assert_rejected(test, book, pattern, call):
+    """The call raises ValueError and leaves the writes and account bytes as they were."""
+    writes, before = book.writes, book.account().encode()
+    with test.assertRaisesRegex(ValueError, pattern):
+        call()
+    test.assertEqual(book.writes, writes)
+    test.assertEqual(book.account().encode(), before)
+
+
 PWD, RWD = "bihar-pwd/active/1", "bihar-rwd/active/1"
 PWD_NEXT = "bihar-pwd/active/2"
 

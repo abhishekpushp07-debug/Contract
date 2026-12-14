@@ -5,7 +5,7 @@ import _b03_2_support as support
 
 support.arm()
 
-from live.accounting import Book, Tally  # noqa: E402  (imported after the tripwire)
+from live.accounting import MAX_CAPTURE, MAX_ROWS, Book, Tally  # noqa: E402  (after the tripwire)
 
 
 P1, P2 = "bihar-pwd/active/1", "bihar-wrd/active/1"
@@ -72,6 +72,52 @@ class RowsCountedOnce(unittest.TestCase):
         self.assertEqual(len(set(writes)), len(writes))
         self.assertEqual(book.account().encode(), first)
         self.assertEqual(build()[0].account().encode(), first)
+
+
+def works(page, start, count):
+    """count synthetic road-work rows numbered from start."""
+    return support.capture(page, "rows", *(
+        support.row(f"2026_RWD_{n:06d}_1", f"RWD/MDB/{n}/2026-27", f"Rural road maintenance package {n}")
+        for n in range(start, start + count)))
+
+
+class CaptureGuards(unittest.TestCase):
+    """Malformed or oversized captures are rejected before anything is written."""
+
+    def setUp(self):
+        self.book, _ = build(SCAN[:3])
+
+    def capture(self, *items):
+        return lambda: self.book.capture(support.capture(P2, "rows", *items))
+
+    def test_fingerprint_must_be_lowercase_sha256(self):
+        upper = dict(D, fingerprint=D["fingerprint"].upper())
+        support.assert_rejected(self, self.book, "lowercase SHA-256", self.capture(upper))
+
+    def test_labels_must_be_printable(self):
+        for title in ("Desilting of Kamla canal\nfrom km 4 to km 9", "Desilting of Kamla\tcanal"):
+            broken = support.row("2026_WRD_88003_1", "WRD/EE/14/2026-27", title)
+            support.assert_rejected(self, self.book, "title must be printable", self.capture(D, broken))
+
+    def test_capture_size_is_capped(self):
+        oversized = works(P2, 0, MAX_CAPTURE + 1)
+        support.assert_rejected(self, self.book, "Too many rows", lambda: self.book.capture(oversized))
+
+    def test_row_total_is_capped(self):
+        book = Book()
+        pages = [works(f"rwd/maintenance/{n}", n * MAX_CAPTURE, MAX_CAPTURE)
+                 for n in range(MAX_ROWS // MAX_CAPTURE)]
+        self.assertEqual([book.capture(item)["new"] for item in pages], [MAX_CAPTURE] * len(pages))
+        self.assertEqual(book.capture(pages[0])["new"], 0)  # a retry at the cap adds nothing
+        support.assert_rejected(self, book, "Scan too large",
+                                lambda: book.capture(works("rwd/maintenance/x", MAX_ROWS, 1)))
+        self.assertEqual(book.account().totals, Tally(MAX_ROWS, 0, 0, 0, 0, MAX_ROWS))
+
+    def test_page_with_only_partial_reads_is_never_complete(self):
+        book, _ = build([support.capture(P1, "partial", A, B)])
+        book.categorize({A["fingerprint"]: "invitation", B["fingerprint"]: "invitation"})
+        self.assertEqual([(p.page, p.coverage, p.counts, p.complete) for p in book.account().pages],
+                         [(P1, "partial", Tally(2, 2, 0, 0, 0, 0), False)])
 
 
 if __name__ == "__main__":
