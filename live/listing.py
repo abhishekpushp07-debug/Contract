@@ -7,6 +7,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import re
 import time
+from urllib.parse import unquote, urlsplit
 
 from adapter import Context, UnexpectedContent, Unreadable
 from adapter.contract import MAX_BYTES, MAX_MS
@@ -16,7 +17,11 @@ from nic.reader import _NAMES, ListingReader, _key, _literal
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
 MAX_BODY = MAX_BYTES  # the adapter limit, 512 KiB
 BUDGET_NS = MAX_MS * 1_000_000  # the adapter budget, 5 s
-_SESSION = re.compile(r"[?&;](?:session|sessionid|jsessionid|sid)=", re.I)
+_SECRET_PARTS = frozenset("token secret password passwd pwd signature sig apikey credential "
+                          "credentials session sessionid sid jsessionid phpsessid cookie".split())
+_SECRET_NAMES = frozenset("auth access_key accesskey api_key client_secret auth_token cfid "
+                          "cftoken".split())
+_PARAM = re.compile(r"[?&;]([^=&;#?]*)=")
 _ACCESS = re.compile(
     r"(?:log\s?in|sign\s?in|session\s+(?:has\s+|is\s+|was\s+)?(?:ended|expired|invalid|timed?\s?out|timeout)"
     r"|invalid\s+session|\botp\b|one[\s-]?time\s+password|captcha|password|verification\s+code"
@@ -123,7 +128,9 @@ def _validate(capture):
     if (capture.listing_url is None) != (capture.tenant_directory is None):
         raise ValueError("Supply both listing_url and tenant_directory, or neither")
     if capture.listing_url is not None:
-        _scope(capture)
+        if not isinstance(capture.listing_url, str):
+            raise ValueError("Invalid listing_url")
+        _directory(capture)
     _paging(capture)
 
 
@@ -145,16 +152,25 @@ def _paging(capture):
             raise ValueError("Invalid " + name)
 
 
-def _scope(capture):
-    """Return (listing, directory) targets; refuse a listing that is not inside its tenant."""
+def _directory(capture):
     try:
-        listing = parse(capture.listing_url, 2048)
         directory = parse(capture.tenant_directory, 2048)
     except Blocked as exc:
-        raise ValueError("Invalid tenant locator") from exc
-    if (directory.query or not directory.path.endswith("/") or listing.origin != directory.origin
-            or not listing.path.startswith(directory.path)):
-        raise ValueError("Listing is outside its tenant directory")
+        raise ValueError("Invalid tenant directory") from exc
+    if directory.query or not directory.path.endswith("/"):
+        raise ValueError("Invalid tenant directory")
+    return directory
+
+
+def _scope(capture):
+    """Return (listing, directory), or None when the final URL is outside the tenant."""
+    directory = _directory(capture)
+    try:
+        listing = parse(capture.listing_url, 2048)
+    except Blocked:
+        return None
+    if listing.origin != directory.origin or not listing.path.startswith(directory.path):
+        return None
     return listing, directory
 
 
@@ -171,26 +187,44 @@ def _prompt_reason(reader, markup):
 
 
 def _unresolved(reason, href=None):
+    """Never carry the raw link, which can hold credentials: a hash only."""
     detail = {"unresolved": True, "reason": reason}
-    if href is not None and reason == "session_link":
-        detail["href_sha256"] = sha256(href.encode()).hexdigest()  # never keep a session token
-    elif href is not None:
-        detail["locator"] = href
+    if href is not None:
+        detail["href_sha256"] = sha256(href.encode("utf-8", "surrogatepass")).hexdigest()
     return detail
 
 
+def _credential(href):
+    """True when the link carries userinfo or a credential-like parameter name."""
+    if "@" in urlsplit(href).netloc:
+        return True
+    for raw in _PARAM.findall(unquote(unquote(href))):
+        name = raw.lower()
+        if (_SECRET_PARTS.intersection(re.split(r"[_.-]", name))
+                or re.sub(r"[-.]", "_", name) in _SECRET_NAMES
+                or name.startswith(("x-amz-", "x-goog-", "x_amz_", "x_goog_"))):
+            return True
+    return False
+
+
 def _detail(row_links, scope):
-    """Resolve the row's single detail link inside the tenant, or keep it as a locator."""
+    """Resolve the row's single detail link inside the tenant, or keep only its hash."""
     hrefs = {link.href for link in row_links}
     if not hrefs:
         return _unresolved("no_detail_link")
     if len(hrefs) > 1:
-        return _unresolved("ambiguous_detail_link")
+        return _unresolved("ambiguous_detail_link", "\n".join(sorted(hrefs)))
     href = next(iter(hrefs))
+    try:
+        scheme = urlsplit(href).scheme.lower()
+    except ValueError:
+        return _unresolved("unsupported_link", href)
+    if scheme not in ("", "http", "https"):
+        return _unresolved("unsupported_link", href)  # javascript:, data: and the like, any length
+    if _credential(href):
+        return _unresolved("credential_in_link", href)
     if scope is None:
         return _unresolved("no_tenant_scope", href)
-    if _SESSION.search(href):
-        return _unresolved("session_link", href)
     listing, directory = scope
     try:
         target = parse(href, 2048, previous=listing)
@@ -198,6 +232,8 @@ def _detail(row_links, scope):
         return _unresolved("unsupported_link", href)
     if target.origin != directory.origin or not target.path.startswith(directory.path):
         return _unresolved("outside_tenant_path", href)
+    if _credential(target.resource):
+        return _unresolved("credential_in_link", href)
     return {"url": target.origin + target.resource}
 
 
@@ -268,6 +304,9 @@ def read_listing(capture, *, clock_ns=time.monotonic_ns):
     _validate(capture)
     if capture.status != 200:
         return _unknown("http_status")
+    scope = _scope(capture) if capture.listing_url is not None else None
+    if capture.listing_url is not None and scope is None:
+        return _unknown("outside_tenant")
     if len(capture.body) > MAX_BODY:
         return _unknown("oversize")
     markup = capture.body.decode("utf-8-sig", errors="replace")
@@ -280,12 +319,12 @@ def read_listing(capture, *, clock_ns=time.monotonic_ns):
             raise TimeoutError()
 
     try:
-        return _read(capture, markup, checkpoint)
+        return _read(capture, markup, checkpoint, scope)
     except TimeoutError:
         return _unknown("timeout")
 
 
-def _read(capture, markup, checkpoint):
+def _read(capture, markup, checkpoint, scope):
     reader = ListingReader(capture.route, capture.status)
     context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
     try:
@@ -295,7 +334,7 @@ def _read(capture, markup, checkpoint):
     except Unreadable:
         return _unknown("unreadable")
     if page.rows:
-        rows, reason = _rows(page, _scope(capture) if capture.listing_url else None)
+        rows, reason = _rows(page, scope)
         return Outcome("rows", (), rows) if rows is not None else _unknown(reason)
     if page.empty:
         if _access_prompt(markup):
