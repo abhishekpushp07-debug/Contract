@@ -19,6 +19,12 @@ AWARD_PHRASES = (
     "Successful bidder for repair of road", "Award", "Result",
     "कार्यादेश", "कार्यादेश जारी - नाली निर्माण", "कार्य आदेश जारी", "निविदा परिणाम",
     "निविदा परिणाम - सड़क निर्माण", "स्वीकृति पत्र", "आपूर्ति आदेश", "परिणाम",
+    # Wording an earlier build missed.
+    "Contract generated", "GeM contract generated", "PO issued to vendor",
+    "Order placed on M/s ABC for supply of pipes", "Work Allotted to M/s X", "Allotment letter",
+    "Contract Agreement signed with M/s X", "Agreement executed", "Tender Finalisation",
+    "Rate contract for supply of cement concluded", "Technical bid opened", "Tender Decision",
+    "आदेश जारी", "अनुबंध प्रदान",
 )
 NOTICE_TYPES = ("", "Tender", "NIT", "e-Tender", "Award", "Result", "निविदा", "EOI")
 PREFIXES = ("", "NIT-11/2026-27: ", "e-Tender ", "Tenders are invited - ", "निविदा सूचना: ")
@@ -51,10 +57,15 @@ class AwardLetterGroupCheck(unittest.TestCase):
                       reference="RWD3/NIT-11/2026-27")
         self.assertEqual("invitation", classify(notice)["kind"])
         self.assertEqual("added", admit(register, notice))
-        letter = dict(notice, title="Letter of Acceptance for NIT-11/2026-27: construction of CC road "
-                                    "at Ward 4")
+        letter = dict(notice, title="Letter of Acceptance for construction of CC road at Ward 4")
         self.assertEqual("award", classify(letter)["kind"])
         self.assertEqual("excluded", admit(register, letter))
+        # Quoting the NIT beside the award wording is a conflict for a person.
+        quoted = dict(notice, title="Letter of Acceptance for NIT-11/2026-27: construction of CC road "
+                                    "at Ward 4")
+        self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
+                         (classify(quoted)["kind"], classify(quoted)["reasons"]))
+        self.assertEqual("excluded", admit(register, quoted))
         self.assertEqual(1, len(register))
 
     def test_replay_is_byte_identical(self):

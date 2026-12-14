@@ -44,8 +44,7 @@ class AuctionTests(unittest.TestCase):
         register = {}
         self.assertEqual(dict(EXPECTED, kind="unknown_review",
                               reasons=["sale_with_purchase_scope", "submission_unstated"],
-                              evidence=["notice_type:invitation:tender",
-                                        "title:auction_sale:sale of scrap",
+                              evidence=["title:auction_sale:sale of scrap",
                                         "veto_district_disposal", "veto_state_outside_scope"]),
                          classify(mutated))
         self.assertEqual("excluded", admit(register, mutated))

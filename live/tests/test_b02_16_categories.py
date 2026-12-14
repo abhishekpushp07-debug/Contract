@@ -21,7 +21,7 @@ INVITATIONS = {
 AWARDS = {
     "works": item("Letter of Acceptance for construction of CC road from Ward 4 to Ward 9",
                   notice_type="Award of Contract", reference="RWD3/NIT-11/2026-27"),
-    "goods": item("Result of tender for supply of 40 desktop computers", notice_type="Tender Result",
+    "goods": item("Tender result: supply of 40 desktop computers", notice_type="Tender Result",
                   reference="RWD3/NIT-12/2026-27"),
     "services": item("Work order issued for providing housekeeping services at Community Health "
                      "Centre", notice_type="Work Order", reference="RWD3/NIT-13/2026-27"),
@@ -32,12 +32,30 @@ EXPECTED = {
         "notice_type:award:award of contract", "title:award:letter of acceptance",
         "veto_district_result", "veto_state_lifecycle"]),
     "goods": dict(_AWARD, category="goods", evidence=[
-        "notice_type:award:tender result", "notice_type:invitation:tender",
-        "title:award:result of tender", "title:invitation:tender",
+        "notice_type:award:tender result", "title:award:tender result",
         "veto_district_result", "veto_state_lifecycle"]),
     "services": dict(_AWARD, category="services", evidence=[
         "notice_type:award:work order", "title:award:work order"]),
 }
+
+# Award and result wording that an earlier build let through as an invitation.
+MISSED = {
+    "Contract generated": "award", "GeM contract generated": "award",
+    "PO issued to vendor": "award", "Order placed on M/s ABC for supply of pipes": "award",
+    "Work Allotted to M/s X": "award", "Allotment letter": "award",
+    "Contract Agreement signed with M/s X": "award", "Agreement executed": "award",
+    "Tender Finalisation": "award", "Tender Finalization": "award",
+    "Rate contract for supply of cement concluded": "award",
+    "Technical bid opened": "prequalification_result", "Tender Decision": "award",
+    "आदेश जारी": "award", "अनुबंध प्रदान": "award",
+}
+# Invitation wording beside award, sale or result wording.
+CUE_CONFLICTS = (
+    "Tender for award of work of road construction",
+    "Result of tender for supply of 40 desktop computers",
+    "e-Tender for sale of scrap by e-auction",
+    "Bids invited from short-listed firms for construction of ROB at Km 12",
+)
 
 
 def opened(register):
@@ -61,6 +79,50 @@ class AwardCategoryTests(unittest.TestCase):
                 self.assertEqual("excluded", admit(register, award))
         self.assertEqual(before, dump(register))
         self.assertEqual(Counter(works=1, goods=1, services=1), opened(register))
+
+    def test_missed_award_wording_never_opens_or_writes(self):
+        register = {}
+        for title, kind in MISSED.items():
+            for notice_type in ("", "Tender"):
+                with self.subTest(title=title, notice_type=notice_type):
+                    notice = item(title, notice_type=notice_type)
+                    self.assertEqual(kind, classify(notice)["kind"])
+                    self.assertEqual("excluded", admit(register, notice))
+            # A positive invitation label beside the same wording asks a person.
+            decision = classify(item(title, notice_type="NIT"))
+            self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
+                             (decision["kind"], decision["reasons"]))
+        self.assertEqual({}, register)
+
+    def test_invitation_beside_award_sale_or_result_wording_goes_to_review(self):
+        register = {}
+        for title in CUE_CONFLICTS:
+            with self.subTest(title=title):
+                decision = classify(item(title))
+                self.assertEqual("unknown_review", decision["kind"])
+                self.assertIn("cue_conflict", decision["reasons"])
+                self.assertEqual("excluded", admit(register, item(title)))
+        self.assertEqual({}, register)
+
+    def test_two_negative_kinds_go_to_review(self):
+        for title in ("Corrigendum to Letter of Acceptance for construction of CC road",
+                      "Cancellation of work order for repair of school building"):
+            with self.subTest(title=title):
+                decision = classify(item(title))
+                self.assertEqual(("unknown_review", ["conflicting_kinds", "submission_unstated"]),
+                                 (decision["kind"], decision["reasons"]))
+
+    def test_plain_tender_label_without_invitation_cue_goes_to_review(self):
+        register = {}
+        for title, notice_type in (("Construction of CC road at Ward 4", "Tender"),
+                                   ("Supply of 40 desktop computers", "Bid"), ("निविदा", "निविदा")):
+            with self.subTest(title=title):
+                notice = item(title, notice_type=notice_type)
+                decision = classify(notice)
+                self.assertEqual(("unknown_review", ["no_invitation_cue", "submission_unstated"], []),
+                                 (decision["kind"], decision["reasons"], decision["evidence"]))
+                self.assertEqual("excluded", admit(register, notice))
+        self.assertEqual({}, register)
 
     def test_conflicting_declared_category_leaves_award_unknown_and_unwritten(self):
         mutated = dict(AWARDS["works"], category="Goods")

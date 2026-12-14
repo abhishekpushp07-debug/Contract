@@ -18,8 +18,7 @@ _UNSTATED = dict(submission="conflict_review", parent=None, reasons=["submission
 EXPECTED_EOI = dict(_UNSTATED, kind="eoi", category="services",
                     evidence=["notice_type:eoi:eoi", "title:eoi:expression of interest"])
 EXPECTED_SHORTLIST = dict(_UNSTATED, kind="prequalification_result", category="works",
-                          evidence=["title:invitation:bids",
-                                    "title:prequalification_result:list of pre-qualified bidders"])
+                          evidence=["title:prequalification_result:list of pre-qualified bidders"])
 
 
 class PrequalificationTests(unittest.TestCase):
@@ -36,12 +35,14 @@ class PrequalificationTests(unittest.TestCase):
         self.assertEqual(before, dump(register))
         self.assertEqual(["eoi"], [entry["kind"] for entry in register.values()])
 
-    def test_shortlist_relabelled_as_eoi_financial_round_stays_a_result(self):
+    def test_shortlist_relabelled_as_eoi_financial_round_never_opens(self):
         mutated = dict(SHORTLIST, notice_type="Expression of Interest",
                        title="EOI No. 4/2026-27: financial bids invited from short-listed "
                              "applicants for construction of ROB at Km 12")
         register = {}
-        self.assertEqual(dict(EXPECTED_SHORTLIST, evidence=[
+        # Invitation wording beside a result cue is a conflict for a person, never an opening.
+        self.assertEqual(dict(EXPECTED_SHORTLIST, kind="unknown_review",
+                              reasons=["cue_conflict", "submission_unstated"], evidence=[
             "notice_type:eoi:expression of interest", "title:eoi:eoi",
             "title:invitation:bids invited",
             "title:prequalification_result:financial bids invited from short-listed"]),

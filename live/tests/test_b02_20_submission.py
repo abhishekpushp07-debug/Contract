@@ -33,10 +33,9 @@ MIXED_TYPE = item("Disposal of condemned vehicles", notice_type="Tender/Auction"
                   reference="RWD3/NIT-24/2026-27")
 _OPEN = dict(kind="invitation", category="works", parent=None, reasons=[])
 EXPECTED_BOTH = dict(_OPEN, submission="both", evidence=[
-    "notice_type:invitation:e-tender", "title:invitation:nit", "submission:online:bid",
-    "submission:sealed:ancillary"])
+    "title:invitation:nit", "submission:online:bid", "submission:sealed:ancillary"])
 EXPECTED_SEALED = dict(_OPEN, submission="sealed", evidence=[
-    "notice_type:invitation:tender", "title:invitation:tender", "submission:sealed:bid"])
+    "title:invitation:tender for", "submission:sealed:bid"])
 
 
 class SubmissionModeTests(unittest.TestCase):
@@ -48,7 +47,7 @@ class SubmissionModeTests(unittest.TestCase):
         self.assertEqual(EXPECTED_SEALED, classify(SEALED))
         self.assertEqual(EXPECTED_SEALED, classify(SEALED_FLATTENED))
         self.assertEqual(dict(EXPECTED_SEALED, evidence=[
-            "notice_type:invitation:निविदा", "title:invitation:निविदा", "submission:sealed:bid"]),
+            "title:invitation:निविदा सूचना", "submission:sealed:bid"]),
             classify(SEALED_HINDI))
         mixed = classify(MIXED_TYPE)
         self.assertEqual(("unknown_review", ["ambiguous_notice_type", "submission_unstated"]),
@@ -60,9 +59,9 @@ class SubmissionModeTests(unittest.TestCase):
         register = {}
         self.assertEqual(dict(EXPECTED_SEALED, submission="conflict_review",
                               reasons=["submission_conflict"], evidence=[
-                                  "notice_type:invitation:tender", "title:invitation:tender",
-                                  "submission:online:bid", "submission:sealed:bid",
-                                  "submission:only_online:bid"]), classify(mutated))
+                                  "title:invitation:tender for", "submission:online:bid",
+                                  "submission:sealed:bid", "submission:only_online:bid"]),
+                         classify(mutated))
         self.assertEqual("held", admit(register, mutated))
         self.assertEqual({}, register)
 

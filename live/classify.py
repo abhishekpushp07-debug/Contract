@@ -70,9 +70,21 @@ _CUES = (
         r"(?:finali[sz]ed|concluded|approved|accepted|executed|signed)\b",
         r"\ballot(?:ment|ted) of (?:the )?(?:work|contract|tender)s?\b", r"\bl-?1\b",
         r"\bcomparative statements?\b", r"\bacceptance (?:of (?:the )?(?:tender|bid|offer)s?|letter)\b",
+        r"\bcontracts? (?:is |are |has been |have been |was |were )?generated\b",
+        r"\b(?:po|orders?) (?:is |are |has been |have been |was |were )?(?:issued|placed)\b",
+        r"\b(?:work|contract|tender)s? (?:is |are |has been |have been |was |were )?allott?ed\b",
+        r"\ballott?ed to\b", r"\ballotment (?:letter|order)s?\b",
+        r"\bagreements? (?:is |are |has been |have been |was |were )?(?:signed|executed)\b",
+        r"\b(?:tender|bid|contract|rate)s? finali[sz]ation\b",
+        r"\bfinali[sz]ation of (?:the )?(?:tender|bid|contract|rate)s?\b",
+        # Wording a few words apart: "rate contract for supply of cement concluded".
+        r"\b(?:contract|agreement)s?(?: \S+){1,8}? (?:concluded|finali[sz]ed|executed|signed)\b",
+        r"\b(?:tender|bid|purchase|procurement) decisions?\b",
+        r"\bdecisions? (?:on|of) (?:the )?(?:tender|bid)s?\b",
         r"कार्यादेश", r"कार्य आदेश", r"आपूर्ति आदेश", r"क्रय आदेश", r"निविदा परिणाम",
         r"परिणाम घोषित", r"स्वीकृति[- ]?पत्र", r"आशय[- ]?पत्र", r"निविदा स्वीकृति",
-        r"सफल (?:निविदादाता|बोलीदाता)", r"(?:कार्य|अनुबंध|ठेका) आवंटित", r"एल-? ?1")),
+        r"सफल (?:निविदादाता|बोलीदाता)", r"(?:कार्य|अनुबंध|ठेका) आवंटित", r"एल-? ?1",
+        r"आदेश जारी", r"अनुबंध प्रदान")),
     ("cancellation", _rx(
         r"\bcancel(?:l?ed|l?ation|s)?\b", r"\bwithdrawn\b",
         r"\bwithdrawal of (?:the )?(?:e-?)?(?:tender|nit|bid|notice)", r"\bannul(?:led|ment)\b",
@@ -95,6 +107,9 @@ _CUES = (
         r"technical evaluation|empanelment)\b",
         r"\b(?:financial|price|commercial) (?:bids?|offers?|proposals?) (?:\w+ ){0,4}"
         r"(?:pre-? ?qualified|qualified|short-? ?listed|eligible|empanell?ed)\b",
+        # A stage already reached: "technical bid opened" (not "bids will be opened").
+        r"\b(?:bids?|tenders?|offers?|covers?|envelopes?|packets?) (?:is |are |has been |have been |"
+        r"was |were )?opened\b",
         r"शॉर्टलिस्ट", r"चयनित (?:फर्म|निविदादाता|एजेंसी|आवेदक)", r"योग्य (?:निविदादाता|फर्म|आवेदक)",
         r"पूर्व[- ]?अर्हता परिणाम")),
     ("eoi", _rx(
@@ -113,15 +128,22 @@ _CUES = (
         r"rescheduled|preponed)\b", r"\bpostpone(?:d|ment)\b",
         r"\brevised (?:nit|tender notice|bid document|boq|schedule|dates?|last date)\b",
         r"शुद्धि[- ]?पत्र", r"संशोधन", r"परिशिष्ट", r"तिथि (?:में )?विस्तार", r"स्थगित")),
+    # Only a positive invitation counts. A bare "tender", "bid" or "निविदा" opens nothing.
     ("invitation", _rx(
-        r"\b(?:e-?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
-        r"\binviting (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
+        r"\b(?:e-? ?)?ni[tb]\b", r"\bifb\b", r"\bnotice inviting\b",
+        r"\binvit(?:es?|ing)(?: \S+){0,4}? (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
         r"\b(?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?) (?:are |is )?(?:hereby )?invited\b",
-        r"\binvitation (?:to|for|of) (?:e-?)?(?:tenders?|bids?|quotations?|offers?)\b",
-        r"\b(?:e-? ?|re-?)?tenders?\b", r"\be-?tendering\b", r"\bbids?\b", r"\brfp\b", r"\brfq\b",
+        r"\binvitation (?:to|for|of) (?:e-?)?(?:tenders?|bids?|quotations?|offers?|proposals?)\b",
+        r"\b(?:e-? ?|re-?)?tenders? (?:for|notice|enquiry)\b", r"\brfp\b", r"\brfq\b",
         r"\brequest for (?:proposals?|quotations?|bids?)\b",
-        r"निविदा", r"दरपत्र", r"कोटेशन")),
+        r"निविदा (?:आमंत्रण|आमन्त्रण|सूचना)", r"ई-? ?निविदा",
+        r"(?:निविदा|निविदाएं|निविदाएँ|दरपत्र|कोटेशन) आमंत्रित")),
 )
+# Plain procurement words. They never open anything, but a label listing them
+# beside another kind ("Tender/Auction") is still a label of two kinds.
+_PROCUREMENT = _rx(r"\b(?:e-? ?|re-?)?(?:tenders?|bids?|quotations?|nit)\b", r"निविदा", r"दरपत्र",
+                   r"कोटेशन")
+_RESULTS = frozenset(("award", "auction_sale", "prequalification_result"))
 # A person decides these. Reverse auctions and auctioneers procure; openings,
 # pre-bid replies and clarifications follow an invitation without opening one.
 _AMBIGUOUS = _rx(
@@ -402,7 +424,8 @@ def _lead(kinds):
 
 def _alternatives(notice_type):
     """A label that lists alternatives of different kinds ("Tender/Auction") is ambiguous."""
-    leads = {_lead(_signals(part)) for part in _ALTERNATIVE.split(_clean(notice_type))}
+    leads = {_lead(_signals(part)) or ("open" if _PROCUREMENT.search(part) else None)
+             for part in _ALTERNATIVE.split(_clean(notice_type))}
     return len(leads - {None}) > 1
 
 
@@ -415,6 +438,8 @@ def _decide(by_field, vetoes, purchase, ambiguous_type):
         return "unknown_review", ["ambiguous_notice_type"]
     if len(negatives) > 1:
         return "unknown_review", ["conflicting_kinds"]
+    if "invitation" in kinds and negatives & _RESULTS:
+        return "unknown_review", ["cue_conflict"]  # Never exclude it silently: a person decides.
     if negatives == {"auction_sale"} and purchase:
         return "unknown_review", ["sale_with_purchase_scope"]
     if negatives:
