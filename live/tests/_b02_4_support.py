@@ -7,7 +7,11 @@ import json
 import socket
 from unittest import mock
 
+from live.classify import admit
+
 ISSUER = "Executive Engineer, Rural Works Division No. 3, Example District"
+OBSERVED = "2026-06-01T10:00"  # When the synthetic items were seen, on the issuer's clock.
+OPEN_UNTIL = "2026-06-30T15:00"  # A closing time still ahead of OBSERVED.
 
 
 def _refuse(*args, **kwargs):
@@ -40,3 +44,15 @@ def item(title, **fields):
 def dump(value):
     """Exact bytes, in the caller's own key order."""
     return json.dumps(value, ensure_ascii=False).encode()
+
+
+def admitted(register, notice, observed_at=OBSERVED):
+    """The admit() status for a notice. One that states no closing time gets OPEN_UNTIL.
+
+    These suites test which kinds may be written. The deadline gate itself is tested
+    in test_b02_20_submission.py with the closing time each item really carries.
+    """
+    dates = notice.get("dates", {}) if isinstance(notice, dict) else None
+    if isinstance(dates, dict) and "closing" not in dates:
+        notice = dict(notice, dates=dict(dates, closing=OPEN_UNTIL))
+    return admit(register, notice, observed_at)["status"]

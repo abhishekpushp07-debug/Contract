@@ -1,7 +1,7 @@
 """B02.20: a sealed-envelope instruction survives web publication; conflicts trigger review."""
 import unittest
 
-from _b02_4_support import arm, check_tripwire, dump, item
+from _b02_4_support import OBSERVED, OPEN_UNTIL, admitted, arm, check_tripwire, dump, item
 from live.classify import admit, classify
 
 
@@ -80,26 +80,27 @@ class SubmissionModeTests(unittest.TestCase):
                 decision = classify(notice)
                 self.assertEqual(("conflict_review", ["submission_unrecognised"]),
                                  (decision["submission"], decision["reasons"]))
-                self.assertEqual("held", admit(register, notice))
+                self.assertEqual("held", admitted(register, notice))
         self.assertEqual({}, register)
 
     def test_same_notice_with_changed_attributes_is_held(self):
         register = {}
-        self.assertEqual("added", admit(register, SEALED))
+        self.assertEqual("added", admitted(register, SEALED))
         written = dump(register)
         # The same notice, its reference and issuer spelled differently: one key, same entry.
         respelled = dict(SEALED, reference="rwd3 / nit-22 / 2026-27", issuer=SEALED["issuer"].upper())
-        self.assertEqual("duplicate", admit(register, respelled))
+        self.assertEqual("duplicate", admitted(register, respelled))
         changed = dict(SEALED, submission="Bids shall be uploaded on the e-procurement portal.")
         self.assertEqual("online", classify(changed)["submission"])
-        self.assertEqual("held", admit(register, changed))
+        self.assertEqual("held", admitted(register, changed))
         self.assertEqual(written, dump(register))
 
     def test_same_reference_and_title_from_another_issuer_is_a_separate_entry(self):
         register = {}
         other = dict(SEALED, issuer="Executive Engineer, Building Division No. 1, Example District")
         unnamed = {name: value for name, value in SEALED.items() if name != "issuer"}
-        self.assertEqual(["added", "added", "added"], [admit(register, n) for n in (SEALED, other, unnamed)])
+        self.assertEqual(["added", "added", "added"],
+                         [admitted(register, n) for n in (SEALED, other, unnamed)])
         self.assertEqual(3, len(register))
         self.assertEqual(sorted(["", SEALED["issuer"].casefold(), other["issuer"].casefold()]),
                          sorted(entry["issuer"].casefold() for entry in register.values()))
@@ -107,7 +108,46 @@ class SubmissionModeTests(unittest.TestCase):
     def test_register_must_be_a_mapping(self):
         for register in (None, [], "register"):
             with self.subTest(register=register), self.assertRaises(ValueError):
-                admit(register, SEALED)
+                admit(register, SEALED, OBSERVED)
+
+    def test_only_a_live_closing_time_opens_the_register(self):
+        register = {}
+        live = dict(SEALED, dates=dict(published="2026-05-28", closing=OPEN_UNTIL))
+        held = dict(status="held", reasons=["no_open_deadline"])
+        # Missing, past, or not strictly later than the observation: held, unwritten.
+        for dates in ({}, dict(published="2026-05-28"), dict(closing=""), dict(closing="2026-05-31T15:00"),
+                      dict(closing=OBSERVED), dict(closing=OBSERVED + ":00")):
+            with self.subTest(dates=dates):
+                self.assertEqual(held, admit(register, dict(SEALED, dates=dates), OBSERVED))
+        self.assertEqual(held, admit(register, live, "2026-06-30T15:00:01"))
+        eoi = item("Expression of interest for empanelment of architects", reference="RWD3/EOI-3/2026-27")
+        self.assertEqual(held, admit(register, eoi, OBSERVED))
+        # A held submission and a missing deadline are reported together.
+        conflict = dict(SEALED, submission=SEALED["submission"] + " Bids shall be submitted online only.")
+        self.assertEqual(dict(status="held", reasons=["no_open_deadline", "submission_conflict"]),
+                         admit(register, conflict, OBSERVED))
+        self.assertEqual({}, register)
+        # A malformed closing on an open item, or a malformed observation, is refused.
+        for notice, observed in ((dict(SEALED, dates=dict(closing="30/06/2026 3 PM")), OBSERVED),
+                                 (dict(SEALED, dates=dict(closing="2026-06-30")), OBSERVED),
+                                 (dict(SEALED, dates=dict(closing="2026-06-31T15:00")), OBSERVED),
+                                 (live, "2026-06-01T10:00Z"), (live, "2026-06-01"), (live, None)):
+            with self.subTest(closing=notice.get("dates"), observed=observed), self.assertRaises(ValueError):
+                admit(register, notice, observed)
+        self.assertEqual({}, register)
+        # Kinds that are never written are excluded whatever their dates say.
+        award = item("Award of contract for repair of Panchayat Bhawan", dates=dict(closing="30/06/2026"))
+        self.assertEqual(dict(status="excluded", reasons=["not_open"]), admit(register, award, OBSERVED))
+        # Replay: one write, then duplicates; once the deadline passes it is held, unwritten.
+        self.assertEqual(dict(status="added", reasons=[]), admit(register, live, OBSERVED))
+        written, inputs = dump(register), dump(live)
+        self.assertEqual(dict(status="duplicate", reasons=[]), admit(register, live, OBSERVED))
+        self.assertEqual(dict(status="duplicate", reasons=[]), admit(register, live, "2026-06-30T14:59"))
+        self.assertEqual(held, admit(register, live, "2026-07-01T09:00"))
+        self.assertEqual((written, inputs), (dump(register), dump(live)))
+        self.assertEqual(dict(status="held", reasons=["changed_attributes"]),
+                         admit(register, dict(live, submission="Bids shall be uploaded online."), OBSERVED))
+        self.assertEqual(written, dump(register))
 
     def test_conflicting_submission_directions_trigger_review_unwritten(self):
         mutated = dict(SEALED, submission=SEALED["submission"] + " Bids shall be submitted online "
@@ -118,7 +158,7 @@ class SubmissionModeTests(unittest.TestCase):
                                   "title:invitation:tender for", "submission:online:bid",
                                   "submission:sealed:bid", "submission:only_online:bid"]),
                          classify(mutated))
-        self.assertEqual("held", admit(register, mutated))
+        self.assertEqual("held", admitted(register, mutated))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):
@@ -126,9 +166,9 @@ class SubmissionModeTests(unittest.TestCase):
         inputs = dump(notices)
         register = {}
         first = [dump(classify(n)) for n in notices]
-        self.assertEqual(["added", "added", "duplicate"], [admit(register, n) for n in notices])
+        self.assertEqual(["added", "added", "duplicate"], [admitted(register, n) for n in notices])
         written = dump(register)
-        self.assertEqual(["duplicate"] * 3, [admit(register, n) for n in notices])
+        self.assertEqual(["duplicate"] * 3, [admitted(register, n) for n in notices])
         self.assertEqual(first, [dump(classify(n)) for n in notices])
         self.assertEqual(written, dump(register))
         self.assertEqual(inputs, dump(notices))

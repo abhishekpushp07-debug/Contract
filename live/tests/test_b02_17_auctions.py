@@ -1,8 +1,8 @@
 """B02.17: a sale to the highest bidder stays outside the buyer's purchase register."""
 import unittest
 
-from _b02_4_support import arm, check_tripwire, dump, item
-from live.classify import admit, classify
+from _b02_4_support import admitted, arm, check_tripwire, dump, item
+from live.classify import classify
 
 
 def setUpModule():
@@ -46,17 +46,17 @@ class AuctionTests(unittest.TestCase):
 
     def test_sale_to_highest_bidder_stays_outside_purchase_register(self):
         register = {}
-        self.assertEqual("added", admit(register, PURCHASE))  # Control: a purchase is written.
+        self.assertEqual("added", admitted(register, PURCHASE))  # Control: a purchase is written.
         before = dump(register)
         self.assertEqual(EXPECTED, classify(SALE))
-        self.assertEqual("excluded", admit(register, SALE))
+        self.assertEqual("excluded", admitted(register, SALE))
         # A reverse auction buys. It is neither a sale nor a fresh invitation.
         reverse = classify(REVERSE)
         # The reverse-auction phrase is read once, as a review cue, never again as a sale.
         self.assertEqual(("unknown_review", ["ambiguous_cue", "submission_unstated"],
                           ["title:review:reverse auction", "veto_district_disposal"]),
                          (reverse["kind"], reverse["reasons"], reverse["evidence"]))
-        self.assertEqual("excluded", admit(register, REVERSE))
+        self.assertEqual("excluded", admitted(register, REVERSE))
         self.assertEqual(before, dump(register))
         self.assertEqual(["invitation"], [entry["kind"] for entry in register.values()])
 
@@ -68,13 +68,13 @@ class AuctionTests(unittest.TestCase):
                 decision = classify(notice)
                 self.assertEqual((kind, reasons + ["submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
-                self.assertEqual("excluded", admit(register, notice))
+                self.assertEqual("excluded", admitted(register, notice))
         for title in SALE_STATUS:
             with self.subTest(title=title):
                 decision = classify(item(title))
                 self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         # Selling tender documents sells nothing.
         documents = item("NIT for construction of drain; sale of tender documents from 01.06.2026")
         self.assertEqual("invitation", classify(documents)["kind"])
@@ -88,16 +88,16 @@ class AuctionTests(unittest.TestCase):
                               evidence=["title:auction_sale:sale of scrap",
                                         "veto_district_disposal", "veto_state_outside_scope"]),
                          classify(mutated))
-        self.assertEqual("excluded", admit(register, mutated))
+        self.assertEqual("excluded", admitted(register, mutated))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):
         inputs = dump([PURCHASE, SALE])
         register = {}
         first = dump(classify(SALE))
-        self.assertEqual(["added", "excluded"], [admit(register, n) for n in (PURCHASE, SALE)])
+        self.assertEqual(["added", "excluded"], [admitted(register, n) for n in (PURCHASE, SALE)])
         written = dump(register)
-        self.assertEqual(["duplicate", "excluded"], [admit(register, n) for n in (PURCHASE, SALE)])
+        self.assertEqual(["duplicate", "excluded"], [admitted(register, n) for n in (PURCHASE, SALE)])
         self.assertEqual(first, dump(classify(SALE)))
         self.assertEqual(written, dump(register))
         self.assertEqual(inputs, dump([PURCHASE, SALE]))

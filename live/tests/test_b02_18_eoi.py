@@ -1,8 +1,8 @@
 """B02.18: a prequalification shortlist opens no EOI and no fresh financial bidding round."""
 import unittest
 
-from _b02_4_support import arm, check_tripwire, dump, item
-from live.classify import admit, classify
+from _b02_4_support import admitted, arm, check_tripwire, dump, item
+from live.classify import classify
 
 
 def setUpModule():
@@ -44,10 +44,10 @@ class PrequalificationTests(unittest.TestCase):
     def test_shortlist_opens_nothing_while_the_eoi_stays_open(self):
         register = {}
         self.assertEqual(EXPECTED_EOI, classify(EOI))
-        self.assertEqual("added", admit(register, EOI))  # Control: a genuine EOI is open.
+        self.assertEqual("added", admitted(register, EOI))  # Control: a genuine EOI is open.
         before = dump(register)
         self.assertEqual(EXPECTED_SHORTLIST, classify(SHORTLIST))
-        self.assertEqual("excluded", admit(register, SHORTLIST))
+        self.assertEqual("excluded", admitted(register, SHORTLIST))
         self.assertEqual(before, dump(register))
         self.assertEqual(["eoi"], [entry["kind"] for entry in register.values()])
 
@@ -63,7 +63,7 @@ class PrequalificationTests(unittest.TestCase):
             "title:invitation:bids invited",
             "title:prequalification_result:financial bids invited from short-listed"]),
             classify(mutated))
-        self.assertEqual("excluded", admit(register, mutated))
+        self.assertEqual("excluded", admitted(register, mutated))
         self.assertEqual({}, register)
 
     def test_stage_results_open_nothing(self):
@@ -75,22 +75,22 @@ class PrequalificationTests(unittest.TestCase):
                 self.assertEqual(("prequalification_result", ["submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
                 self.assertIn("title:prequalification_result:" + cue, decision["evidence"])
-                self.assertEqual("excluded", admit(register, notice))
+                self.assertEqual("excluded", admitted(register, notice))
         for title in STAGE_STATUS:
             with self.subTest(title=title):
                 decision = classify(item(title))
                 self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):
         inputs = dump([EOI, SHORTLIST])
         register = {}
         first = [dump(classify(n)) for n in (EOI, SHORTLIST)]
-        self.assertEqual(["added", "excluded"], [admit(register, n) for n in (EOI, SHORTLIST)])
+        self.assertEqual(["added", "excluded"], [admitted(register, n) for n in (EOI, SHORTLIST)])
         written = dump(register)
-        self.assertEqual(["duplicate", "excluded"], [admit(register, n) for n in (EOI, SHORTLIST)])
+        self.assertEqual(["duplicate", "excluded"], [admitted(register, n) for n in (EOI, SHORTLIST)])
         self.assertEqual(first, [dump(classify(n)) for n in (EOI, SHORTLIST)])
         self.assertEqual(written, dump(register))
         self.assertEqual(inputs, dump([EOI, SHORTLIST]))

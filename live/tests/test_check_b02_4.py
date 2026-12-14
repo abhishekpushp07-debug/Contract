@@ -2,11 +2,11 @@
 from dataclasses import dataclass
 import unittest
 
-from _b02_4_support import ISSUER, arm, check_tripwire, dump, item
+from _b02_4_support import ISSUER, admitted, arm, check_tripwire, dump, item
 from awards import reader
 from cancellations import evidence
 from live import classify as layer
-from live.classify import OPEN, admit, classify, from_listing_row
+from live.classify import OPEN, classify, from_listing_row
 from sector import notice as sector_notice
 from state_portals import listings
 
@@ -224,7 +224,7 @@ class AwardLetterGroupCheck(unittest.TestCase):
                         notice = item(title, notice_type=notice_type, reference="RWD3/NIT-11/2026-27")
                         with self.subTest(title=title, notice_type=notice_type):
                             self.assertNotIn(classify(notice)["kind"], OPEN)
-                            self.assertEqual("excluded", admit(register, notice))
+                            self.assertEqual("excluded", admitted(register, notice))
         self.assertEqual({}, register)
 
     def test_control_invitation_with_the_same_reference_is_admitted(self):
@@ -232,23 +232,23 @@ class AwardLetterGroupCheck(unittest.TestCase):
         notice = item("NIT-11/2026-27: construction of CC road at Ward 4", notice_type="Tender",
                       reference="RWD3/NIT-11/2026-27")
         self.assertEqual("invitation", classify(notice)["kind"])
-        self.assertEqual("added", admit(register, notice))
+        self.assertEqual("added", admitted(register, notice))
         letter = dict(notice, title="Letter of Acceptance for construction of CC road at Ward 4")
         self.assertEqual("award", classify(letter)["kind"])
-        self.assertEqual("excluded", admit(register, letter))
+        self.assertEqual("excluded", admitted(register, letter))
         # Quoting the NIT beside the award wording is a conflict for a person.
         quoted = dict(notice, title="Letter of Acceptance for NIT-11/2026-27: construction of CC road "
                                     "at Ward 4")
         self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
                          (classify(quoted)["kind"], classify(quoted)["reasons"]))
-        self.assertEqual("excluded", admit(register, quoted))
+        self.assertEqual("excluded", admitted(register, quoted))
         self.assertEqual(1, len(register))
 
     def test_listing_rows_become_items_without_raising(self):
         register = {}
         self.assertEqual(ROW_ITEM, from_listing_row(ROW, issuer=ISSUER, notice_type="Tender"))
         self.assertEqual(ROW_ITEM, from_listing_row(ListingRow(**ROW), ISSUER, "Tender"))
-        self.assertEqual("added", admit(register, from_listing_row(ROW, ISSUER, "Tender")))
+        self.assertEqual("added", admitted(register, from_listing_row(ROW, ISSUER, "Tender")))
         unresolved = dict(ROW, tender_id=None, detail={"unresolved": True, "reason": "no_detail_link"})
         self.assertEqual(dict(title=ROW["title"], reference=ROW["reference_number"]),
                          from_listing_row(unresolved))
@@ -269,7 +269,7 @@ class AwardLetterGroupCheck(unittest.TestCase):
         decision = classify(notice)
         self.assertEqual(("unknown_review", ["submission_unstated", "title_truncated"]),
                          (decision["kind"], decision["reasons"]))
-        self.assertEqual("excluded", admit(register, notice))
+        self.assertEqual("excluded", admitted(register, notice))
         self.assertEqual({}, register)
         self.assertEqual(dump(notice), dump(from_listing_row(row, ISSUER, "Tender")))
 
@@ -293,7 +293,7 @@ class AwardLetterGroupCheck(unittest.TestCase):
                 with self.subTest(title=title):
                     decision = classify(item(title))
                     self.assertEqual((kind, reasons.split()), (decision["kind"], decision["reasons"]))
-                    self.assertEqual("added" if kind in OPEN else "excluded", admit(register, item(title)))
+                    self.assertEqual("added" if kind in OPEN else "excluded", admitted(register, item(title)))
                     opened += kind in OPEN
         self.assertEqual((286, 21), (sum(map(len, REVIEW_REPROS.values())), opened))
         self.assertEqual(opened, len(register))

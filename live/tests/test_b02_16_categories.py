@@ -2,8 +2,8 @@
 from collections import Counter
 import unittest
 
-from _b02_4_support import arm, check_tripwire, dump, item
-from live.classify import admit, classify
+from _b02_4_support import admitted, arm, check_tripwire, dump, item
+from live.classify import classify
 
 
 def setUpModule():
@@ -148,12 +148,12 @@ class AwardCategoryTests(unittest.TestCase):
         for category, notice in INVITATIONS.items():
             # Control: the same scopes as invitations do enter the register.
             self.assertEqual(category, classify(notice)["category"])
-            self.assertEqual("added", admit(register, notice))
+            self.assertEqual("added", admitted(register, notice))
         before = dump(register)
         for category, award in AWARDS.items():
             with self.subTest(category=category):
                 self.assertEqual(EXPECTED[category], classify(award))
-                self.assertEqual("excluded", admit(register, award))
+                self.assertEqual("excluded", admitted(register, award))
         self.assertEqual(before, dump(register))
         self.assertEqual(Counter(works=1, goods=1, services=1), opened(register))
 
@@ -164,7 +164,7 @@ class AwardCategoryTests(unittest.TestCase):
                 with self.subTest(title=title, notice_type=notice_type):
                     notice = item(title, notice_type=notice_type)
                     self.assertEqual(kind, classify(notice)["kind"])
-                    self.assertEqual("excluded", admit(register, notice))
+                    self.assertEqual("excluded", admitted(register, notice))
             # A positive invitation label beside the same wording asks a person.
             decision = classify(item(title, notice_type="NIT"))
             self.assertEqual(("unknown_review", ["cue_conflict", "submission_unstated"]),
@@ -178,7 +178,7 @@ class AwardCategoryTests(unittest.TestCase):
                 decision = classify(item(title))
                 self.assertEqual("unknown_review", decision["kind"])
                 self.assertIn("cue_conflict", decision["reasons"])
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         self.assertEqual({}, register)
 
     def test_two_negative_kinds_go_to_review(self):
@@ -198,7 +198,7 @@ class AwardCategoryTests(unittest.TestCase):
                 decision = classify(notice)
                 self.assertEqual(("unknown_review", ["no_invitation_cue", "submission_unstated"], []),
                                  (decision["kind"], decision["reasons"], decision["evidence"]))
-                self.assertEqual("excluded", admit(register, notice))
+                self.assertEqual("excluded", admitted(register, notice))
         self.assertEqual({}, register)
 
     def test_status_after_an_invitation_goes_to_review_unwritten(self):
@@ -208,20 +208,20 @@ class AwardCategoryTests(unittest.TestCase):
                 decision = classify(item(title))
                 self.assertEqual(("unknown_review", ["status_suffix", "submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         for title in STATUS_PARTICIPLES:
             with self.subTest(title=title):
                 decision = classify(item(title))
                 self.assertEqual(("unknown_review", ["status_participle", "submission_unstated"]),
                                  (decision["kind"], decision["reasons"]))
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         for reason, titles in STATUS_WORDS.items():
             for title in titles:
                 with self.subTest(title=title):
                     decision = classify(item(title))
                     expected = ("unknown_review", [reason]) if reason == "cue_conflict" else (reason, [])
                     self.assertEqual(expected, (decision["kind"], decision["reasons"][:-1]))
-                    self.assertEqual("excluded", admit(register, item(title)))
+                    self.assertEqual("excluded", admitted(register, item(title)))
         self.assertEqual({}, register)
 
     def test_neutral_parts_and_weaker_wording_with_a_subject_still_open(self):
@@ -230,18 +230,18 @@ class AwardCategoryTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(("invitation", ["submission_unstated"]),
                                  (classify(item(title))["kind"], classify(item(title))["reasons"]))
-                self.assertEqual("added", admit(register, item(title)))
+                self.assertEqual("added", admitted(register, item(title)))
         self.assertEqual(len(NEUTRAL_SUFFIXES + SUBJECT_PARTICIPLES + RECALL), len(register))
         before = dump(register)
         for title in NO_SUBJECT:
             with self.subTest(title=title):
                 self.assertEqual(("unknown_review", ["no_subject", "submission_unstated"]),
                                  (classify(item(title))["kind"], classify(item(title))["reasons"]))
-                self.assertEqual("excluded", admit(register, item(title)))
+                self.assertEqual("excluded", admitted(register, item(title)))
         # Mutation: the same invitations with a status appended open nothing more.
         for title in NEUTRAL_SUFFIXES + RECALL:
             with self.subTest(title=title):
-                self.assertEqual("excluded", admit(register, item(title + " - Negotiation")))
+                self.assertEqual("excluded", admitted(register, item(title + " - Negotiation")))
         self.assertEqual(before, dump(register))
 
     def test_overlong_titles_and_labels_of_two_kinds_go_to_review(self):
@@ -263,7 +263,7 @@ class AwardCategoryTests(unittest.TestCase):
         mutated = dict(AWARDS["works"], category="Goods")
         register = {}
         self.assertEqual(dict(EXPECTED["works"], category="unknown"), classify(mutated))
-        self.assertEqual("excluded", admit(register, mutated))
+        self.assertEqual("excluded", admitted(register, mutated))
         self.assertEqual({}, register)
 
     def test_replay_is_byte_identical_without_duplicate_writes(self):
@@ -271,11 +271,11 @@ class AwardCategoryTests(unittest.TestCase):
         inputs = dump(notices)
         register = {}
         first = [dump(classify(notice)) for notice in notices]
-        outcomes = [admit(register, notice) for notice in notices]
+        outcomes = [admitted(register, notice) for notice in notices]
         written = dump(register)
         self.assertEqual(first, [dump(classify(notice)) for notice in notices])
         self.assertEqual(["duplicate"] * 3 + ["excluded"] * 3,
-                         [admit(register, notice) for notice in notices])
+                         [admitted(register, notice) for notice in notices])
         self.assertEqual(["added"] * 3 + ["excluded"] * 3, outcomes)
         self.assertEqual(written, dump(register))
         self.assertEqual(inputs, dump(notices))
