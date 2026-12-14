@@ -1,9 +1,9 @@
 """B18 group 2 controls: KPPP search proof, entity inventory, category samples, windows and legacy links."""
+import re
 from collections import OrderedDict
 
 from taxonomy.rules import path as category_path  # reuse the repository's works/goods/services chain
 from v3.b18.common import PageReader, Rejected, fold, ist_date, ref
-import re
 
 REQUIRED = ("tender number", "title", "department", "bid submission end date")
 CATEGORY = {"works": "works", "services": "services", "supplies": "goods", "goods": "goods", "auction": None}

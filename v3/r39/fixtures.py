@@ -1,8 +1,6 @@
-"""R39 synthetic fixtures: authority inventory, independent directory, pipeline stages, routes and terms.
-
-Every authority, office, URL, directory entry and term below is synthetic (reserved .invalid hosts). The
-archive tender bsbccl-nit04-2026 is read through indexing.archive_revision as a labelled public sample.
-"""
+"""R39 synthetic fixtures (reserved .invalid hosts): authority inventory, directory, stages, routes and terms."""
+# Every authority, office, URL, directory entry and term here is synthetic. The archive tender
+# bsbccl-nit04-2026 is read through indexing.archive_revision as the repository's public sample.
 from copy import deepcopy
 
 SYNTHETIC = True

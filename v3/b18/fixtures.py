@@ -532,3 +532,217 @@ def vjn_lists(nirmithi_current=False):
     if nirmithi_current:
         current.append(archive.pop(0))
     return current, archive
+
+
+# ---------------------------------------------------------------- group 4: bid stages and calls
+VTU_SCHEDULE = [["Last date for downloading tender documents", "10-12-2026 12:30"],
+                ["Last date and time for submission of bids", "10-12-2026 14:30"],
+                ["Date of opening of technical bids", "11-12-2026 11:00"]]
+KPTCL_SCHEDULE = [["Document download end date", "08-06-2024 15:00"], ["Bid submission end date", "08-06-2024 16:00"],
+                  ["Technical bid opening date", "10-06-2024 11:00"]]
+
+
+def vtu_schedule(swap=False):
+    rows = deepcopy(VTU_SCHEDULE)
+    if swap:
+        rows[0][1], rows[1][1] = rows[1][1], rows[0][1]
+    return rows
+
+
+CALL_SUBJECT = "Construction of hostel block at the VTU Regional Centre campus, Kalaburgi"
+CALL_NOTICES = [
+    {"issuer": "VTU", "ref": "T-698", "call": "SECOND CALL", "subject": CALL_SUBJECT, "cites": "T-611",
+     "dated": "2026-10-20"},
+    {"issuer": "VTU", "ref": "T-752", "call": "THIRD CALL", "subject": CALL_SUBJECT, "cites": "T-698",
+     "dated": "2026-11-25"},
+    {"issuer": "KPTCL", "ref": "KPTCL/SYN/2024/GIS-17", "call": "FIRST CALL", "subject": "Supply of 220 kV GIS bay modules",
+     "cites": None, "dated": "2024-05-02"},
+]
+
+
+def call_notices(drop_second=False):
+    rows = deepcopy(CALL_NOTICES)
+    return [r for r in rows if not (drop_second and r["ref"] == "T-698")]
+
+
+KPTCL_REF = "KPTCL/SYN/2024/GIS-17"
+KPTCL_ORIGINAL = {"submission": "08-06-2024 16:00", "opening": "10-06-2024 11:00"}
+REVISED_SUBMISSION = "The last date for bid submission is extended to 15-06-2024 16:00."
+
+
+def kptcl_bundle(repeat_in_4=False):
+    """Synthetic replica of a bundled KPTCL corrigenda file, one string per PDF page."""
+    four = "AMENDMENT No. 4 Dated 10-06-2024\nThe date of technical bid opening is revised to 17-06-2024 11:00."
+    if repeat_in_4:
+        four += "\n" + REVISED_SUBMISSION
+    return [
+        "KPTCL (synthetic replica)\nTender Ref: %s\nCorrigendum bundle" % KPTCL_REF,
+        "AMENDMENT No. 1 Dated 20-05-2024\nThe pre-bid meeting is rescheduled to 27-05-2024 11:00.",
+        "AMENDMENT No. 2 Dated 28-05-2024\nThe EMD is revised to ₹ 2,50,000.",
+        "Clarifications to queries raised in the pre-bid meeting (annexure).",
+        "AMENDMENT No. 3 Dated 05-06-2024\n" + REVISED_SUBMISSION,
+        four,
+        "Revised drawings for the GIS bay (annexure).",
+    ]
+
+
+def kptcl_documents():
+    """The same corrigenda delivered as two files: amendments 1-3, then amendment 4 restating the new deadline."""
+    pages = kptcl_bundle(repeat_in_4=True)
+    return [{"doc": "SYN-KPTCL-CORR-1-3.pdf", "pages": pages[:5]},
+            {"doc": "SYN-KPTCL-CORR-4.pdf", "pages": [pages[0]] + pages[5:]}]
+
+
+BUYER = "KA-SYN-BUYER-KPTCL"
+VERIFIED_BUYERS = {BUYER}
+
+
+def gis_copies(same_description=False):
+    copies = [
+        {"source": "kptcl-site/notice-gis-a", "buyer_id": BUYER, "gem_id": "GEM/2024/B/4812391", "call": 1,
+         "desc": "Supply of 220 kV GIS bay modules"},
+        {"source": "kptcl-site/notice-gis-b", "buyer_id": BUYER, "gem_id": "GEM/2024/B/4876012", "call": 1,
+         "desc": "Supply of 110 kV GIS spares"},
+        {"source": "kptcl-site/notice-cables", "buyer_id": BUYER, "gem_id": "GEM/2024/B/49", "call": 1,
+         "desc": "Control cables"},
+    ]
+    portal = [
+        {"source": "gem-register/4812391", "buyer_id": BUYER, "gem_id": "GEM/2024/B/4812391", "call": 1,
+         "desc": "220 kV GIS bay modules"},
+        {"source": "gem-register/4876012", "buyer_id": BUYER, "gem_id": "GEM/2024/B/4876012", "call": 1,
+         "desc": "110 kV GIS spares"},
+        {"source": "gem-register/4901537", "buyer_id": BUYER, "gem_id": "GEM/2024/B/4901537", "call": 1,
+         "desc": "Control cables"},
+    ]
+    if same_description:
+        for row in copies[:2] + portal[:2]:
+            row["desc"] = "Supply of GIS equipment"
+    return copies, portal
+
+
+LINE = "KPTCL/SYN/2024/LINE-08#1"
+LINE_R = "KPTCL/SYN/2024/LINE-08R#1"
+GIS9 = "KPTCL/SYN/2024/GIS-09#1"
+ROUND_EVENTS = [
+    {"seq": 1, "round": LINE, "kind": "invitation", "dated": "2024-05-02", "received": "2024-05-02T10:00+05:30",
+     "deadline": "20-05-2024 16:00", "doc": "SYN-DOC-LINE-INV"},
+    {"seq": 2, "round": LINE, "kind": "cancellation", "dated": "2024-05-15", "received": "2024-05-15T12:00+05:30",
+     "doc": "SYN-DOC-LINE-CAN", "replacement": LINE_R},
+    {"seq": 3, "round": LINE_R, "kind": "invitation", "dated": "2024-05-17", "received": "2024-05-17T09:30+05:30",
+     "deadline": "10-06-2024 16:00", "doc": "SYN-DOC-LINER-INV", "predecessor": LINE},
+    {"seq": 4, "round": GIS9, "kind": "invitation", "dated": "2024-03-01", "received": "2024-03-01T11:00+05:30",
+     "deadline": "20-03-2024 16:00", "doc": "SYN-DOC-GIS9-INV"},
+    {"seq": 5, "round": GIS9, "kind": "award", "dated": "2024-04-25", "received": "2024-04-26T10:00+05:30",
+     "doc": "SYN-DOC-GIS9-AWD", "awardee": "SYN-VENDOR-01"},
+]
+ROUNDS_AS_OF = "2024-05-19T10:00+05:30"
+
+
+def round_events(replay_original=False):
+    rows = deepcopy(ROUND_EVENTS)
+    if replay_original:
+        rows.append(dict(deepcopy(rows[0]), seq=6, received="2024-05-18T09:00+05:30"))
+    return rows
+
+
+# ---------------------------------------------------------------- group 5: Karnataka omissions
+OWNER = "data-owner role"
+EVIDENCE_DAY = "2026-12-01"
+
+
+def imported_tabs(drop_empty=False):
+    return [tab(p) for p in range(1, 41) if not (drop_empty and p == EMPTY)]
+
+
+def coverage_evidence():
+    return {tab(p): EVIDENCE_DAY for p in range(1, 41)}
+
+
+SUBMISSION_NOTICES = [
+    {"ref": "KPTCL/SYN/EOI/2024-03", "issuer": "KPTCL", "links": [],
+     "pages": ["Expression of Interest for GIS condition monitoring (synthetic replica).",
+               "Interested firms shall submit the EOI by e-mail to the address in Annexure-1 on or before "
+               "20-06-2024 17:00."]},
+    {"ref": "T-752", "issuer": "VTU", "links": ["https://kppp.ka-synth.invalid/detail/55120"],
+     "pages": ["Tender notification (third call), synthetic replica.",
+               "Bids shall be submitted online through the Karnataka Public Procurement Portal only."]},
+    {"ref": "VJN-NK-Q-2025-03", "issuer": "Nirmithi Kendra Vijayanagara", "links": [],
+     "pages": ["Sealed quotations shall be submitted in person at the Nirmithi Kendra office."]},
+]
+PORTAL_INDEX = {"T-752": "55120"}
+KPPP_FOOTER = "https://kppp.ka-synth.invalid/"
+
+
+def submission_notices(footer_on_eoi=False):
+    rows = deepcopy(SUBMISSION_NOTICES)
+    if footer_on_eoi:
+        rows[0]["links"].append(KPPP_FOOTER)
+    return rows
+
+
+def kannada_extractions(changed_digit=False):
+    rows = {"KN-SYN-01": {"reference": "ನಿ.ಕೇಂ/೨೦೨೬/೪೭", "amount": "₹ ೫೦,೦೦೦", "date": "೧೮-೧೨-೨೦೨೬"},
+            "KN-SYN-02": {"reference": "ಜಿ.ಪಂ/೨೦೨೬/೧೧", "amount": "₹ ೧,೨೫,೦೦೦", "date": "೨�-೧೨-೨೦೨೬"}}
+    if changed_digit:
+        rows["KN-SYN-01"]["amount"] = "₹ ೫೮,೦೦೦"
+    return rows
+
+
+PAGE_CROPS = {
+    "KN-SYN-01": {"reference": {"text": "ನಿ.ಕೇಂ/2026/47", "page": 1}, "amount": {"text": "₹ 50,000", "page": 1},
+                  "date": {"text": "18-12-2026", "page": 2}},
+    "KN-SYN-02": {"reference": {"text": "ಜಿ.ಪಂ/2026/11", "page": 1}, "amount": {"text": "₹ 1,25,000", "page": 1},
+                  "date": {"text": None, "unreadable": True, "page": 1}},
+}
+
+ARCHIVE_HEADERS = ["Notice ID", "Title", "Type", "Last Date"]
+
+
+def _listing(rows, marker=False):
+    head = "".join("<th>%s</th>" % h for h in ARCHIVE_HEADERS)
+    body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % c for c in r) for r in rows)
+    if marker:
+        body = '<tr><td colspan="4" class="empty-result">No records found</td></tr>'
+    return '<html><body><div id="app-root"><table><tr>%s</tr>%s</table></div></body></html>' % (head, body)
+
+
+def result_pages(vijayanagara_shell=False):
+    vjn = [[r["id"], r["title"], r["type"], r["deadline"]] for r in VJN_ARCHIVE]
+    return {
+        "Vijayanagara-archive": {"status": 200, "html": SHELL if vijayanagara_shell else _listing(vjn)},
+        "Ballari-current": {"status": 200, "html": _listing([], marker=True)},
+        "Koppal-current": {"status": 200, "html": _listing([["KPL-T-2026-05", "Desilting of tanks", "tender",
+                                                             "19-12-2026 15:00"]])},
+        "Raichur-current": {"status": 503, "html": ""},
+        "Gadag-archive": {"status": 404, "html": ""},
+    }
+
+
+POSITIVE_CONTROL = {"page": "Vijayanagara-archive", "ref": "VJN-NK-Q-2025-03"}
+
+ADDED = (25, 13)
+REMOVED_NOTED = (29, 5)
+REMOVED_SILENT = (30, 4)
+RENAMED = (31, 3)
+EXCLUSIONS = [{"id": "https://d29s05.ka-synth.invalid/", "date": "2026-12-10",
+               "reason": "wound up under synthetic order SYN-GO-SERI-2026-02"}]
+
+
+def refreshed_links(silent_removal=False):
+    """The next refresh: one issuer added, one removed with a dated note, one renamed (synthetic)."""
+    gone = {REMOVED_NOTED} | ({REMOVED_SILENT} if silent_removal else set())
+    en = [l for l in english_links() if (int(l["tab"][4:]) - 309, l["slot"]) not in gone]
+    kn_ = [l for l in kannada_links() if (int(l["tab"][4:]) - 309, l["slot"]) not in gone]
+    for l in en:
+        if (int(l["tab"][4:]) - 309, l["slot"]) == RENAMED:
+            l["label"] = "Heritage Corporation 31-03"
+    pos, slot = ADDED
+    en.append({"lang": "en", "tab": tab(pos), "slot": slot, "label": "Board 25-13",
+               "url": "https://d25s13.ka-synth.invalid/"})
+    kn_.append({"lang": "kn", "tab": tab(pos), "slot": slot, "label": "ಮಂಡಳಿ ೨೫-೧೩",
+                "url": "https://d25s13.ka-synth.invalid/"})
+    return en, kn_
+
+
+KN_RESOLUTION = {"https://kn-unit.ka-synth.invalid/": {"en": "Kannada Software Unit",
+                                                       "order": "SYN-GO-KC-2026-05", "dated": "2026-12-05"}}

@@ -96,6 +96,13 @@ def recover(database, issuer, invitation, amendments=()):
             "report": report}
 
 
+def ingest(database, rows):
+    """R39-4 Index recovered page rows in revision order; the store only adds or advances, never deletes."""
+    batch = sorted(rows, key=lambda r: (r["tender_id"], r["lot"], r["revision"]))
+    report = index_projection({"revisions": batch}, database=database)
+    return [(w["revision"], w["status"]) for w in report["writes"]]
+
+
 def known(database):
     """R39-4 Current (tender, lot) -> revision held by the local search store."""
     docs = index_projection({"revisions": []}, database=database)["documents"]

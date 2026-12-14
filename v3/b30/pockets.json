@@ -1,0 +1,505 @@
+{
+ "phase": "B30",
+ "pockets": [
+  {
+   "id": "B30.01",
+   "status": "offline-pass",
+   "control": "v3/b30/records.py:Store.observe",
+   "test": "v3.b30.tests.test_b30_g1.TestB30_01",
+   "predict": {
+    "A": "one record per source version; checksum stored; private pointers kept in their own table",
+    "B": "two simultaneous r2 observations give one written and one duplicate; r1 and sibling untouched",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "3 records (GeM r1, NHAI r1, NHAI r2); r2 checksum = sha256(body); pointers 0201/0101/0102 held apart from records",
+    "B": "threads behind one barrier: outcomes [duplicate, written]; records identical to A; r2 keeps pointers 0102 and 0103; r1/GeM pointers unchanged; a different-checksum r2 logged as conflict without overwrite; UPDATE refused append-only",
+    "A2": "untouched original replayed on fresh state: equal digest 9e584aee..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.02",
+   "status": "offline-pass",
+   "control": "v3/b30/records.py:Store.save_notice",
+   "test": "v3.b30.tests.test_b30_g1.TestB30_02",
+   "predict": {
+    "A": "notice and three lots committed together; readers see all or nothing",
+    "B": "interruption right after the notice insert leaves readers no notice and no lots",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "written with 3 lots (L01-L03); fresh reader connection sees notice lot_count 3",
+    "B": "rejected interrupted-after-notice; reader sees {notice: None, lots: []}; sibling GeM notice and 2 lots unchanged; a 2-lot insert is refused lot-count-mismatch; a clean retry then writes the same 3 lots",
+    "A2": "untouched original replayed on fresh state: equal digest c0a2db89..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.03",
+   "status": "offline-pass",
+   "control": "v3/b30/records.py:project_public",
+   "test": "v3.b30.tests.test_b30_g1.TestB30_03",
+   "predict": {
+    "A": "public fields by issuer and route only; both documents text-reuse with citation; no file bytes; restricted fields absent",
+    "B": "doc-nit reduced to link only shows citation only, no text or file; doc-corr unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "fields [closing, ref, title]; rights.evaluate allows link and display_text for both docs; no FILE_B64 or SYN-RESTRICTED bytes",
+    "B": "doc-nit = {id, rights: link-only, citation{url, owner}}; NIT text and file bytes absent from public JSON; doc-corr and fields identical; raw record still holds the text",
+    "A2": "untouched original replayed on fresh state: equal digest e7a49b2b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.04",
+   "status": "offline-pass",
+   "control": "v3/b30/records.py:Store.commit_scan",
+   "test": "v3.b30.tests.test_b30_g1.TestB30_04",
+   "predict": {
+    "A": "complete 3-page scan commits edition 0002, cursor and one pending index event in one transaction",
+    "B": "scan missing its last page is refused; accepted edition, cursor and index queue unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "committed SYN-ED-NHAI-0002 (prior 0001, 6 notices); cursor page token S2:p3; 3 pending index events",
+    "B": "rejected pages-missing [S2:p3]; cursor still 0001/S1:p3; index events only GeM-0001 and NHAI-0001; served manifest = edition 1; GeM cursor unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 41190829..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.05",
+   "status": "offline-pass",
+   "control": "v3/b30/records.py:Store.restore_prior",
+   "test": "v3.b30.tests.test_b30_g1.TestB30_05",
+   "predict": {
+    "A": "prior cursor rebuilds edition 0001 with its frozen revision IDs",
+    "B": "a replay that swaps one prior revision for its latest version is refused naming both IDs",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "restored SYN-ED-NHAI-0001, 6 notices equal to the frozen manifest; bumped notice keeps rev(...,1); exact replay accepted",
+    "B": "rejected revision-mismatch {edition 0001, ref P03, frozen rev(1), replayed rev(2)}; cursor unchanged; restore still returns the frozen manifest; other five notices identical",
+    "A2": "untouched original replayed on fresh state: equal digest f8183c8f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.06",
+   "status": "offline-pass",
+   "control": "v3/b30/ages.py:age_budgets",
+   "test": "v3.b30.tests.test_b30_g2.TestB30_06",
+   "predict": {
+    "A": "each source and class aged from its own last success against its own limit; all fresh at 10:20 IST",
+    "B": "a fresh 10:45 invitation check leaves changes stale under the 30-minute limit",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "CPWD notices/files/changes fresh, age 20 min; changes expire 05:00Z",
+    "B": "notices fresh via c7 (05:15Z); changes stale via c3 at age 45; files fresh; Railways rows' last success, limits, expiry and state unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest c3fbd97f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.07",
+   "status": "field-pending",
+   "control": "v3/b30/ages.py:search_lag",
+   "test": "v3.b30.tests.test_b30_g2.TestB30_07",
+   "predict": {
+    "A": "on an edition after R27 and R29: 24 min collection, 13 min indexing, 37 min end-to-end; production clock separate",
+    "B": "without the issuer publication time the publish-to-search target stays pending; discovery lag still recorded",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "NIT-41 24/13/37 over-target (30); NIT-42 7/8/15 met; date-only NIT-43 pending; production NIT-44 kept separate",
+    "B": "NIT-41 publish_to_search None, target pending (issuer-time-missing), discovery_to_search 13; NIT-42/43 and production list unchanged; an edition without R29 is not measurable and records no rows",
+    "A2": "untouched original replayed on fresh state: equal digest bddc0459..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real private edition measured after R27 and R29 with actual issuer publication, discovery and first-search timestamps (separate from any production clock); the fixture only proves the arithmetic and the pending rule.",
+   "review": ""
+  },
+  {
+   "id": "B30.08",
+   "status": "offline-pass",
+   "control": "v3/b30/ages.py:render_card",
+   "test": "v3.b30.tests.test_b30_g2.TestB30_08",
+   "predict": {
+    "A": "badge derived at display time; live before expiry; dated facts and permitted official link rendered",
+    "B": "one second past expiry the badge is gone; facts and links identical; later-expiring card still live",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "both cards live at 05:20Z; facts dated 2026-12-10 and 2026-12-08; only the permitted official link shown (the archive website itself shows no live badge: 'No live listings')",
+    "B": "at 05:30:01Z live False, badge None; facts and links equal to A; still live at exactly 05:30:00Z; sibling card (expiry 06:30Z) unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 0bb9e64d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.09",
+   "status": "field-pending",
+   "control": "v3/b30/ages.py:window_log",
+   "test": "v3.b30.tests.test_b30_g2.TestB30_09",
+   "predict": {
+    "A": "one row per window; W3 missed with reason runner-sleep",
+    "B": "a successful catch-up is appended and linked; W3 stays a missed window with its reason",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "W1/W2/W4 on-time; W3 missed (R3, runner-sleep); missed [W3]",
+    "B": "W3 status missed-recovered, run R3, reason runner-sleep, recovery R3c linked to R3; missed still [W3]; W1/W2/W4 rows identical; a catch-up for an on-time window is refused recovery-without-missed-run",
+    "A2": "untouched original replayed on fresh state: equal digest 9bf9898e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "An actual missed window on the authorised runner (a real sleep or outage) and its catch-up recorded in the private run journal; the fixture proves the log retains the miss, not that the real runner records it.",
+   "review": ""
+  },
+  {
+   "id": "B30.10",
+   "status": "offline-pass",
+   "control": "v3/b30/ages.py:last_verified",
+   "test": "v3.b30.tests.test_b30_g2.TestB30_10",
+   "predict": {
+    "A": "verified instant 04:30Z with source zone IST and IST view; UTC-zoned sibling shown 09:40 IST",
+    "B": "a later failed retry leaves verified time, zone and IST view unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "CPWD verified 2026-12-10T04:30:00Z, '2026-12-10 10:00 IST', '10 Dec 2026, 10:00 IST'; GeM '04:10 UTC' / '09:40 IST'",
+    "B": "same verified fields; failed_since [v3]; GeM row identical",
+    "A2": "untouched original replayed on fresh state: equal digest 19f01fd8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.11",
+   "status": "offline-pass",
+   "control": "v3/b30/alarms.py:field_loss",
+   "test": "v3.b30.tests.test_b30_g3.TestB30_11",
+   "predict": {
+    "A": "mapped columns present, nonblank rates steady; one corrected deadline replaced",
+    "B": "renamed deadline column blanks every deadline; review before any prior cutoff is replaced",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "accept; replaced [SYN/BR/RCD/2026/0103] (2026-12-25 15:00); sibling UP scan accepted",
+    "B": "review: column-missing 'Bid Submission End Date' and nonblank-drop 1.0 -> 0.0; deadlines = accepted values; replaced []; title rate unchanged; UP sibling identical",
+    "A2": "untouched original replayed on fresh state: equal digest e83b20a5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.12",
+   "status": "offline-pass",
+   "control": "v3/b30/alarms.py:page_drop",
+   "test": "v3.b30.tests.test_b30_g3.TestB30_12",
+   "predict": {
+    "A": "47 hits over 5 pages of 10 matches the declared total and history; accept",
+    "B": "one page of 10 rows with 47 hits held for completeness checks",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "accept; pages 5/5, history median 5; one-page MH district sibling accepted",
+    "B": "hold: pages-below-declared-total, rows-below-total-hits, drop-to-one-page-vs-history; rows 10/47; sibling identical",
+    "A2": "untouched original replayed on fresh state: equal digest 7225373b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.13",
+   "status": "offline-pass",
+   "control": "v3/b30/alarms.py:stale_snapshots",
+   "test": "v3.b30.tests.test_b30_g3.TestB30_13",
+   "predict": {
+    "A": "three identical snapshots, issuer board has nothing newer: unchanged-confirmed",
+    "B": "a newer reference on the independent board sends the fixed snapshot to review",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "unchanged-confirmed, identical run 3 (board ref with spaced slashes matched via identity comparison); KA sibling changing",
+    "B": "review, newer_on_board [SYN/WB/PWD/2026/0019]; snapshot hash unchanged; KA sibling identical",
+    "A2": "untouched original replayed on fresh state: equal digest a3f36508..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.14",
+   "status": "offline-pass",
+   "control": "v3/b30/alarms.py:correction_volume",
+   "test": "v3.b30.tests.test_b30_g3.TestB30_14",
+   "predict": {
+    "A": "5 unique corrections against history median 6: clear",
+    "B": "zero corrections on the active route holds clearance for a second-board check",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "clear, unique 5 (spacing duplicate folded), median 6.0; quiet district route clear (inactive)",
+    "B": "hold, check {second-official-board, required}; quiet route identical; board showing a correction keeps hold with missed [0006]; empty board gives clear-after-independent-check",
+    "A2": "untouched original replayed on fresh state: equal digest d0c93ecd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.15",
+   "status": "offline-pass",
+   "control": "v3/b30/alarms.py:interpret_register",
+   "test": "v3.b30.tests.test_b30_g3.TestB30_15",
+   "predict": {
+    "A": "a structurally valid zero-result page is accepted as an empty register",
+    "B": "a login prompt (and a partial scan) is quarantined by reason; previous register kept",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "accept, register [], replaced True",
+    "B": "quarantine session-shell [R1:p1], register = previous 3 refs, replaced False; partial pages 1-2 of 3 quarantined partial-scan with previous kept; a full valid scan replaces normally",
+    "A2": "untouched original replayed on fresh state: equal digest 920ae3de..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.16",
+   "status": "offline-pass",
+   "control": "v3/b30/contract.py:public_fields",
+   "test": "v3.b30.tests.test_b30_g4.TestB30_16",
+   "predict": {
+    "A": "deposit states exempt / amount 50000 / unknown; restricted fields private by name only",
+    "B": "a blank in place of the exemption becomes unknown, not exempt or zero",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "[exempt, amount, unknown]; private_fields [internal_note, officer_phone]; no restricted bytes in output",
+    "B": "record 41 deposit {state: unknown}; records 42 and 43 identical; private field list unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 9c908b15..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.17",
+   "status": "offline-pass",
+   "control": "v3/b30/contract.py:deadline_chain",
+   "test": "v3.b30.tests.test_b30_g4.TestB30_17",
+   "predict": {
+    "A": "corrected deadline resolves to revision 2 with its evidence; prior pair in change log",
+    "B": "corrected date citing the preceding revision is refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "current 2026-12-20 15:00 -> rev(41,2), evidence SYN-CAP-4102; change log from 2026-12-18 15:00 rev(41,1) SYN-CAP-4101",
+    "B": "rejected cited-revision-mismatch {value 2026-12-20 15:00, cites rev(41,1), carried 2026-12-18 15:00}; records 42 and 43 chains identical",
+    "A2": "untouched original replayed on fresh state: equal digest 31e38c27..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.18",
+   "status": "offline-pass",
+   "control": "v3/b30/contract.py:endpoint",
+   "test": "v3.b30.tests.test_b30_g4.TestB30_18",
+   "predict": {
+    "A": "timed values converted IST -> UTC; date-only publication keeps day precision",
+    "B": "closing without its time keeps day precision with no midnight timestamp",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "41 closing minute 2026-12-20T15:00+05:30 / 09:30Z; 42 publication {day, 2026-12-06}",
+    "B": "41 closing {precision: day, date: 2026-12-20}; no 'T' timestamp or 18:30 bytes; publication and other records identical",
+    "A2": "untouched original replayed on fresh state: equal digest a8f4594a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.19",
+   "status": "offline-pass",
+   "control": "v3/b30/contract.py:active_view",
+   "test": "v3.b30.tests.test_b30_g4.TestB30_19",
+   "predict": {
+    "A": "three invitations active; history per invitation kept in sequence",
+    "B": "a verified annulment dated after the cutoff removes 41 from active and appends to its history",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "active [0041, 0042, 0043]; 0041 history [published, corrigendum]",
+    "B": "active [0042, 0043]; 0041 history = A's two events + annulled (2026-12-22, after 20 Dec 15:00 cutoff); 0042/0043 history digests unchanged; an unverified annulment stays pending and does not remove",
+    "A2": "untouched original replayed on fresh state: equal digest 379c9cf5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.20",
+   "status": "offline-pass",
+   "control": "v3/b30/contract.py:release",
+   "test": "v3.b30.tests.test_b30_g4.TestB30_20",
+   "predict": {
+    "A": "all candidate rows validate against syn-consumer/1 and resolve; edition 0007 served",
+    "B": "a truncated revision ID fails validation; edition 0006 keeps being served",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "released True, served SYN-ED-FEED-0007, errors []",
+    "B": "released False, served SYN-ED-FEED-0006, errors [{0041, revision, malformed}]; the other two rows validate alone; a well-formed unknown revision fails as unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest ab81005a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B30.21",
+   "status": "field-pending",
+   "control": "v3/b30/fieldaudit.py:freeze_rotation",
+   "test": "v3.b30.tests.test_b30_g5.TestB30_21",
+   "predict": {
+    "A": "seeded rotation over 36 codes, 3 per day for 12 days, each with an independent local draw; LA and LD blocked but scheduled",
+    "B": "removing Ladakh's local draw is refused; the frozen rotation is unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "36 scheduled; LD slot 4 and LA slot 9 via their local boards; max slot 12 (sampling sha256-rank-v1, seed 3030)",
+    "B": "rejected local-draw-missing [LA]; frozen receipt bytes unchanged; recomputed rotation equals A; a draw on the primary route is refused local-draw-not-independent [LD]",
+    "A2": "untouched original replayed on fresh state: equal digest 2f61783d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real dated official 36-code list, real independently selected local buyer draws per jurisdiction, and the actual primary-route blockers observed in the audit window; the fixture codes and draws are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B30.22",
+   "status": "field-pending",
+   "control": "v3/b30/fieldaudit.py:family_report",
+   "test": "v3.b30.tests.test_b30_g5.TestB30_22",
+   "predict": {
+    "A": "per family: recall with Wilson bounds, accuracy, duplicates, file completeness, delay and sample shortfall from frozen samples",
+    "B": "a duplicate of one matched NHAI notice raises only that family's duplicate count",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "CPWD recall 4/5 (Wilson 0.3755-0.9638), accuracy 3/4, files 11/12, delay median 22.5 max 30, sample 5 of 100 proposed (shortfall 95); NHAI delay n 3 (date-only excluded)",
+    "B": "NHAI duplicates 1; NHAI recall/accuracy/files/delay/sample unchanged; CPWD and WB identical",
+    "A2": "untouched original replayed on fresh state: equal digest 531dc9c3..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Frozen pre-repair samples per priority family drawn from real official lists in the audit window (private evidence such as E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11) and the matched product export.",
+   "review": ""
+  },
+  {
+   "id": "B30.23",
+   "status": "field-pending",
+   "control": "v3/b30/fieldaudit.py:compare_lists",
+   "test": "v3.b30.tests.test_b30_g5.TestB30_23",
+   "predict": {
+    "A": "official-first: 2 found, 1 not in vendor; vendor-first: 3 confirmed, vendor-only lead unresolved",
+    "B": "a paywalled vendor page makes that comparison unknown in both directions",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "official_first {found 2, not-in-vendor 1}; vendor_first {confirmed 3, unresolved 1 (V-4)}",
+    "B": "0012 unknown official-first; V-2 unknown vendor-first; V-4 still unresolved; other comparisons identical; no 'missing' outcome",
+    "A2": "untouched original replayed on fresh state: equal digest 47a426f1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Authorised official and vendor list samples and permitted vendor detail checks (vendor terms and rights grant); the fixture lists and the paywall are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B30.24",
+   "status": "field-pending",
+   "control": "v3/b30/fieldaudit.py:fallback_yield",
+   "test": "v3.b30.tests.test_b30_g5.TestB30_24",
+   "predict": {
+    "A": "fallback 1 adds 2 verified IDs at 750.00 each; unverified and unresolved classes kept",
+    "B": "every fallback-1 recovery already in the primary set gives zero gain, no division, flag zero-recovery",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "F1 additional [0007, 0008], cost per 750.00, unverified [0009]; F2 900.00; total additional 3",
+    "B": "F1 additional [], cost_per None, flags [zero-recovery], already_known [0001-0003], unresolved [restricted-attachment]; F2 identical; total 1",
+    "A2": "untouched original replayed on fresh state: equal digest 9ade4c6f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real fallback runs and their actual costs per recovered ID from the authorised audit window, verified against the primary set; costs and IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B30.25",
+   "status": "field-pending",
+   "control": "v3/b30/fieldaudit.py:scoped_acceptance",
+   "test": "v3.b30.tests.test_b30_g5.TestB30_25",
+   "predict": {
+    "A": "13 priorities each with rights, monitoring and quality decisions plus direct invitation and amendment evidence; no deployment recorded",
+    "B": "without NHAI's direct amendment evidence full acceptance is refused; a trial snapshot is never approval",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "13 in scope, full_acceptance True on synthetic decisions; deployment none; approval_recorded False",
+    "B": "B08 excluded [direct-amendment-evidence]; full_acceptance False (priorities-incomplete); 12 in scope; trial snapshot gives trial-snapshot-not-approval; deployment none",
+    "A2": "untouched original replayed on fresh state: equal digest 69f38025..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Separate real rights, monitoring and quality decisions for all 13 priorities with direct invitation and amendment evidence, and the separate B30.25 review by the mandated V3 reviewer. No deployment is recorded or permitted here.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B30-1",
+   "status": "offline-pass",
+   "test": "v3.b30.tests.test_b30_g1.TestGroupB30_1",
+   "observed": "Two writers behind one barrier ingest the same observation, notice+3 lots and edition 0002: outcomes [duplicate, written] / [duplicate, written] / [committed, duplicate]; reopened store holds 1 observation, 3 lots, cursor 0002 with prior 0001 restorable, 1 index event per edition; private diff vs single writer = [outcomes]; replay digest 32841341... duplicate.",
+   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B30-2",
+   "status": "offline-pass",
+   "test": "v3.b30.tests.test_b30_g2.TestGroupB30_2",
+   "observed": "Three failures (timeout, http-error, login-shell) after the 10:00 success leave every class clock at g1/g2/g3; notices and changes stale by 11:05, badge removed, verified time 04:30Z with failed_since [g4, g5, g6]; missed windows W2-W4 keep their reasons; private diff vs no-failure run = [verified, windows]; replay digest d420120a... duplicate.",
+   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B30-3",
+   "status": "offline-pass",
+   "test": "v3.b30.tests.test_b30_g3.TestGroupB30_3",
+   "observed": "Redesigned response trips all five alarms [correction-gap, field-loss, page-drop, register-quarantine, stale-snapshot]; previous register (3 tenders) and accepted deadlines retained; a layout change alone still quarantines; normal response accepts 4 tenders; replay digest 74b4c701... duplicate.",
+   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B30-4",
+   "status": "offline-pass",
+   "test": "v3.b30.tests.test_b30_g4.TestGroupB30_4",
+   "observed": "With no metadata grant for SYN-FEED-0042 (rights.evaluate pending no_grant) only that record is withheld; 0041 and 0043 validate and edition 0007 releases; private diff = [records, rows_digest, withheld]; replay digest 66f9efde... duplicate.",
+   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B30-5",
+   "status": "offline-pass",
+   "test": "v3.b30.tests.test_b30_g5.TestGroupB30_5",
+   "observed": "Frozen UP sample recall 4/5; after comparison and a fallback recover 0005 (added after freeze) recall stays 4/5 with missed [0005] and recovered_after_freeze [0005]; only a pre-freeze row would change it (diff = [missed, recall_after_recovery, recovered_after_freeze]); rotation 36 scheduled; trial snapshot not approval; replay digest 479f4a3f... duplicate.",
+   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B30-exit",
+  "status": "field-pending",
+  "test": "v3.b30.tests.test_b30_exit.TestExitB30",
+  "observed": "Offline on synthetic inputs: 13 priority chains pass with direct invitation and amendment evidence and both comparisons; 36 jurisdictions scheduled and audited (LA, LD via local boards); 3 named buyer gaps reconciled; trial edition SYN-ED-FEED-0007 labelled limited-trial and not counted as approval; full approval only 'eligible-offline', approval_recorded False, deployment none. Dropping B19's vendor-first comparison gives named gap [family:B19:vendor-first-comparison] and withheld, all else identical; an open buyer gap or a trial snapshot also withholds. Rollback rehearsal returns the cursor to SYN-ED-NHAI-0001, reproduces its manifest and marks the source stale. Replay digest 420aa33e... duplicate.",
+  "evidence_need": "Field: all 13 real direct invitation and event chains with their independent comparisons (B05-B19 evidence, BR01, E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11), 36 real jurisdiction audits in the audit window, the named buyer gaps reconciled against dated official records, R27-R29 comparisons, rights grants, historical C030, C084, C088, C091-C095 re-checked under current V3 rules, and the mandated V3 reviewer. No deployment.",
+  "review": ""
+ }
+}

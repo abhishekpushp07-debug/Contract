@@ -1,0 +1,499 @@
+{
+ "phase": "B17",
+ "pockets": [
+  {
+   "id": "B17.01",
+   "status": "field-pending",
+   "control": "v3/b17/accounts.py:seed_register",
+   "test": "v3.b17.tests.test_b17_g1.TestB17_01",
+   "predict": {
+    "A": "108 grant rows by page/position: grants 1-108 each once, 26 department headings + 1 legislature secretariat, printed inversion [95, 93] recorded but accounted",
+    "B": "grant 93 renumbered as a second 95: total still 108 but missing [93] and repeated [95], not accounted; every other grant's placement and the heading counts unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "accounted, kinds {department 26, legislature 1}, inversions [[95, 93]], 93 at page 8 pos 11 after 95 at pos 10; Legislature Secretariat holds grant 108",
+    "B": "flags exactly missing-grant [93], repeated-grant [95]; rows 108; grant 95 has two placements (8/10, 8/11); all other grants and kinds identical",
+    "A2": "untouched original replayed on fresh state: equal digest fe553ba8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "GJ (private) real 2024-25 appropriation pages to confirm the 26 department headings, the legislature secretariat, grants 1-108 and the printed order that places 93 after 95. Heading-to-grant mapping, pages and positions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.02",
+   "status": "field-pending",
+   "control": "v3/b17/accounts.py:reconcile",
+   "test": "v3.b17.tests.test_b17_g1.TestB17_02",
+   "predict": {
+    "A": "four dated orders logged as links old->new with order and paragraph (rename, split into two, merger of two, addition); addition and one unmatched directory name stay pending",
+    "B": "split loses its effective date: split goes to review as missing-effective-date with both successors, old heading stays current and visible; rename, merger and addition links unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "log rename 2025-04-01 p2, split 2025-06-01 p4, merger 2025-09-15 p3, addition 2026-01-01 p6; 6 links; 28 current headings; pending [GJ-N-05 addition, unlisted directory office]; reviewed items leave pending. A first draft wrongly flagged the merger as wrong-arity; the arity rule was fixed before the tests were frozen",
+    "B": "review [split SYN-GAD-ALLOC-2025-03 missing-effective-date, successors GJ-N-02/GJ-N-03]; GJ-H-16 still current and pending (missing date, not in directory); both successor names unmatched in the directory; other links and log entries identical",
+    "A2": "untouched original replayed on fresh state: equal digest 17598a4e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The current dated Gujarat allocation-of-business orders with paragraph numbers and the current General Administration directory (GJ, private). Orders, paragraphs, dates and successor IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.03",
+   "status": "field-pending",
+   "control": "v3/b17/accounts.py:map_subsidiaries",
+   "test": "v3.b17.tests.test_b17_g1.TestB17_03",
+   "predict": {
+    "A": "16 linked bodies with parent paths; GUVNL plus 6 distinct subsidiaries; every department and parent company has a dated chart or an explicit gap",
+    "B": "MGVCL carries GUVNL's own ID: quarantined as id-collision, GUVNL record untouched, group reports 5 of 6 and not distinct; other bodies and chart joins unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GUVNL children DGVCL, GETCO, GSECL, MGVCL, PGVCL, UGVCL distinct; MGVCL path GJ-H-04/GUVNL/MGVCL; parents 28 = 27 headings + GUVNL: 4 dated charts, 24 gaps",
+    "B": "review [{GUVNL, Madhya Gujarat Vij Company Limited, id-collision, with Gujarat Urja Vikas Nigam Limited}]; GUVNL entity identical; children 5, distinct False; other 15 entities and all parent rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 0f4f397f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated organisation charts (or confirmed absence) for each department and the GUVNL group structure (GJ, private). Chart URLs, dates and the non-GUVNL subsidiaries' parents here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.04",
+   "status": "field-pending",
+   "control": "v3/b17/accounts.py:register_offices",
+   "test": "v3.b17.tests.test_b17_g1.TestB17_04",
+   "predict": {
+    "A": "158 VLC and 70 forest offices keyed by system and literal code; 001, GO-1, D-54, D-89 kept; D-54 (city) and D-89 (district) share Ahmedabad as postal city but stay separate",
+    "B": "001 imported as integer 1: row rejected as code-not-literal, VLC count 157 against baseline 158; no VLC:1 key; every other office unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "counts {FOREST 70, VLC 158}, baseline-matched; VLC:001 and FOREST:GO-1 both under Gandhinagar; VLC:D-54 'Ahmedabad city' vs VLC:D-89 'Ahmedabad district'",
+    "B": "review [{VLC, source 001, imported 1, code-not-literal}]; baseline_mismatch VLC 158->157; offices equal to the original minus VLC:001",
+    "A2": "untouched original replayed on fresh state: equal digest 0ce1533c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real public works (VLC) and forest office code registers giving 158 and 70 codes, and the real offices behind 001, GO-1, D-54 and D-89 (GJ, private). Office names, divisions and jurisdictions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.05",
+   "status": "field-pending",
+   "control": "v3/b17/accounts.py:district_register",
+   "test": "v3.b17.tests.test_b17_g1.TestB17_05",
+   "predict": {
+    "A": "district -> local body -> institution tree with own issuer IDs and URLs; Dang lacks an archive and Kutch lacks offices as named gaps; SMIMER under SMC with its own notice",
+    "B": "SMIMER notice assigned to the SMC issuer: review issuer-reassigned, notice stays under ISS-SMIMER; nodes, districts and chains unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "gaps DIST-DNG [no-archive], DIST-KUT [no-offices], others []; chain ISS-SMIMER = DIST-SRT/ISS-SMC/ISS-SMIMER; SMC notices W3, W4; SMIMER notice Q6793",
+    "B": "review [{N-SMIMER-Q6793, issuer-reassigned, assigned ISS-SMC, printed ISS-SMIMER}]; notices_by_issuer, nodes, districts and chains identical to the original",
+    "A2": "untouched original replayed on fresh state: equal digest 99152608..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real dated district notice pages, archives and office lists, and the SMIMER and Surat issuer pages (GJ, private). The six-district subset, local bodies and URLs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.06",
+   "status": "field-pending",
+   "control": "v3/b17/tenants.py:inventory_hosts",
+   "test": "v3.b17.tests.test_b17_g2.TestB17_06",
+   "predict": {
+    "A": "full submission hostnames from bid clauses: tender, gmdctender and smctender hosts recorded separately with their own response and next check",
+    "B": "smctender returns 503: recorded as access-gap with retry next day and a dated export request; tender and gmdctender entries unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "3 hosts; tender host has BID-RNB-14 and BID-NWR-02; mixed-case SMCTender folds to the same host; all reachable, next check 2026-12-17; clause without URL rejected no-submission-host",
+    "B": "smctender {access-gap, 503, next_check 2026-12-11, export_request queued 2026-12-10}; gaps [smctender]; other two hosts identical",
+    "A2": "untouched original replayed on fresh state: equal digest c210a68a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real current bid instructions naming each nProcure host and a permitted dated observation of each host's response (GJ, private; live observation not done here). Hostnames use .invalid replicas.",
+   "review": ""
+  },
+  {
+   "id": "B17.07",
+   "status": "field-pending",
+   "control": "v3/b17/tenants.py:snapshot_offices",
+   "test": "v3.b17.tests.test_b17_g2.TestB17_07",
+   "predict": {
+    "A": "each tenant's office tree captured by cursor with IDs, parent paths, aliases and retrieval date, gated by the usage terms (rights engine); statewide complete only when every tenant and page is present",
+    "B": "gmdctender's final page dropped: gmdctender incomplete (page-missing p3, page-count 3->2) and statewide rejected; tender and smctender snapshots unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "statewide complete; pages tender p1-p2 (5 offices), gmdctender p1-p3 (6), smctender p1-p2 (3); GMDC-PROJ-PAN path GMDC-HO/GMDC-PROJ/GMDC-PROJ-PAN; with no grant smctender is not-permitted and statewide rejected",
+    "B": "reasons [page-missing p3, page-count 3/2] for gmdctender; statewide rejected; tender and smctender entries identical",
+    "A2": "untouched original replayed on fresh state: equal digest b70166e2..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A rights grant or published terms permitting extraction of each tenant's organisation list, and the real lists retrieved under it (GJ, private). Office trees and terms here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.08",
+   "status": "field-pending",
+   "control": "v3/b17/tenants.py:crosswalk",
+   "test": "v3.b17.tests.test_b17_g2.TestB17_08",
+   "predict": {
+    "A": "routes matched by principal ID both ways; agent IDs kept separate; orphan buyer, department with no route and department with only an unconfirmed agent route queued",
+    "B": "a GeM row with only the agent in common has no principal: queued as route-no-principal; no department or buyer gains the route",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GJ-H-09 own R4 (via GIL as agent), GJ-H-20 own R1 + buyer R2; queue [B-GCRI buyer-no-confirmed-route, GJ-N-02 department-no-route, GJ-H-24 via-agent-unconfirmed]",
+    "B": "only new queue item {R8, route-no-principal, AG-GIL}; departments identical; routes map gains R8 -> None",
+    "A2": "untouched original replayed on fresh state: equal digest ed92a60b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Verified channel records (nProcure, GeM, own sites) for the real department and buyer rosters (GJ, private). Rows, agents and IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.09",
+   "status": "field-pending",
+   "control": "v3/b17/tenants.py:trace_notice",
+   "test": "v3.b17.tests.test_b17_g2.TestB17_09",
+   "predict": {
+    "A": "each host's search result followed to its own detail page; files hashed and amendments bound to the cited reference; access failures reported as access-gap, valid misses as missing-record",
+    "B": "GMDC result points at Surat's detail page with the same numeric ID 8812: review cross-tenant-detail; state and Surat traces unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "3 hosts bound; GMDC 8812 binds RFP + Corrigendum I-III files and amendments [I, II, III]; Surat also 8812 kept separate; 503 gives access-gap; unknown ref on a valid search gives missing-record",
+    "B": "GMDC trace {review, cross-tenant-detail, detail_host smctender}; tender and smctender traces identical",
+    "A2": "untouched original replayed on fresh state: equal digest e5db0110..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted live trace of one real public notice on each verified nProcure host with its files and amendments (GJ, private). Search and detail pages here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.10",
+   "status": "field-pending",
+   "control": "v3/b17/tenants.py:envelope_rows",
+   "test": "v3.b17.tests.test_b17_g2.TestB17_10",
+   "predict": {
+    "A": "two rows: price/online and technical/physical, each with its own 18:00 12 Jan 2027 deadline; coincidence recorded but rows not merged",
+    "B": "technical envelope online: rows price/online and technical/online stay two rows with their own deadlines; price row unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "rows price/online and technical/physical both 2027-01-12T18:00+05:30; coinciding pair recorded; channels {online [price], physical [technical]}; envelope without deadline rejected",
+    "B": "rows [price/online, technical/online]; price row identical; channels {online [price, technical]}",
+    "A2": "untouched original replayed on fresh state: equal digest 44245ff8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real GMDC FMS III Corrigendum III text confirming online price and physical technical submission both closing 18:00 on 12 Jan 2027 (GJ, private). The spec's values are used as a synthetic replica; addresses are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.11",
+   "status": "field-pending",
+   "control": "v3/b17/offportal.py:company_manifest",
+   "test": "v3.b17.tests.test_b17_g3.TestB17_11",
+   "predict": {
+    "A": "manifest for GMDC/CO/IT/FMS/01/2026-27 resolves RFP and Corrigendum I-III with four distinct hashes; files rehashed on every run even with an unchanged listing",
+    "B": "Corrigendum II URL serves Corrigendum I's bytes with the listing unchanged: changed [II], duplicate-content and title-mismatch, resolved drops II; other files unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "resolved [RFP, I, II, III], 4 distinct hashes; second run with prior shows listing_unchanged True and no changes",
+    "B": "changed [Corrigendum II]; issues title-mismatch + duplicate-content same_as Corrigendum I; state incomplete; RFP, I, III entries identical",
+    "A2": "untouched original replayed on fresh state: equal digest 8fcca206..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real GMDC company notice page for GMDC/CO/IT/FMS/01/2026-27 and its RFP and corrigenda I-III files (GJ, private). File bytes and URLs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.12",
+   "status": "field-pending",
+   "control": "v3/b17/offportal.py:energy_routes",
+   "test": "v3.b17.tests.test_b17_g3.TestB17_12",
+   "predict": {
+    "A": "route keys keep buyer query parameters (compcode=90 for GSECL) and drop session ones; Wind XII publisher GUVNL kept apart from Bharat Electronic Tender submission",
+    "B": "compcode=90 stripped from GSECL: review buyer-param-missing; GUVNL, Wind XII and GMDC routes unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GSECL key .../tenders/list?compcode=90, GUVNL key .../tenders/list; Wind XII {GUVNL, Bharat Electronic Tender, separate}; a second buyer on GUVNL's key flags route-collision",
+    "B": "review [{GSECL, buyer-param-missing, compcode 90}]; GSECL row state review; the other three rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 52742d09..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real GSECL listing URL showing compcode=90 and the real Wind XII publication and submission pages (GJ, private; permitted observation). URLs here are .invalid replicas.",
+   "review": ""
+  },
+  {
+   "id": "B17.13",
+   "status": "offline-pass",
+   "control": "v3/b17/offportal.py:classify_re",
+   "test": "v3.b17.tests.test_b17_g3.TestB17_13",
+   "predict": {
+    "A": "competitive only with an invitation in the operative clause; phases XI and XII both 500 MW stay separate; amendment links by phase; DREBP policy not counted",
+    "B": "DREBP given 500 MW: still policy and uncounted; fresh competitions stay 2; competitions and amendment links unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "competitions GUVNL/wind/XI and XII (500 MW each); fresh 2; RE-W12-A1 -> RE-W12; policy [RE-DREBP 250 MW, counted False]",
+    "B": "policy [RE-DREBP 500 MW, counted False]; fresh 2; competitions and amendments identical; review []",
+    "A2": "untouched original replayed on fresh state: equal digest 7ad94417..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real DREBP item and Wind XI/XII notice texts (GJ, private); titles and clauses here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.14",
+   "status": "field-pending",
+   "control": "v3/b17/offportal.py:municipal_items",
+   "test": "v3.b17.tests.test_b17_g3.TestB17_14",
+   "predict": {
+    "A": "work 3, work 4 and quotation 6793 kept apart with the original Gujarati line and page beside the translation; 6793 receipt by post 18 Dec 2026, time null",
+    "B": "midnight inserted as 6793's receipt time: not in the original line, flagged and dropped back to null; works 3 and 4 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "items quotation:6793 (page 2 line 2, post, 2026-12-18, time None), work:3 (online 2026-12-15 18:00), work:4; Gujarati digits kept in the original",
+    "B": "flags [{quotation:6793, receipt.time, not-in-original, 00:00}]; receipt time None; work items identical",
+    "A2": "untouched original replayed on fresh state: equal digest 14fb28f2..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real Surat municipal notice or scan (Gujarati and English) carrying work 3 and SMIMER quotation 6793, to confirm 18 Dec 2026 postal receipt with no time (GJ, private). The Gujarati lines here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.15",
+   "status": "offline-pass",
+   "control": "v3/b17/offportal.py:district_archive",
+   "test": "v3.b17.tests.test_b17_g3.TestB17_15",
+   "predict": {
+    "A": "a valid empty Ahmedabad current list (marker, no rows) triggers the archive check; text PDFs pass; a non-empty current list does not trigger it",
+    "B": "image-only PDF in the archive: review item no-text-layer with issuer page and file URL; the other attachment unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "state valid-empty, archive checked, a-101 and a-102 text layers found (PDFs from the repository's pdftext builder); review []; a listed current page gives current-listing without archive check",
+    "B": "review [{issuer_page AHM, url .../a-102.pdf, no-text-layer}]; a-101 entry identical",
+    "A2": "untouched original replayed on fresh state: equal digest d097a1bb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real Ahmedabad district current list, archive and attachments; pages and PDFs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.16",
+   "status": "offline-pass",
+   "control": "v3/b17/terms.py:version_notices",
+   "test": "v3.b17.tests.test_b17_g4.TestB17_16",
+   "predict": {
+    "A": "keys from issuer, reference, attempt and work: works 3, 4, 5 distinct even where 3 and 5 share reference and date; work 5 attempt 2 links to attempt 1 via its requirement ID",
+    "B": "work 4 given work 3's date and reference: still a distinct key; works 3 and 5 keys and the attempt link unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "4 versions over works 3, 4, 5 (5 has 2); link REQ-SMC-W5 attempt 2 -> attempt 1; no review, no duplicates",
+    "B": "4 versions; work 4 now SMC/SYN/ENG/12/2026-27 on 2026-12-01 with its own key; works 3/5 keys and links identical",
+    "A2": "untouched original replayed on fresh state: equal digest ab7e586c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real Surat notices for works 3, 4 and 5 and the re-attempt; references here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.17",
+   "status": "offline-pass",
+   "control": "v3/b17/terms.py:link_copies",
+   "test": "v3.b17.tests.test_b17_g4.TestB17_17",
+   "predict": {
+    "A": "two verified copies with matching issuer, buyer, phase and signed notice give one opportunity with both sources; a phase conflict goes to review",
+    "B": "portal copy's buyer changed: review conflicting-copy [buyer]; Wind XII keeps one source; the GMDC opportunity unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "two opportunities each with 2 sources; review []; phase XI on the portal copy gives review fields [phase]",
+    "B": "review [{Wind XII ID, BET source, conflicting-copy, [buyer]}]; Wind XII sources [GUVNL page]; GMDC opportunity identical",
+    "A2": "untouched original replayed on fresh state: equal digest bd9ad9f5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real issuer and portal copies or signed notices; tender IDs and signatures here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.18",
+   "status": "field-pending",
+   "control": "v3/b17/terms.py:Schedule",
+   "test": "v3.b17.tests.test_b17_g4.TestB17_18",
+   "predict": {
+    "A": "corrigenda applied strictly in number order with one alert per corrigendum and field; III moves bid due 11 Dec 2026 -> 12 Jan 2027 18:00 and opening -> 13 Jan; an early III is held until II",
+    "B": "II delivered again after III: stale-ignored, schedule, history and alert ledger bytes unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "fields bid_due 2027-01-12T18:00+05:30, opening 2027-01-13T15:00+05:30, applied 3; 5 alerts (I prebid, II x2, III x2); order I, III, II gives held-gap then the same final schedule",
+    "B": "{II, stale-ignored, alerts []}; fields, history and alert keys identical; ledger bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest b7d90eac..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real GMDC corrigenda I-III (GJ, private) to confirm the 11 Dec and 12 Jan bid dates and the 13 Jan opening; the RFP dates, prebid change and opening times of day here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.19",
+   "status": "field-pending",
+   "control": "v3/b17/terms.py:wind_milestones",
+   "test": "v3.b17.tests.test_b17_g4.TestB17_19",
+   "predict": {
+    "A": "each dated phrase mapped to its named milestone: online 17 Dec, paper 19 Dec, opening 21 Dec 2026; prior values kept as superseded; listing expiry 2028 kept only as page metadata",
+    "B": "2028 listing end appended as the last dated line: excluded as listing-end; milestones and superseded values unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "milestones {online 2026-12-17, paper 2026-12-19, opening 2026-12-21}; superseded 3/5/7 Dec; meta listing_expiry 2028-03-31; nothing excluded",
+    "B": "excluded [{line 6, 2028-03-31, listing-end}]; milestones, lines and superseded identical",
+    "A2": "untouched original replayed on fresh state: equal digest e3241c91..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real Wind XII amendment wording and GUVNL page with its 2028 listing end (GJ, private), to confirm the phrase-to-milestone mapping; wording and prior RfS dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.20",
+   "status": "offline-pass",
+   "control": "v3/b17/terms.py:StatusTracker",
+   "test": "v3.b17.tests.test_b17_g4.TestB17_20",
+   "predict": {
+    "A": "changed file digest emits compare-files; explicit cancellation stops reminders and keeps both versions; award and fresh invitation from explicit text only",
+    "B": "live T-103 vanishes without a cancellation: status stays live, resolution unresolved, reminders on; all other tenders unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "second fetch events: T-101 compare-files, T-102 cancelled (reminders off, 2 versions kept), T-104 awarded, T-105 fresh invitation with predecessor T-102",
+    "B": "T-103 {live, unresolved, reminders True, 1 version}; event listing-disappeared; other tender views identical",
+    "A2": "untouched original replayed on fresh state: equal digest 20ba3c4d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: a sample of real notices with revisions, cancellations and awards; fetches here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.21",
+   "status": "field-pending",
+   "control": "v3/b17/omissions.py:coverage",
+   "test": "v3.b17.tests.test_b17_g5.TestB17_21",
+   "predict": {
+    "A": "four denominators (8 departments, 14 buyers, 6 local bodies, 6 channels); each row shows its own latest success, a signed exception or pending verification",
+    "B": "a department scan for GJ-H-11 raises department coverage only; its buyer GMDC stays pending; buyer, local body and channel rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "department {evidence 5, exception 1, pending 2}; B-SMC keeps its 4 Dec success despite a later failure; B-GMDC pending; only the three states appear",
+    "B": "GJ-H-11 evidence 2026-12-11; department {6, 1, 1}; B-GMDC pending; other three dimensions identical",
+    "A2": "untouched original replayed on fresh state: equal digest 80758c32..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated department, buyer, local body and channel registers and their real check results (GJ, private). Registers, checks and exceptions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.22",
+   "status": "offline-pass",
+   "control": "v3/b17/omissions.py:window_complete",
+   "test": "v3.b17.tests.test_b17_g5.TestB17_22",
+   "predict": {
+    "A": "continuity checked before totals: windows W49 (47) and W50 (23) complete; missing middle page, repeated last page and partial download each fail",
+    "B": "page 4 returned under the page 5 cursor: page-cursor-mismatch and repeated-page, total not compared; W50 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "W49 complete 47, W50 complete 23; injections: missing-page [3]; cursor-mismatch + repeated-page at 6; partial-download at 2; all incomplete with total None",
+    "B": "W49 problems [page-cursor-mismatch 5/4, repeated-page 5 same as 4], total None; W50 identical",
+    "A2": "untouched original replayed on fresh state: equal digest cb4acd89..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real official listing captures by window; pages here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.23",
+   "status": "offline-pass",
+   "control": "v3/b17/omissions.py:quiet_audit",
+   "test": "v3.b17.tests.test_b17_g5.TestB17_23",
+   "predict": {
+    "A": "zero activity only with a valid empty primary and a dated valid empty second check for the same period; missing or mismatched second check stays pending; access failures kept apart",
+    "B": "Forests' second check times out: access-failure-unverified, not zero activity; other departments unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GJ-H-07 zero-activity (0/0, second dated 2026-12-02); GJ-H-24 activity found by delegated buyer (2); GJ-H-13 and GJ-H-02 pending (none / period mismatch); GJ-H-12 primary 503",
+    "B": "GJ-H-07 {second_count None, access-failure-unverified}; other four rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest 1aa5886e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real quiet-department audits against real archives and delegated buyers; pairs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.24",
+   "status": "field-pending",
+   "control": "v3/b17/omissions.py:Recovery",
+   "test": "v3.b17.tests.test_b17_g5.TestB17_24",
+   "predict": {
+    "A": "catch-up resumes at last success minus 2 h overlap, backfills the outage with prior records kept, sends each new notice once and clears the gap only after amendments reconcile",
+    "B": "amendment inside the outage, catch-up run twice: first run applies and alerts it once, second run sends nothing and leaves records and ledger bytes unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "window 07:30 5 Dec - 18:00 6 Dec; replayed E-R1, E-N3, E-N4, E-N5 (E-R0 outside); alerts N3, N4, N5; prior R1/R2 unchanged; an amendment for an unknown record holds the gap open",
+    "B": "run 1 alerts N3, N4, amendment GJ-R2/1, N5; run 2 alerts []; records and ledger bytes equal after run 2; GJ-R2 bid_due 2026-12-21T18:00, amendments [1]; other records identical",
+    "A2": "untouched original replayed on fresh state: equal digest e2441178..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real Gujarat portal outage and recovery on the authorised runner with a restart and a persistent alert ledger (not done here). Events, records and times here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B17.25",
+   "status": "field-pending",
+   "control": "v3/b17/omissions.py:approve",
+   "test": "v3.b17.tests.test_b17_g5.TestB17_25",
+   "predict": {
+    "A": "required routes joined to signed exceptions: each open gap has owner, next check and evidence; claim withheld while the directory is not current or any row or route is unresolved",
+    "B": "next review date removed from the smctender exception: route unresolved and the claim withheld; the other exception and covered routes unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "claim all-departments-with-signed-exceptions with 2 open gaps (smctender 2027-01-11, Ahmedabad archive 2026-12-28); stale directory, unresolved row and overdue review each withhold or unresolve",
+    "B": "RT-smctender {unresolved, missing [next_review]}; claim None, withheld [route-unresolved:RT-smctender]; other routes identical",
+    "A2": "untouched original replayed on fresh state: equal digest 556ab6fa..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The owner's signed exception register with named owners and a recurring review schedule, and the real current directory and route checks (owner decision; GJ, private). Owners here are role placeholders.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B17-1",
+   "status": "offline-pass",
+   "test": "v3.b17.tests.test_b17_g1.TestGroupB17_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B17-2",
+   "status": "offline-pass",
+   "test": "v3.b17.tests.test_b17_g2.TestGroupB17_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B17-3",
+   "status": "field-pending",
+   "test": "v3.b17.tests.test_b17_g3.TestGroupB17_3",
+   "evidence_need": "Offline the utility listings (GUVNL, GSECL with compcode=90, Wind XII via Bharat Electronic Tender, GMDC FMS III via nProcure) and the postal SMIMER quotation 6793 stay separate channels, the postal one date-only. Field: the real utility listings and the real SMIMER postal request (GJ, private) to compare.",
+   "review": ""
+  },
+  {
+   "id": "B17-4",
+   "status": "offline-pass",
+   "test": "v3.b17.tests.test_b17_g4.TestGroupB17_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B17-5",
+   "status": "offline-pass",
+   "test": "v3.b17.tests.test_b17_g5.TestGroupB17_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B17-exit",
+  "status": "field-pending",
+  "test": "v3.b17.tests.test_b17_exit.TestExitB17",
+  "evidence_need": "Offline on synthetic inputs: the direct GMDC chain (gmdctender trace bound to GMDC/CO/IT/FMS/01/2026-27 with files and amendments I-III, company manifest resolved, schedule 12 Jan 2027 18:00 / opening 13 Jan); state (tender) and municipal (smctender) tenant checks qualified on their own hosts; Wind XII 17/19/21 Dec 2026 with the 2028 list end excluded and GMDC online price / physical technical rows; 28 current department rows, the GUVNL group of six, SMIMER and 9 forest circles, and 32 unresolved items each listed once; the all-departments claim is withheld. A Surat 503 or a merged GMDC envelope turns the verdict limited. Field: a real direct Gujarat invitation and change observed through a permitted route, real state and Surat tenant checks, the dated office map, local comparison and gaps with retest dates (GJ01-15), and the mandated V3 reviewer.",
+  "review": ""
+ }
+}

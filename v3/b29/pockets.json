@@ -1,0 +1,505 @@
+{
+ "phase": "B29",
+ "pockets": [
+  {
+   "id": "B29.01",
+   "status": "field-pending",
+   "control": "v3/b29/frames.py:bridge_frames",
+   "test": "v3.b29.tests.test_b29_g1.TestB29_01",
+   "predict": {
+    "A": "Cabinet side 94 rows (92 linked, 93-94 unlinked) and budget side 102 lines (101 linked, 102 unlinked) counted separately through 115 explicit candidate pairs; status candidate-links, authority unproven",
+    "B": "entry 33 gains demand 102: links 116, budget side 102 linked; Cabinet side identical; a pair justified only by equal numbers refused",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: cabinet {rows 94, linked 92, unlinked [93, 94]}, budget {rows 102, linked 101, unlinked [102]}, links 115; entry 92 -> [94, 95, 96]; demand 4 <- [1, 2]; authority_proven false (B01.01 freeze_cabinet_index reused for the 94-entry side)",
+    "B": "B: links 116, entry 33 -> [35, 102], budget linked 102 / unlinked []; cabinet side byte-equal; private diff = [bridge_digest, budget, links, one_to_many]; basis same-number refused implicit-pairing; a 101-line budget refused budget-numbers",
+    "A2": "untouched original replayed on fresh state: equal digest 8adecc10..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real dated Cabinet Secretariat numbered list (94 entries) and the real dated demands for grants (102 lines) with the private comparison that produced 115 possible links (historical IN01-03, re-checked under current V3 rules); synthetic tables prove only that each side reconciles on its own count.",
+   "review": ""
+  },
+  {
+   "id": "B29.02",
+   "status": "offline-pass",
+   "control": "v3/b29/frames.py:institution_register",
+   "test": "v3.b29.tests.test_b29_g1.TestB29_02",
+   "predict": {
+    "A": "five institutions in their own register; only the Law Commission carries a parent, from its documented link; Supreme Court beside Home Affairs flagged, not parented",
+    "B": "Election Commission moved next to the Law and Justice rows stays own-institution with no parent; only proximity_flags change",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: institutions [ECI, Law Commission (documented parent), Lok Sabha, Rajya Sabha, Supreme Court]; only Law Commission parented; proximity flag Supreme Court beside Home Affairs (ignored)",
+    "B": "B: ECI parent None, route own-institution; flags add ECI beside Law and Justice and Home Affairs; institutions and ministries identical; private diff = [proximity_flags]; parent link without a document refused parent-link-undocumented",
+    "A2": "untouched original replayed on fresh state: equal digest 4bc37c7d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.03",
+   "status": "offline-pass",
+   "control": "v3/b29/frames.py:spending_authorities",
+   "test": "v3.b29.tests.test_b29_g1.TestB29_03",
+   "predict": {
+    "A": "denominator 3 (tax body, public enterprise, autonomous grantee with own purchase line); two transfer lines excluded; tea board in review for no mandate",
+    "B": "an interest charge under a public-enterprise head is excluded as interest-not-spending; denominator stays 3",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: denominator 3 [SYN-AUT-IMS, SYN-PSU-RCE, SYN-TAX-CIB]; excluded 2 transfer lines; review [SYN-BRD-TEA mandate-unproven]",
+    "B": "B: SYN-DG-088/6858-90 excluded interest-not-spending; denominator 3; authorities and review identical; private diff = [excluded]",
+    "A2": "untouched original replayed on fresh state: equal digest fbf117b7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.04",
+   "status": "offline-pass",
+   "control": "v3/b29/frames.py:shared_demands",
+   "test": "v3.b29.tests.test_b29_g1.TestB29_04",
+   "predict": {
+    "A": "TD-12 handed from RDD to PWD on 2026-04-01 with no overlap; TD-20 WRD window starts at its tenant date 2025-10-01; no splits",
+    "B": "RDD also tied to TD-12 from 2026-04-01 creates one review split [SYN-PWD, SYN-RDD]",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: TD-12 [RDD 2025-04-01..2026-04-01, PWD 2026-04-01..open]; TD-20 [WRD 2025-10-01..open] (tenant date intersected); splits []",
+    "B": "B: splits [{TD-12, [SYN-PWD, SYN-RDD], from 2026-04-01, review-split}]; TD-20 identical; unpublished []",
+    "A2": "untouched original replayed on fresh state: equal digest b203afd1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.05",
+   "status": "offline-pass",
+   "control": "v3/b29/frames.py:roster_revision",
+   "test": "v3.b29.tests.test_b29_g1.TestB29_05",
+   "predict": {
+    "A": "before 6 / after 5 frozen; O3+O4 succeeded by O7 under the merger order; carried forward 5; no review",
+    "B": "O6 replaced by O8 without an order: O6 kept in review (unmonitored), O8 new-unexplained, carried 6",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: before count 6, after count 5, carried 5; O3 and O4 -> O7 (SYN merger order SER/2026/2); review [] ",
+    "B": "B: review [O6 SYN Block Office Rampur, monitored false, unresolved-predecessor]; new_unexplained [O8]; carried 6 incl. O6; before snapshot and successions identical; an order naming a successor not in the roster refused",
+    "A2": "untouched original replayed on fresh state: equal digest 4cad22ad..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.06",
+   "status": "offline-pass",
+   "control": "v3/b29/local.py:lgd_history",
+   "test": "v3.b29.tests.test_b29_g2.TestB29_06",
+   "predict": {
+    "A": "D-101 retired 2025-08-15 into D-145/D-146 and NP-301 upgraded to M-501, both on noticed dates; history kept; publications resolve on their own dates",
+    "B": "D-147 introduced by a change with no effective date stays pending successor-undated; D-146 not retired; other units identical",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: D-101 1990-01-01..2025-08-15 successors [D-145, D-146] with notice; retired [D-101, NP-301]; P1 active, P2 retired-at-publication -> [D-145, D-146], P6 unknown-code; pending []",
+    "B": "B: pending [D-147 CH-3 successor-undated]; P6 pending-decision; D-146 still open; all other units and P1-P5 identical; a change naming an unknown code refused; a new code with no change at all pending new-code-without-decision",
+    "A2": "untouched original replayed on fresh state: equal digest baec1aaa..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.07",
+   "status": "offline-pass",
+   "control": "v3/b29/local.py:procurement_owner",
+   "test": "v3.b29.tests.test_b29_g2.TestB29_07",
+   "predict": {
+    "A": "PWD notice owned by the signing PWD division (delegation 2024/7), hosted by the district engineering board",
+    "B": "hospital invitation on the same board owned by the Medical Superintendent (HFW delegation); host_owns false; OG-N1 unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: OG-N1 owner OFF-EE-PWD-OG, basis SYN PWD delegation order 2024/7, host SYN-OG-ENGG-BOARD (operator OFF-EE-PWD-OG)",
+    "B": "B: OG-N2 owner OFF-MS-DH-OG (SYN-HFW), host board operator OFF-EE-PWD-OG, host_owns false; OG-N1 identical; a signatory without delegation held for review",
+    "A2": "untouched original replayed on fresh state: equal digest a7782318..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.08",
+   "status": "offline-pass",
+   "control": "v3/b29/local.py:pmgsy_opportunities",
+   "test": "v3.b29.tests.test_b29_g2.TestB29_08",
+   "predict": {
+    "A": "three confirmed packages, one source each",
+    "B": "state copy of 034 printed with spaced slashes joins the national row: still 3 opportunities, 034 has 2 sources",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: confirmed 3 [SYN-UP/12/034, SYN-UP/12/035, SYN-UP/14/007], one source each",
+    "B": "B: confirmed 3; 034 sources [national, state] (printed 'SYN-UP / 12 / 034' kept); others identical; a copy under another agency stays separate (4); an unverified code is not merged",
+    "A2": "untouched original replayed on fresh state: equal digest 8a33680a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.09",
+   "status": "offline-pass",
+   "control": "v3/b29/local.py:jurisdiction_matrix",
+   "test": "v3.b29.tests.test_b29_g2.TestB29_09",
+   "predict": {
+    "A": "KA 4 and OD 2 required cells all freshly observed; both complete",
+    "B": "dropping the Kannada print edition exposes kn/works/physical while English feeds stay healthy",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: SYN-KA (4, complete, english healthy), SYN-OD (2, complete)",
+    "B": "B: SYN-KA status gap, exposed [kn/works/physical ka-kannada-print-bengaluru no-fresh-observation], english_healthy true; SYN-OD identical; a stale regional observation also leaves a gap",
+    "A2": "untouched original replayed on fresh state: equal digest 196937b5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.10",
+   "status": "offline-pass",
+   "control": "v3/b29/local.py:authority_status",
+   "test": "v3.b29.tests.test_b29_g2.TestB29_10",
+   "predict": {
+    "A": "A1 active (recent notices), A2 delegated, A3 non-procuring (mandate document), A4 unknown",
+    "B": "with no recent A1 notices A1 becomes dormant, never non-procuring; manual non-procuring needs a mandate document",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: A1 active (source A1-N8), A2 delegated, A3 non-procuring, A4 unknown; one dated transition (A4 to unknown)",
+    "B": "B: A1 dormant (no-recent-notices) with dated transition; A2-A4 identical; proposing non-procuring without a mandate document refused mandate-evidence-missing; with a document it is accepted",
+    "A2": "untouched original replayed on fresh state: equal digest cfbde79b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.11",
+   "status": "offline-pass",
+   "control": "v3/b29/omissions.py:buyer_first_round",
+   "test": "v3.b29.tests.test_b29_g3.TestB29_11",
+   "predict": {
+    "A": "4 monitored buyers excluded; 5 drawn by frozen stratum quotas; no current gaps",
+    "B": "BY-13 found after close is a current omission queued for the next draw; frozen draw and denominator 5 unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: excluded_monitored [BY-01, BY-05, BY-08, BY-12]; selected large/rural [BY-04], large/urban [BY-02], small/rural [BY-09, BY-10], small/urban [BY-06]; denominator 5",
+    "B": "B: current_gaps [BY-13 current-omission], next_frame [BY-13 small/rural next-draw]; frozen and its digest identical, denominator 5; private diff = [current_gaps, next_frame]; a find dated before the close refused frame-edited-before-close",
+    "A2": "untouched original replayed on fresh state: equal digest 455d3e0d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.12",
+   "status": "offline-pass",
+   "control": "v3/b29/omissions.py:ledger_denominator",
+   "test": "v3.b29.tests.test_b29_g3.TestB29_12",
+   "predict": {
+    "A": "PAY-1 and AWD-2 matched to earlier windows; PAY-3 excluded with its direct purchase file; PRJ-4 and PAY-5 candidate misses; denominator 4",
+    "B": "without the justification PAY-3 stays in the denominator (5) as a candidate miss",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: denominator 4; matched [PAY-1, AWD-2]; misses PRJ-4 no-prior-window, PAY-5 window-after-ledger-date; excluded PAY-3 direct-purchase SYN purchase file DP/2026/14",
+    "B": "B: denominator 5, excluded []; PAY-3 no-reference miss; matched and other misses identical; a basis with an empty document does not exclude",
+    "A2": "untouched original replayed on fresh state: equal digest 44573856..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.13",
+   "status": "offline-pass",
+   "control": "v3/b29/omissions.py:press_leads",
+   "test": "v3.b29.tests.test_b29_g3.TestB29_13",
+   "predict": {
+    "A": "two original items, each traced to a signed issuer notice; the Kannada lead traces to IN-1",
+    "B": "an English translated reprint joins the Kannada origin: still 2 sources",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: sources 2; KD-2026-11-04-17 (kn, Bengaluru) traced IN-1; EH-2026-11-05-05 traced IN-2",
+    "B": "B: sources 2; Kannada origin clippings [C1, C3], publisher SYN Kannada Daily, traced IN-1; Mysuru lead identical; without IN-1 the lead is untraced",
+    "A2": "untouched original replayed on fresh state: equal digest e3a8463c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.14",
+   "status": "offline-pass",
+   "control": "v3/b29/omissions.py:vendor_leads",
+   "test": "v3.b29.tests.test_b29_g3.TestB29_14",
+   "predict": {
+    "A": "V1 and V3 permitted and confirmed (observed 2); V2 permitted but unconfirmed",
+    "B": "V1 replaced by a subscriber-only teaser: rights pending, unobserved; observed 1",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: observed 2; V1 allow/observed, V2 allow/permitted-unconfirmed, V3 allow/observed (rights.evaluate metadata grant on /authorised/)",
+    "B": "B: V1 rights pending, observation unobserved despite confirmation; observed 1; V2 and V3 identical",
+    "A2": "untouched original replayed on fresh state: equal digest bd6e0fe6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.15",
+   "status": "offline-pass",
+   "control": "v3/b29/omissions.py:missing_department",
+   "test": "v3.b29.tests.test_b29_g3.TestB29_15",
+   "predict": {
+    "A": "MDR-1 office confirmed by Gazette and directory, route on the verified parent host; submitted URL quarantined unfetched",
+    "B": "with a submitted link in place of the official site, route rejected supplied-page-not-proof and the link quarantined; office existence unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: MDR-1 office confirmed, route verified-parent-site ka-gov.invalid; quarantine [inland-fisheries-tenders.invalid/list]",
+    "B": "B: MDR-1 route rejected supplied-page-not-proof, government_route false, quarantine adds the submitted link; Gazette/directory evidence identical; MDR-2 identical; a look-alike host is also rejected",
+    "A2": "untouched original replayed on fresh state: equal digest dece09d5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.16",
+   "status": "offline-pass",
+   "control": "v3/b29/capture.py:independent_incidents",
+   "test": "v3.b29.tests.test_b29_g4.TestB29_16",
+   "predict": {
+    "A": "four incidents: three mirror outages UO-1..3 of the state register and UO-9 of the district register",
+    "B": "same upstream outage ID on three mirrors collapses to one incident with 3 copies and 1 independent confirmation",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: incidents 4, each one copy",
+    "B": "B: incidents 2; (SYN-REG-STATE, UO-1) reports [MIRROR-1, MIRROR-2, MIRROR-3], copies 3, independent_confirmations 1, first_seen 2026-11-03T10:00; district incident identical; an upstream cycle refused",
+    "A2": "untouched original replayed on fresh state: equal digest f86a2446..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.17",
+   "status": "offline-pass",
+   "control": "v3/b29/capture.py:incremental_timely",
+   "test": "v3.b29.tests.test_b29_g4.TestB29_17",
+   "predict": {
+    "A": "ALT adds BID-4 only; its copy BID-2 and backfill BID-5 excluded; DIST adds nothing",
+    "B": "ALT's BID-4 first seen after close: ALT increment empty, BID-4 excluded after-close",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: ALT timely [BID-4], incremental [BID-4], excluded [BID-2 copy, BID-5 backfill]; DIST []; PRIMARY [BID-1, BID-2]",
+    "B": "B: ALT timely [], incremental [], excluded adds BID-4 after-close; PRIMARY and DIST identical",
+    "A2": "untouched original replayed on fresh state: equal digest 89a9f225..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.18",
+   "status": "offline-pass",
+   "control": "v3/b29/capture.py:event_support",
+   "test": "v3.b29.tests.test_b29_g4.TestB29_18",
+   "predict": {
+    "A": "BU-1 green on all change types, BU-2 amber (invitation only), BU-3 red (no verified route); dormant BU-4 not joined",
+    "B": "without corrigendum evidence BU-1's corrigendum goes amber; extension and cancellation stay green",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: BU-1 green, BU-2 amber x3, BU-3 red no-verified-route; BU-4 absent",
+    "B": "B: BU-1 events {cancellation green, corrigendum amber, extension green}, status amber; BU-2 and BU-3 identical",
+    "A2": "untouched original replayed on fresh state: equal digest fa89057e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.19",
+   "status": "offline-pass",
+   "control": "v3/b29/capture.py:rank_gaps",
+   "test": "v3.b29.tests.test_b29_g4.TestB29_19",
+   "predict": {
+    "A": "CH-MID (verified missed invitation) first, CH-DUP (harmless duplicates) second, CH-LOW (only an unverified lead) last",
+    "B": "one verified missed cancellation on CH-LOW puts it first (effort breaks the tie with CH-MID); CH-DUP last",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: order [CH-MID (1,1,1), CH-DUP (0,0,6), CH-LOW (0,0,0)]",
+    "B": "B: order [CH-LOW, CH-MID, CH-DUP]; CH-LOW harm 1, misses 1, recurrence 1, effort 1; CH-DUP scores identical",
+    "A2": "untouched original replayed on fresh state: equal digest 67df8153..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.20",
+   "status": "offline-pass",
+   "control": "v3/b29/capture.py:prepare_request",
+   "test": "v3.b29.tests.test_b29_g4.TestB29_20",
+   "predict": {
+    "A": "two private drafts listing fields, territory, use, licence and refresh; all delivery actions disabled",
+    "B": "marking ready without contact approval changes status only; dispatch refused, outbox empty",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: SYN-PUB-PRINT draft, actions {contact, purchase, transfer} disabled, territory [SYN-KA]",
+    "B": "B: ready-for-review with contact not-approved; actions and request digest unchanged; dispatch refused contact-not-approved with outbox 0; even with an approval dispatch refused delivery-disabled-offline; archive draft identical; a draft missing its licence refused request-incomplete",
+    "A2": "untouched original replayed on fresh state: equal digest 7751a76c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.21",
+   "status": "offline-pass",
+   "control": "v3/b29/gaps.py:weekly_diff",
+   "test": "v3.b29.tests.test_b29_g5.TestB29_21",
+   "predict": {
+    "A": "W46 to W47: OF-5 first seen, OF-2 retired, OF-3 delegated to OF-1; 5 buyers; no route investigation",
+    "B": "OF-4 moved to a new URL opens one route investigation; buyers still 5",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: buyers 5, first_seen [OF-5], retired [OF-2 2026-11-18], delegation [OF-3 None->OF-1], route_investigations []",
+    "B": "B: route_investigations [OF-4 agri-board.invalid -> agri-board-new.invalid, open]; buyers 5; private diff = [route_investigations]",
+    "A2": "untouched original replayed on fresh state: equal digest 52869146..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.22",
+   "status": "offline-pass",
+   "control": "v3/b29/gaps.py:recovery_edition",
+   "test": "v3.b29.tests.test_b29_g5.TestB29_22",
+   "predict": {
+    "A": "separate edition with B5 late (before its deadline), B2 already in the audit; incremental 1; audit digest unchanged",
+    "B": "B6 first seen after its deadline joins as late/after-deadline: incremental 2, timely gain 1; audit bytes unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: rows [B5 late before-deadline], incremental 1, timely_gain 1, already_in_audit [B2]; base_digest = digest(frozen audit)",
+    "B": "B: input audit equal to the frozen constant after the run; B6 late after-deadline; incremental 2, timely_gain 1; B5 row identical; every row status late; a recovery backdated before the freeze refused first-seen-before-freeze",
+    "A2": "untouched original replayed on fresh state: equal digest 91af73f3..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.23",
+   "status": "offline-pass",
+   "control": "v3/b29/gaps.py:regional_recovery",
+   "test": "v3.b29.tests.test_b29_g5.TestB29_23",
+   "predict": {
+    "A": "D1 outage: permitted D1 board copy stands in with provenance, gap open; no publisher requests",
+    "B": "one outage over D1-D3: D2 permitted copy used, D3 has no permitted equivalent; all three gaps open; D4 untouched",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: D1 unavailable OUT-77, gap open, equivalent CP-1 (SYN D1 district board, regional-copy); D2-D4 available; traffic {publisher_requests 0, copies_replayed 1} (rights.evaluate link+metadata)",
+    "B": "B: open_gaps [D1, D2, D3], all gap open; D2 equivalent from SYN D2 district board; D3 equivalent None no-permitted-equivalent; D1 and D4 identical; publisher_requests 0, copies_replayed 2",
+    "A2": "untouched original replayed on fresh state: equal digest a7885e80..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.24",
+   "status": "offline-pass",
+   "control": "v3/b29/gaps.py:revalidate",
+   "test": "v3.b29.tests.test_b29_g5.TestB29_24",
+   "predict": {
+    "A": "DEF-9 closed on four unseen IDs from a fresh independent window; DEF-4 open on an unseen miss",
+    "B": "a sample holding only the known miss BID-77 leaves DEF-9 open no-unseen-identifiers; DEF-4 unchanged",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: DEF-9 closed fresh-window-clean on [BID-201..BID-204]; DEF-4 open unseen-miss [BID-142]",
+    "B": "B: DEF-9 open no-unseen-identifiers, excluded_known [BID-77]; DEF-4 identical; a window starting before the repair gives window-not-fresh and one chosen by the repairer gives window-not-independent",
+    "A2": "untouched original replayed on fresh state: equal digest 079e3eb0..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29.25",
+   "status": "offline-pass",
+   "control": "v3/b29/gaps.py:reconcile_registers",
+   "test": "v3.b29.tests.test_b29_g5.TestB29_25",
+   "predict": {
+    "A": "37 rows (28 states, 8 UTs, central) with rates; percentage 96.3 only because every denominator is known; signed gap log of 25 entries",
+    "B": "clearing Jharkhand's confirmed count keeps its row, withholds the percentage and logs unknown-denominator with the next check",
+    "A2": "same digest, duplicate receipt, no new write"
+   },
+   "observed": {
+    "A": "A: row_count 37, counts {State 28, UT 8}; overall 96.3 (1451 of 1506); 25 gap-log entries signed by role digest (B01 load_jurisdictions reused)",
+    "B": "B: row 10 Jharkhand kept with confirmed None and rate None; overall percentage None reason unknown-denominator codes [10], at least 1476 known procurers; gap log adds 10 unknown-denominator next_check 2027-01-15; other 36 rows identical; a missing register keeps its row as missing-register",
+    "A2": "untouched original replayed on fresh state: equal digest 849a3237..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B29-1",
+   "status": "field-pending",
+   "test": "v3.b29.tests.test_b29_g1.TestGroupB29_1",
+   "observed": "Offline: with all five changed facts together the ministry frame stays 94 Cabinet rows over three ministries, institutions stay in their own register with no leak, the buyer denominator stays 3, the interest line joins the excluded fiscal lines, TD-12 opens one split and O6 stays in roster review (carried 6); links stay candidates with authority unproven; private diff = [carried_count, fiscal_frame, roster_review, splits]; replay digest 4dc8156f... duplicate.",
+   "evidence_need": "Proof of institutional status and spending authority behind the 115 possible Cabinet-budget links (prior review), from the real dated Cabinet Secretariat list, demands for grants, judicial/constitutional/legislative directories and contracting mandates (historical IN01-03 under current V3 rules), plus the review record by the mandated V3 reviewer.",
+   "review": ""
+  },
+  {
+   "id": "B29-2",
+   "status": "offline-pass",
+   "test": "v3.b29.tests.test_b29_g2.TestGroupB29_2",
+   "observed": "Offline: a tender issued by D-101 on 2025-08-10 (before its 2025-08-15 retirement) and published 2025-08-20 resolves its issuer on the issue date and its host on the publication date; its relisting under successor D-145 adds a listing (issue check not-yet-created) but not a second tender; D-101 and NP-301 stay in the buyer list; undated D-147 pending; private diff = [matrix_gaps, owners, pending_codes, status, tender_rows]; replay digest 65da00b7... duplicate.",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29-3",
+   "status": "offline-pass",
+   "test": "v3.b29.tests.test_b29_g3.TestGroupB29_3",
+   "observed": "Offline: frozen score 2 of 5 (misses BY-02, BY-09, BY-10) stays 2 of 5 when BY-09 and BY-10 are recovered after the close; they are listed as recovered_late, BY-13 as a current gap, ledger/vendor/report changes reported separately; replay digest 128e9f49... duplicate.",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29-4",
+   "status": "offline-pass",
+   "test": "v3.b29.tests.test_b29_g4.TestGroupB29_4",
+   "observed": "Offline: a renamed feed (SYN-NEWS-FEED) whose upstream is the state register re-reports BID-1..3 as 'original'; the control reclassifies it as a copy, adds no origin and no increment (state register increment stays [BID-1, BID-2, BID-3]); three mirror failures with one outage ID stay one incident with 3 copies; requests stay disabled; replay digest 84e5ebe9... duplicate.",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B29-5",
+   "status": "offline-pass",
+   "test": "v3.b29.tests.test_b29_g5.TestGroupB29_5",
+   "observed": "Offline: coverage limited with BU-3 lacking a verified route; with every body verified and every gap closed coverage is full-offline at 100.0; removing only BU-3's route returns limited with reasons {no_verified_route: [BU-3]} even at 100.0 register rate; stress adds OF-4 route investigation, D1-D3 publisher gaps, DEF-9 open and unknown denominator 10 with 37 rows kept; replay digest ffaed35f... duplicate.",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B29-exit",
+  "status": "field-pending",
+  "test": "v3.b29.tests.test_b29_exit.TestExitB29",
+  "observed": "Offline on synthetic inputs: frozen union of 120 buyer keys on 2026-12-01 (cabinet-index 94, institutions 5, spending authorities 3, roster 6, LGD 7, weekly offices 5); 37 rows reconciled (28 states, 8 UTs, central) at 96.3; before repairs score 2 of 5 with independent misses [BY-02, BY-09, BY-10], current omission BY-13, ledger misses [PRJ-4, PAY-5], unresolved offices [O6, O8]; after repairs score still 2 of 5, recovered late [BY-09, BY-10], open [BY-02] with retest 2027-01-15, audit recovery [B5], unresolved []. Reverting one recovery channel reopens only BY-10 with a retest date; reverting the rename repair restores [O6, O8] with nothing else changed; an unknown Jharkhand denominator withholds the percentage while keeping 37 rows. Replay digest 7528c463... duplicate.",
+  "evidence_need": "Field: the dated national roster and union of real buyer registers (central, 28 states, 8 UTs), independently selected comparison samples outside monitored exports, the unrepaired scores and real misses measured in regional audit windows (B11-B28 outputs), repaired-source revalidation on fresh independent windows, historical IN01-03 and E25-E28 re-checked under current V3 rules, and the mandated V3 reviewer.",
+  "review": ""
+ }
+}

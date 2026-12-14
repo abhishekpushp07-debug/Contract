@@ -1,0 +1,499 @@
+{
+ "phase": "R39",
+ "pockets": [
+  {
+   "id": "R39.01",
+   "status": "field-pending",
+   "control": "v3/r39/intake.py:shell,visible_actions",
+   "test": "v3.r39.tests.test_r39_g1.TestR39_01",
+   "predict": {
+    "A": "results shell shows the report action in the shared toolbar",
+    "B": "zero-match search renders the empty body and the same toolbar, so the report action stays visible once",
+    "A2": "same shell digest, one report action"
+   },
+   "observed": {
+    "A": "toolbar [watches, sort, layout, report_missing]; body results(2)",
+    "B": "body empty [clear_filters, check_coverage]; toolbar equal to the list view; query kept; failed state also shows it; list view unchanged",
+    "A2": "digest equal; report_missing count 1"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3139): q='Saharsa' shows '1 tender' and q='zzqx no such department' shows '0 tenders' / 'No matches in this archive' with only 'Clear search and filters' and 'Check coverage'; neither state shows any report or missing-tender action (code reading: app/discovery.tsx has no report action or form). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision); re-run the probe afterwards.",
+   "review": ""
+  },
+  {
+   "id": "R39.02",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:validate_report",
+   "test": "v3.r39.tests.test_r39_g1.TestR39_02",
+   "predict": {
+    "A": "padded department trimmed; URL stored unverified; credential fields refused",
+    "B": "department-only report accepted with url/reference null; sibling case unchanged",
+    "A2": "fresh store digest equal; resubmission returns the same reference, no new case"
+   },
+   "observed": {
+    "A": "department 'Example Water Resources Department'; url {verified:false}; password/username -> credential_field, value not echoed, 1 case",
+    "B": "status received, url None, reference None; sibling digest equal; queue [first, second]; empty form -> department_or_reference_required",
+    "A2": "snapshot digest equal; already_received, 1 case, 1 queue entry"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.03",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:CaseStore.submit",
+   "test": "v3.r39.tests.test_r39_g1.TestR39_03",
+   "predict": {
+    "A": "reference-only case stored as unverified text; acquisition queue empty",
+    "B": "adding an official page URL stores it as unverified text, opens no socket and queues nothing for retrieval",
+    "A2": "fresh run digest equal; repeat grouped"
+   },
+   "observed": {
+    "A": "reference {text, verified:false}; queue [ref]; acquisition []",
+    "B": "socket.connect calls 0; url {text, verified:false}; acquisition []; sibling digest equal",
+    "A2": "digest equal; already_received; 1 case, acquisition []"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.04",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:narrow",
+   "test": "v3.r39.tests.test_r39_g1.TestR39_04",
+   "predict": {
+    "A": "state Bihar + district Saharsa narrow to the two Saharsa authorities",
+    "B": "district cleared: stored as null, state still narrows to the three Bihar authorities; UP excluded",
+    "A2": "same candidates and store digest"
+   },
+   "observed": {
+    "A": "('Bihar','Saharsa'); [auth-bihar-water, auth-bihar-buildings]",
+    "B": "('Bihar', None); [water, buildings, roads]; UP absent; no clue -> 4; sibling digest equal",
+    "A2": "equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.05",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:CaseStore._reference",
+   "test": "v3.r39.tests.test_r39_g1.TestR39_05",
+   "predict": {
+    "A": "two reports get distinct opaque CASE- references with no department or session text",
+    "B": "a forced repeat of the first token is retried once; first case unchanged; permanent repeat -> reference_exhausted",
+    "A2": "same seed gives the same references and digest"
+   },
+   "observed": {
+    "A": "two distinct CASE-[0-9a-z]{16}; owners kept in a separate index; records hold no session",
+    "B": "collisions 1; refs distinct; first digest equal; stuck generator -> reference_exhausted after 3 collisions, 1 case",
+    "A2": "same refs; digest equal; 2 cases"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.06",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:validate_report",
+   "test": "v3.r39.tests.test_r39_g2.TestR39_06",
+   "predict": {
+    "A": "valid form accepted; 161-character department -> too_long",
+    "B": "array district -> {district: expected_string} only; nothing stored; log names the field only",
+    "A2": "same digest and log lines"
+   },
+   "observed": {
+    "A": "received; {department: too_long}; 1 case",
+    "B": "{district: expected_string}; NUL -> control_character; 1 case; sibling digest equal; log fields [district]",
+    "A2": "digest and log lines equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.07",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:url_problem",
+   "test": "v3.r39.tests.test_r39_g2.TestR39_07",
+   "predict": {
+    "A": "clean https link with page/authority parameters enters investigation as unverified text",
+    "B": "token parameter -> {url: token_parameter}; token absent from error, log and store; unsafe schemes and credentials refused",
+    "A2": "same digest; repeat grouped"
+   },
+   "observed": {
+    "A": "queue [ref]; url {text, verified:false}",
+    "B": "token_parameter (query, ;jsessionid, #access_token), unsafe_scheme (javascript:, ftp:), embedded_credentials; store digest unchanged; queue [sibling]",
+    "A2": "digest equal; already_received; queue 1"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.08",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:OpsLog",
+   "test": "v3.r39.tests.test_r39_g2.TestR39_08",
+   "predict": {
+    "A": "log holds one allowlisted line: at, case, event",
+    "B": "description with a synthetic phone, e-mail and name: log has none of them; extra fields and free-text events refused",
+    "A2": "same log lines; repeat logs no second case_received"
+   },
+   "observed": {
+    "A": "['{at, case, event: case_received}']; personal_hits []",
+    "B": "personal_hits [] on the log; scanner finds 3 in the raw text; sibling line unchanged; validation line lists only 'district'; body/free text/e-mail as case refused",
+    "A2": "log lines equal; [1, 0] case_received"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.09",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:fingerprint,CaseStore.submit",
+   "test": "v3.r39.tests.test_r39_g2.TestR39_09",
+   "predict": {
+    "A": "first report creates one case and one queue entry",
+    "B": "whitespace-variant resubmission returns the first reference; queue unchanged; first record unchanged; 6th new report in an hour rate-limited",
+    "A2": "same digest; repeat adds no case or queue entry"
+   },
+   "observed": {
+    "A": "received; queue [ref]; repeats {}",
+    "B": "already_received same ref; repeats 1; first digest equal; other reporter -> grouped (own ref, no queue entry); flood capped at 5 -> rate_limited; other session still received",
+    "A2": "digest equal; 1 case, 1 queue entry"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.10",
+   "status": "offline-pass",
+   "control": "v3/r39/intake.py:CaseStore.open_case",
+   "test": "v3.r39.tests.test_r39_g2.TestR39_10",
+   "predict": {
+    "A": "owner opens own case; one load",
+    "B": "unrelated session gets the same not_available as an unknown reference; nothing loaded; reference not logged",
+    "A2": "same case digest on reopen"
+   },
+   "observed": {
+    "A": "reference matches; loads 1",
+    "B": "foreign == unknown (not_available, {}); loads 0; last log line has no ref; other owner and reviewer can open",
+    "A2": "digest equal; loads 2; 2 cases"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.11",
+   "status": "offline-pass",
+   "control": "v3/r39/investigate.py:resolve_authority",
+   "test": "v3.r39.tests.test_r39_g3.TestR39_11",
+   "predict": {
+    "A": "current name in Bihar resolves to auth-bihar-water; unknown name -> propose_new",
+    "B": "former name (any spacing/case) resolves to the same authority as former_name before any proposal; UP keeps its own current name",
+    "A2": "same decision digest; inventory unchanged"
+   },
+   "observed": {
+    "A": "existing current_name; 'Example Ports Board' -> propose_new",
+    "B": "existing former_name valid_to 2024-04-01; UP -> auth-up-irrigation; no state -> ambiguous (review); office context picks water; dated 2023 -> current_name",
+    "A2": "digest equal; inventory equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.12",
+   "status": "offline-pass",
+   "control": "v3/r39/investigate.py:verify_identity",
+   "test": "v3.r39.tests.test_r39_g3.TestR39_12",
+   "predict": {
+    "A": "directory entry verifies water; official URL and citation from the directory; submitted URL kept unverified",
+    "B": "unverified mirror URL changes nothing about identity; an authority without directory entry stays unverified despite its URL",
+    "A2": "same digest; directory unchanged"
+   },
+   "observed": {
+    "A": "verified; official_url from directory; citation entry 14; submitted {verified:false, matches_directory:true}",
+    "B": "official_url still the directory's; submitted matches false; buildings -> no_independent_directory_entry; renamed entry -> directory_name_mismatch; roads unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.13",
+   "status": "offline-pass",
+   "control": "v3/r39/investigate.py:classify",
+   "test": "v3.r39.tests.test_r39_g3.TestR39_13",
+   "predict": {
+    "A": "present / collection_failure / published_exclusion / missing_source by first missing stage",
+    "B": "removing the search row of a parsed notice -> indexing_lag, not collection failure",
+    "A2": "same classifications"
+   },
+   "observed": {
+    "A": "WRD14 present, WRD15 collection_failure, UPI03 published_exclusion, ZZZ missing_source",
+    "B": "WRD14 indexing_lag (stage indexed); BWC07 present; WRD15 collection_failure; dropping BWC07 parse -> parse_error",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.14",
+   "status": "field-pending",
+   "control": "v3/r39/investigate.py:Investigation.assign",
+   "test": "v3.r39.tests.test_r39_g3.TestR39_14",
+   "predict": {
+    "A": "parse_error is assigned to parser-maintenance with one history step",
+    "B": "blank queue -> queue_required; wrong queue -> queue_mismatch; case and sibling unchanged",
+    "A2": "repeated identical assignment adds no step"
+   },
+   "observed": {
+    "A": "diagnosed, parse_error, parser-maintenance, 1 step",
+    "B": "None and '' -> queue_required; search-index -> queue_mismatch; both digests equal",
+    "A2": "digest equal; history 1"
+   },
+   "evidence_need": "The owner's assignment of real responsible teams to the six queues (source-onboarding, collection-operations, parser-maintenance, search-index, rights-review, authority-review are proposed names only).",
+   "review": ""
+  },
+  {
+   "id": "R39.15",
+   "status": "offline-pass",
+   "control": "v3/r39/investigate.py:candidate_source,schedule",
+   "test": "v3.r39.tests.test_r39_g3.TestR39_15",
+   "predict": {
+    "A": "verified roads candidate has no capabilities; listing grant resolved at scheduling -> scheduled",
+    "B": "access undecided (no terms) -> pending/no_snapshot, not scheduled; candidate unchanged; water source still scheduled",
+    "A2": "same scheduling decision"
+   },
+   "observed": {
+    "A": "capabilities []; allow via roads-terms-1",
+    "B": "scheduled False, pending, no_snapshot; candidate digest equal; water allow; unverified identity -> identity_unverified",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.16",
+   "status": "offline-pass",
+   "control": "v3/r39/repair.py:bound_gap",
+   "test": "v3.r39.tests.test_r39_g4.TestR39_16",
+   "predict": {
+    "A": "parse gap bounded by 12-02 04:05 success and 12-03 04:05 failure",
+    "B": "without the 12-02 parse success the bound moves to 12-01 04:05 (not the 12-03 capture); no prior success -> unbounded",
+    "A2": "same bound"
+   },
+   "observed": {
+    "A": "stage parse; (2026-12-02T04:05Z, 2026-12-03T04:05Z]; recovered 12-06",
+    "B": "last_success 2026-12-01T04:05Z; none -> bounded False; buildings bound unchanged (first failure 12-04 05:00)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.17",
+   "status": "offline-pass",
+   "control": "v3/r39/repair.py:plan_rescan,Budget,run_rescan",
+   "test": "v3.r39.tests.test_r39_g4.TestR39_17",
+   "predict": {
+    "A": "plan 12-03..12-05 under water-terms-1, 3 pages, 3 requests",
+    "B": "end 12-09 clipped to the approved 12-06 (clipped [12-06, 12-09]); budget 2 stops after 2 pages; other source refused; refused route refused",
+    "A2": "same plan digest"
+   },
+   "observed": {
+    "A": "pages [12-03, 12-04, 12-05]; clipped []; ran 3, requests 3",
+    "B": "end 2026-12-06; budget_exhausted at cursor 2, 2 fetches all before 12-06; source_not_approved; UP route_not_permitted (prohibited); sibling plan equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.18",
+   "status": "offline-pass",
+   "control": "v3/r39/repair.py:recover",
+   "test": "v3.r39.tests.test_r39_g4.TestR39_18",
+   "predict": {
+    "A": "missed lot 02 invitation then amendments 3,2 replayed in revision order; lot 01 untouched",
+    "B": "already indexed amendment 2 in the batch -> retry, invitation stale, 3 indexed; one row per lot; forged issuer refused",
+    "A2": "fresh run same documents; replay all stale/retry"
+   },
+   "observed": {
+    "A": "writes [(1,indexed),(2,indexed),(3,indexed)]; docs 01 r1, 02 r3; lot 01 fingerprint equal",
+    "B": "[(1,stale),(2,retry),(3,indexed)]; 2 documents; lot 01 equal; forged buyer -> issuer_unverified; known {01:1, 02:3}",
+    "A2": "documents digest equal; replay [(1,stale),(2,stale),(3,retry)]; 2 documents"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.19",
+   "status": "offline-pass",
+   "control": "v3/r39/repair.py:search_row,compare_projection",
+   "test": "v3.r39.tests.test_r39_g4.TestR39_19",
+   "predict": {
+    "A": "rebuilt archive row matches replica buyer and cutoffs; synthetic row without cancelled A3 verified",
+    "B": "cancelled A3 left in the rebuilt row -> inactive_lot_listed:A3; archive row still verified",
+    "A2": "same row digest"
+   },
+   "observed": {
+    "A": "lots {01: 06-10 09:30Z, 02: 06-22 09:30Z}; verified; synthetic verified",
+    "B": "problems [inactive_lot_listed:A3]; archive verified; stale 02 -> cutoff_mismatch:02; wrong buyer -> buyer_mismatch",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.20",
+   "status": "offline-pass",
+   "control": "v3/r39/repair.py:cohort_check,parse_table",
+   "test": "v3.r39.tests.test_r39_g4.TestR39_20",
+   "predict": {
+    "A": "water header change: cohort table-3/html-table = buildings, roads, water; failing water; roads not replayed (no permission)",
+    "B": "same header change in buildings: failing buildings + water; UP (pdf-list) never in the cohort",
+    "A2": "same cohort result"
+   },
+   "observed": {
+    "A": "cohort 3, failing [water], passing [buildings], not_replayed [roads]",
+    "B": "failing [buildings, water]; UP absent; roads not_replayed; parser refuses changed header ['Local code', ...]",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.21",
+   "status": "offline-pass",
+   "control": "v3/r39/closure.py:recovery_chain",
+   "test": "v3.r39.tests.test_r39_g5.TestR39_21",
+   "predict": {
+    "A": "13 June citation -> indexed revision 3 -> search result for lot 02 verified",
+    "B": "dropped search result -> chain_incomplete(search_result); older notice -> revision_unverified; lot 01 chain still verified",
+    "A2": "same chain digest from a fresh store"
+   },
+   "observed": {
+    "A": "verified; citation ...13062026115809.pdf#page=1; lot 02 r3",
+    "B": "chain_incomplete {link: search_result}; revision_unverified; lot 01 r1 verified",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.22",
+   "status": "offline-pass",
+   "control": "v3/r39/closure.py:recheck_and_run",
+   "test": "v3.r39.tests.test_r39_g5.TestR39_22",
+   "predict": {
+    "A": "both queued rescans pass the recheck and run",
+    "B": "water grant withdrawn after queueing: water job cancelled with dated cited exclusion; roads job runs",
+    "A2": "same result; both run again"
+   },
+   "observed": {
+    "A": "ran [J-water-1, J-roads-1]; excluded []",
+    "B": "ran [J-roads-1]; excluded J-water-1 prohibited 2026-12-16 water-terms-2 'synthetic terms note water-terms-2'",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.23",
+   "status": "offline-pass",
+   "control": "v3/r39/closure.py:status_view,check_status",
+   "test": "v3.r39.tests.test_r39_g5.TestR39_23",
+   "predict": {
+    "A": "status shows reference, progress and dates only",
+    "B": "internal evidence note dropped by the projection; a response carrying it is refused; other reporter's status unchanged",
+    "A2": "same status digest"
+   },
+   "observed": {
+    "A": "{reference, progress 'Under investigation', opened_on/updated_on 2026-12-14}",
+    "B": "projection equal; private_field ['evidence_note']; other status equal, no CASE-mine",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.24",
+   "status": "offline-pass",
+   "control": "v3/r39/closure.py:reopen",
+   "test": "v3.r39.tests.test_r39_g5.TestR39_24",
+   "predict": {
+    "A": "same-variant recurrence reopens CASE-w with both evidence items; flags goods, corrigenda",
+    "B": "omission on the goods variant reopens CASE-w too; flags corrigenda and works; other reason -> new case",
+    "A2": "second identical reopen adds no evidence"
+   },
+   "observed": {
+    "A": "reopened CASE-w; evidence [12-03, 12-20]; flagged [corrigenda, goods]",
+    "B": "CASE-w; variants_seen [works, goods]; flagged [corrigenda, works]; CASE-b unchanged; indexing_lag -> new_case",
+    "A2": "digest equal; evidence 2 items"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R39.25",
+   "status": "offline-pass",
+   "control": "v3/r39/closure.py:intervals",
+   "test": "v3.r39.tests.test_r39_g5.TestR39_25",
+   "predict": {
+    "A": "intake->diagnosis 9,000 s; diagnosis->verified recovery 73,800 s",
+    "B": "without the recovery timestamp the second interval is open; the first is unchanged; unverified recovery stays open",
+    "A2": "same intervals"
+   },
+   "observed": {
+    "A": "9000 / 73800, both closed",
+    "B": "9000 closed; recovery {None, open}; unverified -> open with recovery_unverified; sibling 12600 unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R39-1",
+   "status": "field-pending",
+   "test": "v3.r39.tests.test_r39_g1.TestGroupR39_1",
+   "evidence_need": "The served site offers no report action or form (R39.01 observation, port 3139), so a contractor cannot yet report there; the offline path (empty-search shell action -> department-only report, login fields refused as credential_field) passes. Needs adoption in app/ or lib/ (pre-R06 product hold, owner decision) and the independent V3 reviewer. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R39-2",
+   "status": "offline-pass",
+   "test": "v3.r39.tests.test_r39_g2.TestGroupR39_2",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R39-3",
+   "status": "offline-pass",
+   "test": "v3.r39.tests.test_r39_g3.TestGroupR39_3",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R39-4",
+   "status": "offline-pass",
+   "test": "v3.r39.tests.test_r39_g4.TestGroupR39_4",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R39-5",
+   "status": "offline-pass",
+   "test": "v3.r39.tests.test_r39_g5.TestGroupR39_5",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R39-exit",
+  "status": "field-pending",
+  "test": "v3.r39.tests.test_r39_exit.TestExitR39",
+  "evidence_need": "Private case history and repair decision named by the phase are not in this repo: needs an authorised report submitted on the website (the served site has no report action, R39.01; pre-R06 product hold), real official directory and route-terms evidence, an owner-approved recovery window run by an authorised runner, the independent V3 reviewer, and prerequisites R29 + R38 with a recorded phase decision (none recorded). Real end-user trials are left for later as the phase says. Offline stand-in (not V3-verified): from the empty-search shell, three reports end as (1) a verified correction (lot 01 indexing lag re-indexed, projection and citation chain verified), (2) a bounded backfill (capture gap bounded 12-01 04:00Z..12-02 04:00Z, pages 12-01..12-04 within the approved window with 12-05..12-08 clipped, 4 requests, lot 02 r1-r3 recovered, chain to the 13 June citation verified) and (3) a documented exclusion (UP route, prohibited since 2026-11-30); coverage recovered 2, excluded 1, open gaps 1; 0 network calls; replay digest equal.",
+  "review": ""
+ }
+}

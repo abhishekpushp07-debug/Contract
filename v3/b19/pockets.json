@@ -1,0 +1,505 @@
+{
+ "phase": "B19",
+ "pockets": [
+  {
+   "id": "B19.01",
+   "status": "field-pending",
+   "control": "v3/b19/departments.py:import_directory",
+   "test": "v3.b19.tests.test_b19_g1.TestB19_01",
+   "predict": {
+    "A": "54 options read with native values and unmodified labels; 54 unique pairs; Agriculture and Agricultural Marketing separate; promoted",
+    "B": "Agricultural Marketing given the Agriculture value: repeated-id flagged with both labels, snapshot held, the other 52 pairs unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "promoted; rows/unique pairs/unique IDs 54/54/54; Agriculture 101 and Agricultural Marketing 102 kept; label 'Industry, Commerce & Enterprises' stored as read; digest d2879e70",
+    "B": "held; flags exactly [repeated-id 101: Agriculture, Agricultural Marketing]; unique IDs 53; the 52 other pairs identical",
+    "A2": "replay digest d2879e70... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "WB01-11 (private): a dated capture of the real WB department directory with its 54 native option values and exact labels, including Agriculture and Agricultural Marketing. Values 101-154 and the labels here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B19.02",
+   "status": "field-pending",
+   "control": "v3/b19/departments.py:compare_filter",
+   "test": "v3.b19.tests.test_b19_g1.TestB19_02",
+   "predict": {
+    "A": "54 matches by ID with no new, missing, renamed or repeated IDs",
+    "B": "Tourism option overwritten by a second Transport: still 54 entries, 52 matches, Tourism missing, Transport repeated on the filter side",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "54 matches, complete; a separate rename/extra variant reports renamed [148] and new [199]; digest a18a6d6c",
+    "B": "entries 54/54; matches 52; missing [148]; repeated filter [149]; complete false; the other 52 matched IDs unchanged",
+    "A2": "replay digest a18a6d6c... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "A dated capture of the real WBTenders department filter (WB, private) to show the real 54 matches against the directory; filter order and labels here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.03",
+   "status": "field-pending",
+   "control": "v3/b19/departments.py:map_alternate",
+   "test": "v3.b19.tests.test_b19_g1.TestB19_03",
+   "predict": {
+    "A": "54 department records, 54 directory links, no shared link, one non-department entry kept as unmatched",
+    "B": "both planning offices share one link and page title: one shared node pointing at 136 and 138, still 54 departments with their own labels",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "54 departments, 54 links, shared {}, unmatched [State Election Commission entry]; digest 33a99716",
+    "B": "54 departments, 53 links; shared node -> [136, 138] with one title; Planning & Statistics and Programme Monitoring keep own native and directory labels; 52 others identical",
+    "A2": "replay digest 33a99716... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "A dated capture of the real alternate government directory showing the combined Planning, Statistics and Programme Monitoring link (WB, private); entries and URLs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.04",
+   "status": "field-pending",
+   "control": "v3/b19/departments.py:route_register",
+   "test": "v3.b19.tests.test_b19_g1.TestB19_04",
+   "predict": {
+    "A": "51 publication and 48 submission roles verified; every other role a gap with role owner and recheck date; filter entries never verify",
+    "B": "Tourism keeps its filter match but loses its only notice link: publication becomes a filter-only gap queued to the reviewer; its submission column unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "accounted; verified publication 51, submission 48; 9 queued gaps; Judicial publication gap reason filter-only, owner role placeholder, recheck 2026-12-21; digest 569cd9d6",
+    "B": "Tourism publication {gap, filter-only, owner, recheck}; Tourism submission still verified; verified publication 50; the other 53 rows identical",
+    "A2": "replay digest 569cd9d6... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "Real per-department notice and submission evidence (WB, private) and the owner's named reviewer and recheck dates (a role placeholder here); evidence URLs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.05",
+   "status": "field-pending",
+   "control": "v3/b19/departments.py:classify_authorities",
+   "test": "v3.b19.tests.test_b19_g1.TestB19_05",
+   "predict": {
+    "A": "board, university, directorate, local body and utility each have a dated affiliation document; a footer-only utility stays unresolved",
+    "B": "WBSETCL evidence reduced to its city: parent left empty, unresolved, sent to review; other nodes unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "every type evidenced; WBSETCL affiliated via SYN-PWR-NOTIF-02 dated 2007-04-01; footer-only utility parent None, in review; digest 0bfb826a",
+    "B": "WBSETCL parent None, state unresolved, reason unsupported-evidence:city; utility evidence only WBSEDCL; all other nodes identical",
+    "A2": "replay digest 0bfb826a... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "Real dated affiliation documents for WB boards, universities, directorates, local bodies and utilities (WB, private); documents, dates and the synthetic bodies here are placeholders.",
+   "review": ""
+  },
+  {
+   "id": "B19.06",
+   "status": "field-pending",
+   "control": "v3/b19/instances.py:access_check",
+   "test": "v3.b19.tests.test_b19_g2.TestB19_06",
+   "predict": {
+    "A": "active list -> tender-list with 3 full IDs; rendered 'No Records Found' -> empty-result; JavaScript shell -> not a success; listing and detail allowed, file retrieval denied",
+    "B": "200 response with a session-expired banner over stale rows -> session-error, no refs, not a success; other probes and methods unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "tender-list [2026_WBSED_1029014_1, 2026_WBSMB_1033580_1, 2026_WBSMB_1034792_1]; empty-result success; js-shell not success; methods listing/detail allow, retrieve deny (prohibited); digest d7d6ff9e",
+    "B": "status 200, state session-error, success false, refs []; closed-search and WB-SDC probes and the methods identical",
+    "A2": "replay digest d7d6ff9e... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "Real WBTenders and WB-SDC responses observed in a permitted window, the real session-expiry wording, and the portal's real terms and robots to document permitted methods (WB, private). No live fetch was made here.",
+   "review": ""
+  },
+  {
+   "id": "B19.07",
+   "status": "field-pending",
+   "control": "v3/b19/instances.py:enumerate_offices",
+   "test": "v3.b19.tests.test_b19_g2.TestB19_07",
+   "predict": {
+    "A": "WBSEDCL pages 1-3 reach the visible total 27: promoted with one office added against the prior 26; Irrigation 12 promoted",
+    "B": "page 2 omitted from the dated export: unverified, range 11-20 missing, the prior 26-office snapshot retained; Irrigation unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "WBSEDCL verified, promoted, 27 of 27 across 3 declared pages, diff +['...Office 27']; Irrigation verified 12; digest 819369e2",
+    "B": "WBSEDCL unverified, captured 17, missing pages [2], missing ranges [[11, 20]], current = prior (2026-11-01, 26, prior-retained); Irrigation identical",
+    "A2": "replay digest 819369e2... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "A permitted real WB organisation view or export with dated page ranges and totals, and the right to use it (WB, private); offices and counts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.08",
+   "status": "offline-pass",
+   "control": "v3/b19/instances.py:map_chains",
+   "test": "v3.b19.tests.test_b19_g2.TestB19_08",
+   "predict": {
+    "A": "Kakdwip and Rampurhat map to AUTH-WBSEDCL as separate units via a cited office list; WBSMB chains without a record stay unmatched though a WBSMB search hint exists",
+    "B": "Rampurhat's record reduced to 'WBSED': unmatched short-code-only with no parent although the alias table names AUTH-WBSEDCL; other chains unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "units {123: [Kangsabati Circle], AUTH-WBSEDCL: [Kakdwip Division, Rampurhat Division]}; WBSMB||NSTIAM and Training Institute B unmatched (no-cited-office-record), aliases kept as search hints; digest 82415bb2",
+    "B": "Rampurhat unmatched, authority None, reason short-code-only, search hint AUTH-WBSEDCL unused; AUTH-WBSEDCL units [Kakdwip Division]; other chains identical",
+    "A2": "replay digest 82415bb2... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real WB portal buyer chains and cited office records; chains, codes and records here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.09",
+   "status": "field-pending",
+   "control": "v3/b19/instances.py:TraceRegister",
+   "test": "v3.b19.tests.test_b19_g2.TestB19_09",
+   "predict": {
+    "A": "memo and NIT read by label from the Kakdwip PDF; NIT /14 resolves at the GePNIC destination to the full ID",
+    "B": "memo and NIT values exchanged in a new capture: held as memo-nit-exchanged; the stored Kakdwip trace and its receipt bytes unchanged; Rampurhat trace untouched",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "pdf url + sha256 kept; memo WBSEDCL/KKD/DM/2026-27/1780; NIT WBSEDCL/KKD/NIT/2026-27/14; destination GePNIC at wbtenders.invalid; tender 2026_WBSED_1029014_1; digest 83999ed1",
+    "B": "outcome held, reason memo-nit-exchanged; ledger bytes unchanged; stored Kakdwip trace equals the A trace; Rampurhat trace (2026_WBSED_1029020_1) unchanged",
+    "A2": "replay digest 83999ed1... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real Kakdwip WBSEDCL NIT PDF and its GePNIC listing (WB, private) to confirm memo /1780, NIT /14 and the real full tender ID; the ID 2026_WBSED_1029014_1 and the PDF bytes here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.10",
+   "status": "offline-pass",
+   "control": "v3/b19/instances.py:classify_channels",
+   "test": "v3.b19.tests.test_b19_g2.TestB19_10",
+   "predict": {
+    "A": "WBSEDCL: GeM (submission and award, with bid number) and state e-proc; hospital: manual and own-site; CPSU: central; no link-only entries",
+    "B": "a GeM homepage link on the hospital's manual quotation page is recorded as link-only and adds no GeM channel; other buyers unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "channels CPSU [central], hospital [manual, own-site], WBSEDCL [gem, state-eproc]; GeM roles submission (bid doc) and award (award doc) with clauses; digest 38e2aa18",
+    "B": "hospital channels unchanged (no gem); links_only [hospital-quotation gem https://gem.invalid/]; other buyers identical",
+    "A2": "replay digest 38e2aa18... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real bid instructions, quotation pages and award documents per WB buyer; documents and the GeM number here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.11",
+   "status": "field-pending",
+   "control": "v3/b19/bulletins.py:walk_bulletin",
+   "test": "v3.b19.tests.test_b19_g3.TestB19_11",
+   "predict": {
+    "A": "page 1 yields 20 records each with its own memo, dates and file; page 2 yields 5; the 2019 footer is a template date only",
+    "B": "footer moved into a row below row 20: ignored as a non-record row; still 20 records and row 20 keeps its own dates",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "per page {1: 20, 2: 5}; serials 1-20; row 7 SVC memo issued 2026-11-30, receipt 2026-12-04; 20 distinct files; template dates [2019-03-14]; digest 6aeeac28",
+    "B": "ignored [page 1 footer row]; records identical to A; row 20 receipt 2026-12-21; no record carries 2019-03-14",
+    "A2": "replay digest 6aeeac28... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real paged WB state tender bulletin sample with its 20 first-page rows, files and stale footer (WB, private); rows and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.12",
+   "status": "field-pending",
+   "control": "v3/b19/bulletins.py:NoticeRegister",
+   "test": "v3.b19.tests.test_b19_g3.TestB19_12",
+   "predict": {
+    "A": "SVC quotation issued 30 Nov resolves to Home and Hill Affairs with addressee and receipt 4 Dec 15:00 from the receipt clause",
+    "B": "receipt clause printing the 30 Nov issue date: held as receipt-not-after-issue; stored record keeps 4 Dec and Home and Hill Affairs; sibling notice unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "memo SVC/Q/2026/112, issuer ISS-SVC, department 118, issued 2026-11-30, receipt 2026-12-04T15:00, addressee and clause captured; digest 235790ad",
+    "B": "outcome held, reason receipt-not-after-issue (2026-11-30T15:00); stored record department 118, receipt 2026-12-04T15:00; ledger bytes unchanged; archives sibling unchanged",
+    "A2": "replay digest 235790ad... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real 30 Nov State Vigilance Commission sealed quotation with its 4 Dec receipt clause and its real parent mapping to Home and Hill Affairs (WB, private); memo, text and IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.13",
+   "status": "field-pending",
+   "control": "v3/b19/bulletins.py:inspect_districts",
+   "test": "v3.b19.tests.test_b19_g3.TestB19_13",
+   "predict": {
+    "A": "23 districts, 28 language variants; Kalimpong flagged as same-site redirect, Jhargram as missing tender route; Kolkata a district site",
+    "B": "Kolkata (en and bn) redirected to a municipal homepage: other-authority, redirect-other-site and missing-tender-route; other districts unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "districts 23, variants 28; flagged [(Jhargram,en), (Kalimpong,en)]; Bengali tender route found by its own label; digest 32aeb783",
+    "B": "Kolkata en/bn authority municipal, class other-authority, flags [redirect-other-site, other-authority:municipal, missing-tender-route]; other 22 districts identical",
+    "A2": "replay digest 32aeb783... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "Real requested and final URLs and destination pages for the 23 WB district links and their language variants, observed in a permitted window, including Kolkata's real destination (WB, private); hosts here are .invalid.",
+   "review": ""
+  },
+  {
+   "id": "B19.14",
+   "status": "field-pending",
+   "control": "v3/b19/bulletins.py:index_archive",
+   "test": "v3.b19.tests.test_b19_g3.TestB19_14",
+   "predict": {
+    "A": "5 events: Gorsha 211 and 214, Patharchapuri quotation 457/PDA, Rampurhat calls 3 and 4; type from its own column",
+    "B": "both Gorsha memos given one subject and date: still two events by memo; other events unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "events [(211/GGP/2026,1,nit), (214/GGP/2026,1,nit), (457/PDA,None,quotation), (RPHD/NIT/38/2026,3,nit), (RPHD/NIT/38/2026,4,nit)]; digest 145f4238",
+    "B": "count 5; Gorsha 211 and 214 both kept with the same subject and date; other three events identical",
+    "A2": "replay digest 145f4238... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real Birbhum archive rows for the two Gorsha memos, Rampurhat call four and Patharchapuri 457/PDA (WB, private); memo numbers other than 457/PDA, dates and subjects here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.15",
+   "status": "field-pending",
+   "control": "v3/b19/bulletins.py:utility_rows",
+   "test": "v3.b19.tests.test_b19_g3.TestB19_15",
+   "predict": {
+    "A": "schedules read by heading (manual sale, download, submission, opening); every nested anchor classified by file text; /644 has separate NIT, extension and cancellation",
+    "B": "the /644 cancellation moved after the extension in one cell: the same three separate files; /643 unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "/644 manual sale 02-09 Dec, download 02-10 Dec, submission 2026-12-11T14:00, opening 2026-12-13T11:00; files cancellation 706 (remarks), extension 691, nit; digest d3cc1027",
+    "B": "/644 files cancellation 706, extension 691, nit, all in the documents cell and citing /644; schedule and /643 identical",
+    "A2": "replay digest d3cc1027... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real WBSEDCL tender rows for /643 and /644 with their nested extension and cancellation files (WB, private); schedules and file texts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.16",
+   "status": "field-pending",
+   "control": "v3/b19/events.py:event_dates",
+   "test": "v3.b19.tests.test_b19_g4.TestB19_16",
+   "predict": {
+    "A": "NIT issued 21 Jul, bulletin posting 24 Jul 10:15, submission 13 Aug 18:00 and technical opening kept in separate fields",
+    "B": "posting moved to 4 Aug: only the posting field changes; issue and 13 Aug 18:00 deadline unchanged; the second training tender unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "tender 2026_WBSMB_1033580_1; issued 2026-07-21; posted 2026-07-24T10:15; submission 2026-08-13T18:00; opening 2026-08-16T11:00; flags []; digest 1a302711",
+    "B": "posted 2026-08-04T09:30; every other field identical; sibling 1034792 posted 2026-07-24T10:15, submission 2026-08-13T18:00",
+    "A2": "replay digest 1a302711... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real NSTIAM NIT dated 21 Jul and its 24 Jul bulletin listing with the 13 Aug 18:00 deadline (WB, private); the opening time and texts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.17",
+   "status": "field-pending",
+   "control": "v3/b19/events.py:TenderStore.apply",
+   "test": "v3.b19.tests.test_b19_g4.TestB19_17",
+   "predict": {
+    "A": "corrigendum appends old and new submission and opening for 2026_WBSMB_1033580_1: 31 Aug 18:00 and 2 Sep 12:00, original kept; the other tender untouched",
+    "B": "opening row placed above the closing row in the annexure: identical result (fields read by label)",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "original {13 Aug 18:00, 16 Aug 11:00}; current {31 Aug 18:00, 2 Sep 12:00}; history 2 entries dated 2026-08-10; 1034792 history []; digest 6e5cf78a",
+    "B": "1033580 record identical to A; fields [submission, technical_opening]; 1034792 unchanged",
+    "A2": "replay digest 6e5cf78a... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real corrigendum for 2026_WBSMB_1033580_1 confirming 31 Aug 18:00 and 2 Sep 12:00 with the original values (WB, private); annexure text here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.18",
+   "status": "offline-pass",
+   "control": "v3/b19/events.py:TenderStore.apply",
+   "test": "v3.b19.tests.test_b19_g4.TestB19_18",
+   "predict": {
+    "A": "amendment with ID 1033580 attaches only there; an ID-less near-identical amendment goes to review (absent-target)",
+    "B": "the same amendment naming 1034792 changes only 1034792; 1033580 view byte-identical before and after; an unknown full ID is refused",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "applied to 2026_WBSMB_1033580_1; ID-less copy review absent-target; 1034792 history []; digest 8b98da75",
+    "B": "applied to 2026_WBSMB_1034792_1; 1033580 view unchanged; fresh run leaves 1033580 at its original; 2026_WBSMB_1039999_1 rejected unknown-target",
+    "A2": "replay digest 8b98da75... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real near-identical amendments for 2026_WBSMB_1034792_1 and 2026_WBSMB_1033580_1 (WB, private); texts here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B19.19",
+   "status": "field-pending",
+   "control": "v3/b19/events.py:Rounds",
+   "test": "v3.b19.tests.test_b19_g4.TestB19_19",
+   "predict": {
+    "A": "/705 cites and cancels /643, /706 cites and cancels /644; replaying the earlier extensions leaves both cancelled",
+    "B": "/705 and /706 reversed in the listing: identical mapping and round states",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "cancellations {705: 643, 706: 644}; both rounds cancelled with extensions 690/691; replay outcomes [ignored-after-cancellation x2]; unresolved []; digest a2d1b0fe",
+    "B": "cancellations, rounds and outcomes identical to A; /644 cancelled_by /706",
+    "A2": "replay digest a2d1b0fe... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The real WBSEDCL /705 and /706 cancellation files and the /643 and /644 extensions (WB, private) to confirm which NIT each cancels; texts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.20",
+   "status": "offline-pass",
+   "control": "v3/b19/events.py:resolve_references",
+   "test": "v3.b19.tests.test_b19_g4.TestB19_20",
+   "predict": {
+    "A": "1029644 matches three copies (two by buyer and complete reference, one by full ID) with every URL; 1029643 one; the reused Rampurhat reference is a tie held for document comparison",
+    "B": "bulletin copy truncated to '644': pending incomplete-reference with candidate 1029644, not attached; 1029644 keeps 2 links; 643 and the tie unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "1029644 [UTIL-644, BULL-644, PORTAL-644 (full-id)]; 1029643 [UTIL-643]; pending tie DIST-RPHD-38 [1031138, 1032238]; digest 2413b5d3",
+    "B": "BULL-644 pending incomplete-reference candidates [2026_WBSED_1029644_1]; 1029644 [UTIL-644, PORTAL-644]; 643 and tie identical",
+    "A2": "replay digest 2413b5d3... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real repeated publications across bulletin, portal and district sites; references and URLs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.21",
+   "status": "field-pending",
+   "control": "v3/b19/omissions.py:coverage_audit",
+   "test": "v3.b19.tests.test_b19_g5.TestB19_21",
+   "predict": {
+    "A": "54 departments, 51 tested, 55 portal buyers, 23 district links, 51 route IDs, 50 verified routes; 3 untested and 1 failed department flagged",
+    "B": "sole check removed for Irrigation (3 buyers): Irrigation flagged untested with its 3 buyers still counted; tested 50, routes 50, verified 49; other rows unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "counts {54, 51, 55, 23, 51, 50}; untested [124, 127, 133]; UD&MA flagged failed; Irrigation verified with 3 buyers; digest 6cc5bc3f",
+    "B": "Irrigation {untested, checks [], buyers 3}; counts tested 50, route_ids 50, verified 49, buyers 55; other 53 rows identical",
+    "A2": "replay digest 6cc5bc3f... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "Real dated WB department roster, portal buyer list, district links and route check results (WB, private); counts here (55 buyers, 50 verified routes) are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.22",
+   "status": "offline-pass",
+   "control": "v3/b19/omissions.py:diagnose",
+   "test": "v3.b19.tests.test_b19_g5.TestB19_22",
+   "predict": {
+    "A": "2019 footer older than 2026 row dates on both pages -> diagnostics; both PDFs valid; history appended, nothing deleted; a repeated page variant raises repeated-page",
+    "B": "HTML error body under a .pdf name -> broken-pdf diagnostic (looks like html); history and the valid sibling file unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "diagnostics footer-older-than-rows pages 1 and 2; files valid; history [001, 990, 002, 021], deleted []; repeated-page variant flags pages [1, 2]; digest 35afcf6f",
+    "B": "diagnostics = A + [broken-pdf p1-02.pdf html]; p1-02 invalid; p1-01 identical; history identical, deleted []",
+    "A2": "replay digest 35afcf6f... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: real WB captures with stale footers, broken attachments or repeated pages; captures here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.23",
+   "status": "field-pending",
+   "control": "v3/b19/omissions.py:sample_audit",
+   "test": "v3.b19.tests.test_b19_g5.TestB19_23",
+   "predict": {
+    "A": "frozen sample of 9 items; state 3/3, utility 3/3 (one amended), district 2/3 with one miss; no duplicates",
+    "B": "the /644 v2 amendment duplicated under a second URL: utility duplicates 1, matched once 2; state, district and the frozen sample unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "by type state (3,3,[],[],0), utility (3,3,[],[],1), district (3,2,[214/GGP/2026 v1],[],0); frozen = digest(sample); digest 8adbeb1f",
+    "B": "utility matched once 2, misses [], duplicates [644 v2 with 2 URLs]; state and district identical; frozen digest unchanged",
+    "A2": "replay digest 8adbeb1f... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "A frozen independent sample of real official WB records per publication type, amended bids included, drawn in an audit window (WB, private); sample items here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.24",
+   "status": "offline-pass",
+   "control": "v3/b19/omissions.py:office_register",
+   "test": "v3.b19.tests.test_b19_g5.TestB19_24",
+   "predict": {
+    "A": "3 authorities; Tourism and Transport share a domain but stay distinct; UD&MA has one URL",
+    "B": "a second UD&MA link carrying the dated former name attaches to the same authority: 2 URLs, still 3 authorities, old label kept with its end date",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "count 3, unresolved []; shared domain wbportal.invalid -> [AUTH-TOURISM, AUTH-TRANSPORT]; UD&MA urls [udma.invalid/]; digest 23075465",
+    "B": "count 3; UD&MA urls [udma.invalid/, udma.invalid/index.php]; labels_seen adds the former name (to 2018-06-30); other authorities identical",
+    "A2": "replay digest 23075465... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real UD&MA rename dates and links; the former name and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B19.25",
+   "status": "field-pending",
+   "control": "v3/b19/omissions.py:coverage_exceptions",
+   "test": "v3.b19.tests.test_b19_g5.TestB19_25",
+   "predict": {
+    "A": "file route open: last success 20 Nov apart from latest failed attempt 8 Dec, scope, owner role, next verification 15 Dec, no tender count; archive route closed by a fresh archive-page success",
+    "B": "blocked file check replaced by a homepage success: route stays open, homepage listed as not closing evidence, last success still 20 Nov; archive route unchanged",
+    "A2": "untouched original replayed on fresh state: same digest, one receipt, duplicate on replay"
+   },
+   "observed": {
+    "A": "RT-WBSEDCL-FILES open, last_success 2026-11-20, latest {file, 2026-12-08, false}, next 2026-12-15, tender_count None (access-failure-is-not-zero); RT-BIRBHUM-ARCHIVE closed by archive-page 2026-12-09; digest 8bb4dd66",
+    "B": "files route open, closing_evidence None, latest {homepage, 2026-12-08, true}, not_closing_evidence [homepage different-operation]; archive route identical",
+    "A2": "replay digest 8bb4dd66... equal, ledger duplicate, 1 receipt"
+   },
+   "evidence_need": "The owner's named owners and review dates for each WB exception, and real blocked and successful checks with dates (owner decision; WB private); roles, routes and attempts here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B19-1",
+   "status": "offline-pass",
+   "test": "v3.b19.tests.test_b19_g1.TestGroupB19_1",
+   "observed": "scenario passes; digest 00f21483..., replay duplicate",
+   "evidence_need": "None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the mandated private review of the diff is pending.",
+   "review": ""
+  },
+  {
+   "id": "B19-2",
+   "status": "field-pending",
+   "test": "v3.b19.tests.test_b19_g2.TestGroupB19_2",
+   "observed": "scenario passes; digest 6618a7aa..., replay duplicate",
+   "evidence_need": "Offline: each host classified on its own (WB-SDC JavaScript shell unverified), only the authority named in a dated notice moves, a co-listed buyer without a notice stays unverified. Field: real WBTenders, WB-SDC and bulletin checks in a permitted window and the real dated transition notice (WB, private).",
+   "review": ""
+  },
+  {
+   "id": "B19-3",
+   "status": "field-pending",
+   "test": "v3.b19.tests.test_b19_g3.TestGroupB19_3",
+   "observed": "scenario passes; digest 58d01608..., replay duplicate",
+   "evidence_need": "Offline: three archive pages walked against 'Page n of 3', five events beyond the state register, a missing page leaves the walk unverified. Field: real Birbhum and other district archive pagination observed in a permitted window (WB, private).",
+   "review": ""
+  },
+  {
+   "id": "B19-4",
+   "status": "offline-pass",
+   "test": "v3.b19.tests.test_b19_g4.TestGroupB19_4",
+   "observed": "scenario passes; digest 5a830d7c..., replay duplicate",
+   "evidence_need": "None for the offline check. Not claimed: the real training NITs and same-day corrigenda for 2026_WBSMB_1033580_1 and 2026_WBSMB_1034792_1 (WB, private).",
+   "review": ""
+  },
+  {
+   "id": "B19-5",
+   "status": "offline-pass",
+   "test": "v3.b19.tests.test_b19_g5.TestGroupB19_5",
+   "observed": "scenario passes; digest ade99e98..., replay duplicate",
+   "evidence_need": "None for the offline check (a key missing from the filter join is held and the claim withheld). Not claimed: the real 54-key reconciliation (WB01-11, private).",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B19-exit",
+  "status": "field-pending",
+  "test": "v3.b19.tests.test_b19_exit.TestExitB19",
+  "observed": "offline-complete on synthetic inputs, digest 413d3604...; Kolkata municipal redirect -> limited [district_check]; undocumented co-listed buyer -> limited [transition_scope]; replay duplicate",
+  "evidence_need": "Offline on synthetic inputs: the direct Kakdwip chain (WBSEDCL PDF, memo /1780, NIT /14, GePNIC full ID, corrigendum by full ID with the original kept), both training IDs kept apart under one schedule, separate departmental (54 rows), district (23 districts) and utility (/643 and /644 files and cancellations) checks, transition scope limited to the notice-named authority, and 15 unresolved items each listed once. Field: a real direct WB invitation and change observed through a permitted route, real departmental, district and utility checks, the dated office map, local comparison and gaps with retest dates (WB01-11), the real transition scope, and the mandated V3 reviewer.",
+  "review": ""
+ }
+}
