@@ -1,0 +1,499 @@
+{
+ "phase": "B06",
+ "pockets": [
+  {
+   "id": "B06.01",
+   "status": "field-pending",
+   "control": "v3/b06/channel.py:visibility_check",
+   "test": "v3.b06.tests.test_b06_g1.TestB06_01",
+   "predict": {
+    "A": "record keeps route, URL, parameters, result IDs and time; bid visible only on bid route",
+    "B": "empty other-category page recorded separately as unverified; category absence not established; first record unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest adb1f3cc...; record VIS id, params, SYN-RES-0001/0002; IREL bid observed on gem-bid-search only; RA route and other bid unobserved",
+    "B": "outcome empty-page-unverified, page 3, no bids; category_absence not-established; visibility still from record 1 only; first receipt bytes kept; partial number rejected",
+    "A2": "digest adb1f3cc... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted live observation of the official GeM bid search (real listing URL, search parameters, result ID and observation time) for a named bid and route. The URL, page and result IDs here are synthetic (.invalid).",
+   "review": ""
+  },
+  {
+   "id": "B06.02",
+   "status": "field-pending",
+   "control": "v3/b06/channel.py:compare_copies",
+   "test": "v3.b06.tests.test_b06_g1.TestB06_02",
+   "predict": {
+    "A": "all three copies agree on closing; CPPP counted as inherited from the feed upstream",
+    "B": "stale close from one upstream gives 2 copies but 1 independent source; field disputed, not majority-resolved; CPPP flagged inherited",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 3998ba8c...; closes_at agree, 3 copies / 2 independent upstreams; cppp-mirror marked inherited; no disputes",
+    "B": "closes_at disputed: 21 Dec (2 copies, 1 upstream gem-feed@rev1) vs 28 Dec (buyer file); inherited_discrepancies [cppp-mirror]; title agree; sibling bid identical; feed row without grant rejected",
+    "A2": "digest 3998ba8c... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "An authorised GeM feed or export (rights grant) and a real permitted feed row with the matching buyer document and CPPP copy. No feed is authorised here; the grant ID and rows are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B06.03",
+   "status": "offline-pass",
+   "control": "v3/b06/channel.py:check_route",
+   "test": "v3.b06.tests.test_b06_g1.TestB06_03",
+   "predict": {
+    "A": "two routes each with own ID, state, last check and last success",
+    "B": "expired RA session marks only RA inaccessible and keeps its last success; bid route unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 01ff1322...; both routes ok with last_success 10:00Z; kinds bid and reverse_auction",
+    "B": "RA inaccessible session-expired, last_success 09:00Z; bid route equal to A; expiring the bid route instead leaves RA equal; unknown route rejected",
+    "A2": "digest 01ff1322... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.04",
+   "status": "field-pending",
+   "control": "v3/b06/channel.py:data_use",
+   "test": "v3.b06.tests.test_b06_g1.TestB06_04",
+   "predict": {
+    "A": "link, extract and 30-day retention allowed by dated terms; reuse (mirror) has no grant",
+    "B": "with storage removed the PDF link stays allowed while retention and reuse are refused at the gate",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 376d9eba...; bid-pdf view/extraction/retention allow (t-retain-doc), reuse pending no_grant; listing view and metadata allow",
+    "B": "link allow via t-link-doc; retention and reuse pending no_grant; gate raises action-not-authorised for both; asset public=true; listing decisions and extraction unchanged",
+    "A2": "digest 376d9eba... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real dated GeM terms of use and data-use conditions per asset (bid PDF, listing) with citation and observation date, and an owner rights review. The terms here are a synthetic snapshot evaluated with rights.evaluate.",
+   "review": ""
+  },
+  {
+   "id": "B06.05",
+   "status": "field-pending",
+   "control": "v3/b06/channel.py:pair_references",
+   "test": "v3.b06.tests.test_b06_g1.TestB06_05",
+   "predict": {
+    "A": "OSCOM entry pairs to GEM/2026/B/8292996 with marketplace marked unverified",
+    "B": "same reference under another unit is held and not assigned; OSCOM pair unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 8f7306fe...; OSCOM pair to GEM/2026/B/8292996 with citation page 1; marketplace unverified (detail unavailable); with a detail of the same unit it reads verified",
+    "B": "Chavara entry held as reference-under-other-unit, lookup returns none; OSCOM pair and lookup unchanged; two units printing one bid are both held",
+    "A2": "digest 8f7306fe... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The cited IREL OSCOM buyer entry (private capture, not in this repository) confirming the reference and printed GEM/2026/B/8292996, and a permitted GeM bid-detail observation for marketplace verification. The reference string here is invented.",
+   "review": ""
+  },
+  {
+   "id": "B06.06",
+   "status": "offline-pass",
+   "control": "v3/b06/buyer_map.py:affiliation",
+   "test": "v3.b06.tests.test_b06_g2.TestB06_06",
+   "predict": {
+    "A": "state buyer resolves to Bihar state level from the directory; GeM recorded as central operator",
+    "B": "central delivery address leaves affiliation state/Bihar; delivery recorded separately",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 792db105...; SYN-BR-HEALTH state Bihar; marketplace GeM central; central bid central/India",
+    "B": "still resolved state Bihar; D-1 delivery Delhi/central recorded apart; D-2 and central bid unchanged; missing buyer ID gives unresolved, never central",
+    "A2": "digest 792db105... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.07",
+   "status": "offline-pass",
+   "control": "v3/b06/buyer_map.py:buyer_of",
+   "test": "v3.b06.tests.test_b06_g2.TestB06_07",
+   "predict": {
+    "A": "buyer is the buying organisation confirmed by the PO signature; recipients linked as consignees",
+    "B": "new recipient changes only that consignee link; buyer and evidence unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 4d464818...; buyer Health Department, Government of Bihar; recipients District Hospital Store and Regional Drug Warehouse",
+    "B": "buyer and evidence equal; D-1 recipient Medical College Store; D-2 unchanged; signature from another body rejected buyer-signature-mismatch",
+    "A2": "digest 4d464818... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.08",
+   "status": "offline-pass",
+   "control": "v3/b06/buyer_map.py:consignee_sites",
+   "test": "v3.b06.tests.test_b06_g2.TestB06_08",
+   "predict": {
+    "A": "two consignee records tied to item lines; office kept at its own PIN/state",
+    "B": "consignee moved to West Bengal; office stays Bihar; other consignee unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 445b90fa...; office Directorate of Health Services 800001 Bihar; D-1/I-1 and D-2/I-2 in Bihar; none outside office state",
+    "B": "office equal; D-2 West Bengal 734001 still on I-2; D-1 equal; outside_office_state [D-2]; delivery without item rejected",
+    "A2": "digest 445b90fa... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.09",
+   "status": "offline-pass",
+   "control": "v3/b06/buyer_map.py:allocations",
+   "test": "v3.b06.tests.test_b06_g2.TestB06_09",
+   "predict": {
+    "A": "quantities keyed by bid, item and destination match the order",
+    "B": "40 + 55 split gives two destinations for I-1 and a -5 discrepancy flag",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 27adf35b...; I-1 100 at SYN-CON-PAT, I-2 30 at SYN-CON-PUR; no discrepancies",
+    "B": "I-1 40 at PAT and 55 at GAY; three destinations under one bid; discrepancy ordered 100 allocated 95 difference -5; I-2 unchanged",
+    "A2": "digest 27adf35b... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.10",
+   "status": "offline-pass",
+   "control": "v3/b06/buyer_map.py:resolve_alias",
+   "test": "v3.b06.tests.test_b06_g2.TestB06_10",
+   "predict": {
+    "A": "PHED resolves by dated parent; unique alias and office code resolve",
+    "B": "without parent the PHED abbreviation needs evidence with two candidates",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 57826a66...; N-PHED to SYN-BR-PHED (dated-parent), N-SBPHC unique-alias, N-OFFICE to SYN-JH-PHED (office-code)",
+    "B": "N-PHED needs-evidence [SYN-BR-PHED, SYN-JH-PHED]; other notices unchanged; parent claim before the dated link also needs evidence",
+    "A2": "digest 57826a66... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.11",
+   "status": "offline-pass",
+   "control": "v3/b06/capture.py:scan_pdf",
+   "test": "v3.b06.tests.test_b06_g3.TestB06_11",
+   "predict": {
+    "A": "token on page 2 line 4 with nearby buyer reference",
+    "B": "split token rejoined across lines 4-5 and marked needs-review; truncated number never emitted",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 8760a783...; GEM/2026/B/9900311 exact, page 2 line 4, reference SYN/BUYER/STORES/2026/118 at line 2; second PDF separate",
+    "B": "token GEM/2026/B/9900311 lines [4,5], raw keeps the line break, status needs-review, same reference; no GEM/2026/B/99 record; other PDF unchanged; unpermitted PDF rejected. Input is pre-extracted page text (PDF/OCR extraction belongs to R31-R35)",
+    "A2": "digest 8760a783... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.12",
+   "status": "offline-pass",
+   "control": "v3/b06/capture.py:classify_notice",
+   "test": "v3.b06.tests.test_b06_g3.TestB06_12",
+   "predict": {
+    "A": "bid notice is an invitation event; seller onboarding is seller-registration with no event",
+    "B": "product list makes category match but still no event",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 3eec67a9...; invitation event with GEM/2026/B/9900311, category, audience; seller notice no event",
+    "B": "seller notice category Laboratory Chemicals equals the bid's, still seller-registration, event false, no-invitation-to-bid; bid notice unchanged",
+    "A2": "digest 3eec67a9... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.13",
+   "status": "offline-pass",
+   "control": "v3/b06/capture.py:revise",
+   "test": "v3.b06.tests.test_b06_g3.TestB06_13",
+   "predict": {
+    "A": "publication time and first close kept as original row",
+    "B": "two same-day reissues appended in effective order; publication untouched",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest d7bb3afe...; published 2026-12-05T10:30+05:30, one close row",
+    "B": "close rows ORIGINAL, SYN-REV-1, SYN-REV-2; current close 29 Dec 13:00; original row equal; replayed revision duplicate; published_at revision rejected publication-immutable; reused revision ID rejected",
+    "A2": "digest d7bb3afe... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.14",
+   "status": "offline-pass",
+   "control": "v3/b06/capture.py:solicitation",
+   "test": "v3.b06.tests.test_b06_g3.TestB06_14",
+   "predict": {
+    "A": "subject from scope text, format standard-services from heading",
+    "B": "custom heading changes only the format; subject equal",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 0e1e3038...; subject Housekeeping and facility management services at the institute campus; format standard-services",
+    "B": "subject equal; format custom-services; sibling bid unchanged; unknown heading rejected",
+    "A2": "digest 0e1e3038... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.15",
+   "status": "offline-pass",
+   "control": "v3/b06/capture.py:cite",
+   "test": "v3.b06.tests.test_b06_g3.TestB06_15",
+   "predict": {
+    "A": "v1 citation by bid, issue date and permitted digest",
+    "B": "revised bytes under the same filename become v2 with predecessor v1; v1 kept",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 27ce0fce...; v1 issued 2026-12-05 digest b8cfcb32...",
+    "B": "v1 equal, v2 issued 2026-12-20 same filename predecessor v1 with a new digest; other bid chain unchanged; re-serving v1 bytes is a duplicate",
+    "A2": "digest 27ce0fce... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.16",
+   "status": "offline-pass",
+   "control": "v3/b06/lifecycle_src.py:index_identifiers",
+   "test": "v3.b06.tests.test_b06_g4.TestB06_16",
+   "predict": {
+    "A": "bid and RA each indexed with their namespace under one procurement",
+    "B": "same-suffix unrelated RA stays with its own procurement; bare suffix search is ambiguous",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 7b562c7f...; GEM/2026/B/9900411 and GEM/2026/R/9900588 both to PROC:GEM/2026/B/9900411",
+    "B": "P1 numbers unchanged; GEM/2026/R/9900411 maps to PROC:GEM/2026/B/9900500; '9900411' lists both namespaces, ambiguous; other bid entry unchanged",
+    "A2": "digest 7b562c7f... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.17",
+   "status": "offline-pass",
+   "control": "v3/b06/lifecycle_src.py:lifecycle_stages",
+   "test": "v3.b06.tests.test_b06_g4.TestB06_17",
+   "predict": {
+    "A": "linked RA adds a stage; 2 unique invitations",
+    "B": "RA without parent link held apart despite identical buyer/product text; invitation count unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest bc615a62...; stages bid + reverse_auction for 9900411; unique_invitations 2; nothing held",
+    "B": "held [GEM/2026/R/9900588 no-parent-link]; 9900411 stages [bid]; invitations 2 unchanged; other bid unchanged",
+    "A2": "digest bc615a62... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.18",
+   "status": "offline-pass",
+   "control": "v3/b06/lifecycle_src.py:effective_deadline",
+   "test": "v3.b06.tests.test_b06_g4.TestB06_18",
+   "predict": {
+    "A": "clause stored as a condition; deadline unchanged, dormant",
+    "B": "threshold met without revision keeps the deadline; only a dated marketplace revision moves it",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest f23b5d7e...; deadline 2026-12-22T15:00+05:30, dormant, no revision",
+    "B": "met-awaiting-revision, deadline unchanged; 4 bids stays dormant; revision for another bid ignored; dated revision SYN-GEM-REV-AX1 moves it to 29 Dec; sibling unchanged",
+    "A2": "digest f23b5d7e... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.19",
+   "status": "field-pending",
+   "control": "v3/b06/lifecycle_src.py:issuer_cancellation",
+   "test": "v3.b06.tests.test_b06_g4.TestB06_19",
+   "predict": {
+    "A": "BSPTCL cancellation attached by full number; marketplace unchecked",
+    "B": "older active snapshot recorded as predating the cancellation; display stays cancelled-by-issuer",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest a55509e3...; issuer cancelled SYN-BSPTCL-CAN-01; marketplace unchecked; partial-number cancellation left unmatched",
+    "B": "display cancelled-by-issuer; marketplace active as_of 15 Nov, relation predates-issuer-cancellation, no review; sibling unchanged; a later-dated active snapshot raises review but keeps the cancellation visible",
+    "A2": "digest a55509e3... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real BSPTCL issuer-board cancellation of GEM/2026/B/7987573 (private capture, E22 in the guide) with its publication date, and a permitted marketplace status observation. Dates and notice IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B06.20",
+   "status": "offline-pass",
+   "control": "v3/b06/lifecycle_src.py:apply_corrigenda",
+   "test": "v3.b06.tests.test_b06_g4.TestB06_20",
+   "predict": {
+    "A": "each corrigendum names its own bid; three changes applied",
+    "B": "swapped PDFs rejected for both rows; their terms unchanged; third row applied",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest fd67acf3...; 9900421 close to 24 Dec, 9900422 EMD 60000, 9900423 close to 27 Dec",
+    "B": "rows 9900421/9900422 rejected corrigendum-names-other-bid with filenames kept; both terms equal to the originals; 9900423 applied as in A; unknown field rejected",
+    "A2": "digest fd67acf3... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06.21",
+   "status": "field-pending",
+   "control": "v3/b06/field_audit.py:compare_readings",
+   "test": "v3.b06.tests.test_b06_g5.TestB06_21",
+   "predict": {
+    "A": "8360694 disputed 13:00 vs 16:00 and 8362372 16:00 vs 18:00 on 28 Dec 2026; both readings saved",
+    "B": "PDF-first ingestion gives identical disputes; controls unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest afc7f3bd...; both disputed with sorted values, readings for npl-list and npl-pdf, resolution pending-primary-verification",
+    "B": "outputs for both disputed bids equal to A; controls equal; a second conflicting list reading rejected same-source-conflict",
+    "A2": "digest afc7f3bd... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real NPL list and bid-PDF readings for 8360694 and 8362372 (private captures). Which time is the list and which the PDF, and the GEM/2026/B/ prefix, follow the spec's wording and are unconfirmed. Primary verification is needed before any resolution.",
+   "review": ""
+  },
+  {
+   "id": "B06.22",
+   "status": "field-pending",
+   "control": "v3/b06/field_audit.py:reconcile_local",
+   "test": "v3.b06.tests.test_b06_g5.TestB06_22",
+   "predict": {
+    "A": "RMC notice reconciles to SYN-ULB-0412 by bid on its own register, dated code and office",
+    "B": "neighbour with the same short name rejected on register and office checks",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest c860a103...; N-RMC to SYN-ULB-0412 code ULB-0412; N-SDB to SYN-DB-0090",
+    "B": "N-RMC still SYN-ULB-0412; neighbour SYN-ULB-0413 failed bid-not-on-register and office-differs; N-SDB unchanged; unknown bid unresolved; pre-code date fails",
+    "A2": "digest c860a103... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real local buyer's GeM notice and the issuing authority's own dated register entry and authority code. Authorities, codes and registers here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B06.23",
+   "status": "field-pending",
+   "control": "v3/b06/field_audit.py:geography",
+   "test": "v3.b06.tests.test_b06_g5.TestB06_23",
+   "predict": {
+    "A": "both lines in the office district Patna",
+    "B": "line I-2 moves to Purnia and stays with its consignee; office district unchanged",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 5da5e6b7...; office Patna; I-1 and I-2 Patna, not differing",
+    "B": "I-2 consignee SYN-CON-PUR 854301 Purnia, differs_from_office true; I-1 and office unchanged; malformed PIN rejected",
+    "A2": "digest 5da5e6b7... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real permitted GeM bid with consignee lines in districts other than the buyer office, and a dated official PIN-to-district edition. The three-entry PIN map here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B06.24",
+   "status": "field-pending",
+   "control": "v3/b06/field_audit.py:compare_readings",
+   "test": "v3.b06.tests.test_b06_g5.TestB06_24",
+   "predict": {
+    "A": "both control pairs agree after normalising format and zone; control agreement refused as resolution",
+    "B": "12-hour 03:00 PM normalises to 15:00 and still agrees; disputes unresolved",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 2f9fef2f...; 8267508 and 8106306 agree; disputed [8360694, 8362372]; two refusals not-primary-verification",
+    "B": "8267508 value 2026-12-22T15:00+05:30 as in A; 8106306 unchanged; disputes and refusals unchanged; a day-only reading gives precision-mismatch; missing zone rejected",
+    "A2": "digest 2f9fef2f... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real NPL list and PDF readings for 8267508 and 8106306 (private captures). The spec says only that each pair matches; the dates and times here are invented placeholders.",
+   "review": ""
+  },
+  {
+   "id": "B06.25",
+   "status": "field-pending",
+   "control": "v3/b06/field_audit.py:scope_matrix",
+   "test": "v3.b06.tests.test_b06_g5.TestB06_25",
+   "predict": {
+    "A": "matrix of 3 categories x 2 routes; blocked, absent and untested cells listed as gaps",
+    "B": "disabled furniture filter turns its covered cell into a dated blocked gap despite a buyer example",
+    "A2": "same digest, no second receipt"
+   },
+   "observed": {
+    "A": "digest 02a69085...; furniture/bid covered 2026-12-08; gaps manpower/bid blocked, manpower/RA absent, furniture/RA untested",
+    "B": "furniture/bid blocked last_check 2026-12-12 last_success 2026-12-08 reason category-filter-disabled, gap keeps buyer example SYN-BUYER-DOC-201; laboratory cells unchanged; gaps 3 to 4",
+    "A2": "digest 02a69085... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The expected GeM category list and real permitted, dated checks of each category on the bid and RA routes. Categories, checks and dates here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B06-1",
+   "status": "offline-pass",
+   "test": "v3.b06.tests.test_b06_g1.TestGroupB06_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06-2",
+   "status": "offline-pass",
+   "test": "v3.b06.tests.test_b06_g2.TestGroupB06_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06-3",
+   "status": "offline-pass",
+   "test": "v3.b06.tests.test_b06_g3.TestGroupB06_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06-4",
+   "status": "offline-pass",
+   "test": "v3.b06.tests.test_b06_g4.TestGroupB06_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B06-5",
+   "status": "field-pending",
+   "test": "v3.b06.tests.test_b06_g5.TestGroupB06_5",
+   "evidence_need": "Offline: with PDF-first ingestion and a 12-hour control time, 8267508 and 8106306 agree, 8360694 and 8362372 stay disputed and all four borrowed or control resolutions are refused (not-primary-verification). Field: the real NPL list and PDF captures for all four bids and primary verification of the two disputed times (B06.21, B06.24 field-pending).",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B06-exit",
+  "status": "field-pending",
+  "test": "v3.b06.tests.test_b06_exit.TestExitB06",
+  "evidence_need": "Offline on synthetic inputs (digest 598cd0c5...): bid copy comparison (closes_at disputed, CPPP inherited) and buyer comparison (IREL OSCOM pair, local register SYN-ULB-0412) run separately; both NPL disputes stay open and only a same-bid primary verification settles one; three corrigendum changes applied while a met auto-extension condition leaves the deadline unchanged; RA linked as a stage with 2 unique invitations; PDF link allowed but retention, reuse and bulk listing/mirroring not; rollback stops the expired or unauthorised route and keeps its last verified public metadata. Field: live permitted GeM bid and buyer comparisons, primary verification of the two NPL times, a real observed change and auction link, the real dated GeM terms, and the private captures named in B06.01-05, 19, 21-25.",
+  "review": ""
+ }
+}

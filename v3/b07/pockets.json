@@ -1,0 +1,499 @@
+{
+ "phase": "B07",
+ "pockets": [
+  {
+   "id": "B07.01",
+   "status": "offline-pass",
+   "control": "v3/b07/directory.py:assign_issuer",
+   "test": "v3.b07.tests.test_b07_g1.TestB07_01",
+   "predict": {
+    "A": "CR-HQ-W-14-2026 issued by OF-CR-PCE (zone ZN-CR) across 3 copies; CP-2 linked as Board copy",
+    "B": "Board masthead on mirror CP-3 adds a Board copy only; issuer stays the zonal office",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "issuer OF-CR-PCE/ZN-CR/zone, copies CP-1..3, board_copies [CP-2]; WR-HQ-S-03-2026 -> OF-WR-PCMM",
+    "B": "issuer OF-CR-PCE unchanged, board_copies [CP-2, CP-3], masthead CP-3=RB; WR entry identical; Board-named issuer on same ref rejected issuer-conflict [OF-CR-PCE, OF-RB-ED]; unnamed issuer rejected unknown-issuer",
+    "A2": "untouched original replayed on fresh state: equal digest 491c7de7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.02",
+   "status": "field-pending",
+   "control": "v3/b07/directory.py:division_roster",
+   "test": "v3.b07.tests.test_b07_g1.TestB07_02",
+   "predict": {
+    "A": "roster from SYN-CR-ORG-2026-04; Solapur kept with 0 tenders; unknown office row unmatched",
+    "B": "new dated chart adds DIV-CR-NEW with no tenders; other divisions unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "CR chart SYN-CR-ORG-2026-04, 5 divisions, DIV-CR-SUR tenders 0 in_index False, unmatched [XX-STR-99-2026]",
+    "B": "chart SYN-CR-ORG-2026-10, DIV-CR-NEW {tenders 0, in_index False}; all 5 earlier CR rows and ZN-WR identical; as_of 2026-09-30 omits DIV-CR-NEW; undated chart rejected undated-chart",
+    "A2": "untouched original replayed on fresh state: equal digest d2c53a5d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real dated zonal organisation charts (private unit roster) are not in this repository; division codes, chart IDs and dates are synthetic, so the actual division enumeration per zone is unconfirmed.",
+   "review": ""
+  },
+  {
+   "id": "B07.03",
+   "status": "offline-pass",
+   "control": "v3/b07/directory.py:link_workshop_notices",
+   "test": "v3.b07.tests.test_b07_g1.TestB07_03",
+   "predict": {
+    "A": "Bogie Shop keeps 101/102, Traction Shop 201; non-delegated Paint Shop notice goes to PU-LOCO",
+    "B": "shared postal address changes nothing because notices follow the signing purchase officer",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "WS-LOCO-A [101,102], WS-LOCO-B [201], PU-LOCO [301 parent-delegation, 401], WS-LOCO-C []",
+    "B": "output identical to A with one address for WS-LOCO-A/B; unknown signatory at shared address rejected ambiguous-address [WS-LOCO-A, WS-LOCO-B]; unique-address fallback -> WS-LOCO-A basis address; shared purchase officer rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 93cf47c7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.04",
+   "status": "offline-pass",
+   "control": "v3/b07/directory.py:procurement_identities",
+   "test": "v3.b07.tests.test_b07_g1.TestB07_04",
+   "predict": {
+    "A": "PSU-SRIC and METRO-SMRC keep distinct keys though both in Mumbai",
+    "B": "shared depot project lists both entities; keys and notices unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "keys rail-buyer-1d09a4cb... vs rail-buyer-abf9aca3..., kinds railway-psu/metro, by_city Mumbai [METRO-SMRC, PSU-SRIC]",
+    "B": "projects SYN-DEPOT-1 [METRO-SMRC, PSU-SRIC]; both keys and notice lists unchanged, PSU record identical; duplicate entity ID and mismatched legal name rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 64f036bd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.05",
+   "status": "field-pending",
+   "control": "v3/b07/directory.py:unit_leads",
+   "test": "v3.b07.tests.test_b07_g1.TestB07_05",
+   "predict": {
+    "A": "hospital lead BYH/MED/88/2026 unmatched in W2 -> unit-lead dated 2026-11-20; workshop and zonal leads matched",
+    "B": "backdated hospital lead compared with W1, still unit-lead with its own date",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "L-HOSP unit-lead 2026-11-20 window HOSP-CR-BY/W2; L-WS and L-ZONE matched-ireps",
+    "B": "L-HOSP unit-lead 2026-11-05 window HOSP-CR-BY/W1 (another hospital ref in W1 does not match), source URL kept; L-WS/L-ZONE identical; out-of-window lead unit-lead-uncompared; undated lead rejected",
+    "A2": "untouched original replayed on fresh state: equal digest ca094c4e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Probing real zonal, hospital, workshop and unit boards and the matching IREPS search intervals needs a permitted live observation (separate later step); leads, windows and the IREPS index here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B07.06",
+   "status": "field-pending",
+   "control": "v3/b07/ireps.py:cris_matrix",
+   "test": "v3.b07.tests.test_b07_g2.TestB07_06",
+   "predict": {
+    "A": "facts metadata allow, links allow, feed allow to 2027-03-31, documents mirror pending no_grant",
+    "B": "expired feed term denies the feed only; links still allowed",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "facts allow (synthetic clause 3.1, 2026-10-01..2027-10-01), links allow, feed allow, documents pending no_grant with no clause",
+    "B": "feed deny expired (expiry 2026-11-30); links, facts identical; documents still pending; unmapped asset rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 419bd539..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The applicable CRIS terms and any CRIS decision on facts, links, document redistribution and a feed are a rights grant not in this repository (private rights evidence); every clause, date and path here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B07.07",
+   "status": "field-pending",
+   "control": "v3/b07/ireps.py:stratified_sample",
+   "test": "v3.b07.tests.test_b07_g2.TestB07_07",
+   "predict": {
+    "A": "DIV-CR-BB works S1,S2, stores S3, services S4; no gaps",
+    "B": "dropping BB stores leaves a stores gap although works has two matches",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BB works [S1,S2] stores [S3] services [S4], WS-CR-PL works [S5] stores [S6], gaps []",
+    "B": "BB works covered [S1,S2], stores gap, services unchanged, gaps [DIV-CR-BB/stores]; WS-CR-PL identical; unstratified, pre-register and off-register samples rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 34bd4576..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs a real dated railway unit register and real IREPS works, stores and services samples per unit (private unit roster and sample); register, units and samples here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B07.08",
+   "status": "offline-pass",
+   "control": "v3/b07/ireps.py:scoped_tenders",
+   "test": "v3.b07.tests.test_b07_g2.TestB07_08",
+   "predict": {
+    "A": "ENGG/12/2026 in BB and PA gives 2 records; BB IREPS and zone copies merge; 3 records",
+    "B": "workshop reusing the BB serial adds a 4th record; others unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "count 3; BB copies [T1,T2] printed ['ENGG/12/2026','ENGG / 12/2026']; PA separate with different scoped ID",
+    "B": "count 4, WS-CR-BB-PL record [T5]; the 3 original records identical; 4 distinct IDs; missing year rejected undocumented-year",
+    "A2": "untouched original replayed on fresh state: equal digest 448b9893..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.09",
+   "status": "offline-pass",
+   "control": "v3/b07/ireps.py:submission_modes",
+   "test": "v3.b07.tests.test_b07_g2.TestB07_09",
+   "predict": {
+    "A": "bid electronic via C1 due 2026-12-23 15:00 IST; uploaded documents electronic",
+    "B": "posted original guarantee adds a physical document entry; bid stays electronic",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "bid C1 electronic 2026-12-23T15:00+05:30; documents [C2 electronic]",
+    "B": "bid identical; C3 physical to 'Office of Dy. CMM, Synthetic Depot, Block 3' by 2026-12-22T15:00+05:30; a by-hand bid clause rejected conflicting-bid-mode [C1, C4]",
+    "A2": "untouched original replayed on fresh state: equal digest 75d695da..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.10",
+   "status": "field-pending",
+   "control": "v3/b07/ireps.py:handoff",
+   "test": "v3.b07.tests.test_b07_g2.TestB07_10",
+   "predict": {
+    "A": "H1 represented unit linked; H2 new unit DEPOT-CR-SYN linked",
+    "B": "expired landing for H2 keeps unit, notice and outstanding lead with gap",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "H1 document-linked new_unit False; H2 document-linked new_unit True",
+    "B": "H2 outstanding-lead gap expired-landing, unit DEPOT-CR-SYN and notice DEP/ST/77/2026 kept; H1 identical; off-list host rejected unofficial-handoff; missing unit rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 1deb18e9..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Tracing a real official document handoff and a lead for a real unrepresented rail unit needs a permitted live observation; the unit, notice, URLs and resolutions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B07.11",
+   "status": "field-pending",
+   "control": "v3/b07/works.py:civil_location",
+   "test": "v3.b07.tests.test_b07_g3.TestB07_11",
+   "predict": {
+    "A": "Jalgaon-Bhadli Km 412/0 to 419/6 cited from NIT-4; office city only an attribute",
+    "B": "advertising office in a distant city leaves location unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "section [Jalgaon, Bhadli], km [412/0, 419/6], cited NIT-4, advertised_city Bhusawal",
+    "B": "advertised_city Guwahati, section/km/cited/location identical; no section -> location None work-section-not-stated (not office city); conflicting km rejected location-conflict",
+    "A2": "untouched original replayed on fresh state: equal digest 04cb62bf..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The task asks to collect a real railway civil works example; the notice, section and kilometre limits here are synthetic, so a real works notice (private works and supply evidence) is still needed.",
+   "review": ""
+  },
+  {
+   "id": "B07.12",
+   "status": "offline-pass",
+   "control": "v3/b07/works.py:signalling_packages",
+   "test": "v3.b07.tests.test_b07_g3.TestB07_12",
+   "predict": {
+    "A": "PKG-S1, PKG-S2, PKG-E1 kept separately under COR-SYN-1",
+    "B": "S1 and S2 both at STN-C with different components; scopes stay separate",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "3 packages, S1 stations [STN-A, STN-B], by_station STN-C [PKG-S2]",
+    "B": "by_station STN-C [PKG-S1, PKG-S2], S1 item 3 Electronic interlocking, S2 and E1 identical; package in two corridors and unpackaged item rejected",
+    "A2": "untouched original replayed on fresh state: equal digest ae165841..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.13",
+   "status": "offline-pass",
+   "control": "v3/b07/works.py:station_sections",
+   "test": "v3.b07.tests.test_b07_g3.TestB07_13",
+   "predict": {
+    "A": "6 ordered mentions CSMT,BY,DR,DR,BY,CSMT; stations [CSMT,BY,DR]; 2 sections under one ref",
+    "B": "old name in return leg keeps raw spelling and resolves to CSMT",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "ref CR-BB-SIG-07-2026, stations [CSMT, BY, DR], sections CSMT->DR, DR->CSMT",
+    "B": "mention 6 raw 'Bombay V.T.' code CSMT; first 5 mentions, stations, outbound section identical, unresolved []; unknown halt kept raw as unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest 154e18db..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.14",
+   "status": "offline-pass",
+   "control": "v3/b07/works.py:cross_border",
+   "test": "v3.b07.tests.test_b07_g3.TestB07_14",
+   "predict": {
+    "A": "WR-BCT-SIG-09-2026 found under MH and GJ; national 4; unverified DN span not indexed",
+    "B": "MH+GJ filter returns it once; count 4 = national",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "MH and GJ results both contain the cross-border tender; national 4; unverified [WR-BCT-ENGG-15-2026@DN]",
+    "B": "combined filter count 4 with the tender once, equal to national; index and unverified unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 66632c91..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.15",
+   "status": "offline-pass",
+   "control": "v3/b07/works.py:service_deadline",
+   "test": "v3.b07.tests.test_b07_g3.TestB07_15",
+   "predict": {
+    "A": "deadline 2026-12-23 15:00 IST from NIT-7; opening 15:30 separately",
+    "B": "opening moves to 24 Dec; deadline unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "deadline 2026-12-23T15:00+05:30 clause NIT-7 zone ZN-CR, opening 2026-12-23T15:30+05:30",
+    "B": "opening 2026-12-24T15:30+05:30; deadline, clause and zone identical; opening-only notice rejected no-submission-clause",
+    "A2": "untouched original replayed on fresh state: equal digest d336b735..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.16",
+   "status": "offline-pass",
+   "control": "v3/b07/stores.py:stores_eligibility",
+   "test": "v3.b07.tests.test_b07_g4.TestB07_16",
+   "predict": {
+    "A": "two railway-buying stores notices counted, one per unit",
+    "B": "surplus sale of the same spares excluded; counts unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BB-STR-21-2026 stores-procurement basis [NIT-1, NIT-5]; stores_count BB 1, PL 1",
+    "B": "BB-SALE-03-2026 excluded-sale basis [SC-1] although its text says 'purchase of' and 'take delivery'; counts and both procurement records identical; missing delivery terms -> no-delivery-terms, not counted",
+    "A2": "untouched original replayed on fresh state: equal digest 0c5c2eac..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.17",
+   "status": "offline-pass",
+   "control": "v3/b07/stores.py:consignee_allocations",
+   "test": "v3.b07.tests.test_b07_g4.TestB07_17",
+   "predict": {
+    "A": "4 allocations keyed schedule/item/consignee, all lines balanced",
+    "B": "second consignee on item 3 only; items 1 and 2 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "allocations SCH-1/1 BB 80 PA 40, SCH-1/2 BB 50, SCH-1/3 NGP 60; mismatches []",
+    "B": "SCH-1/3 consignees [NGP 40, SUR 20] balanced 60; SCH-1/1 and /2 identical; over-allocation flagged mismatch SCH-1/3; duplicate key rejected",
+    "A2": "untouched original replayed on fresh state: equal digest d79bc983..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.18",
+   "status": "offline-pass",
+   "control": "v3/b07/stores.py:rate_contract",
+   "test": "v3.b07.tests.test_b07_g4.TestB07_18",
+   "predict": {
+    "A": "order deadlines 2026-08-09 and 2026-10-31; PO-1003 has none; validity 2027-03-31 stays on framework",
+    "B": "PO-1002 at 90 days moves to 2026-11-30 only",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PO-1001 2026-08-09, PO-1002 2026-10-31, PO-1003 None no-delivery-term; framework valid_to 2027-03-31",
+    "B": "PO-1002 2026-11-30; PO-1001, PO-1003, framework identical; 2027-03-31 never a deadline; order after validity rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 25187b7c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.19",
+   "status": "offline-pass",
+   "control": "v3/b07/stores.py:disposal_auctions",
+   "test": "v3.b07.tests.test_b07_g4.TestB07_19",
+   "predict": {
+    "A": "AUC-BB-0091 and AUC-PL-0012 excluded; purchase totals 1 per unit",
+    "B": "'Reusable stores' title on the scrap auction changes nothing",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "BB eligible [BB-STR-21-2026] excluded [AUC-BB-0091] total 1; PL excluded [AUC-PL-0012]",
+    "B": "BB total 1, excluded [AUC-BB-0091]; PL identical; relabelled tender-catalogue sale paying the Railway also excluded; entry with no payment clause unclassified",
+    "A2": "untouched original replayed on fresh state: equal digest fca80720..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.20",
+   "status": "offline-pass",
+   "control": "v3/b07/stores.py:document_packet",
+   "test": "v3.b07.tests.test_b07_g4.TestB07_20",
+   "predict": {
+    "A": "PL/ST/12/2026 packet complete and identifiable",
+    "B": "login page for Schedule B leaves packet incomplete, NIT still identifies it",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PL complete True identifiable True missing []; BB complete",
+    "B": "PL complete False identifiable True missing [Schedule B - Consignees] status inaccessible-login, NIT available; BB identical; absent file and unexpected corrigendum reported",
+    "A2": "untouched original replayed on fresh state: equal digest 7738b77f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.21",
+   "status": "offline-pass",
+   "control": "v3/b07/bulletins.py:bulletin_rules",
+   "test": "v3.b07.tests.test_b07_g5.TestB07_21",
+   "predict": {
+    "A": "bulletin stored as dated rule 13:10-13:30 unopened; 5 logged matches; one NGP correction event",
+    "B": "in-window PA correction recorded as a notice event only; rule and match log unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "rule window 2026-12-02 13:10-13:30 conditions unopened; log [eligible x3, outside-window, not-on-date]; events [NGP-ENGG-05-2026]",
+    "B": "rules and rule_log identical; events PA-SIG-07-2026 [CORR-PA-02]; NGP event identical; unit-scoped bulletin and unscoped correction rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 5e465255..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.22",
+   "status": "field-pending",
+   "control": "v3/b07/bulletins.py:apply_outage_extension",
+   "test": "v3.b07.tests.test_b07_g5.TestB07_22",
+   "predict": {
+    "A": "3 unopened bids at 13:10, 13:20, 13:30 (one given in UTC) move to 3 Dec same times; 12:55 and 1 Dec kept",
+    "B": "opened 13:20 and unopened 13:31 both kept",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "moved BB 13:10, PA 13:20, BCT 13:30 -> 2026-12-03 same times, bulletin SYN-IREPS-BUL-2026-12-02; kept NGP outside-window, BSL not-on-date",
+    "B": "SUR opened kept, ADI 13:31 outside-window kept; moved set identical; 13:30:30 kept outside-window; windowless bulletin rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 9c3b9f5c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real IREPS 2 December bulletin (ID, exact wording, window and conditions) is private evidence not in this repository; the bulletin ID, bids and statuses here are synthetic replicas of the facts the spec states.",
+   "review": ""
+  },
+  {
+   "id": "B07.23",
+   "status": "offline-pass",
+   "control": "v3/b07/bulletins.py:withdraw_items",
+   "test": "v3.b07.tests.test_b07_g5.TestB07_23",
+   "predict": {
+    "A": "WD-1 withdraws SCH-1/2 only; tender active",
+    "B": "item number 2 repeated in SCH-2 stays active",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "SCH-1/2 withdrawn:WD-1, other 4 items active, status active",
+    "B": "SCH-2/2 active, SCH-1/2 withdrawn, other items identical; whole-tender order cancels all; unscoped and unknown items rejected",
+    "A2": "untouched original replayed on fresh state: equal digest c4122222..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07.24",
+   "status": "field-pending",
+   "control": "v3/b07/bulletins.py:reconcile_meeting",
+   "test": "v3.b07.tests.test_b07_g5.TestB07_24",
+   "predict": {
+    "A": "CR and IREPS copies of 71265093 with different digests form one meeting; minutes awaited",
+    "B": "retitling the IREPS copy as minutes without proceedings changes nothing",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "1 event CR-BY|71265093|2026-11-26 documents [BY-CR, BY-IREPS], sources [central-railway, ireps], minutes awaited",
+    "B": "output identical to A; a copy with proceedings -> minutes received [BY-MIN]; other unit makes a second event; undated copy rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 2852c8a5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real Central Railway and IREPS copies of Byculla 71265093, the meeting date and any minutes (private event sample) are not in this repository; copies, unit code, date and digests here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B07.25",
+   "status": "field-pending",
+   "control": "v3/b07/bulletins.py:zone_audit",
+   "test": "v3.b07.tests.test_b07_g5.TestB07_25",
+   "predict": {
+    "A": "CR verified works with 8 named gaps, NGP and SUR uncovered; WR 4 gaps",
+    "B": "removing BSL services evidence adds one named gap; zone still verified works",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "ZN-CR verified_works True, 8 gaps incl. DIV-CR-PA stores (SYN-OFF-PA), uncovered [DIV-CR-NGP, DIV-CR-SUR]; ZN-WR uncovered [DIV-WR-ADI]",
+    "B": "new gap DIV-CR-BSL services (SYN-OFF-BSL), other CR gaps identical, BSL not uncovered, ZN-WR identical; cell for off-roster division rejected",
+    "A2": "untouched original replayed on fresh state: equal digest a1ec441f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Auditing every real zone needs the real dated division roster and verified route evidence per division (private unit roster and route observations); zones, office codes and route cells here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B07-1",
+   "status": "offline-pass",
+   "test": "v3.b07.tests.test_b07_g1.TestGroupB07_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07-2",
+   "status": "offline-pass",
+   "test": "v3.b07.tests.test_b07_g2.TestGroupB07_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07-3",
+   "status": "offline-pass",
+   "test": "v3.b07.tests.test_b07_g3.TestGroupB07_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07-4",
+   "status": "offline-pass",
+   "test": "v3.b07.tests.test_b07_g4.TestGroupB07_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B07-5",
+   "status": "offline-pass",
+   "test": "v3.b07.tests.test_b07_g5.TestGroupB07_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B07-exit",
+  "status": "field-pending",
+  "test": "v3.b07.tests.test_b07_exit.TestExitB07",
+  "evidence_need": "Offline on synthetic inputs: works notice BSL-ENGG-W-31-2026 located on Jalgaon-Bhadli Km 412/0-419/6 with a working works route, supply in distinct units DIV-CR-BB and WS-CR-PL, unit-first leads L-HOSP and L-WS, one Byculla event CR-BY|71265093|2026-11-26 from CR and IREPS copies, and only unopened 13:10-13:30 bids moved (opened 13:20 and 13:31 kept); a failed stores route disables only ireps-stores, and DIV-CR-NEW (never observed) is reported as missing data while DIV-CR-SUR is zero tenders. Field: real rail works and supply routes and a separate unit check observed through a permitted route, the real Byculla 71265093 copies and minutes, the real 2 December IREPS bulletin, the private unit roster and a CRIS rights decision.",
+  "review": ""
+ }
+}

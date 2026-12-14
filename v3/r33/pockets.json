@@ -1,0 +1,504 @@
+{
+ "phase": "R33",
+ "pockets": [
+  {
+   "id": "R33.01",
+   "status": "offline-pass",
+   "control": "v3/r33/routing.py:classify_page",
+   "test": "v3.r33.tests.test_r33_g1.TestR33_01",
+   "predict": {
+    "A": "scanned conditions page -> image, 3 uncovered scan lines; notice page with logo -> text",
+    "B": "heading above scan -> mixed, same 3 uncovered lines; notice page unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "page 2 class image, 0 visible spans, 3 image lines (first [68,669,498,683]); page 1 text although reader status mixed (logo has no text-like lines)",
+    "B": "page 2 class mixed, 1 visible span, 3 uncovered lines identical to A; page 1 digest equal; with the coverage check removed B reads 'text' and fails",
+    "A2": "digest equal, classes [text, image]"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.02",
+   "status": "offline-pass",
+   "control": "v3/r33/routing.py:select_ocr",
+   "test": "v3.r33.tests.test_r33_g1.TestR33_02",
+   "predict": {
+    "A": "all-searchable 4-page packet -> nothing queued",
+    "B": "pricing page scanned -> only page 3 region queued; other pages unchanged",
+    "A2": "same digest, no new queue record"
+   },
+   "observed": {
+    "A": "classes text x4, queue [], readable [rate_table, emd], ledger empty",
+    "B": "pages [3], one region [68,513,386,623], emd still readable, full_file False, pages 1/2/4 digests equal; unpermitted page 3 -> held ocr_not_permitted",
+    "A2": "digest equal; ledger stays at 1 row after repeated B"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.03",
+   "status": "field-pending",
+   "control": "v3/r33/routing.py:orient",
+   "test": "v3.r33.tests.test_r33_g1.TestR33_03",
+   "predict": {
+    "A": "90 deg turn -> quarter 90, skew 0, upright lines",
+    "B": "93 deg -> quarter 90, skew 3, same upright lines, amounts on their item lines",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "quarter 90 skew 0.0 status upright, 3 lines equal to layout, amounts on lines 0/1/2",
+    "B": "angle 93.0 quarter 90 skew 3.0, lines equal, inverse round trip aligned; 100 deg -> review; 0 deg sibling digest equal; quarter-only regrouping split the 3 lines into 12",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Control reads supplied word-baseline geometry. A real sideways, tilted scan read from pixels by the authorised local OCR engine is needed: the bundled OCR matcher only handles 0/180 degree orientation and +/-2 degree shear, so no pixel-level 93 degree reading exists here.",
+   "review": ""
+  },
+  {
+   "id": "R33.04",
+   "status": "offline-pass",
+   "control": "v3/r33/routing.py:read_clause",
+   "test": "v3.r33.tests.test_r33_g1.TestR33_04",
+   "predict": {
+    "A": "Hindi-only condition -> model hi, text intact",
+    "B": "English term inserted -> model hi+en, Hindi words unchanged plus RCC",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "model hi, 'अंतिम दिनांक राशि जमा', english [], unreadable 0",
+    "B": "model hi+en, scripts [Devanagari, Latin], hindi list equal to A, english [RCC], unreadable 0; sibling clause digest equal; hi-only model reads RCC as three replacement chars",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.05",
+   "status": "offline-pass",
+   "control": "v3/r33/routing.py:dispatch",
+   "test": "v3.r33.tests.test_r33_g1.TestR33_05",
+   "predict": {
+    "A": "4 pages, budget 600 ms -> all done",
+    "B": "budget 400 ms -> page 4 pending (cpu_budget); page cap 2 -> pages 3,4 pending",
+    "A2": "same digest, no duplicate page rows"
+   },
+   "observed": {
+    "A": "done [1,2,3,4], cpu 450, per worker {1:220, 2:230}, 4 ledger rows",
+    "B": "done [1,2,3], pending [4], reason cpu_budget, page map marks 4 pending; cap 2 -> pending [3,4] page_limit; other file's row unchanged",
+    "A2": "digest equal, ledger still 4 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.06",
+   "status": "offline-pass",
+   "control": "v3/r33/characters.py:doubtful",
+   "test": "v3.r33.tests.test_r33_g2.TestR33_06",
+   "predict": {
+    "A": "clean scan -> no doubtful glyph",
+    "B": "blurred zero -> one doubtful glyph with page, boxes and score",
+    "A2": "same digest, one review row only"
+   },
+   "observed": {
+    "A": "doubtful [], token ₹25,000, no ledger rows",
+    "B": "page 1, token '₹25,0\\ufffd0', reading O score 0.914593, alternatives [O, 0], word box [72,16,170,32], glyph box [142,16,156,32], crop reopens to its sha256; other words' crops unchanged",
+    "A2": "digest equal, ledger 1 row after repeated B"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.07",
+   "status": "offline-pass",
+   "control": "v3/r33/characters.py:digits",
+   "test": "v3.r33.tests.test_r33_g2.TestR33_07",
+   "predict": {
+    "A": "१२३ -> 123 with source kept",
+    "B": "1२3 -> review mixed_digit_scripts, source kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "digits 123, source १२३, status mapped, per-glyph map",
+    "B": "digits 123, source 1२3, status review mixed_digit_scripts; non-digit rejected not_a_numeral; sibling equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.08",
+   "status": "offline-pass",
+   "control": "v3/r33/characters.py:amount",
+   "test": "v3.r33.tests.test_r33_g2.TestR33_08",
+   "predict": {
+    "A": "₹1,25,000.50 -> 125000.50, Indian grouping, offsets kept",
+    "B": "moved comma -> review grouping_mismatch",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "symbol ₹, decimal 125000.50, scale 2, punctuation [[2,','],[5,','],[9,'.']], agrees with values.normalize",
+    "B": "₹12,5000.50 review grouping_mismatch, decimal null, token and offsets kept; ₹4,610.00 sibling equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.09",
+   "status": "offline-pass",
+   "control": "v3/r33/characters.py:compare_dates",
+   "test": "v3.r33.tests.test_r33_g2.TestR33_09",
+   "predict": {
+    "A": "text layer and scan both 30 Nov 2026 -> publish",
+    "B": "text layer 1 Dec -> hold date_conflict, no publication",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "dates 2026-11-30 / 2026-11-30, publish True; mismatched clause rejected locator_mismatch",
+    "B": "hold date_conflict, publish False, both source boxes kept; opening-date sibling still publishes",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.10",
+   "status": "offline-pass",
+   "control": "v3/r33/characters.py:error_rate",
+   "test": "v3.r33.tests.test_r33_g2.TestR33_10",
+   "predict": {
+    "A": "exact 100-char excerpt -> 0%",
+    "B": "two deletions -> 2 errors / 100 = 2.00%",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "errors 0, characters 100, 0.00%",
+    "B": "errors 2, characters 100, rate 0.0200, 2.00%; whitespace policy fixed; Hindi sibling unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.11",
+   "status": "offline-pass",
+   "control": "v3/r33/recovery.py:columns",
+   "test": "v3.r33.tests.test_r33_g3.TestR33_11",
+   "predict": {
+    "A": "unruled table -> 5 columns, qty and rate apart",
+    "B": "3 pt gutter -> still 5 columns",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 bounds, qty/rate pairs (1,250.000/450.00) (8,000.000/62.50) (450.000/5,200.00), no issues",
+    "B": "5 bounds with a 3.0 pt gutter, same pairs, first 3 columns equal; a 6 pt minimum gutter merges qty+rate (checked)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.12",
+   "status": "offline-pass",
+   "control": "v3/r33/recovery.py:header_spans",
+   "test": "v3.r33.tests.test_r33_g3.TestR33_12",
+   "predict": {
+    "A": "Tax spans CGST, SGST, Cess",
+    "B": "shortened span -> Cess has no parent",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "CGST/SGST/Cess parent Tax, span [180,648,390,680]",
+    "B": "CGST/SGST parent Tax span [180,648,320,680], Cess parent None; Item/Qty/Total equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.13",
+   "status": "offline-pass",
+   "control": "v3/r33/recovery.py:join_pages",
+   "test": "v3.r33.tests.test_r33_g3.TestR33_13",
+   "predict": {
+    "A": "split item 3 joined once, repeated heading dropped, 4 priced items",
+    "B": "continuation renumbered -> no join, review item_identity_mismatch",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "priced [1,2,3,4], count 4, headers_dropped 1 (first draft reported 0; heading detection fixed before recording), fragments (1,4) and (2,2)",
+    "B": "review item_identity_mismatch, item 3 stays open, priced [1,2,7,4]; items 1,2,4 unchanged",
+    "A2": "digest equal, count 4"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.14",
+   "status": "offline-pass",
+   "control": "v3/r33/recovery.py:bind_units",
+   "test": "v3.r33.tests.test_r33_g3.TestR33_14",
+   "predict": {
+    "A": "own-row units m³, m³, kg; heading unit for the second table",
+    "B": "neighbour to kg -> Earthwork still m³ from its own cell",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "units m³ (row 2), m³ (row 3), kg (row 4); headed table m³ from 'Qty (cum)'",
+    "B": "120 m³, 60 kg, 15 kg; Earthwork unit source cell unchanged at box [323,627,335,637] (predicted box was wrong, corrected); headed table digest equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.15",
+   "status": "offline-pass",
+   "control": "v3/r33/recovery.py:verify_rates",
+   "test": "v3.r33.tests.test_r33_g3.TestR33_15",
+   "predict": {
+    "A": "4 rates reopen at their rows even after sorting",
+    "B": "row ordinal removed from one rate -> held missing_row_ordinal",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "no held values; sorted order (4,p2r3) (1,p1r2) (3,p2r2) (2,p1r3)",
+    "B": "item 2 held missing_row_ordinal; other three entries equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.16",
+   "status": "offline-pass",
+   "control": "v3/r33/sheets.py:used_ranges",
+   "test": "v3.r33.tests.test_r33_g4.TestR33_16",
+   "predict": {
+    "A": "Schedule A A1:E3, Schedule B A1:E2",
+    "B": "second schedule moved -> H20:L21 despite a stale A1:E3 dimension",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "A1:E3 (15 cells), A1:E2 (10 cells)",
+    "B": "names and ids kept, Schedule B used H20:L21, declared A1:E3 flagged as not matching; Schedule A equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.17",
+   "status": "offline-pass",
+   "control": "v3/r33/sheets.py:row_kinds",
+   "test": "v3.r33.tests.test_r33_g4.TestR33_17",
+   "predict": {
+    "A": "items rows 2,4; subtotals rows 3,5 visible",
+    "B": "hidden subtotal keeps hidden flag, items unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "items 54000.00 + 10800.00 = 64800.00; subtotals (3, visible) (5, visible)",
+    "B": "subtotal row 3 hidden True and separate; items and total 64800.00 unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.18",
+   "status": "offline-pass",
+   "control": "v3/r33/sheets.py:formula_results",
+   "test": "v3.r33.tests.test_r33_g4.TestR33_18",
+   "predict": {
+    "A": "two verified caches -> resolved",
+    "B": "cache deleted -> unresolved cache_absent, nothing computed",
+    "A2": "same digest, one unresolved record"
+   },
+   "observed": {
+    "A": "B4=12, B5=10 resolved; formulas_executed False",
+    "B": "B4 unresolved cache_absent value null although B2+B3 would give 12; B5 still resolved; no verification -> cache_unverified",
+    "A2": "digest equal, ledger 1 row"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.19",
+   "status": "offline-pass",
+   "control": "v3/r33/sheets.py:scaled_amounts",
+   "test": "v3.r33.tests.test_r33_g4.TestR33_19",
+   "predict": {
+    "A": "₹1.20 lakh -> coefficient 1.20, 2 places, lakh, 120000.00",
+    "B": "label dropped -> 1.20 rupees, flagged review in a lakh column",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "coefficient 1.20, places 2, INR, lakh, rupees 120000.00; electrical 345000.00",
+    "B": "coefficient 1.20, places 2, scale null, rupees 1.20, review scale_absent_in_scaled_column; electrical equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.20",
+   "status": "offline-pass",
+   "control": "v3/r33/sheets.py:cell_locators",
+   "test": "v3.r33.tests.test_r33_g4.TestR33_20",
+   "predict": {
+    "A": "two distinct D8 locators reopen to 43.75",
+    "B": "Summary D8 50.00 -> 43.75 and 50.00, Rates part unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "Rates/1/D8 and Summary/2/D8 distinct digests, both reopen 43.75",
+    "B": "reopen 43.75 and 50.00; Rates part sha and value unchanged; old locator on new bytes rejected workbook_changed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.21",
+   "status": "offline-pass",
+   "control": "v3/r33/schedule.py:keyed_items",
+   "test": "v3.r33.tests.test_r33_g5.TestR33_21",
+   "predict": {
+    "A": "keys (1,1) (1,2) (2,3) (2,4)",
+    "B": "restart -> (2,1) (2,2) kept beside lot 1",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "4 keys by lot, schedule, item",
+    "B": "keys (1,BOQ,1) (1,BOQ,2) (2,BOQ,1) (2,BOQ,2); lot 1 entries equal; duplicate inside a lot rejected duplicate_item; without the lot reset B fails",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.22",
+   "status": "offline-pass",
+   "control": "v3/r33/schedule.py:quantities",
+   "test": "v3.r33.tests.test_r33_g5.TestR33_22",
+   "predict": {
+    "A": "qty 12 m, rate 450.00",
+    "B": "swapped columns -> same values bound by heading",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "12 m 450.00, cells C2/E2",
+    "B": "12 m 450.00, cells E2/C2; Drain row values equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.23",
+   "status": "offline-pass",
+   "control": "v3/r33/schedule.py:rate_states",
+   "test": "v3.r33.tests.test_r33_g5.TestR33_23",
+   "predict": {
+    "A": "fixed zero flagged; quoted 125.00",
+    "B": "cleared rate -> null blank, not zero",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "(1, 0, fixed) (2, 125.00) (3, 180.00)",
+    "B": "item 2 rate null state blank fixed False; items 1 and 3 equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.24",
+   "status": "offline-pass",
+   "control": "v3/r33/schedule.py:check_subtotals",
+   "test": "v3.r33.tests.test_r33_g5.TestR33_24",
+   "predict": {
+    "A": "line-stage subtotal 150.02 vs supplied 150.07 within 0.05",
+    "B": "150.08 -> residual 0.06 review",
+    "A2": "same digest, one review record"
+   },
+   "observed": {
+    "A": "computed 150.02 residual 0.05 within_tolerance; total-stage rounding would give 150.01 and review; lot 2 within",
+    "B": "residual 0.06 review subtotal_residual_exceeds_tolerance at F5; lot 2 equal",
+    "A2": "digest equal, ledger 1 row"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R33.25",
+   "status": "offline-pass",
+   "control": "v3/r33/schedule.py:join_estimates",
+   "test": "v3.r33.tests.test_r33_g5.TestR33_25",
+   "predict": {
+    "A": "notice and BOQ estimates agree for both lots",
+    "B": "BOQ lot 1 raised -> conflict queued with both citations; lot 2 consistent",
+    "A2": "same digest, one queue record"
+   },
+   "observed": {
+    "A": "lots 1 and 2 consistent, nothing queued",
+    "B": "lot 1 conflict 1250000 vs 1275000.00, notice box [60,698,334,708] and cell C2 kept, queued; lot 2 consistent; differing tax basis -> not_comparable",
+    "A2": "digest equal, ledger 1 row"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R33-1",
+   "status": "offline-pass",
+   "test": "v3.r33.tests.test_r33_g1.TestGroupR33_1",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
+   "review": "",
+   "observed": "packet with one scanned pricing page: only page 3 queued and dispatched; text pages never in the ledger; replay diff 0"
+  },
+  {
+   "id": "R33-2",
+   "status": "offline-pass",
+   "test": "v3.r33.tests.test_r33_g2.TestGroupR33_2",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
+   "review": "",
+   "observed": "₹25,O00 routed to review digit_letter_confusion with box [72,16,170,32]; clean scan 25000 not reviewed; CER 1/11; replay diff 0"
+  },
+  {
+   "id": "R33-3",
+   "status": "offline-pass",
+   "test": "v3.r33.tests.test_r33_g3.TestGroupR33_3",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
+   "review": "",
+   "observed": "heading repeated mid-page and on page 2: 2 headings dropped, priced items [1,2,3,4], no 'Item'/'Rate' line; replay diff 0"
+  },
+  {
+   "id": "R33-4",
+   "status": "offline-pass",
+   "test": "v3.r33.tests.test_r33_g4.TestGroupR33_4",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
+   "review": "",
+   "observed": "B4 without cache unresolved cache_absent, B5 resolved only with its verification record, nothing executed; replay diff 0"
+  },
+  {
+   "id": "R33-5",
+   "status": "offline-pass",
+   "test": "v3.r33.tests.test_r33_g5.TestGroupR33_5",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
+   "review": "",
+   "observed": "blank bidder-rate column: rates null, subtotal not_computable, schedule estimate null (no_estimate_column), notice estimates kept as notice_only; replay diff 0"
+  }
+ ],
+ "exit": {
+  "id": "R33-exit",
+  "status": "field-pending",
+  "test": "v3.r33.tests.test_r33_exit.TestExitR33",
+  "evidence_need": "Needs the private evidence named by the phase: a checked OCR page from a permitted real scan and checked spreadsheet cells from a real BOQ workbook, plus the R32 prerequisite and a recorded phase decision (tracker: none) and the independent V3 reviewer. Offline stand-in on synthetic replica SYN-R33/2026/0001: EMD 25000 and closing date 2026-11-30 reopen to their exact OCR crops (page 1), lot 1 estimate 1250000.00 reopens at Summary!C2; a doubtful digit and a field without a reference are suppressed and only page 1 goes to local review; a tampered value fails cell_mismatch; replay digest equal with no duplicate review record.",
+  "review": ""
+ }
+}

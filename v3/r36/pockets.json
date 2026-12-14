@@ -1,0 +1,499 @@
+{
+ "phase": "R36",
+ "pockets": [
+  {
+   "id": "R36.01",
+   "status": "offline-pass",
+   "control": "v3/r36/channels.py:required_checks",
+   "test": "v3.r36.tests.test_r36_g1.TestR36_01",
+   "predict": {
+    "A": "corrigendum/extension -> R-EPROC, cancellation -> R-BOARD; all checked; copy route refused as designation",
+    "B": "R-EPROC check removed, R-BUYER left: corrigendum and extension gap designated_route_unchecked, R-BUYER only secondary; cancellation unchanged",
+    "A2": "same digest, 3 change types"
+   },
+   "observed": {
+    "A": "index clauses 4.1/4.2/4.3 -> R-EPROC/R-EPROC/R-BOARD, secondary [R-BUYER]/[R-NEWS]; all checked; R-BUYER designation -> copy_not_designatable",
+    "B": "corrigendum {required R-EPROC, checked False, secondary_seen [R-BUYER], gap designated_route_unchecked}; extension same gap; cancellation equal to A",
+    "A2": "digest equal, 3 change types"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.02",
+   "status": "offline-pass",
+   "control": "v3/r36/channels.py:closing_review",
+   "test": "v3.r36.tests.test_r36_g1.TestR36_02",
+   "predict": {
+    "A": "21 Dec 15:00 IST equals verified 09:30Z -> no review; unpermitted capture refused",
+    "B": "deadline 16:00 -> one revision_review TND-1 closing 09:30Z -> 10:30Z; TND-2 no review; repeat adds nothing",
+    "A2": "no review, same digest"
+   },
+   "observed": {
+    "A": "[None, None], queue empty; permitted False -> detail_not_permitted",
+    "B": "revision_review TND-1 closing 2026-12-21T09:30:00Z -> 2026-12-21T10:30:00Z; TND-2 None; queue stays 1 after repeat",
+    "A2": "digest equal, queue empty"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.03",
+   "status": "offline-pass",
+   "control": "v3/r36/channels.py:VersionWatch.observe",
+   "test": "v3.r36.tests.test_r36_g1.TestR36_03",
+   "predict": {
+    "A": "same tokens -> no comparison queued",
+    "B": "BOQ-1 v3 -> v4 with same title -> compare_file queued; DRG-7 none; repeat adds nothing",
+    "A2": "same digest, nothing queued"
+   },
+   "observed": {
+    "A": "[None, None]; tokens {BOQ-1: v3, DRG-7: r1}",
+    "B": "compare_file BOQ-1 v3 -> v4 title 'Bill of quantities'; DRG-7 None, token r1; queue 1 after repeat",
+    "A2": "digest equal, queue empty"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.04",
+   "status": "offline-pass",
+   "control": "v3/r36/channels.py:channel_queue",
+   "test": "v3.r36.tests.test_r36_g1.TestR36_04",
+   "predict": {
+    "A": "3 review items (bulletin TND-2, alert TND-3, replacement TND-2); minutes questions only add nothing; unknown channel refused",
+    "B": "revised condition in minutes only -> TND-1 clause 7.2 minutes item; other 3 items equal",
+    "A2": "same digest, 3 items"
+   },
+   "observed": {
+    "A": "items [(TND-2,3.1,bulletin),(TND-3,2.4,portal_alert),(TND-2,file:BOQ-2,replacement_file)]; fax -> no_reader_for_channel",
+    "B": "added (TND-1,7.2,EV-MIN-1,'Bank guarantee validity revised to 120 days'); other items digest equal; 4 after re-read",
+    "A2": "digest equal, 3 items"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.05",
+   "status": "offline-pass",
+   "control": "v3/r36/channels.py:route_gaps",
+   "test": "v3.r36.tests.test_r36_g1.TestR36_05",
+   "predict": {
+    "A": "TND-1 and TND-2 complete, invitation and correction routes covered",
+    "B": "R-EPROC denied -> TND-1 gap correction no_authorised_access, invitation still covered, complete False; TND-2 unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "TND-1 (True,[R-LIST,R-EPROC]); TND-2 (True,[R-LIST,R-WRCORR])",
+    "B": "TND-1 gaps [{R-EPROC, correction, no_authorised_access}], covered [R-LIST invitation], complete False; TND-2 equal to A",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.06",
+   "status": "offline-pass",
+   "control": "v3/r36/detection.py:TenderRecords.observe",
+   "test": "v3.r36.tests.test_r36_g2.TestR36_06",
+   "predict": {
+    "A": "identical capture -> no version 2, no alert; banner not in projection",
+    "B": "banner rotated (and render time changed) -> no new version, alerts empty; business change on TND-2 still makes v2 + alert",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "observe -> None; TND-1 versions [1]; alerts []",
+    "B": "None; versions digest equal to A; alerts []; TND-2 emd change -> version 2, alert TND-2; TND-1 still 1 version",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.07",
+   "status": "offline-pass",
+   "control": "v3/r36/detection.py:snapshot_changes",
+   "test": "v3.r36.tests.test_r36_g2.TestR36_07",
+   "predict": {
+    "A": "no changes; closing 2026-12-21T09:30:00Z minute; title whitespace folded",
+    "B": "'21 Dec 2026 3:00 PM' -> no change; opening equal; 22 Dec -> closing change; unknown day order refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[]; closing {2026-12-21T09:30:00Z, minute}; title 'Feeder bay extension'",
+    "B": "[] for reformatted date; opening equal; 22 Dec -> [(closing, 2026-12-22T09:30:00Z)]; day_first False -> date_order_unknown",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.08",
+   "status": "offline-pass",
+   "control": "v3/r36/detection.py:AttachmentIndex.observe",
+   "test": "v3.r36.tests.test_r36_g2.TestR36_08",
+   "predict": {
+    "A": "same bytes at same URL -> no event; unpermitted download refused",
+    "B": "one quantity 120 -> 125 at same URL -> content_revision with distinct sha256; DRG-7 history unchanged",
+    "A2": "same digest, 1 content entry"
+   },
+   "observed": {
+    "A": "events []; permitted False -> download_not_permitted",
+    "B": "events [content_revision]; contents [sha(120), sha(125)] distinct; url unchanged; DRG-7 contents [sha(drawing)]",
+    "A2": "digest equal, SCH-1 contents length 1"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.09",
+   "status": "offline-pass",
+   "control": "v3/r36/detection.py:AttachmentIndex.observe",
+   "test": "v3.r36.tests.test_r36_g2.TestR36_09",
+   "predict": {
+    "A": "same name -> no event, one filename",
+    "B": "rename drawing -> renamed only, filename history 2, content history 1; SCH-1 unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "events []; filenames [sld.pdf]",
+    "B": "events [renamed]; filenames [sld.pdf, single-line-diagram-revA.pdf]; contents [sha(drawing)]; SCH-1 equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.10",
+   "status": "offline-pass",
+   "control": "v3/r36/detection.py:VerifiedStore.propose",
+   "test": "v3.r36.tests.test_r36_g2.TestR36_10",
+   "predict": {
+    "A": "extension with evidence commits v2 and moves pointer",
+    "B": "evidence write fails -> evidence_write_failed, TND-1 pointer stays v1, no v2 dir, staging empty; TND-2 v2 intact; empty evidence -> evidence_missing",
+    "A2": "same digest; re-proposing same diff is not new"
+   },
+   "observed": {
+    "A": "{TND-1, version 2, new True}; evidence.bin bytes stored",
+    "B": "Rejected evidence_write_failed; pointer {TND-1:1, TND-2:2}; v1 snapshot intact; staging []; TND-2 evidence intact; b'' -> evidence_missing",
+    "A2": "digest equal; second propose new False; versions [v1, v2]"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.11",
+   "status": "offline-pass",
+   "control": "v3/r36/association.py:link_by_key",
+   "test": "v3.r36.tests.test_r36_g3.TestR36_11",
+   "predict": {
+    "A": "AUTH-RD + RD/NIT-46/2026-27 -> TND-1; unverified authority refused",
+    "B": "same number under AUTH-WR -> no_composite_match; TND-1 gets no link; AUTH-WR's own correction links TND-2",
+    "A2": "same digest, no duplicate link"
+   },
+   "observed": {
+    "A": "TND-1, corrections [COR-RD-1]; unverified -> authority_unverified",
+    "B": "Rejected no_composite_match; TND-1 corrections []; COR-WR-2 -> TND-2",
+    "A2": "digest equal; corrections [COR-RD-1] after repeat"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.12",
+   "status": "offline-pass",
+   "control": "v3/r36/association.py:ScopedIndex.resolve",
+   "test": "v3.r36.tests.test_r36_g3.TestR36_12",
+   "predict": {
+    "A": "AUTH-RD/2026-27/NIT-46 -> TND-1; missing year refused",
+    "B": "year 2025-26 -> TND-4 (never TND-1); 2024-25 -> no_scoped_match; AUTH-BD -> TND-3; original still TND-1",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "TND-1; year None -> scope_unknown",
+    "B": "2025-26 -> TND-4; 2024-25 -> no_scoped_match; AUTH-BD -> TND-3; original -> TND-1",
+    "A2": "TND-1, index digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.13",
+   "status": "offline-pass",
+   "control": "v3/r36/association.py:apply_lot_change",
+   "test": "v3.r36.tests.test_r36_g3.TestR36_13",
+   "predict": {
+    "A": "All lots -> P1..P4 security 300000",
+    "B": "Package 3 -> only P3 changed; P1/P2/P4 equal original; Pkg-III -> P3; Package 7 refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "targets [P1,P2,P3,P4], all 300000",
+    "B": "targets [P3]; P1,P2,P4 equal original; Pkg-III -> [P3]; Package 7 -> lot_not_in_tender",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.14",
+   "status": "offline-pass",
+   "control": "v3/r36/association.py:CorrectionLinks.record",
+   "test": "v3.r36.tests.test_r36_g3.TestR36_14",
+   "predict": {
+    "A": "COR-7 -> 1 row, 4 links",
+    "B": "P2 repeated -> still 1 row, 4 links; COR-8 unchanged (1 row, [P1]); same id for other tender refused",
+    "A2": "same digest, no extra rows"
+   },
+   "observed": {
+    "A": "{COR-7, rows 1, packages [P1,P2,P3,P4]}",
+    "B": "{COR-7, rows 1, packages [P1..P4]}; COR-8 [P1]; total links 5; TND-3 -> correction_tender_conflict",
+    "A2": "digest equal; 2 correction rows after re-record"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.15",
+   "status": "offline-pass",
+   "control": "v3/r36/association.py:associate",
+   "test": "v3.r36.tests.test_r36_g3.TestR36_15",
+   "predict": {
+    "A": "single candidate with verified authority -> linked TND-1",
+    "B": "second AUTH-RD NIT-46 2026-27 tender (South) -> paused review with TND-1 and TND-5, neither changed; TND-3 untouched; no duplicate review",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{linked TND-1, review None}; corrections [COR-RD-5]",
+    "B": "linked None; review paused, candidates [(TND-1,North),(TND-5,South)] matched short/year/authority; registry digest unchanged; queue 1 after repeat",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.16",
+   "status": "offline-pass",
+   "control": "v3/r36/order.py:ingest",
+   "test": "v3.r36.tests.test_r36_g4.TestR36_16",
+   "predict": {
+    "A": "issued 2026-12-10 day precision, observed separate, lag 0; order AM-1, AM-2",
+    "B": "observed two days later -> same issued, observed 2026-12-12, lag 2, order unchanged; observation before issue refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "issued {2026-12-10, day}; observed 2026-12-10T12:00:00Z lag 0; AM-2 minute precision; order [AM-1, AM-2]",
+    "B": "issued equal to A; observed 2026-12-12T12:00:00Z lag 2; order [AM-1, AM-2]; AM-2 equal; 2026-12-09 -> observed_before_issue",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.17",
+   "status": "offline-pass",
+   "control": "v3/r36/order.py:Sequencer.receive",
+   "test": "v3.r36.tests.test_r36_g4.TestR36_17",
+   "predict": {
+    "A": "1 then 2 -> applied [AM-1, AM-2]",
+    "B": "2 before 1 -> 2 held with gap [1], TND-2 applies normally, then 1 releases [AM-1, AM-2]; duplicate ignored",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "releases [[AM-1],[WR-1],[AM-2]]; applied TND-1 [AM-1,AM-2], TND-2 [WR-1]",
+    "B": "AM-2 -> [] gap [1]; WR-1 -> [WR-1]; AM-1 -> [AM-1, AM-2]; duplicate AM-2 -> []",
+    "A2": "digest equal; replayed AM-1 -> []"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.18",
+   "status": "offline-pass",
+   "control": "v3/r36/order.py:supersede",
+   "test": "v3.r36.tests.test_r36_g4.TestR36_18",
+   "predict": {
+    "A": "COR-2 -> EXT-1 edge keeping 15 Dec and 21 Dec clause versions",
+    "B": "target EXT-9 of TND-2 -> supersedes_other_tender; graph and extensions unchanged",
+    "A2": "same digest, no duplicate edge"
+   },
+   "observed": {
+    "A": "edge COR-2 -> EXT-1 tender TND-1, superseded 'Closing 15 December 2026 15:00', current 'Closing 21 December 2026 15:00'",
+    "B": "Rejected supersedes_other_tender target EXT-9; graph+extensions digest unchanged",
+    "A2": "digest equal; graph length 2 after repeat"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.19",
+   "status": "offline-pass",
+   "control": "v3/r36/order.py:latest",
+   "test": "v3.r36.tests.test_r36_g4.TestR36_19",
+   "predict": {
+    "A": "numbering and dates agree -> latest ORD-2; TND-2 latest WR-2",
+    "B": "ORD-2 dated a day before ORD-1 -> latest None, manual_review pair [ORD-1, ORD-2]; TND-2 unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "latest ORD-2, conflicts []; WR-2; queue empty",
+    "B": "latest None, conflicts [[ORD-1, ORD-2]]; queue order_conflict manual_review; TND-2 {latest WR-2}",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.20",
+   "status": "offline-pass",
+   "control": "v3/r36/order.py:effective_chain",
+   "test": "v3.r36.tests.test_r36_g4.TestR36_20",
+   "predict": {
+    "A": "chain AM-1, AM-2, AM-3; effective closing 21 Dec, security 300000; unverified AM-X excluded",
+    "B": "shuffle (seed 6) -> same chain digest although naive input-order fold differs; input list unchanged; backward link refused",
+    "A2": "same digest, 3 entries"
+   },
+   "observed": {
+    "A": "[AM-1, AM-2, AM-3]; final {closing '21 December 2026 15:00', security '300000'}",
+    "B": "shuffled [AM-X, AM-3, AM-2, AM-1]; naive fold differs; chain digest equal; input digest unchanged; AM-1->AM-3 -> supersession_against_sequence",
+    "A2": "digest equal, 3 entries"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.21",
+   "status": "offline-pass",
+   "control": "v3/r36/evidence.py:DiffLog.record",
+   "test": "v3.r36.tests.test_r36_g5.TestR36_21",
+   "predict": {
+    "A": "P2 security 250000 -> 300000 with NIT and corrigendum locators",
+    "B": "prior citation removed -> missing_prior_locator, no P2 row; P1 diff unchanged; same locator both sides refused",
+    "A2": "same digest, still 2 rows"
+   },
+   "observed": {
+    "A": "row prior {250000, nit p4 cl12} proposed {300000, corrigendum p1 item3}; rows [P1 closing, P2 security]",
+    "B": "Rejected missing_prior_locator; rows [P1 closing] equal; shared locator -> locators_not_independent",
+    "A2": "digest equal, 2 rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.22",
+   "status": "offline-pass",
+   "control": "v3/r36/evidence.py:link_order",
+   "test": "v3.r36.tests.test_r36_g5.TestR36_22",
+   "predict": {
+    "A": "EXT-1 -> ORD-RD-118 with its locator",
+    "B": "order ref of TND-4 (same issuer) -> order_tender_mismatch; TND-4 extension links ORD-RD-131; other authority -> order_not_found",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{EXT-1, ORD-RD-118, orders/rd-118.pdf#page=1}",
+    "B": "Rejected order_tender_mismatch; EXT-4 -> ORD-RD-131; AUTH-WR -> order_not_found",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.23",
+   "status": "offline-pass",
+   "control": "v3/r36/evidence.py:classify",
+   "test": "v3.r36.tests.test_r36_g5.TestR36_23",
+   "predict": {
+    "A": "layout-only revision -> administrative, no deadline alert",
+    "B": "closing 17:00 -> 15:00 added -> material, shortened, one deadline_shortened alert; TND-2 layout revision no alert; repeat no duplicate",
+    "A2": "same digest, no alert"
+   },
+   "observed": {
+    "A": "{class administrative, deadline None, alert None}; alerts []",
+    "B": "class material [closing], deadline shortened, alert 11:30Z -> 09:30Z; REV-W1 administrative no alert; alerts 1 after repeat",
+    "A2": "digest equal, alerts []"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R36.24",
+   "status": "field-pending",
+   "control": "v3/r36/evidence.py:check_signed_extension",
+   "test": "v3.r36.tests.test_r36_g5.TestR36_24",
+   "predict": {
+    "A": "pinned replica passage 21.12.2026 equals reconstructed 21 December; altered bytes refused",
+    "B": "reconstructed 20 December -> extension_mismatch (signed 2026-12-21 vs 2026-12-20); pin unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "signed 2026-12-21 = reconstructed 2026-12-21, passage 'extended up to 21.12.2026.'; extra byte -> order_not_pinned",
+    "B": "Rejected extension_mismatch {signed 2026-12-21, reconstructed 2026-12-20}; replica sha equals pin",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Needs the real signed BSPTCL notice 46 extension order (private evidence) pinned by digest from its official channel, plus the reconstructed extension from real observations; this repository has only a labelled synthetic replica, so the 21 December comparison proves the code, not the source.",
+   "review": ""
+  },
+  {
+   "id": "R36.25",
+   "status": "offline-pass",
+   "control": "v3/r36/evidence.py:CorrectionLog.upsert",
+   "test": "v3.r36.tests.test_r36_g5.TestR36_25",
+   "predict": {
+    "A": "one change and one observation per corrigendum",
+    "B": "same corrigendum from buyer listing URL -> same change id, new observation only (2 changes, 3 observations); other correction unchanged; same identity with other content refused",
+    "A2": "same digest; identical replay adds no change or observation"
+   },
+   "observed": {
+    "A": "new_change True, new_observation True; counts {changes 2, observations 2}",
+    "B": "second change id equal, new_change False/new_observation True; counts {2, 3}; observations [portal list 09:00, buyer notices 09:30]; WR 1 observation; altered body -> same_identity_different_content",
+    "A2": "digest equal; repeat (False, False); counts equal to A"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R36-1",
+   "status": "offline-pass",
+   "test": "v3.r36.tests.test_r36_g1.TestGroupR36_1",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R36-2",
+   "status": "offline-pass",
+   "test": "v3.r36.tests.test_r36_g2.TestGroupR36_2",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R36-3",
+   "status": "offline-pass",
+   "test": "v3.r36.tests.test_r36_g3.TestGroupR36_3",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R36-4",
+   "status": "offline-pass",
+   "test": "v3.r36.tests.test_r36_g4.TestGroupR36_4",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  },
+  {
+   "id": "R36-5",
+   "status": "offline-pass",
+   "test": "v3.r36.tests.test_r36_g5.TestGroupR36_5",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R36-exit",
+  "status": "field-pending",
+  "test": "v3.r36.tests.test_r36_exit.TestExitR36",
+  "evidence_need": "Needs a permitted real corrigendum observed on its official designated channel and traced to the correct tender and lot (private evidence: change receipt and correct lot mapping), and a real cosmetic page change observed without an alert; B04 and R31 prerequisites have no recorded phase decision and no live collection is authorised here. Offline stand-in on synthetic replica Corrigendum-2 of RD/NIT-46/2026-27: designated route R-EPROC checked, alert queued once, ScopedIndex resolves TND-1 (TND-3 shares NIT-46 and stays unchanged), only package P3 closing moves to 2026-12-21T09:30:00Z, one change with two observations, deadline_extended alert once, banner rotation plus reformatted date gives no version or alert, unknown-issuer correction paused for review, earlier revision v1 kept; replay adds nothing and fresh-state digest is equal. Also needs the independent V3 reviewer.",
+  "review": ""
+ }
+}

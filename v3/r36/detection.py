@@ -9,20 +9,26 @@ BUSINESS = ("tender", "authority", "title", "closing", "emd", "lots", "documents
 DATES = ("closing", "opening", "issued")
 
 
-def projection(capture):
+def projection(capture, rules=None):
     """R36.06 Only parsed business fields enter the revision hash; page decoration stays outside."""
-    return {name: capture["fields"][name] for name in BUSINESS if name in capture["fields"]}
+    fields = {name: capture["fields"][name] for name in BUSINESS if name in capture["fields"]}
+    if rules is not None:
+        for name in set(fields) & set(DATES):
+            reading = normal_date(fields[name], rules)
+            fields[name] = {"value": reading["value"], "precision": reading["precision"]}
+    return fields
 
 
 class TenderRecords:
     """R36.06 One version per distinct business projection; alerts only for a new version."""
 
-    def __init__(self):
+    def __init__(self, rules=None):
+        self.rules = rules
         self.versions = {}
         self.alerts = []
 
     def observe(self, capture):
-        fields = projection(capture)
+        fields = projection(capture, self.rules)
         stamp = digest(fields)
         history = self.versions.setdefault(capture["tender"], [])
         if history and history[-1]["hash"] == stamp:

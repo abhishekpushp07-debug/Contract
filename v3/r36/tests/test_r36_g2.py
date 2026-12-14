@@ -193,7 +193,7 @@ class TestGroupR36_2(unittest.TestCase):
     """R36-2 A rotating banner, reformatted date and re-downloaded same file create no new tender version."""
 
     def scenario(self, root, records, index, store):
-        cap = F.capture(banner="banner-winter.jpg", closing="21 December 2026", rendered_at="2026-12-15T10:00:00Z")
+        cap = F.capture(banner="banner-winter.jpg", closing="21 Dec 2026", rendered_at="2026-12-15T10:00:00Z")
         version = records.observe(cap)
         changes = D.snapshot_changes(F.notice(), F.notice(closing="21 Dec 2026 15:00"), F.RULES)
         files = index.observe("SCH-1", F.BASE + "files/schedule.csv", "schedule.csv", F.schedule(), True)
@@ -206,7 +206,8 @@ class TestGroupR36_2(unittest.TestCase):
 
     def test_group(self):
         with tempfile.TemporaryDirectory() as root:
-            records, index, store = D.TenderRecords(), D.AttachmentIndex(), D.VerifiedStore(Path(root, "store"))
+            records, index = D.TenderRecords(F.RULES), D.AttachmentIndex()
+            store = D.VerifiedStore(Path(root, "store"))
             records.observe(F.capture())
             index.observe("SCH-1", F.BASE + "files/schedule.csv", "schedule.csv", F.schedule(), True)
             store.seed("TND-1", {"closing": "2026-12-21"})
@@ -214,6 +215,11 @@ class TestGroupR36_2(unittest.TestCase):
             self.assertIsNone(version)
             self.assertEqual((changes, files["events"], proposal), ([], [], None))
             self.assertEqual((len(records.versions["TND-1"]), records.alerts, store.pointer["TND-1"]), (1, [], 1))
+            self.assertEqual(records.versions["TND-1"][0]["fields"]["closing"], {"value": "2026-12-21", "precision": "day"})
+            # Guard check: without publisher date rules the same reformatted capture would have made version 2.
+            raw = D.TenderRecords()
+            raw.observe(F.capture())
+            self.assertEqual(raw.observe(F.capture(banner="banner-winter.jpg", closing="21 Dec 2026"))["version"], 2)
             self.assertEqual(wrote, [True, True])
             # Replay the original unchanged: same outputs, no duplicate version, alert or record.
             again = self.scenario(root, records, index, store)

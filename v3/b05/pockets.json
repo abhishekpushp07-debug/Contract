@@ -1,0 +1,499 @@
+{
+ "phase": "B05",
+ "pockets": [
+  {
+   "id": "B05.01",
+   "status": "offline-pass",
+   "control": "v3/b05/directory.py:enumerate_ministries",
+   "test": "v3.b05.tests.test_b05_g1.TestB05_01",
+   "predict": {
+    "A": "5 verified ministries from two dated editions; CPPP row kept as platform metadata, Sports entry an unverified gap",
+    "B": "CPPP link on 3 entries adds no ministry; platform-as-ministry ID rejected",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "MIN-EDU/HFW/HUA/RLY/RTH (count 5); MIN-HUA cited 3 times across editions; platforms CPPP [A#6], GeM [A#5]; unverified Department of Sports only",
+    "B": "count 5, CPPP metadata on A#1,#2,#3,#6, own hosts and unverified list unchanged, MIN-EDU identical; ministry_id CPPP rejected platform-as-ministry",
+    "A2": "untouched original replayed on fresh state: equal digest 3048704f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.02",
+   "status": "offline-pass",
+   "control": "v3/b05/directory.py:identify_offices",
+   "test": "v3.b05.tests.test_b05_g1.TestB05_02",
+   "predict": {
+    "A": "4 annex offices with cited parents, all in filter; L&DO filter-only",
+    "B": "SR dropped from filter stays identified with board and cited parent",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "OFF-CPWD, -NR, -SR, OFF-DOE all in_filter; missing_from_filter []; filter_only ['Land & Development Office']",
+    "B": "OFF-CPWD-SR in_filter False, parent OFF-CPWD, board kept, annex citation kept; missing_from_filter ['OFF-CPWD-SR']; NR record identical; uncited parent rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 9d321d15..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.03",
+   "status": "offline-pass",
+   "control": "v3/b05/directory.py:map_bodies",
+   "test": "v3.b05.tests.test_b05_g1.TestB05_03",
+   "predict": {
+    "A": "CDA notices buyer SB-CDA under MIN-HUA; NBC under MIN-HUA",
+    "B": "move to MIN-RTH changes oversight only for the later notice; buyer unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "CDA/EE/12 and /31 -> buyer SB-CDA, ministry MIN-HUA; NBC/T/04 -> SB-NBC, MIN-HUA; basis act cited",
+    "B": "CDA/EE/31 -> SB-CDA under MIN-RTH, CDA/EE/12 still MIN-HUA, oversight periods [MIN-HUA, MIN-RTH]; SB-NBC unchanged; body without basis rejected no-constituting-basis",
+    "A2": "untouched original replayed on fresh state: equal digest 66c4c152..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.04",
+   "status": "offline-pass",
+   "control": "v3/b05/directory.py:resolve_chain",
+   "test": "v3.b05.tests.test_b05_g1.TestB05_04",
+   "predict": {
+    "A": "DIV-EAST via CIR-3/ZONE-N to MIN-HUA; DIV-ANNEX flagged missing circle",
+    "B": "transfer after NIT date leaves the July NIT on CIR-3, later NIT on CIR-9",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "41/EE chain DIV-EAST>CIR-3>ZONE-N>OFF-CPWD>MIN-HUA; 18/EE via CIR-7; 02/EE missing_levels ['circle']",
+    "B": "41/EE (2026-07-14) unchanged; 57/EE (2026-09-20) via CIR-9>ZONE-S; DIV-WEST unchanged; overlapping links rejected [CIR-3, CIR-9]; cycle rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 85ce8105..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.05",
+   "status": "offline-pass",
+   "control": "v3/b05/directory.py:resolve_issuers",
+   "test": "v3.b05.tests.test_b05_g1.TestB05_05",
+   "predict": {
+    "A": "rename keeps BUY-UDA for both labels; HB pre-merger stays BUY-HB",
+    "B": "old label after merger goes to successor with a flag; pre-merger ref unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "UDA/T/14 and UIA/T/03 -> BUY-UDA; HB/EE/09 -> BUY-HB; HDC/EE/02 -> BUY-HDC; no flags",
+    "B": "HB/EE/15 (2026-08-01) -> BUY-HDC flag old-label-after-merger; HB/EE/09 still BUY-HB; prior four identical; successor label before merger rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 2809e2e6..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.06",
+   "status": "field-pending",
+   "control": "v3/b05/eprocure.py:route_inventory",
+   "test": "v3.b05.tests.test_b05_g2.TestB05_06",
+   "predict": {
+    "A": "rights evaluator allows view, filter and export; feed has no grant",
+    "B": "export loses its grant while the filter stays allowed and accessible",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "view/filter/export authorised via cppp-terms-1 rules; feed-org accessible but no_grant",
+    "B": "export-org authorised False, accessible True, reason no_grant, terms []; filter-org, view and feed records identical",
+    "A2": "untouched original replayed on fresh state: equal digest 17de92ec..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The CPPP route inventory needs the real dated CPPP terms and help pages cited per view, filter, export and feed path; the terms, paths and methods here are synthetic, so which real routes are authorised is unconfirmed.",
+   "review": ""
+  },
+  {
+   "id": "B05.07",
+   "status": "field-pending",
+   "control": "v3/b05/eprocure.py:check_listing",
+   "test": "v3.b05.tests.test_b05_g2.TestB05_07",
+   "predict": {
+    "A": "3 rows accepted after status, heading, organisation and pager checks",
+    "B": "sign-in prompt over cached rows on HTTP 200 rejected stale_session",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "status current, org CPWD, page 1 of 2, rows 810001-810003 with tender references",
+    "B": "rejected stale_session rows_withheld 3; sign-in only -> access_limited; wrong organisation and missing pager rejected; page 2 sibling accepted; receipt bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 7909637f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Collecting a permitted current CPPP listing needs a permitted live observation (separate later step) and a real session-expired page sample; the HTML here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B05.08",
+   "status": "offline-pass",
+   "control": "v3/b05/eprocure.py:chain_records",
+   "test": "v3.b05.tests.test_b05_g2.TestB05_08",
+   "predict": {
+    "A": "same reference under two coded chains gives two keys pending reconciliation",
+    "B": "same final office name keeps the keys apart",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "05/EE/PD/2026-27 -> 2 keys (DIV-EAST resolved; BCC-1/PD-BC1 unresolved), both separate-until-reconciled; 3 records",
+    "B": "repeated map identical to A, 3 records, 06/EE record unchanged; mapping the second chain's codes to the same issuer merges them into one key with 2 paths",
+    "A2": "untouched original replayed on fresh state: equal digest c7d1ccde..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.09",
+   "status": "offline-pass",
+   "control": "v3/b05/eprocure.py:attach_detail",
+   "test": "v3.b05.tests.test_b05_g2.TestB05_09",
+   "predict": {
+    "A": "detail body shows 2026_CPWD_810001_1 so fields attach",
+    "B": "redirect to 2025 job rejected detail-id-mismatch",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "810001 attached with work_value 4,10,000 and detail URL",
+    "B": "rejected detail-id-mismatch listing 810001, detail 2025_CPWD_765432_1, redirected True; sibling 810002 attaches; receipt bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest e11a9204..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.10",
+   "status": "offline-pass",
+   "control": "v3/b05/eprocure.py:trace_events",
+   "test": "v3.b05.tests.test_b05_g2.TestB05_10",
+   "predict": {
+    "A": "enquiry and one corrigendum linked, award unresolved",
+    "B": "same-title award with another ID stays unlinked; award still unresolved",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "enquiry 2026-07-14 and corrigendum 2026-07-25 linked with own citations; award None; unresolved ['award']",
+    "B": "award None, not_linked [810417 award different-tender-id]; sibling 810002 trace (complete) identical; reused citation and undated event rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 0321db91..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.11",
+   "status": "offline-pass",
+   "control": "v3/b05/epublish.py:outer_join",
+   "test": "v3.b05.tests.test_b05_g3.TestB05_11",
+   "predict": {
+    "A": "2 both, 1 ePublishing-only (CDA), 2 transaction-only",
+    "B": "late transaction leaves DIV-WEST record ePublishing-only and listed as excluded",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "counts both 2 / epub-only 1 / transaction-only 2; DIV-WEST copy of 09/EE kept separate by issuer; excluded []",
+    "B": "21/EE/DIV-WEST epub-only, excluded transaction outside-window, counts 1/2/2; DIV-EAST both row and window unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 7523a86d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.12",
+   "status": "offline-pass",
+   "control": "v3/b05/epublish.py:read_published",
+   "test": "v3.b05.tests.test_b05_g3.TestB05_12",
+   "predict": {
+    "A": "one invitation counted",
+    "B": "circular ahead of the NIT classed as circular; still one tender",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "tender NIT_09_EE_DIV-EAST.pdf, counted 1, others []",
+    "B": "tender still the NIT, counted 1; circular SYN-PPD/2026/14 dated 01.07.2026 missing invitation/response/issuer; sibling row unchanged; two invitations rejected",
+    "A2": "untouched original replayed on fresh state: equal digest bdbda45f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.13",
+   "status": "offline-pass",
+   "control": "v3/b05/epublish.py:submission_channel",
+   "test": "v3.b05.tests.test_b05_g3.TestB05_13",
+   "predict": {
+    "A": "physical sealed bid to the EE with street address; publication URL separate",
+    "B": "download link adds a document URL only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "mode physical, sealed, recipient 'the Executive Engineer, DIV-EAST', address Room 210 ... 110001, document_urls []",
+    "B": "document_urls [EPUB-0091.pdf]; mode, recipient, address, due and publication URL unchanged; online sibling stays online; no clause rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 2cc33f37..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.14",
+   "status": "offline-pass",
+   "control": "v3/b05/epublish.py:map_dates",
+   "test": "v3.b05.tests.test_b05_g3.TestB05_14",
+   "predict": {
+    "A": "bid_close mapped from the exact label; generic 'Closing Date' left unmapped",
+    "B": "empty submission field leaves bid_close null",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "bid_close 25-Aug-2026 03:00 PM, deadline present, unmapped ['Closing Date']",
+    "B": "bid_close None, deadline missing, documents_until 25-Aug-2026 02:00 PM; all other dates identical; sibling notice bid_close intact",
+    "A2": "untouched original replayed on fresh state: equal digest 2843ab63..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.15",
+   "status": "offline-pass",
+   "control": "v3/b05/epublish.py:canonical_link",
+   "test": "v3.b05.tests.test_b05_g3.TestB05_15",
+   "predict": {
+    "A": "matching office and reference give canonical link 811009",
+    "B": "another division's same-serial bid rejected",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "canonical .../tender/811009, tender 2026_CPWD_811009_1",
+    "B": "rejected external-page-mismatch fields [office, reference]; DIV-WEST sibling links 811777; no external link -> no-external-page; receipt bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 94a7a4e7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.16",
+   "status": "offline-pass",
+   "control": "v3/b05/field_offices.py:scope_reference",
+   "test": "v3.b05.tests.test_b05_g4.TestB05_16",
+   "predict": {
+    "A": "two serial-65 references keyed apart by office and year, circles DCC-3 and BCC-1",
+    "B": "move between circles keeps every key; later serial resolves to new circle",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "65/SJHD -> DIV-SJHD DCC-3, 65/BCD-II -> DIV-BCD2 BCC-1, 71/S.J.H.D. alias -> DIV-SJHD DCC-3; keys distinct",
+    "B": "71 now DCC-7 (Z-ND), 65/SJHD still DCC-3, all 3 keys unchanged and distinct, BCD2 identical; wrong year and unknown alias rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 668d0c8f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.17",
+   "status": "field-pending",
+   "control": "v3/b05/field_offices.py:verify_routes",
+   "test": "v3.b05.tests.test_b05_g4.TestB05_17",
+   "predict": {
+    "A": "register, NIT and corrigendum each verified on own row and time",
+    "B": "empty correction shell unverified while NIT stays verified",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "verified [corrigendum, nit, register] with distinct check times",
+    "B": "corrigendum empty-shell; nit and register rows identical; homepage alone -> all not-observed; homepage URL as register evidence -> borrowed-evidence; shared check time rejected",
+    "A2": "untouched original replayed on fresh state: equal digest b21f9e78..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs a permitted live observation of the real CPWD eTender register, an NIT file and the correction/recall list with independent check times (private evidence E06-E09); route paths and facts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B05.18",
+   "status": "field-pending",
+   "control": "v3/b05/field_offices.py:resolve_lead",
+   "test": "v3.b05.tests.test_b05_g4.TestB05_18",
+   "predict": {
+    "A": "lead verified to DIV-SJHD, DCC-3, Package 2",
+    "B": "package changed keeps the lead unverified",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "verified: office DIV-SJHD, circle DCC-3, lot Package 2, official NIT URL",
+    "B": "unverified mismatch [package]; sibling BCD-II lead still verified; no NIT -> no-official-nit; date change -> [date]",
+    "A2": "untouched original replayed on fresh state: equal digest b1c8ca74..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real lead for 65/EE/SJHD/2026-27 and its official CPWD NIT (date, work, packages) are private evidence (CPWD NIT and change, E06-E09) not in this repository; the fixture NIT is a synthetic replica, so the real lead remains unverified.",
+   "review": ""
+  },
+  {
+   "id": "B05.19",
+   "status": "offline-pass",
+   "control": "v3/b05/field_offices.py:group_copies",
+   "test": "v3.b05.tests.test_b05_g4.TestB05_19",
+   "predict": {
+    "A": "SJHD package covered by CPWD with its CPPP copy; BCD2 by CPWD",
+    "B": "GeM goods order at the same address non-qualifying; coverage unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "coverage 65/EE/SJHD#Package 2 sources [cppp, cpwd] verified; BCD-II#Package 1 [cpwd]; non_qualifying []",
+    "B": "coverage identical; GeM GEM/2026/B/7987573 non-qualifying [goods-scope, no-package] same_site_as the SJHD package; GeM alone gives no coverage",
+    "A2": "untouched original replayed on fresh state: equal digest 48dae530..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.20",
+   "status": "field-pending",
+   "control": "v3/b05/field_offices.py:apply_recall",
+   "test": "v3.b05.tests.test_b05_g4.TestB05_20",
+   "predict": {
+    "A": "recall appended to round 1; original notice digest kept",
+    "B": "same title and serial reissued becomes round 2 linked to round 1",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "1 round, status recalled, notice sha256 a*64, event SYN-RECALL-65",
+    "B": "2 rounds; round 1 identical to A; round 2 call 2026-08-20 follows round 1 key, own key; uncited reissue unlinked; reissue before recall rejected; other work untouched",
+    "A2": "untouched original replayed on fresh state: equal digest 88de7b69..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to follow a real CPWD correction, recall or retender through the authoritative office and portal; the recall order, reissue and notice digests here are synthetic (private evidence: CPWD NIT and change).",
+   "review": ""
+  },
+  {
+   "id": "B05.21",
+   "status": "offline-pass",
+   "control": "v3/b05/central.py:reconcile_board",
+   "test": "v3.b05.tests.test_b05_g5.TestB05_21",
+   "predict": {
+    "A": "61-63 on both, 64 CPPP-only, 58 outside the period",
+    "B": "62 removed from CPPP becomes a dated board-only omission",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "both [61,62,63], board_only [], cppp_only [64], outside_period [58]",
+    "B": "board_only [62 with board URL, DIV-SJHD, observed 2026-09-01T10:00Z, missing-on-cppp]; board digest unchanged; 61/63 still both",
+    "A2": "untouched original replayed on fresh state: equal digest 293f69e7..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.22",
+   "status": "offline-pass",
+   "control": "v3/b05/central.py:ministry_count",
+   "test": "v3.b05.tests.test_b05_g5.TestB05_22",
+   "predict": {
+    "A": "2 open opportunities; threshold circular tagged by number and date",
+    "B": "illustrative deadline leaves the circular out of the count",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "open 2 (NIT 61, NIT 63); circular SYN-PPD/2026/19 dated 12.08.2026 topic threshold",
+    "B": "open 2, tenders identical; circular still circular, missing [invitation, issuer]",
+    "A2": "untouched original replayed on fresh state: equal digest 368b0630..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.23",
+   "status": "field-pending",
+   "control": "v3/b05/central.py:reconcile_divisions",
+   "test": "v3.b05.tests.test_b05_g5.TestB05_23",
+   "predict": {
+    "A": "Delhi SJHD missing 62; Karnataka BCD2 none missing",
+    "B": "swapped lists with equal totals rejected for both divisions",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "DIV-SJHD (Delhi, list dated 2026-09-01) 4 listed, missing [62]; DIV-BCD2 (Karnataka, 2026-09-02) missing []",
+    "B": "totals 4/4 but rejected list-office-mismatch [DIV-BCD2, DIV-SJHD]; same-state lists rejected; receipt bytes unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest 716a71a5..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Two real dated official CPWD office lists from divisions in different states are not in this repository; division IDs, lists and dates are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B05.24",
+   "status": "offline-pass",
+   "control": "v3/b05/central.py:merge_mirrors",
+   "test": "v3.b05.tests.test_b05_g5.TestB05_24",
+   "predict": {
+    "A": "2 opportunities; NIT 61 has office original plus ministry citation",
+    "B": "republish a day later with short title adds a third citation only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "count 2; 61 original board URL, citations [office, ministry]; no mirror without original",
+    "B": "count 2; 61 citations 3 ending with the republished URL; 63 opportunity identical",
+    "A2": "untouched original replayed on fresh state: equal digest ec07917c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05.25",
+   "status": "field-pending",
+   "control": "v3/b05/central.py:gap_request",
+   "test": "v3.b05.tests.test_b05_g5.TestB05_25",
+   "predict": {
+    "A": "unsent draft lists ANNEX, BCD2 and NDD4 gaps with public fields",
+    "B": "closing July for BCD2 shrinks only its interval",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "draft-unsent, sent False, no recipient; ANNEX [04-09], BCD2 [06-07], NDD4 [05-06],[08-09]; verified [DIV-SJHD]",
+    "B": "BCD2 [06-06] months 1; ANNEX and NDD4 identical; still unsent; non-public field bidder_contact rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 1a830e29..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real list of unverified CPWD offices and their missing periods is private evidence (office gaps) not in this repository; office codes and months are synthetic, and any sending of the request needs an owner decision.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B05-1",
+   "status": "offline-pass",
+   "test": "v3.b05.tests.test_b05_g1.TestGroupB05_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05-2",
+   "status": "offline-pass",
+   "test": "v3.b05.tests.test_b05_g2.TestGroupB05_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05-3",
+   "status": "offline-pass",
+   "test": "v3.b05.tests.test_b05_g3.TestGroupB05_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05-4",
+   "status": "offline-pass",
+   "test": "v3.b05.tests.test_b05_g4.TestGroupB05_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B05-5",
+   "status": "offline-pass",
+   "test": "v3.b05.tests.test_b05_g5.TestGroupB05_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B05-exit",
+  "status": "field-pending",
+  "test": "v3.b05.tests.test_b05_exit.TestExitB05",
+  "evidence_need": "Offline on synthetic inputs: direct work 65/EE/SJHD/2026-27 verified to DIV-SJHD/DCC-3 Package 2 from a verified NIT route, recall from the verified correction route, second division DIV-BCD2 (Karnataka) reconciled on its own list, one CPPP copy 2026_CPWD_812065_1, GeM order ignored; an empty correction shell or a GeM-only record fails and pauses the cpwd-works channel while keeping issuer links. Field: a real direct CPWD work NIT with its official change (private CPWD NIT and change, E06-E09, E30), a real second division's dated office list in another state and the real CPPP publication, observed through a permitted route.",
+  "review": ""
+ }
+}
