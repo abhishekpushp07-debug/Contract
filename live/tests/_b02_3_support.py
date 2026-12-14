@@ -46,3 +46,18 @@ def table(headers, rows):
 
 def page(markup):
     return markup.encode("utf-8")
+
+
+class Verdict:
+    """Compare an Outcome by coverage, reasons and rows, ignoring its binding fields."""
+
+    def __init__(self, coverage, reasons, rows=()):
+        self.shape = (coverage, tuple(reasons), tuple(rows))
+
+    def __eq__(self, other):
+        return (other.coverage, other.reasons, other.rows) == self.shape
+
+    __hash__ = None
+
+    def __repr__(self):
+        return f"Verdict{self.shape}"

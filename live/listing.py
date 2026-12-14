@@ -21,6 +21,7 @@ _SECRET_PARTS = frozenset("token secret password passwd pwd signature sig apikey
                           "credentials session sessionid sid jsessionid phpsessid cookie".split())
 _SECRET_NAMES = frozenset("auth access_key accesskey api_key client_secret auth_token cfid "
                           "cftoken".split())
+_PAGER = re.compile(r"\bpage\s*(\d{1,9})\s*(?:of|/)\s*(\d{1,9})", re.I)
 _PARAM = re.compile(r"[?&;]([^=&;#?]*)=")
 _ACCESS = re.compile(
     r"(?:log\s?in|sign\s?in|session\s+(?:has\s+|is\s+|was\s+)?(?:ended|expired|invalid|timed?\s?out|timeout)"
@@ -42,11 +43,7 @@ class Capture:
     body: bytes
     listing_url: str | None = None  # where this page was fetched; relative links start here
     tenant_directory: str | None = None  # the tenant's own directory, ending in "/"
-    page: int = 1
-    total_pages: int | None = None  # as the publisher prints it; None when not printed
-    pages_seen: tuple = ()  # page numbers actually captured for this query
-    control_reference: str | None = None  # a record known to exist for this query
-    control_found: str | None = None  # the reference the control probe actually returned
+    page: int = 1  # the page number of this capture; 1 for the first or only page
 
 
 @dataclass(frozen=True)
@@ -63,6 +60,11 @@ class Outcome:
     coverage: str  # "rows" | "empty_confirmed" | "unknown"
     reasons: tuple
     rows: tuple = ()
+    # What this outcome is about, so a record can bind to it.
+    source_key: str | None = None
+    tenant: str | None = None
+    route: str | None = None
+    body_sha256: str | None = None  # SHA-256 of the raw response bytes
 
 
 class _Inputs(HTMLParser):
@@ -105,9 +107,6 @@ def _charsets(markup):
     return scan.charsets + [m.lower() for m in _XML.findall(markup)]
 
 
-def _unknown(*reasons):
-    return Outcome("unknown", tuple(reasons))
-
 
 def _text(value, name):
     if not isinstance(value, str) or not value.strip() or not value.isprintable():
@@ -135,21 +134,8 @@ def _validate(capture):
 
 
 def _paging(capture):
-    def whole(value):
-        return type(value) is int and 1 <= value <= 1_000_000
-    if not whole(capture.page) or not (capture.total_pages is None or whole(capture.total_pages)):
-        raise ValueError("Invalid page numbers")
-    if capture.total_pages is not None and capture.page > capture.total_pages:
-        raise ValueError("Page beyond the declared total")
-    if not isinstance(capture.pages_seen, tuple) or len(capture.pages_seen) > 10_000:
-        raise ValueError("Invalid pages seen")
-    if not all(whole(n) and (capture.total_pages is None or n <= capture.total_pages)
-               for n in capture.pages_seen):
-        raise ValueError("Invalid pages seen")
-    for name in ("control_reference", "control_found"):
-        value = getattr(capture, name)
-        if value is not None and not isinstance(value, str):
-            raise ValueError("Invalid " + name)
+    if type(capture.page) is not int or not 1 <= capture.page <= 1_000_000:
+        raise ValueError("Invalid page number")
 
 
 def _directory(capture):
@@ -284,34 +270,42 @@ def _rows(page, scope):
     return tuple(rows), None
 
 
-def _empty_proof(capture):
-    """Reasons the marker alone cannot prove zero results; empty means all three hold."""
-    reasons = []
-    total = capture.total_pages
-    if total is None:
-        reasons.append("pagination_unproven")
-    elif capture.page != total or set(capture.pages_seen) != set(range(1, total + 1)):
-        reasons.append("pagination_incomplete")
-    if not (capture.control_reference or "").strip():
-        reasons.append("control_missing")
-    elif capture.control_found != capture.control_reference:
-        reasons.append("control_failed")
-    return tuple(reasons)
-
-
 def read_listing(capture, *, clock_ns=time.monotonic_ns):
-    """Return an Outcome. A failed observation can never prove zero results."""
+    """Return an Outcome. This never returns empty_confirmed: see confirm_empty."""
+    return _bind(capture, _observe(capture, clock_ns)[0])
+
+
+def _bind(capture, verdict):
+    coverage, reasons, rows = verdict
+    digest = sha256(capture.body).hexdigest()
+    return Outcome(coverage, tuple(reasons), tuple(rows), capture.source_key, capture.tenant,
+                   capture.route, digest)
+
+
+def _u(*reasons):
+    return ("unknown", reasons, ())
+
+
+def _pagers(markup):
+    return [(int(a), int(b)) for a, b in _PAGER.findall(markup)]
+
+
+def _observe(capture, clock_ns):
+    """Return (verdict, facts). Facts describe a marker-only page for confirm_empty."""
     _validate(capture)
     if capture.status != 200:
-        return _unknown("http_status")
+        return _u("http_status"), None
     scope = _scope(capture) if capture.listing_url is not None else None
     if capture.listing_url is not None and scope is None:
-        return _unknown("outside_tenant")
+        return _u("outside_tenant"), None
     if len(capture.body) > MAX_BODY:
-        return _unknown("oversize")
+        return _u("oversize"), None
     markup = capture.body.decode("utf-8-sig", errors="replace")
     if any(name.replace("_", "-") not in ("utf-8", "utf8") for name in _charsets(markup)):
-        return _unknown("unsupported_charset")
+        return _u("unsupported_charset"), None
+    pagers = _pagers(markup)
+    if any(capture.page > total for _, total in pagers):
+        return _u("page_beyond_total"), None
     deadline = clock_ns() + BUDGET_NS
 
     def checkpoint():
@@ -319,26 +313,57 @@ def read_listing(capture, *, clock_ns=time.monotonic_ns):
             raise TimeoutError()
 
     try:
-        return _read(capture, markup, checkpoint, scope)
+        return _read(capture, markup, checkpoint, scope, pagers)
     except TimeoutError:
-        return _unknown("timeout")
+        return _u("timeout"), None
 
 
-def _read(capture, markup, checkpoint, scope):
+def _read(capture, markup, checkpoint, scope, pagers):
     reader = ListingReader(capture.route, capture.status)
     context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
     try:
         page = reader.parse(capture.body, context=context, checkpoint=checkpoint)
     except UnexpectedContent:
-        return _unknown(_prompt_reason(reader, markup))
+        return _u(_prompt_reason(reader, markup)), None
     except Unreadable:
-        return _unknown("unreadable")
+        return _u("unreadable"), None
     if page.rows:
         rows, reason = _rows(page, scope)
-        return Outcome("rows", (), rows) if rows is not None else _unknown(reason)
-    if page.empty:
-        if _access_prompt(markup):
-            return _unknown("access_prompt")
-        reasons = _empty_proof(capture)
-        return _unknown(*reasons) if reasons else Outcome("empty_confirmed", ("official_marker",))
-    return _unknown("empty_shell")
+        return (("rows", (), rows) if rows is not None else _u(reason)), None
+    if not page.empty:
+        return _u("empty_shell"), None
+    if _access_prompt(markup):
+        return _u("access_prompt"), None
+    # A marker alone never proves zero results: confirm_empty adds the other two proofs.
+    facts = dict(next_page=page.next_page is not None, pagers=pagers)
+    return _u("empty_unproven"), facts
+
+
+def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_ns):
+    """Confirm zero results only with all of: the official marker on page 1 of 1 with no
+    further page, and a control capture of the same listing that returns a known record.
+    """
+    if not isinstance(control, Capture):
+        raise ValueError("Invalid control capture")
+    if not isinstance(control_reference, str):
+        raise ValueError("Invalid control reference")
+    verdict, facts = _observe(page, clock_ns)
+    if facts is None:
+        return _bind(page, verdict)  # already unknown or rows: never an empty result
+    reasons = []
+    if page.page != 1 or facts["next_page"] or any(pair != (1, 1) for pair in facts["pagers"]):
+        reasons.append("pagination_incomplete")
+    if not control_reference.strip():
+        reasons.append("control_missing")
+    elif (control.source_key, control.tenant, control.route) != (page.source_key, page.tenant,
+                                                                 page.route):
+        reasons.append("control_mismatch")
+    else:
+        seen = read_listing(control, clock_ns=clock_ns)
+        if seen.coverage != "rows" or not any(control_reference in (row.tender_id, row.reference_number)
+                                              for row in seen.rows):
+            reasons.append("control_failed")
+    if reasons:
+        return _bind(page, _u(*reasons))
+    return _bind(page, ("empty_confirmed", ("official_marker", "pagination_complete",
+                                            "control_passed"), ()))

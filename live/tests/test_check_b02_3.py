@@ -2,10 +2,11 @@
 prove zero results, even when pagination and the known-record control look perfect."""
 import unittest
 
-from live.listing import Capture, read_listing
+from live.listing import Capture, confirm_empty, read_listing
 from _b02_3_support import arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 CONTROL = "PWD/2026-27/001"
+CONTROL_PAGE = table(["Tender ID", "Title"], [[CONTROL, "Known record"]])
 MARKER = "<p>No Tenders Found</p>"
 FAILED_200_PAGES = {
     "login form": "<form action='/login'><input type='password' name='p'></form>",
@@ -31,12 +32,14 @@ def tearDownModule():
     disarm_tripwire()
 
 
-def read(markup, status=200, **over):
-    fields = dict(page=1, total_pages=1, pages_seen=(1,),
-                  control_reference=CONTROL, control_found=CONTROL)
-    fields.update(over)
-    return read_listing(Capture("src", "t", "active", status, page("<html><body>" + markup
-                                                                  + "</body></html>"), **fields))
+def cap(markup, status=200):
+    wrapped = "<html><body>" + markup + "</body></html>"
+    return Capture("src", "t", "active", status, page(wrapped))
+
+
+def read(markup, status=200):
+    """Full caller proofs: the best possible control and a single page."""
+    return confirm_empty(cap(markup, status), cap(CONTROL_PAGE), CONTROL)
 
 
 class GroupCheckTests(unittest.TestCase):
@@ -45,6 +48,7 @@ class GroupCheckTests(unittest.TestCase):
 
     def test_baseline_is_the_only_way_to_confirm_empty(self):
         self.assertEqual(read(MARKER).coverage, "empty_confirmed")
+        self.assertEqual(read_listing(cap(MARKER)).coverage, "unknown")  # the marker alone proves nothing
 
     def test_no_failed_observation_proves_zero_results(self):
         for name, markup in FAILED_200_PAGES.items():
@@ -71,6 +75,7 @@ class GroupCheckTests(unittest.TestCase):
     def test_replay_of_every_failure_is_byte_identical(self):
         for markup in FAILED_200_PAGES.values():
             self.assertEqual(repr(read(markup)).encode(), repr(read(markup)).encode())
+            self.assertNotEqual(read_listing(cap(markup)).coverage, "empty_confirmed")
 
 
 if __name__ == "__main__":

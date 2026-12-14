@@ -1,8 +1,8 @@
 """B02.11: login pages, empty shells and expired sessions leave coverage unknown."""
 import unittest
 
-from live.listing import MAX_BODY, Capture, Outcome, read_listing
-from _b02_3_support import arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
+from live.listing import MAX_BODY, Capture, read_listing
+from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 
 def setUpModule():
@@ -33,7 +33,7 @@ class InconclusiveTests(unittest.TestCase):
                                (EXPIRED, "session_expired"), (SHELL, "empty_shell"),
                                ("", "empty_shell")):
             with self.subTest(reason=reason):
-                self.assertEqual(read_listing(capture(markup)), Outcome("unknown", (reason,), ()))
+                self.assertEqual(read_listing(capture(markup)), Verdict("unknown", (reason,), ()))
 
     def test_non_200_and_garbage_are_unknown(self):
         self.assertEqual(read_listing(capture(GOOD, status=503)).reasons, ("http_status",))
@@ -43,7 +43,7 @@ class InconclusiveTests(unittest.TestCase):
     def test_mutation_login_form_over_real_table_is_refused(self):
         # Domain mutation: a good listing gains a password input; it must stop being trusted.
         mutated = GOOD.replace("<table>", "<form><input type='password'></form><table>")
-        self.assertEqual(read_listing(capture(mutated)), Outcome("unknown", ("login_form",), ()))
+        self.assertEqual(read_listing(capture(mutated)), Verdict("unknown", ("login_form",), ()))
         for bad in (Capture("k", "t", "nowhere", 200, b""), Capture("k", "t", "active", 200, "x"),
                     Capture("", "t", "active", 200, b""), Capture("k", "t", "active", 99, b"")):
             with self.assertRaises(ValueError):
@@ -83,12 +83,12 @@ class InconclusiveTests(unittest.TestCase):
         self.assertEqual(MAX_BODY, 512 * 1024)
         self.assertEqual(read_listing(capture(pad(MAX_BODY))).coverage, "rows")
         self.assertEqual(read_listing(capture(pad(MAX_BODY + 1))),
-                         Outcome("unknown", ("oversize",), ()))
+                         Verdict("unknown", ("oversize",), ()))
 
     def test_deadline_uses_the_injected_clock(self):
         ticks = iter(range(0, 10**12, 3_000_000_000))  # 3 s per checkpoint, budget 5 s
         outcome = read_listing(capture(GOOD), clock_ns=lambda: next(ticks))
-        self.assertEqual(outcome, Outcome("unknown", ("timeout",), ()))
+        self.assertEqual(outcome, Verdict("unknown", ("timeout",), ()))
         self.assertEqual(read_listing(capture(GOOD), clock_ns=lambda: 0).coverage, "rows")
 
     def test_non_utf8_declarations_are_unsupported(self):
@@ -97,7 +97,7 @@ class InconclusiveTests(unittest.TestCase):
                      "<?xml version='1.0' encoding='latin-1'?>"):
             with self.subTest(head=head):
                 outcome = read_listing(capture(head + GOOD))
-                self.assertEqual(outcome, Outcome("unknown", ("unsupported_charset",), ()))
+                self.assertEqual(outcome, Verdict("unknown", ("unsupported_charset",), ()))
         for head in ("<meta charset='UTF-8'>", "<meta charset=utf8>"):
             self.assertEqual(read_listing(capture(head + GOOD)).coverage, "rows")
 

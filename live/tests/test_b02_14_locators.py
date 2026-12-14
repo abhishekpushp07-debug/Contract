@@ -2,8 +2,8 @@
 from hashlib import sha256
 import unittest
 
-from live.listing import Capture, Outcome, read_listing
-from _b02_3_support import arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
+from live.listing import Capture, read_listing
+from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 DELTA = "https://delta.example/public/"
 CEDAR = "https://cedar.example/public/"
@@ -111,7 +111,7 @@ class LocatorTests(unittest.TestCase):
                         "https://10.0.0.1/public/active"):
             with self.subTest(listing=listing):
                 self.assertEqual(read_listing(Capture("s", "t", "active", 200, body, listing, DELTA)),
-                                 Outcome("unknown", ("outside_tenant",), ()))
+                                 Verdict("unknown", ("outside_tenant",), ()))
 
     def test_malformed_tenant_directory_is_refused(self):
         body = page(markup("view"))
