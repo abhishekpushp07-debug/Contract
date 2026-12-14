@@ -3,13 +3,16 @@
 Parsing is delegated to nic.reader.ListingReader. Every doubt resolves to "unknown".
 """
 from dataclasses import dataclass
+from hashlib import sha256
 import re
 
 from adapter import Context, UnexpectedContent, Unreadable
+from network.policy import Blocked, parse
 from nic.reader import _NAMES, ListingReader, _key, _literal
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
 MAX_BODY = 4 * 1024 * 1024
+_SESSION = re.compile(r"[?&;](?:session|sessionid|jsessionid|sid)=", re.I)
 _PASSWORD = re.compile(r"""type\s*=\s*["']?password""")
 
 
@@ -21,6 +24,8 @@ class Capture:
     route: str
     status: int
     body: bytes
+    listing_url: str | None = None  # where this page was fetched; relative links start here
+    tenant_directory: str | None = None  # the tenant's own directory, ending in "/"
 
 
 @dataclass(frozen=True)
@@ -57,6 +62,23 @@ def _validate(capture):
         raise ValueError("Invalid HTTP status")
     if not isinstance(capture.body, bytes):
         raise ValueError("Invalid body")
+    if (capture.listing_url is None) != (capture.tenant_directory is None):
+        raise ValueError("Supply both listing_url and tenant_directory, or neither")
+    if capture.listing_url is not None:
+        _scope(capture)
+
+
+def _scope(capture):
+    """Return (listing, directory) targets; refuse a listing that is not inside its tenant."""
+    try:
+        listing = parse(capture.listing_url, 2048)
+        directory = parse(capture.tenant_directory, 2048)
+    except Blocked as exc:
+        raise ValueError("Invalid tenant locator") from exc
+    if (directory.query or not directory.path.endswith("/") or listing.origin != directory.origin
+            or not listing.path.startswith(directory.path)):
+        raise ValueError("Listing is outside its tenant directory")
+    return listing, directory
 
 
 def _prompt_reason(reader, markup):
@@ -71,7 +93,38 @@ def _prompt_reason(reader, markup):
     return "access_limited"
 
 
-def _rows(page):
+def _unresolved(reason, href=None):
+    detail = {"unresolved": True, "reason": reason}
+    if href is not None and reason == "session_link":
+        detail["href_sha256"] = sha256(href.encode()).hexdigest()  # never keep a session token
+    elif href is not None:
+        detail["locator"] = href
+    return detail
+
+
+def _detail(row_links, scope):
+    """Resolve the row's single detail link inside the tenant, or keep it as a locator."""
+    hrefs = {link.href for link in row_links}
+    if not hrefs:
+        return _unresolved("no_detail_link")
+    if len(hrefs) > 1:
+        return _unresolved("ambiguous_detail_link")
+    href = next(iter(hrefs))
+    if scope is None:
+        return _unresolved("no_tenant_scope", href)
+    if _SESSION.search(href):
+        return _unresolved("session_link", href)
+    listing, directory = scope
+    try:
+        target = parse(href, 2048, previous=listing)
+    except Blocked:
+        return _unresolved("unsupported_link", href)
+    if target.origin != directory.origin or not target.path.startswith(directory.path):
+        return _unresolved("outside_tenant_path", href)
+    return {"url": target.origin + target.resource}
+
+
+def _rows(page, scope):
     """Take text verbatim from the labelled cells: no case, script or Unicode normalisation.
 
     The reference is the printed Tender ID, else the printed reference number, as the
@@ -88,8 +141,9 @@ def _rows(page):
         title = by_name["title"].raw.strip()
         if source is None or not title:
             return None
-        rows.append(ListingRow(source.raw.strip(), title,
-                               {"unresolved": True, "reason": "not_resolved"}))
+        links = [link for n in ("detail", "title", "raw_id", "tender_reference")
+                 if n in by_name for link in by_name[n].files]
+        rows.append(ListingRow(source.raw.strip(), title, _detail(links, scope)))
     return tuple(rows)
 
 
@@ -110,7 +164,7 @@ def read_listing(capture):
     except Unreadable:
         return _unknown("unreadable")
     if page.rows:
-        rows = _rows(page)
+        rows = _rows(page, _scope(capture) if capture.listing_url else None)
         return Outcome("rows", (), rows) if rows else _unknown("missing_reference_or_title")
     if page.empty:
         return _unknown("empty_unproven")
