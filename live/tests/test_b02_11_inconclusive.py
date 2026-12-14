@@ -142,8 +142,8 @@ class InconclusiveTests(unittest.TestCase):
         with mock.patch("live.listing.ListingReader", Silent):
             outcome = read_listing(capture(padded), clock_ns=lambda: calls.append(1) or 0)
         self.assertEqual(outcome.reasons, ("empty_unproven",))
-        # scan, pager search and access scan each take one check per chunk
-        self.assertGreaterEqual(len(calls), 3 * chunks)
+        # scan, pager search, next-page search and access scan each take one check per chunk
+        self.assertGreaterEqual(len(calls), 4 * chunks)
 
     def test_the_deadline_starts_before_any_pre_scan(self):
         ticks = iter([0] + [10**12] * 100)

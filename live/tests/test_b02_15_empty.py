@@ -69,6 +69,40 @@ class EmptyTests(unittest.TestCase):
         self.assertEqual(read_listing(cap(MARKER.replace("<body>", "<body>Page 3 of 2"), number=3)).reasons,
                          ("page_beyond_total",))
 
+    def test_any_printed_pager_beyond_one_page_refuses_empty(self):
+        for text in ("1 - 10 of 57", "Showing 1 to 10 of 57 entries", "Page: 1 / 5", "Pg 1 of 5",
+                     "Page No. 1 of 5", "Page 1 of 2", "page1of3", "Showing 1 of 2"):
+            with self.subTest(text):
+                outcome = confirm(MARKER.replace("<body>", "<body><div>" + text + "</div>"))
+                self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("pagination_incomplete",)))
+        for text in ("Page 1 of 1", "Pg 1/1", "Showing 0 of 0 entries", "Page No. 1 of 1"):
+            outcome = confirm(MARKER.replace("<body>", "<body><div>" + text + "</div>"))
+            self.assertEqual(outcome.coverage, "empty_confirmed", text)
+
+    def test_any_next_page_control_refuses_empty_even_hidden_or_without_rel(self):
+        controls = (
+            "<a href='list?x=1'>Next</a>", "<a href='#'>  next </a>", "<a href='#'>\u203a</a>",
+            "<a href='#'>\u00bb</a>", "<a href='#'>\u0905\u0917\u0932\u093e</a>", "<span>Next</span>",
+            "<li><a href='#'><span>Next</span></a></li>", "<button>\u203a</button>",
+            "<a href='/list?page=2'>2</a>", "<a href='/list?PageNo=2'>2</a>",
+            "<a href=\"javascript:__doPostBack('pager','Page$Next')\">x</a>",
+            "<a href='#' onclick=\"go('next')\">x</a>", "<a class='pager-next' href='#'>x</a>",
+            "<input type=submit value=Next>", "<a hidden href='?p=2'>Next</a>",
+            "<div style='display:none'><a href='#' id='lnk_next'>x</a></div>",
+            "<a rel='next' href='?p=2'>x</a>", "<a data-next='1'>x</a>",
+        )
+        for control in controls:
+            with self.subTest(control):
+                outcome = confirm(MARKER.replace("</body>", control + "</body>"))
+                self.assertEqual((outcome.coverage, outcome.rows), ("unknown", ()))
+                self.assertIn(outcome.reasons[0], ("pagination_incomplete", "access_prompt", "unreadable"))
+        for control in ("<a href='/help'>Next steps</a>", "<div class='context nextgen'>x</div>",
+                        "<a href='/contact'>Contact</a>"):
+            self.assertEqual(confirm(MARKER.replace("</body>", control + "</body>")).coverage,
+                             "empty_confirmed", control)
+        plain = confirm(MARKER.replace("</body>", "<a href='?p=2'>Next</a></body>"))
+        self.assertEqual(plain.reasons, ("pagination_incomplete",))
+
     def test_the_control_must_return_the_exact_known_record(self):
         cases = {
             "other record": (CONTROL_PAGE, "PWD/2026-27/003"),
