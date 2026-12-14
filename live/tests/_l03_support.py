@@ -76,6 +76,17 @@ def page_outcome(numbers, org=ORG, offset=0, count=None, code="demo", origin=ORI
     return g.read_page(req, 200, l2.org_page(rows, len(rows) if count is None else count), **keys(code))
 
 
+def listing_of(numbers, org=ORG, lie_at=None, code="demo", origin=ORIGIN):
+    """An organisation's listing built from its pages; `lie_at` makes tendersCount rise there."""
+    listing = g.Listing(f"gepnic:{code}", code, g.Service(origin, SERVICE), org)
+    pages = []
+    for offset in range(0, max(len(numbers), 1), 10):
+        count = len(numbers) + (1 if lie_at is not None and offset >= lie_at else 0)
+        pages.append(page_outcome(numbers[offset:offset + 10], org, offset, count, code, origin))
+        listing = listing.add(pages[-1])
+    return listing, pages
+
+
 def feed_outcome(numbers=(1, 2), code="demo"):
     return g.read_feed(request("feed"), 200, l2.feed([l2.feed_row(n) for n in numbers]), **keys(code))
 

@@ -111,6 +111,7 @@ class Run:
         self.t0 = executor.clock()
         self.registry = st.load(self.dir / "registry.json", "registry")
         self.cursor = st.load(self.dir / "cursor.json", "cursor")
+        self.store = st.load(self.dir / "store.json", "store")
         self.report = {}
 
     def now(self):
@@ -125,6 +126,7 @@ class Run:
     def save(self):
         st.save(self.dir / "registry.json", "registry", self.registry)
         st.save(self.dir / "cursor.json", "cursor", self.cursor)
+        st.save(self.dir / "store.json", "store", self.store)
 
 
 def _get(run, origin, path):
@@ -208,21 +210,22 @@ def run_portal(run, name, home):
         return skip(*found.reasons)
     service, code = found.service, found.code
     key, rep["status"] = f"gepnic:{code}", "ok"
-    cur = run.cursor.setdefault(code, {"idx": 0, "listing": None, "seen": []})
+    cur = run.cursor.setdefault(code, {"idx": 0, "listing": None})
 
     request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "feed", now=now))
     feed = None if reply.refusal else g.read_feed(request, reply.status, reply.body, source_key=key, tenant=code)
     if feed is None or feed.coverage == "unknown":
         rep["reasons"] += [("feed-" + reply.refusal) if feed is None else "feed-unknown"]
     else:
-        for row in [r for r in feed.rows if r.work_item_id not in cur["seen"]][:run.details]:
+        known = st.work_items(run.store, code)
+        for row in [r for r in feed.rows if r.work_item_id not in known][:run.details]:
             request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "detail", now=now,
                                                           workItemId=row.work_item_id))
             out = None if reply.refusal else g.read_detail(request, reply.status, reply.body, source_key=key, tenant=code)
             if out is None or out.coverage == "unknown":
                 rep["reasons"].append("detail-unread")
                 continue
-            cur["seen"].append(row.work_item_id)
+            run.store = st.put(run.store, out, run.now())
             rep["details"] += 1
             try:
                 run.registry = st.record_org(run.registry, out, run.now())
@@ -248,9 +251,10 @@ def _orgs(run, rep, service, key, code, cur):
             listing = listing.add(page)
             run.registry = st.record_org(run.registry, page, run.now())
             cur["listing"] = json.loads(listing.to_bytes())
-            cur["seen"] += [r.work_item_id for r in page.rows if r.work_item_id not in cur["seen"]]
+            run.store = st.put(run.store, page, run.now())
             rep["pages"] += 1
         else:
             rep["orgs_complete"] += listing.complete
+            run.store = st.reconcile(run.store, listing, run.now())
             rep["reasons"] += ["listing-incomplete"] * (not listing.complete)
         cur["listing"], cur["idx"] = None, (i + 1) % len(orgs)
