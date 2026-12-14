@@ -95,6 +95,7 @@ test('a manifest that does not match its edition keeps the last good edition', t
   for (const manifest of [
     { edition: sha256('another file') }, { count: records.length - 1 }, { file: '../b.json' },
     { file: 'current.json' }, { generated_at: '14 December 2026' }, { count: '18' }, { note: 'extra' },
+    { stale_after: '2026-12-21' }, { stale_after: null },
   ]) {
     publish(dir, 'b.json', marked, manifest);
     later();
@@ -124,6 +125,27 @@ test('an invalid record keeps the last good edition', t => {
     assert.equal(current().search, a.search);
     assert.equal(current().edition?.refreshFailed, true);
   }
+});
+
+test('from its stale_after on an edition lists nothing, and an empty edition loads', t => {
+  const { dir, current, later } = editions(t);
+  publish(dir, 'b.json', marked, { stale_after: '1970-01-01T00:01:00Z' });
+  const b = current();
+  assert.equal(b.search({q: 'Quillwort'}).total, 1);
+  later();
+  later();  // 60 s: the stale_after instant itself
+  const withheld = current();
+  assert.deepEqual(withheld.edition, { ...b.edition, stale: true });
+  assert.deepEqual([withheld.search({}).total, withheld.search({q: 'Quillwort'}).total], [0, 0]);
+  // A later stale_after for the same edition serves the loaded catalogue again.
+  publish(dir, 'b.json', marked, { stale_after: '1970-01-01T00:10:00Z' });
+  later();
+  assert.equal(current().search, b.search);
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, staleAfter: 600_000 });
+  publish(dir, 'empty.json', '[]');
+  later();
+  assert.deepEqual(current().edition, { digest: sha256('[]'), source: 'live', refreshFailed: false });
+  assert.equal(current().search({}).total, 0);
 });
 
 test('a cursor from an earlier edition is refused after a swap', t => {
