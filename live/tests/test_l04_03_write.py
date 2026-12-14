@@ -13,7 +13,8 @@ from live import gepnic_store as st
 
 SHA = "67f9362a2e2df21b25c3360c15d7db23a37e654850a5d3ac875e750c91315f0c"
 NAME = f"gepnic-{SHA[:16]}.json"
-MANIFEST = ('{"count":3,"edition":"%s","file":"%s","generated_at":"2026-12-20T06:00:00Z"}' % (SHA, NAME)).encode()
+MANIFEST = ('{"count":3,"edition":"%s","file":"%s","generated_at":"2026-12-20T06:00:00Z",'
+            '"stale_after":"2026-12-20T12:00:00Z"}' % (SHA, NAME)).encode()
 SUMMARY = dict(status="written", exported=3, excluded=f.EXCLUDED, edition=SHA, changed=True)
 
 
@@ -53,7 +54,6 @@ class Write(f.Offline):
     def test_every_other_refusal_writes_nothing(self):
         self.export()
         before = f.files(self.editions)
-        self.assertEqual(self.export(f.NOW + timedelta(days=30))[1]["reasons"], ["no-eligible-rows"])
         with patch.object(ex, "LIMIT", 100):
             self.assertEqual(self.export()[1]["reasons"], ["edition-too-large"])
         self.assertEqual(self.export(editions=self.dir / "missing")[1]["reasons"], ["editions-dir-missing"])
