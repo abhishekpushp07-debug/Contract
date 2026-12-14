@@ -61,6 +61,14 @@ class AcceptedInvitations(unittest.TestCase):
         self.assertEqual(account.totals.accepted, 3)
         self.assertEqual(account.rows[2].disposition, "unclassified")
 
+    def test_unknown_kind_is_rejected_without_partial_write(self):
+        # Only the classifier's own labels count, never a near spelling.
+        book = build({k: v for k, v in KINDS.items() if k != LAST})
+        for kind in ("Invitation", "tender", "invitation "):
+            support.assert_rejected(self, book, "Unknown classification kind",
+                                    lambda: book.categorize({LAST: kind}))
+        self.assertEqual(book.account().rows[2].disposition, "unclassified")
+
     def test_replay_is_byte_identical_without_duplicate_writes(self):
         book = build()
         writes, first = book.writes, book.account().encode()
