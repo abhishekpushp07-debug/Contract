@@ -1,9 +1,14 @@
 """Shared fixtures for the B02-2 tests. The offline tripwire is armed at import time,
-before live.observation is imported, and stays armed for the whole test process."""
+before live.observation is imported, and stays armed for the whole test process.
+
+It blocks every way out (connect, connect_ex, sendto, create_connection, DNS) but never the
+socket constructor: asyncio builds a local socket pair for its event loop, and other live
+suites run their event loops in the same test process."""
 from unittest.mock import patch
 
-_PATCHES = [patch("socket.socket", side_effect=AssertionError("network")),
-            patch("socket.getaddrinfo", side_effect=AssertionError("network"))]
+_PATCHES = [patch(name, side_effect=AssertionError("network"))
+            for name in ("socket.socket.connect", "socket.socket.connect_ex", "socket.socket.sendto",
+                         "socket.create_connection", "socket.getaddrinfo")]
 for _p in _PATCHES:
     _p.start()
 

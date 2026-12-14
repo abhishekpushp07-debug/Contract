@@ -11,7 +11,16 @@ class GroupCheckTests(TestCase):
         with self.assertRaises(AssertionError):
             socket.create_connection(("127.0.0.1", 9))
         with self.assertRaises(AssertionError):
-            socket.socket()
+            socket.getaddrinfo("example.com", 443)
+        probe = socket.socket()
+        try:
+            for attempt in (lambda: probe.connect(("127.0.0.1", 9)),
+                            lambda: probe.connect_ex(("127.0.0.1", 9)),
+                            lambda: probe.sendto(b"x", ("127.0.0.1", 9))):
+                with self.assertRaises(AssertionError):
+                    attempt()
+        finally:
+            probe.close()
 
     def test_partial_response_cannot_replace_complete_earlier_observation(self):
         led = ob.ObservationLedger()
