@@ -365,8 +365,9 @@ export function makeCatalogue(records: Tender[], asOf: string) {
 }
 
 // Every view of one edition is derived together, so a response cannot mix editions.
-function publish(data: Tender[]) {
-  const snapshot = data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
+// Only an empty edition takes its date from the manifest. A record must carry its own observation.
+function publish(data: Tender[], empty?: string) {
+  const snapshot = !data.length ? empty : data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
   if (!snapshot) throw new Error('Archive must have a dated observation');
   const catalogue = makeCatalogue(data, snapshot);
   const coverage = coverageOf(data, snapshot);
@@ -375,10 +376,12 @@ function publish(data: Tender[]) {
   return { ...catalogue, coverage, statePaths };
 }
 
-export type Edition = { digest: string; source: 'live' | 'archive'; refreshFailed: boolean };
+// staleAfter (epoch ms) comes from the manifest; from then on the edition is withheld as stale.
+export type Edition = { digest: string; source: 'live' | 'archive'; refreshFailed: boolean; staleAfter?: number; stale?: boolean };
 export type Catalogue = ReturnType<typeof publish> & { edition?: Edition };
 type Labelled = Catalogue & { edition: Edition };
-type Manifest = { edition: string; file: string; generated_at: string; count: number };
+type Manifest = { edition: string; file: string; generated_at: string; count: number; stale_after?: string };
+const stamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
 
 const sha256 = (payload: string | Buffer) => createHash('sha256').update(payload).digest('hex');
 const text = (value: unknown, pattern: RegExp) => typeof value === 'string' && pattern.test(value);
@@ -424,24 +427,26 @@ function readManifest(dir: string): Manifest {
     if (statFile(path, 'manifest').size > manifestLimit) throw new Refusal('manifest-too-large');
     return JSON.parse(readFileSync(path, 'utf8'));
   });
-  if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).sort().join() !== 'count,edition,file,generated_at' ||
+  const keys = manifest && typeof manifest === 'object' && Object.keys(manifest).sort().join();
+  if (keys !== 'count,edition,file,generated_at' && keys !== 'count,edition,file,generated_at,stale_after' ||
       !text(manifest.edition, /^[0-9a-f]{64}$/) ||
       !text(manifest.file, /^[\w-][\w.-]{0,122}\.json$/) || manifest.file === 'current.json' ||
-      !text(manifest.generated_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/) ||
-      Number.isNaN(Date.parse(manifest.generated_at)) || !Number.isSafeInteger(manifest.count) || manifest.count < 1) {
+      !text(manifest.generated_at, stamp) || Number.isNaN(Date.parse(manifest.generated_at)) ||
+      (manifest.stale_after !== undefined && (!text(manifest.stale_after, stamp) || Number.isNaN(Date.parse(manifest.stale_after)))) ||
+      !Number.isSafeInteger(manifest.count) || manifest.count < 0) {
     throw new Refusal('manifest-invalid');
   }
   return manifest;
 }
 
 // Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
-function loadEdition(path: string, size: number, { edition, count }: Manifest): Labelled {
+function loadEdition(path: string, size: number, { edition, count, generated_at }: Manifest): Labelled {
   if (size > editionLimit) throw new Refusal('edition-too-large');
   const payload = attempt('edition-unreadable', () => readFileSync(path));
   if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
   const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
   if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
-  const catalogue = attempt('records-invalid', () => publish(data));
+  const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10)));
   return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
 }
 
@@ -455,6 +460,7 @@ const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalo
 // catalogue and says so. The bundled archive is never labelled as live.
 export function liveEditions(dir: string | undefined, archive: Labelled, now = () => Date.now()) {
   let served = archive, checked = -Infinity, failure = '', rejected = '';
+  let withheld: { from: Labelled; catalogue: Labelled } | undefined;
   function refresh() {
     let identity = '';
     try {
@@ -470,6 +476,12 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
         // A refused edition is not read again until its manifest or file changes.
         if (identity === rejected) return status(served, true);
         next = loadEdition(path, size, manifest);
+      }
+      // A new stale_after for the same edition only moves the limit. The catalogue is reused.
+      const staleAfter = manifest.stale_after === undefined ? undefined : Date.parse(manifest.stale_after);
+      if (next.edition.staleAfter !== staleAfter) {
+        const { staleAfter: _, ...edition } = next.edition;
+        next = { ...next, edition: staleAfter === undefined ? edition : { ...edition, staleAfter } };
       }
       failure = '';
       rejected = '';
@@ -489,7 +501,13 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
       checked = time;
       served = refresh();
     }
-    return served;
+    // From stale_after on, an edition may list closed tenders. Serve no live records instead.
+    const until = served.edition.staleAfter;
+    if (until === undefined || time < until) return served;
+    if (withheld?.from !== served) {
+      withheld = { from: served, catalogue: { ...publish([], served.coverage.asOf), edition: { ...served.edition, stale: true } } };
+    }
+    return withheld.catalogue;
   };
 }
 

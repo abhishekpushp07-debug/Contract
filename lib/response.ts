@@ -5,7 +5,7 @@ import type { Edition } from './search.ts';
 const labels = (edition?: Edition): Record<string, string> => edition ? {
   'X-Edition': edition.digest,
   'X-Edition-Source': edition.source,
-  'X-Edition-Refresh': edition.refreshFailed ? 'failed' : 'ok',
+  'X-Edition-Refresh': edition.stale ? 'stale' : edition.refreshFailed ? 'failed' : 'ok',
 } : {};
 
 export function reply(request: Request, data: unknown, personal = false, edition?: Edition) {
