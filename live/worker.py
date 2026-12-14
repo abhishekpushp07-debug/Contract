@@ -12,13 +12,14 @@ from copy import deepcopy
 from datetime import datetime, timezone
 
 from network.client import retrieve
-from network.policy import Blocked, parse, select
+from network.policy import Blocked
 from network.rules import identifier
 from policy.model import fields, require
 
 from .gate import decide, hold
 from .outcomes import classify
 from .profile import load
+from .redirects import follows, scope
 from .routes import RouteBook
 
 
@@ -80,7 +81,7 @@ class Worker:
         at = self._now()
         outcome = dict(job=key, route=name, kind=route["kind"], at=at, status="refused",
                        reason=None, http_status=None, gate=None, requests=[], material=None)
-        reason = self.routes.refusal(name, [route["host"]], at, route["interval_minutes"])
+        reason = self.routes.refusal(name, route["hosts"], at, route["interval_minutes"])
         if reason:
             return dict(outcome, reason=reason), None
         decision = decide(self.profile["panel"], route["resource"], route["kind"], at,
@@ -88,19 +89,21 @@ class Worker:
         outcome["gate"] = {k: v["status"] for k, v in decision["decisions"].items()}
         if not decision["retrieval"]:
             return dict(outcome, reason=decision["refusal"]), None
-        policy = self.profile["policy"]
         try:
-            select(policy["grants"], parse(route["url"], policy["limits"]["url_bytes"]))
+            scoped = scope(self.profile["policy"], self.profile["panel"], route["urls"])
         except Blocked as exc:
             return dict(outcome, reason=exc.reason), None
-        seams = _Seams(policy["grants"], self._resolver, self._connect)
+        seams = _Seams(scoped["policy"]["grants"], self._resolver, self._connect)
         self.routes.start(name, at)
-        audit, body = await retrieve(route["url"], policy, self.profile["panel"], credential=None,
-                                     resolver=seams.resolve, connect=seams.connect)
+        audit, body = await retrieve(route["url"], scoped["policy"], scoped["panel"],
+                                     credential=None, resolver=seams.resolve, connect=seams.connect)
         status, reason, code, host = classify(audit, route["kind"], body)
+        if status == "received" and not follows(audit, scoped["urls"]):
+            status, reason, body = "blocked", "unexpected_redirect", None
         outcome.update(status=status, reason=reason, http_status=code,
-                       requests=[dict(url=r["url"], grant=r["grant"], status=r.get("status"))
-                                 for r in audit["requests"]])
+                       network=None if audit["complete"] else audit["reason"],
+                       requests=[dict(url=r["url"], grant=scoped["entries"][r["grant"]],
+                                      status=r.get("status")) for r in audit["requests"]])
         if status == "received":
             outcome["material"] = hold(decision, body)
             self.routes.succeed(name, at, outcome["material"]["sha256"])

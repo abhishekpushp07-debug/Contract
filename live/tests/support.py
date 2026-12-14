@@ -106,7 +106,7 @@ def profile():
                   notice=("notice", "detail"), boq=("boq", "document"),
                   external=("external", "document"), foreign=("foreign", "document"),
                   mirror=("mirror", "listing"), other=("portal-other", "document"))
-    return dict(
+    spec = dict(
         onboarding=dict(candidates=[dict(IDENTITY, display_name="District tenders", url=listing)],
                         links=[dict(IDENTITY, url=listing, evidence=citation)]),
         revision="r1", agent=AGENT,
@@ -115,6 +115,8 @@ def profile():
         panel=panel(),
         routes={key: dict(resource=resource, kind=kind, interval_minutes=60)
                 for key, (resource, kind) in routes.items()})
+    spec["routes"]["boq"]["redirects"] = ["cdn-boq", "cdn-final"]
+    return spec
 
 
 class Clock:

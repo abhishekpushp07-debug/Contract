@@ -29,13 +29,19 @@ def _routes(routes, catalogue):
     loaded = {}
     for key, route in routes.items():
         identifier(key)
-        fields(route, "resource kind interval_minutes")
+        fields(route, "resource kind interval_minutes", "redirects")
         require(route["resource"] in catalogue, "Unknown route resource")
         require(route["kind"] in KINDS, "Unknown route kind")
         minutes = route["interval_minutes"]
         require(type(minutes) is int and 0 < minutes <= 525600, "Expected whole minutes")
-        url = catalogue[route["resource"]]
-        loaded[key] = dict(route, url=url, host=url.split("/")[2])
+        # Expected redirect targets, in any order. Undeclared hops stop retrieval.
+        hops = route.setdefault("redirects", [])
+        require(isinstance(hops, list) and len(hops) <= 3 and len(set(hops)) == len(hops)
+                and all(hop in catalogue and hop != route["resource"] for hop in hops),
+                "Expected up to three distinct catalogue redirects")
+        urls = [catalogue[route["resource"]], *(catalogue[hop] for hop in hops)]
+        loaded[key] = dict(route, url=urls[0], urls=urls,
+                           hosts=sorted({url.split("/")[2] for url in urls}))
     return loaded
 
 
