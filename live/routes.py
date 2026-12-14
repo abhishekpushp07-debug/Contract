@@ -2,9 +2,15 @@
 
 A stopped route or host stays stopped until an operator reviews it. Nothing
 here resumes a route or retries a request. Reading state changes nothing.
+Health uses the register's refresh rules, so a failure never moves the success
+clock or drops the last good capture.
 """
 from copy import deepcopy
 from datetime import datetime, timedelta
+
+from policy.model import require
+from register.engine import moment, summarize
+from register.refresh import apply_failure
 
 
 def _instant(value):
@@ -14,12 +20,25 @@ def _instant(value):
 class RouteBook:
     def __init__(self, routes):
         self.state = {key: dict(status="active", last_attempt=None, last_success=None,
-                                last_sha256=None, stopped=None) for key in routes}
+                                last_sha256=None, stopped=None, health=None) for key in routes}
         self.hosts = {}
         self.events = []
 
     def _record(self, route, at, event, **detail):
         self.events.append(dict(route=route, at=at, event=event, **detail))
+
+    def _failed(self, route, at, status):
+        state = self.state[route]
+        # A challenge page served with 200 records no HTTP failure status.
+        code = status if status is not None and not 200 <= status < 300 else None
+        failure = dict(at=at, result="failed", status=code)
+        if state["last_success"] is None:
+            state["health"] = summarize([failure], moment(at))
+            return
+        require(state["last_success"] < at, "Failure must follow the last success")
+        success = dict(at=state["last_success"], result="success", status=200, retainedCount=1)
+        records = [dict(id=state["last_sha256"], checked=state["last_success"])]
+        state["health"] = apply_failure(records, success, failure)
 
     def refusal(self, route, hosts, at, interval):
         """Return why a new attempt may not start, or None."""
@@ -38,16 +57,19 @@ class RouteBook:
         self._record(route, at, "started")
 
     def succeed(self, route, at, digest):
-        self.state[route].update(last_success=at, last_sha256=digest)
+        success = dict(at=at, result="success", status=200, retainedCount=1)
+        self.state[route].update(last_success=at, last_sha256=digest,
+                                 health=summarize([success], moment(at)))
         self._record(route, at, "succeeded")
 
     def fail(self, route, at, reason, status):
-        # A failure never moves the success clock.
+        self._failed(route, at, status)
         self._record(route, at, "failed", reason=reason, http_status=status)
 
     def stop(self, route, at, reason, status, host=None):
         """Stop a route. An access challenge also stops every route to its host."""
         record = dict(at=at, reason=reason, http_status=status)
+        self._failed(route, at, status)
         self.state[route].update(status="stopped", stopped=record)
         if host is not None:
             self.hosts.setdefault(host, dict(record, route=route))

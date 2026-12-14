@@ -30,7 +30,7 @@ def _routes(routes, catalogue):
     loaded = {}
     for key, route in routes.items():
         identifier(key)
-        fields(route, "resource kind interval_minutes", "redirects")
+        fields(route, "resource kind interval_minutes", "redirects alternatives")
         require(route["resource"] in catalogue, "Unknown route resource")
         require(route["kind"] in KINDS, "Unknown route kind")
         minutes = route["interval_minutes"]
@@ -43,6 +43,13 @@ def _routes(routes, catalogue):
         urls = [catalogue[route["resource"]], *(catalogue[hop] for hop in hops)]
         loaded[key] = dict(route, url=urls[0], urls=urls,
                            hosts=sorted({url.split("/")[2] for url in urls}))
+    for key, route in loaded.items():
+        # Separately reviewed routes of the same kind, tried in order after a block.
+        others = route.setdefault("alternatives", [])
+        require(isinstance(others, list) and len(set(others)) == len(others)
+                and all(other in loaded and other != key
+                        and loaded[other]["kind"] == route["kind"] for other in others),
+                "Expected distinct alternative routes of the same kind")
     return loaded
 
 

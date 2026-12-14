@@ -66,7 +66,10 @@ class Worker:
         return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     async def run(self, job):
-        """Return (outcome, body). A journaled job replays without a new request."""
+        """Return (outcome, body). A journaled job replays without a new request.
+
+        When a blocked route prompts an alternative check, the body is the alternative's.
+        """
         fields(job, "key route")
         identifier(job["key"])
         require(job["route"] in self.profile["routes"], "Unknown route")
@@ -75,15 +78,32 @@ class Worker:
             require(entry["route"] == job["route"], "Conflicting job replay")
             return deepcopy(entry), None
         outcome, body = await self._attempt(job["key"], job["route"])
+        if outcome["status"] == "blocked":
+            outcome["alternative"], body = await self._alternative(job["key"], job["route"],
+                                                                   outcome["skipped"])
         if outcome["status"] not in ("refused", "deferred"):
             self.journal[job["key"]] = deepcopy(outcome)
         return outcome, body
+
+    async def _alternative(self, key, name, skipped):
+        """Check the first permitted alternative now. It never cascades further.
+
+        A refused or deferred alternative sends nothing and changes no state.
+        Returns (alternative outcome or None, its body or None).
+        """
+        for other in self.profile["routes"][name]["alternatives"]:
+            result, body = await self._attempt(key, other)
+            if result["status"] not in ("refused", "deferred"):
+                return result, body
+            skipped.append(dict(route=other, reason=result["reason"]))
+        return None, None
 
     async def _attempt(self, key, name):
         route = self.profile["routes"][name]
         at = self._now()
         outcome = dict(job=key, route=name, kind=route["kind"], at=at, status="refused",
-                       reason=None, http_status=None, gate=None, requests=[], material=None)
+                       reason=None, http_status=None, network=None, gate=None, requests=[],
+                       material=None, alternative=None, skipped=[])
         reason = self.routes.refusal(name, route["hosts"], at, route["interval_minutes"])
         if reason:
             return dict(outcome, reason=reason), None

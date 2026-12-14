@@ -19,6 +19,7 @@ BODY = b"<html><table><tr><td>Bridge works</td></tr></table></html>"
 
 RESOURCES = {
     "latest": PORTAL + "/tenders/latest",
+    "active": PORTAL + "/tenders/active",
     "corrigenda": PORTAL + "/tenders/corrigenda",
     "notice": PORTAL + "/tenders/notice-7",
     "boq": PORTAL + "/files/boq-7",
@@ -102,7 +103,8 @@ def grant(key, origin, path):
 def profile():
     listing = RESOURCES["latest"]
     citation = dict(kind="official", source="District directory", observed_at=START)
-    routes = dict(latest=("latest", "listing"), corrigenda=("corrigenda", "correction"),
+    routes = dict(latest=("latest", "listing"), active=("active", "listing"),
+                  corrigenda=("corrigenda", "correction"),
                   notice=("notice", "detail"), boq=("boq", "document"),
                   external=("external", "document"), foreign=("foreign", "document"),
                   mirror=("mirror", "listing"), other=("portal-other", "document"))
@@ -206,7 +208,9 @@ class FakeNet:
     """In-memory resolver and connector. Every lookup, connection and request is recorded."""
 
     def __init__(self, pages=None, dns=None):
-        self.pages = dict(pages or {})
+        # A list serves its responses in order and then repeats the last one.
+        self.pages = {url: list(page) if isinstance(page, list) else page
+                      for url, page in (pages or {}).items()}
         self.dns = {name: [ip] for name, ip in ADDRESSES.items()} if dns is None else dns
         self.lookups, self.connections, self.wire = [], [], []
         self.closed = self.consumed = 0
@@ -228,6 +232,8 @@ class FakeNet:
 
     def serve(self, url, reader):
         response = self.pages.get(url, status(404))
+        if isinstance(response, list):
+            response = response.pop(0) if len(response) > 1 else response[0]
         if isinstance(response, Drip):
             self.tasks.append(asyncio.get_running_loop().create_task(response.feed(reader)))
             self.stalled.set()
