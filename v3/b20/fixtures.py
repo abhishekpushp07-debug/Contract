@@ -1,6 +1,5 @@
 """B20 synthetic fixtures modelled on the phase spec's examples; nothing here was observed on a real site."""
 import json
-from copy import deepcopy
 from pathlib import Path
 
 from v3.b20.common import SYNTHETIC, sha  # noqa: F401  (every fixture in this module is synthetic)
@@ -148,9 +147,6 @@ EPROC2_LISTED = [
     {"issuer": "BSPTCL", "ref": "NIT-46/2026-27"},
 ]
 
-
-def copy(value):
-    return deepcopy(value)
 
 
 # ---------------------------------------------------------------- group 2: Uttar Pradesh

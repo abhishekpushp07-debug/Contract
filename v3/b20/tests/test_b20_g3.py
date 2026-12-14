@@ -41,7 +41,7 @@ def run_g3(amend_sehore=True):
 
 
 class TestB20_11(B20Case):
-    """B20.11 Each sampled MP department has a dated window outcome independent of the historic directory."""
+    """B20.11 Sampled MP departments are judged by window queries, never by the old directory."""
 
     def test_a_original(self):
         out = run_11()
@@ -68,7 +68,7 @@ class TestB20_11(B20Case):
 
 
 class TestB20_12(B20Case):
-    """B20.12 A road package keeps both chainage limits from its schedule even when the title names one."""
+    """B20.12 Chainage limits come from the package schedule, not the road title."""
 
     def test_a_original(self):
         out = run_12()
@@ -93,7 +93,7 @@ class TestB20_12(B20Case):
 
 
 class TestB20_13(B20Case):
-    """B20.13 A rural water scheme follows the signing body; the village committee is the beneficiary."""
+    """B20.13 The signing clause names the contracting body; the village committee only benefits."""
 
     def test_a_original(self):
         out = run_13()
@@ -116,7 +116,7 @@ class TestB20_13(B20Case):
 
 
 class TestB20_14(B20Case):
-    """B20.14 Two MP districts using the same department and serial keep separate tenders."""
+    """B20.14 Same department and serial in two MP districts still give two tenders."""
 
     def test_a_original(self):
         out = run_14()
@@ -139,7 +139,7 @@ class TestB20_14(B20Case):
 
 
 class TestB20_15(B20Case):
-    """B20.15 A revised MP opening time leaves the submission deadline unchanged."""
+    """B20.15 Moving the MP opening by an hour does not move the submission deadline."""
 
     def test_a_original(self):
         out = run_15()
@@ -168,7 +168,7 @@ class TestB20_15(B20Case):
 
 
 class TestGroupB20_3(B20Case):
-    """B20-3 A common department name cannot merge two district tenders or share their amendments."""
+    """B20-3 Shared department names neither merge district tenders nor share amendments."""
 
     def test_group_check(self):
         out = run_g3()

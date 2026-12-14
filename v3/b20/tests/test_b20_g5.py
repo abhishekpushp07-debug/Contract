@@ -37,7 +37,7 @@ def run_g5():
 
 
 class TestB20_21(B20Case):
-    """B20.21 Hindi numerals keep leading reference zeros and the exact rupee value after lakh conversion."""
+    """B20.21 Devanagari digits keep reference zeros; lakh values convert to exact rupees."""
 
     def test_a_original(self):
         out = run_21()
@@ -66,7 +66,7 @@ class TestB20_21(B20Case):
 
 
 class TestB20_22(B20Case):
-    """B20.22 Removing one state's supply matches lowers only that supply rate; its works rate is intact."""
+    """B20.22 Dropping UP supply matches changes only the UP supply rate."""
 
     def test_a_original(self):
         out = run_22()
@@ -93,7 +93,7 @@ class TestB20_22(B20Case):
 
 
 class TestB20_23(B20Case):
-    """B20.23 Withholding a sampled district invitation from the feed yields exactly one omission."""
+    """B20.23 One hidden sampled local notice is one omission, despite a look-alike title."""
 
     def test_a_original(self):
         out = run_23()
@@ -115,7 +115,7 @@ class TestB20_23(B20Case):
 
 
 class TestB20_24(B20Case):
-    """B20.24 The same fiscal year and serial in two states stay two procurement records."""
+    """B20.24 A Bihar serial and year copied into a UP notice still makes two records."""
 
     def test_a_original(self):
         out = run_24()
@@ -141,7 +141,7 @@ class TestB20_24(B20Case):
 
 
 class TestB20_25(B20Case):
-    """B20.25 Each state's misses reconcile by one primary channel over its disclosed sample weight."""
+    """B20.25 Misses split by a single primary channel and divide by each state's sample weight."""
 
     def test_a_original(self):
         out = run_25()
@@ -173,7 +173,7 @@ class TestB20_25(B20Case):
 
 
 class TestGroupB20_5(B20Case):
-    """B20-5 A Hindi numeral in an amount keeps its full value; serial zeros keep records apart."""
+    """B20-5 Hindi amounts keep every rupee; serial zeros keep records apart."""
 
     def test_group_check(self):
         out = run_g5()

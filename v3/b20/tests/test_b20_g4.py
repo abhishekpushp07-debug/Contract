@@ -46,7 +46,7 @@ def run_g4():
 
 
 class TestB20_16(B20Case):
-    """B20.16 A host redirect and a login page establish neither listing access nor a download format."""
+    """B20.16 Redirects and login pages prove neither public listings nor file formats."""
 
     def test_a_original(self):
         out = run_16()
@@ -99,7 +99,7 @@ class TestB20_17(B20Case):
 
 
 class TestB20_18(B20Case):
-    """B20.18 State mineral and electricity rosters exclude a central operator with a local mine site."""
+    """B20.18 A central operator with a Chhattisgarh mine site stays off the state rosters."""
 
     def test_a_original(self):
         out = run_18()
@@ -122,7 +122,7 @@ class TestB20_18(B20Case):
 
 
 class TestB20_19(B20Case):
-    """B20.19 A district repost keeps the municipality as buyer and each host's posting date."""
+    """B20.19 Reposts link to the municipal notice; buyer and every host-date are kept."""
 
     def test_a_original(self):
         out = run_19()
@@ -147,7 +147,7 @@ class TestB20_19(B20Case):
 
 
 class TestB20_20(B20Case):
-    """B20.20 A buyer amendment missing from the state change list exposes a state route gap."""
+    """B20.20 A buyer-board amendment the state change list lacks is reported as a route gap."""
 
     def test_a_original(self):
         out = run_20()
@@ -171,7 +171,7 @@ class TestB20_20(B20Case):
 
 
 class TestGroupB20_4(B20Case):
-    """B20-4 A mine location must not change a central issuer into a state buyer."""
+    """B20-4 A Chhattisgarh mine site leaves a central issuer central."""
 
     def test_group_check(self):
         out = run_g4()

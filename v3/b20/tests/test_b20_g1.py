@@ -110,7 +110,7 @@ class TestB20_02(B20Case):
 
 
 class TestB20_03(B20Case):
-    """B20.03 All 38 districts get separate current and archive outcomes; a silent archive redirect is caught."""
+    """B20.03 Each of 38 districts gets its own current and archive result; a silent archive is flagged."""
 
     def test_a_original(self):
         out = run_03()
@@ -172,7 +172,7 @@ class TestB20_04(B20Case):
 
 
 class TestB20_05(B20Case):
-    """B20.05 A PR advert counts once across languages; unmatched GeM, municipal and sealed bids stay visible."""
+    """B20.05 PR editions in two languages are one advert; non-PR misses stay listed."""
 
     def test_a_original(self):
         out = run_05()
@@ -200,7 +200,7 @@ class TestB20_05(B20Case):
 
 
 class TestGroupB20_1(B20Case):
-    """B20-1 A BSPTCL extension on the buyer site cannot prove complete eProc2 change coverage."""
+    """B20-1 Buyer-site BSPTCL changes never count as eProc2 change coverage."""
 
     def test_group_check(self):
         out = run_g1()

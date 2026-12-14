@@ -123,7 +123,7 @@ class TestB20_08(B20Case):
 
 
 class TestB20_09(B20Case):
-    """B20.09 A development authority invitation missing from the municipal register stays in the comparison."""
+    """B20.09 An LDA bid absent from the municipal register is still compared."""
 
     def test_a_original(self):
         out = run_09()
