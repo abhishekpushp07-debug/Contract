@@ -170,3 +170,158 @@ def compare_boundary(saved, view):
     if now["last"] != saved["last"]:
         flags.append("last_changed")
     return dict(flags=flags, possible_movement=bool(flags))
+
+
+MAX_PAGES = 200  # absolute bound on pages walked in one run
+MAX_OVERLAP = 20
+
+
+class HostBudget:
+    """Requests one host may still receive. Shared by every scan of that host."""
+
+    def __init__(self, host, limit, spent=0):
+        refuse(isinstance(host, str) and host and type(limit) is int and limit >= 0
+               and type(spent) is int and 0 <= spent <= limit, "Invalid host budget")
+        self.host, self.limit, self.spent = host, limit, spent
+
+    def take(self):
+        if self.spent >= self.limit:
+            return False
+        self.spent += 1
+        return True
+
+
+def _seal(record):
+    body = {k: v for k, v in record.items() if k != "sha256"}
+    return dict(body, sha256=digest(body))
+
+
+def verify_record(record):
+    refuse(isinstance(record, dict) and isinstance(record.get("sha256"), str)
+           and digest({k: v for k, v in record.items() if k != "sha256"}) == record["sha256"],
+           "Scan record changed after sealing")
+    return record
+
+
+def _now(clock):
+    return stamp(micros(clock()))
+
+
+def _gap(record, page, cursor, reason):
+    record["gaps"].append(dict(page=page, cursor=cursor, reason=reason))
+
+
+def _defer(record, page, cursor, reason):
+    record["deferred"].append(dict(page=page, cursor=cursor, reason=reason))
+    _gap(record, page, cursor, "deferred_" + reason)
+
+
+def _walk(record, cursor, number, fetch_page, budget, overlap, max_pages):
+    """Confirm pages from `cursor`; stop at the first doubt. True when the last page is reached."""
+    seen = set(record["refs"])
+    walked = 0
+    while cursor is not None:
+        if walked >= max_pages:
+            _defer(record, number, cursor, "page_limit")
+            return False
+        if not budget.take():
+            _defer(record, number, cursor, "host_budget")
+            return False
+        walked += 1
+        record["requests"] += 1
+        try:
+            view = fetch_page(cursor)
+        except Exception as error:
+            _gap(record, number, cursor, "fetch_failed:" + type(error).__name__)
+            return False
+        bad = malformed(view)
+        if bad:
+            _gap(record, number, cursor, bad)
+            return False
+        if view.page != number:
+            _gap(record, number, cursor, "page_discontinuity")
+            return False
+        lead = 0
+        while lead < len(view.refs) and view.refs[lead] in seen:
+            lead += 1
+        # A repeat anywhere but the head, or beyond the window, means the boundary moved.
+        if lead > overlap or any(r in seen for r in view.refs[lead:]):
+            _gap(record, number, cursor, "boundary_moved")
+            return False
+        for ref in view.refs[:lead]:
+            if ref not in record["overlap"]:
+                record["overlap"].append(ref)
+        fresh = view.refs[lead:]
+        record["refs"].extend(fresh)
+        seen.update(fresh)
+        record["pages"].append(dict(cursor=cursor, next=view.next_cursor, **boundary(view)))
+        cursor, number = view.next_cursor, number + 1
+    return True
+
+
+def _reconcile_head(record, fetch_page, budget):
+    """Re-read the first page once: records inserted during the walk surface here."""
+    head = record["pages"][0]
+    if not budget.take():
+        _defer(record, head["page"], head["cursor"], "host_budget")
+        return
+    record["requests"] += 1
+    try:
+        view = fetch_page(head["cursor"])
+    except Exception as error:
+        _gap(record, head["page"], head["cursor"], "head_fetch_failed:" + type(error).__name__)
+        return
+    result = compare_boundary(head, view)
+    if boundary(view) is None:
+        _gap(record, head["page"], head["cursor"], "head_unproven")
+        return
+    record["flags"].extend("head_" + f for f in result["flags"])
+    seen = set(record["refs"])
+    found = [r for r in view.refs if r not in seen]
+    record["inserted"].extend(found)
+    record["refs"].extend(found)
+    record["head_reconciled"] = True
+
+
+def _finish(record, terminal, clock):
+    record["terminal"] = terminal
+    record["complete"] = bool(terminal and not record["gaps"] and not record["deferred"]
+                              and record["head_reconciled"])
+    record["updated_at"] = _now(clock)
+    return _seal(record)
+
+
+def _scope(plan, group, office, event, overlap, max_pages, budget):
+    refuse(isinstance(budget, HostBudget), "A host budget is required")
+    refuse(type(overlap) is int and 0 <= overlap <= MAX_OVERLAP, "Invalid overlap window")
+    refuse(type(max_pages) is int and 1 <= max_pages <= MAX_PAGES, "Invalid page bound")
+    found = [g for g in plan["groups"] if g["group"] == group]
+    refuse(len(found) == 1 and office in found[0]["named"] + found[0]["pooled"],
+           "Scope is outside the frozen plan")
+    refuse(event in plan["events"], "Event is outside the frozen plan")
+
+
+def scan(plan, expected_plan, group, office, event, start_cursor, fetch_page, budget, clock,
+         overlap=3, max_pages=50):
+    """Walk one frozen group for one office and event; record confirmed pages and every doubt."""
+    check_plan(plan, expected_plan)
+    _scope(plan, group, office, event, overlap, max_pages, budget)
+    refuse(isinstance(start_cursor, str) and start_cursor, "A start cursor is required")
+    record = dict(version=1, plan_sha256=plan["sha256"], group=group, office=office,
+                  buyer=plan["offices"][office]["buyer"], event=event, start_cursor=start_cursor,
+                  started_at=_now(clock), requests=0, pages=[], refs=[], overlap=[], inserted=[],
+                  deferred=[], gaps=[], flags=[], head_reconciled=False, new_refs=[])
+    terminal = _walk(record, start_cursor, 1, fetch_page, budget, overlap, max_pages)
+    if terminal:
+        _reconcile_head(record, fetch_page, budget)
+    record["new_refs"] = list(record["refs"])
+    return _finish(record, terminal, clock)
+
+
+def persist(store, record):
+    """Write a sealed record once. Returns True only for a first write."""
+    key = verify_record(record)["sha256"]
+    if key in store:
+        return False
+    store[key] = canonical(record)
+    return True

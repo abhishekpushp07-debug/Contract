@@ -46,3 +46,33 @@ def spec():
             dict(office="RWD-DIV-ARARIA-07", buyer="BR-RWD", observed=0),
             dict(office="WRD-DIV-KOTA-03", buyer="RJ-WRD", observed=9, categories=["works"]),
         ])
+
+
+class Site:
+    """Scripted listing: cursor -> list of (page, refs, next, coverage) answered in call order."""
+
+    def __init__(self, script):
+        self.script, self.calls = script, []
+
+    def __call__(self, cursor):
+        from live.scan import PageView
+        self.calls.append(cursor)
+        answers = self.script[cursor]
+        if isinstance(answers, Exception):
+            raise answers
+        if isinstance(answers, tuple):
+            answers = [answers]
+        n = sum(1 for c in self.calls if c == cursor) - 1
+        page, refs, nxt, coverage = answers[min(n, len(answers) - 1)]
+        return PageView(page, tuple(refs), nxt, coverage)
+
+
+def rows(page, refs, nxt):
+    return (page, refs, nxt, "rows")
+
+
+def target(plan=None):
+    from live.scan import freeze_plan
+    plan = plan or freeze_plan(spec())
+    return plan, dict(plan=plan, expected_plan=plan["sha256"], group="2026-04-01/works",
+                      office="PWD-DIV-PATNA-01", event="published")
