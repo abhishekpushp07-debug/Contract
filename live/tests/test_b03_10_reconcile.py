@@ -63,6 +63,27 @@ class ReconcileWithLedger(unittest.TestCase):
         self.assertEqual(book.writes, writes)
         self.assertEqual(book.account(LEDGER).encode(), before)
 
+    def test_ledger_references_match_rows_after_folding(self):
+        book = build()
+        ledger = ["nit-04/2026-27", "NIT 01 / 2026-27",
+                  "NIT-\u0966\u096a/\u0968\u0966\u0968\u096c-\u0968\u096d",   # Devanagari digits
+                  "NIT-4/2026-27", "NIT-09/2026-27"]
+        account = book.account(ledger)
+        # A leading zero is part of a register number, so NIT-4 is not NIT-04.
+        self.assertEqual(account.omissions, ("NIT-09/2026-27", "NIT-4/2026-27"))
+        with self.assertRaisesRegex(ValueError, "does not reconcile"):
+            replace(account, omissions=("nit-04/2026-27",))
+        # A reference that folds to no word is matched as written.
+        wordless = Book()
+        wordless.capture(support.capture(RWD, "rows", support.row("2026_RWD_55013_1", "\ufc5e", "Rural road")))
+        self.assertEqual(wordless.account(["\ufc5e", "\ufc5f"]).omissions, ("\ufc5f",))
+
+    def test_placeholder_ledger_reference_is_rejected(self):
+        book = build()
+        for placeholder in ("N/A", "Not available"):
+            support.assert_rejected(self, book, "Placeholder ledger reference",
+                                    lambda: book.account(["NIT-09/2026-27", placeholder]))
+
     def test_replay_is_byte_identical_without_duplicate_writes(self):
         book = build()
         writes, first = book.writes, book.account(LEDGER).encode()

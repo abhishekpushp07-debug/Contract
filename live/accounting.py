@@ -79,6 +79,13 @@ def _fold(value):
     return "".join(str(unicodedata.digit(c)) if c.isdecimal() else c for c in _compact(value))
 
 
+def _printed(value):
+    """The key a ledger reference shares with a row's reference: the folded
+    reference, or the text itself when folding leaves no word."""
+    folded = _fold(value)
+    return ("fold", folded) if folded else ("text", comparison(value))
+
+
 def _identity(facts):
     ref = _known(facts["reference_number"])
     return dict(tender_id=facts["tender_id"], fold=ref and _fold(ref),
@@ -237,7 +244,9 @@ class Account:
     (disposition, reason, rows) for each row set aside with a reason.
 
     omissions lists ledger references found in no row, or None without a
-    ledger. They are never rows. An account that does not reconcile to its
+    ledger. References match after folding case, punctuation and digit
+    script, so a ledger's nit-1/2026-27 is the row's NIT-1/2026-27 but not
+    NIT-01/2026-27. Omissions are never rows. An account that does not reconcile to its
     rows cannot be constructed.
     """
     rows: tuple[Row, ...]
@@ -251,14 +260,14 @@ class Account:
         for row in self.rows:
             by_page[row.page].append(row)
         names = [page.page for page in self.pages]
-        printed = {comparison(row.reference_number) for row in self.rows if row.reference_number}
+        printed = {_printed(row.reference_number) for row in self.rows if row.reference_number}
         require(self.totals == _tally(self.rows) and self.reasons == _reasons(self.rows)
                 and len({(row.page, row.fingerprint) for row in self.rows}) == len(self.rows)
                 and len(set(names)) == len(names) and by_page.keys() <= set(names)
                 and all(page.counts == _tally(by_page[page.page]) and page.complete == (
                     page.coverage == "rows" and not page.counts.unresolved
                     and not page.counts.unclassified) for page in self.pages)
-                and (self.omissions is None or not printed & set(map(comparison, self.omissions))),
+                and (self.omissions is None or not printed & set(map(_printed, self.omissions))),
                 "Account does not reconcile to its rows")
 
     def encode(self):
@@ -362,6 +371,6 @@ class Book:
                               and not counts.unclassified))
         omissions = None
         if references is not None:
-            printed = {comparison(row.reference_number) for row in result if row.reference_number}
-            omissions = tuple(sorted(ref for ref in references if comparison(ref) not in printed))
+            printed = {_printed(row.reference_number) for row in result if row.reference_number}
+            omissions = tuple(sorted(ref for ref in references if _printed(ref) not in printed))
         return Account(tuple(result), tuple(pages), _tally(result), _reasons(result), omissions)
