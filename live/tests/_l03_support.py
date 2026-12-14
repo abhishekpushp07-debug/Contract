@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 import _l02_support as l2
 from live import gepnic as g
+from live import gepnic_run as run
 
 ORIGIN, SERVICE, ORG = l2.ORIGIN, l2.SERVICE, l2.ORG
 ORIGIN_B = "https://demo-tenders.example"
@@ -79,10 +80,18 @@ def feed_outcome(numbers=(1, 2), code="demo"):
     return g.read_feed(request("feed"), 200, l2.feed([l2.feed_row(n) for n in numbers]), **keys(code))
 
 
+def portal(**changes):
+    return dict(orgs={ORG: list(range(1, 26))}, feed=list(range(1, 11)), code="demo") | changes
+
+
+def make_run(dirpath, fabric, clock, *, budget=100, wall=3600.0, details=1):
+    return run.Run(dirpath, run.Executor(fabric, clock, clock.sleep), budget=budget, wall=wall, details=details)
+
+
 class Fabric:
     """A fake transport for several synthetic portals. `portals` maps an origin to a dict with
-    orgs (name -> work item numbers), feed (numbers), code, robots (status, body), home status
-    and lie_from (offset from which tendersCount is one too high). Every call is logged."""
+    orgs (name -> work item numbers), feed (numbers), code, portal_url, robots (status, body),
+    home status and lie_from (offset from which tendersCount is one too high). Every call is logged."""
     def __init__(self, portals):
         self.portals, self.log = portals, []
 
@@ -101,7 +110,7 @@ class Fabric:
         doc = json.loads(body) if body else {}
         owner = {n: org for org, ns in cfg["orgs"].items() for n in ns}
         if endpoint == "get-home-page-content-by-portal-url":
-            return 200, l2.portal_content(origin + "/", cfg.get("code", "demo"))
+            return 200, l2.portal_content(cfg.get("portal_url", origin + "/"), cfg.get("code", "demo"))
         if endpoint == "get-home-page-active-tenders":
             return 200, l2.feed([l2.feed_row(n) for n in cfg["feed"]])
         if endpoint == "tender-details":
