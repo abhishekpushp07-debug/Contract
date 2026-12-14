@@ -40,6 +40,11 @@ _ACCESS = re.compile(
 _HINDI = ("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
           "\u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924",
           "\u092a\u093e\u0938\u0935\u0930\u094d\u0921", "\u0915\u0948\u092a\u094d\u091a\u093e")
+_CHROME = re.compile(
+    r"(?:(?:bidder|user|member|department|officer|admin|vendor)\s+)?(?:log\s?in|sign\s?in)"
+    r"(?:\s*/\s*(?:register|sign\s?up|enrol(?:l)?(?:ment)?))?")
+_CHROME_LABELS = frozenset(("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u0917 \u0907\u0928",
+                            "bidder enrollment", "bidder enrolment"))
 _FIELD_WORDS = frozenset("otp mobile captcha password passwd pwd login userid username".split())
 _CHARSET = re.compile(r"charset\s{0,8}=\s{0,8}[\"']?\s{0,8}([A-Za-z0-9_.:-]{1,64})", re.I)
 _XML = re.compile(r"\s*<\?xml[^>]{0,256}>", re.I)
@@ -93,11 +98,19 @@ def _field_suspect(value):
     return n in _FIELD_WORDS or bool(parts & _FIELD_WORDS)
 
 
+def _is_chrome(label):
+    words = " ".join(label.casefold().split())
+    return len(words) <= 64 and (words in _CHROME_LABELS or bool(_CHROME.fullmatch(words)))
+
+
 class _Scan(HTMLParser):
     """One pass over the whole page, scripts and hidden parts included.
 
-    Collects the text a login or expiry prompt could hide in. A short link label is site
-    chrome, not a prompt, so it is left out; every other text and attribute but href stays in.
+    Collects the text a login or expiry prompt could hide in. Only a link label that is
+    exactly a known site-chrome label ("Bidder Login", "Login / Register") is left out;
+    every other label, all script text and every attribute but href stays in. Text pieces
+    are joined without a separator so a word split across a feed boundary stays whole; a
+    single space is added at tag boundaries, as a browser separates text across elements.
     """
 
     def __init__(self):
@@ -109,12 +122,18 @@ class _Scan(HTMLParser):
         self.page_text = []  # all visible and hidden text, link labels included
         self.frames = []  # open elements with the first characters of their text
         self.next_marker = False
+        self.script = False
+
+    def _space(self):
+        for pieces in (self.text, self.page_text, self.anchor):
+            if pieces is not None:
+                pieces.append(" ")
 
     def _end_anchor(self, closed):
         if self.anchor is not None:
             label = "".join(self.anchor)
-            # Only a closed, short label is site chrome. An unclosed or long one stays scannable.
-            if not closed or len(label.strip()) > 80:
+            # Only a closed link whose whole label is a known chrome label is skipped.
+            if not closed or not _is_chrome(label):
                 self.text.append(label)
             self.anchor = None
 
@@ -145,7 +164,11 @@ class _Scan(HTMLParser):
         if tag == "a":
             self._end_anchor(False)  # an unclosed link ends where the next one starts
             self.anchor = []
-        self.text.extend(v for k, v in attributes.items() if k != "href")
+        self.script = tag in ("script", "style")
+        self._space()
+        for key, value in attributes.items():
+            if key != "href":
+                self.text.extend((value, " "))
         if tag == "input":
             if (attributes.get("type", "").strip().lower() in ("password", "tel", "email", "number")
                     or any(_field_suspect(attributes.get(k, "")) for k in ("name", "id"))):
@@ -160,6 +183,8 @@ class _Scan(HTMLParser):
         self.handle_starttag(tag, attrs, void=True)
 
     def handle_endtag(self, tag):
+        self.script = False
+        self._space()
         if tag == "a":
             self._end_anchor(True)
         for depth in range(len(self.frames) - 1, max(len(self.frames) - 33, -1), -1):
@@ -168,21 +193,21 @@ class _Scan(HTMLParser):
                 break
 
     def handle_data(self, data):
-        (self.text if self.anchor is None else self.anchor).append(data)
+        (self.text if self.anchor is None or self.script else self.anchor).append(data)
         self.page_text.append(data)
         if self.frames:
             self.frames[-1][1] = (self.frames[-1][1] + data)[:65]
 
     def handle_comment(self, data):
-        self.text.append(data)
-        self.page_text.append(data)
+        self.text.extend((" ", data, " "))
+        self.page_text.extend((" ", data, " "))
 
     def finish(self):
         self.close()
         self._end_anchor(False)
         self._frames_end(0)
-        self.page_text = " ".join(self.page_text)
-        return " ".join(self.text)
+        self.page_text = "".join(self.page_text)
+        return "".join(self.text)
 
 
 def _scan(markup, checkpoint):

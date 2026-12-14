@@ -5,7 +5,7 @@ from unittest import mock
 
 from adapter import Page
 
-from live.listing import CHUNK, MAX_BODY, Capture, confirm_empty, read_listing
+from live.listing import CHUNK, MAX_BODY, Capture, _scan, confirm_empty, read_listing
 from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 
@@ -152,24 +152,26 @@ class InconclusiveTests(unittest.TestCase):
 
     def test_confirm_empty_shares_one_deadline_across_both_parses(self):
         marker = "<html><body><p>No Results</p></body></html>"
-        known = table(["Tender ID", "Title"], [["T-9", "Known"]])
-        counts = []
+        rows = "".join(f"<tr><td>T-{i}</td><td>Known {i}</td></tr>" for i in range(5))
+        known = ("<html><body><table><tr><th>Tender ID</th><th>Title</th></tr>" + rows
+                 + "</table><!--" + "x" * 300_000 + "--></body></html>")
 
-        def counter(box):
-            return lambda: box.append(1) or 0
-        read_listing(capture(marker), clock_ns=counter(counts))
-        page_calls = len(counts)
-        total = []
-        confirm_empty(capture(marker), capture(known), "T-9", clock_ns=counter(total))
-        step = 5_000_000_000 // (page_calls + (len(total) - page_calls) // 2) + 1
+        def calls_of(item):
+            box = []
+            read_listing(item, clock_ns=lambda: box.append(1) or 0)
+            return len(box)
+        page_calls, control_calls = calls_of(capture(marker)), calls_of(capture(known))
+        self.assertGreater(control_calls, 5 * page_calls)
+        # The control alone fits the budget; page plus control together do not.
+        step = int(5_000_000_000 / (control_calls + page_calls / 2))
 
         def stepped():
             stepped.now += step
             return stepped.now
         stepped.now = 0
-        outcome = confirm_empty(capture(marker), capture(known), "T-9", clock_ns=stepped)
+        outcome = confirm_empty(capture(marker), capture(known), "T-3", clock_ns=stepped)
         self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("timeout",)))
-        self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "empty_confirmed")
+        self.assertEqual(confirm_empty(capture(marker), capture(known), "T-3").coverage, "empty_confirmed")
 
     NAV = "<div class='nav'><a href='/login'>Bidder Login</a> <a href='/signin'>Sign in</a></div>"
 
@@ -187,6 +189,66 @@ class InconclusiveTests(unittest.TestCase):
         self.assertEqual(read_listing(capture(in_script)).reasons, ("access_prompt",))
         in_attr = marker.replace("class='nav'", "class='nav' title='Please sign in'")
         self.assertEqual(read_listing(capture(in_attr)).reasons, ("access_prompt",))
+
+    def test_only_exact_chrome_labels_are_skipped(self):
+        repros = (
+            "<a>Your session has ended. Login again</a>", "<a>You have been logged out. Sign in</a>",
+            "<a>Session is no longer valid</a>", "<a>Invalid session - click to re-login</a>",
+            "<a>Enter OTP to continue</a>", "<a>\u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924, "
+            "\u092a\u0941\u0928\u0903 \u0932\u0949\u0917\u093f\u0928 \u0915\u0930\u0947\u0902</a>",
+            "<div id=content><a>Your session has ended. Login again</a></div>",
+            "<a href='#'><script>var m='Your session has ended'</script></a>",
+            "<a href='#'><script>Bidder Login</script></a>", "<a>Login to continue</a>", "<a>Bidder Login now</a>", "<a>Login / Register / Reset</a>",
+        )
+        known = table(["Tender ID", "Title"], [["T-9", "Known"]])
+        for link in repros:
+            marker = "<html><body><p>No Results</p>" + link + "</body></html>"
+            with self.subTest(link):
+                outcome = confirm_empty(capture(marker), capture(known), "T-9")
+                self.assertEqual(outcome.coverage, "unknown")
+                self.assertIn(outcome.reasons, (("access_prompt",), ("access_limited",), ("session_expired",),
+                                                ("login_form",)))
+        for link in ("<a>Bidder Login</a>", "<a>Login / Register</a>", "<a>\u0932\u0949\u0917\u093f\u0928</a>",
+                     "<a>  Sign\n In  </a>", "<a>Officer Login / Sign up</a>", "<a>Bidder Enrollment</a>",
+                     "<a>\u0932\u0949\u0917 \u0907\u0928</a>", "<a>Bidder Login / Enrolment</a>"):
+            marker = "<html><body>" + link + "<p>No Results</p></body></html>"
+            with self.subTest(link):
+                self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage,
+                                 "empty_confirmed")
+
+    def test_a_phrase_across_a_feed_boundary_gets_the_same_verdict(self):
+        known = table(["Tender ID", "Title"], [["T-9", "Known"]])
+        cases = (("Your session has ended", "<script>var m='{}'</script>", ("access_prompt",)),
+                 ("Please login again", "<script>var m='{}'</script>", ("access_prompt",)),
+                 ("Page 1 of 5", "<div>{}</div>", ("pagination_incomplete",)))
+        for phrase, template, reasons in cases:
+            head = "<html><body><p>No Results</p>"
+            tail = "</body></html>"
+            far = head + template.format("x " * 50 + phrase) + tail
+            expected = confirm_empty(capture(far), capture(known), "T-9")
+            self.assertEqual(expected.reasons, reasons, phrase)
+            for split in range(1, len(phrase)):
+                prefix = head + template.split("{}")[0]
+                room = CHUNK - split - len(prefix)
+                markup = prefix + "x" * (room - 1) + " " + phrase + template.split("{}")[1] + tail
+                self.assertEqual(markup.index(phrase), CHUNK - split)
+                self.assertGreater(len(markup), CHUNK)
+                outcome = confirm_empty(capture(markup), capture(known), "T-9")
+                self.assertEqual(outcome.reasons, reasons, (phrase, split))
+
+    def test_a_phrase_across_a_regex_window_edge_is_found(self):
+        phrase = "Your session has ended"
+
+        def build(pad):
+            return "<p>No Results</p><!--" + "x" * pad + " " + phrase + "-->"
+        for offset in range(1, len(phrase)):
+            pad = CHUNK - 40
+            for _ in range(2):  # place the phrase so the 64 KiB window edge cuts it at `offset`
+                where = _scan(build(pad), lambda: None).text_all.index(phrase)
+                pad += CHUNK - offset - where
+            text = _scan(build(pad), lambda: None).text_all
+            self.assertEqual(text.index(phrase), CHUNK - offset)
+            self.assertEqual(read_listing(capture(build(pad))).reasons, ("access_prompt",), offset)
 
     def test_words_need_boundaries(self):
         for text in ("Road designing works", "design in town", "catalogin", "bypassing", "decoder"):
