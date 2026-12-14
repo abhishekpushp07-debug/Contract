@@ -316,7 +316,7 @@ def scan(plan, expected_plan, group, office, event, start_cursor, fetch_page, bu
     record = dict(version=1, plan_sha256=plan["sha256"], group=group, office=office,
                   buyer=plan["offices"][office]["buyer"], event=event, start_cursor=start_cursor,
                   started_at=_now(clock), requests=0, pages=[], refs=[], overlap=[], inserted=[],
-                  deferred=[], gaps=[], flags=[], head_reconciled=False, new_refs=[])
+                  deferred=[], gaps=[], flags=[], head_reconciled=False, new_refs=[], resumes=0)
     terminal = _walk(record, start_cursor, 1, fetch_page, budget, overlap, max_pages)
     if terminal:
         _reconcile_head(record, fetch_page, budget)
@@ -331,3 +331,53 @@ def persist(store, record):
         return False
     store[key] = canonical(record)
     return True
+
+
+def resume(plan, expected_plan, previous, fetch_page, budget, clock, overlap=3, max_pages=50):
+    """Re-read the last confirmed page, recover inserted records, then continue the walk.
+
+    `new_refs` lists only references absent from the previous record. When the
+    re-read cannot be trusted the confirmed state is returned unchanged plus a gap.
+    """
+    check_plan(plan, expected_plan)
+    verify_record(previous)
+    refuse(previous["plan_sha256"] == plan["sha256"], "Record belongs to a different plan")
+    _scope(plan, previous["group"], previous["office"], previous["event"], overlap, max_pages, budget)
+    record = deepcopy({k: v for k, v in previous.items() if k != "sha256"})
+    record["resumes"] += 1
+    record["new_refs"] = []
+    if not record["pages"]:
+        record["gaps"], record["deferred"] = [], []
+        terminal = _walk(record, record["start_cursor"], 1, fetch_page, budget, overlap, max_pages)
+    else:
+        last = record["pages"][-1]
+        if not budget.take():
+            _defer(record, last["page"], last["cursor"], "host_budget")
+            return _finish(record, False, clock)
+        record["requests"] += 1
+        try:
+            view = fetch_page(last["cursor"])
+        except Exception as error:
+            _gap(record, last["page"], last["cursor"], "resume_fetch_failed:" + type(error).__name__)
+            return _finish(record, previous["terminal"], clock)
+        found = boundary(view)
+        if found is None or found["page"] != last["page"]:
+            _gap(record, last["page"], last["cursor"],
+                 "resume_" + (malformed(view) or "page_discontinuity"))
+            return _finish(record, previous["terminal"], clock)
+        record["gaps"], record["deferred"], record["head_reconciled"] = [], [], False
+        for flag in compare_boundary(last, view)["flags"]:
+            if "resume_" + flag not in record["flags"]:
+                record["flags"].append("resume_" + flag)
+        seen = set(record["refs"])
+        found_new = [r for r in view.refs if r not in seen]
+        record["inserted"].extend(found_new)
+        record["refs"].extend(found_new)
+        last.update(found, next=view.next_cursor)
+        terminal = _walk(record, last["next"], last["page"] + 1, fetch_page, budget, overlap,
+                         max_pages)
+    if terminal:
+        _reconcile_head(record, fetch_page, budget)
+    old = set(previous["refs"])
+    record["new_refs"] = [r for r in record["refs"] if r not in old]
+    return _finish(record, terminal, clock)
