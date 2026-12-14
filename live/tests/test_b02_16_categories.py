@@ -85,7 +85,8 @@ STATUS_WORDS = {
         "NIT 12 lowest bidder is M/s X", "NIT 12 L1 declared", "Tender for Road A\u200bwarded",
         "Tender for Road Award\u00a0ed", "Tender for Road WO No. 5", "NIT 5 Road kary adesh issued",
         "NIT 5 Road kary-adesh", "NIT 5 Road karya adesh", "NIT 5 सड़क अनुबंध", "NIT 5 सड़क अनुबंध हुआ",
-        "NIT 5 सड़क आवंटन पत्र", "Tender for Road - अनुबंध"),
+        "NIT 5 सड़क आवंटन पत्र", "Tender for Road - अनुबंध", "Tender for Road shortlisting",
+        "Tender for Road empanelment list"),
     "cancellation": (
         "NIT 5 खारिज", "NIT 5 निविदा वापस", "NIT 5 निविदा समाप्त", "NIT 5 रद", "NIT 5 रद्द",
         "NIT 5 withdrawal", "NIT 5 withdrawn", "NIT 5 cancled", "NIT 5 canceled", "NIT 5 cancelled",
@@ -102,8 +103,11 @@ STATUS_PARTICIPLES = (
     "NIT 5 road work completed", "Tender for Road taken up", "Tender for Road retendered",
     "Tender for supply of cement finalized", "EOI for empanelment of architects deferred",
     "Tender for supply of selected brands of cement", "Tender for Road sus\u00adpended",
-    # Status phrases count anywhere; a participle counts from the first invitation cue.
+    # Status phrases and participles count anywhere, also before the cue; so does a
+    # re-tender after the first cue.
     "Not proceeded: NIT for construction of road", "NIT 5 deferred - Tender No. 7 for construction of road",
+    "Suspended - Tender for Road", "Deferred: NIT for construction of road", "Tender for Road re-tender",
+    "Tender for Road retender", "Tender for Road Re-NIT",
 )
 # Words ending -ed or -en that name the subject keep an invitation open.
 SUBJECT_PARTICIPLES = (
@@ -132,7 +136,35 @@ RECALL = (
     "Tender for painting works (2nd Call)", "Tender for painting works (Re-call)",
     "Tender for construction of road - Package 3", "Tender for construction of road - Part 2",
 )
-NO_SUBJECT = ("Tender No. 5", "Re-tender (2nd call)", "Quotation for M/s ABC", "टेंडर")
+NO_SUBJECT = ("Tender No. 5", "Re-tender (2nd call)", "Quotation for M/s ABC", "टेंडर",
+              # A cue with numbers and at most two words that name no known subject.
+              "NIT 5 Road open", "NIT-12/2026-27", "Notice Inviting Tender", "Short Tender Notice",
+              "निविदा सूचना", "NIT 5 सड़क खुला", "NIT No. 7 Road panel", "EOI No. 5/2026",
+              "NIT No. 7 of 2026-27 Road panel", "NIT 5 in Road panel")
+# Status words in any position.
+STATUS_TOKENS = (
+    "NIT 5 सम्पन्न", "NIT 5 संपन्न", "NIT 5 बंद", "NIT 5 समाप्त", "NIT 5 आवंटित", "NIT 5 पूर्ण",
+    "NIT 5 ठेकेदार चयनित", "NIT 5 सड़क निर्माण अंतिम सूची",
+    "NIT 5 सड़क निर्माण मूल्यांकन", "NIT 5 outcome", "NIT 5 lowest", "NIT 5 finalisation",
+    "NIT 5 finalization", "Tender for Road evaluation report", "Tender for Road under evaluation",
+    "Tender for Road under process", "Tender for Road in progress", "Tender for Road done",
+    "Tender for Road complete", "Tender for Road completion", "Tender for Road final list",
+    "Tender for Road list of bidders", "Tender for Road bidders list", "Tender for Road supplier list",
+    "Tender for Road no further action", "Tender for Road kept in abeyance", "Tender for Road wef",
+    "Tender for Road null", "Tender for Road rate contract", "Tender for Road agreement",
+    "Tender for Road final", "Tender for Road status", "Tender for Road evaluation",
+    "Tender for Road comparative", "Tender for Road scrap", "Tender for Road close", "Tender for Road hold",
+    "Under evaluation - NIT for construction of road",
+)
+# Words around those that still name the subject, and "Tender for <noun>", stay open.
+STILL_OPEN = (
+    "Notice Inviting Tender for benches", "Tender notice for buses", "NIT 45/2026 Road",
+    "निविदा सूचना सड़क", "Re-invited tender for construction of road",
+    "Tender for construction of road. Completion period 6 months", "Tender for supply of solar panel",
+    "Tender for Annual Maintenance Contract", "Tender for supply of close circuit cameras",
+    "Tender for hiring of vehicles for Example Division", "NIT for hiring of 4 light motor vehicles",
+    "NIT 45/2026 Roads", "NIT 7 Buses", "NIT 3 Agencies",
+)
 
 
 def opened(register):
@@ -243,6 +275,32 @@ class AwardCategoryTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual("excluded", admitted(register, item(title + " - Negotiation")))
         self.assertEqual(before, dump(register))
+
+    def test_status_words_anywhere_and_bare_cues_go_to_review_unwritten(self):
+        register = {}
+        for reason, titles in (("status_word", STATUS_TOKENS), ("no_subject", NO_SUBJECT)):
+            for title in titles:
+                with self.subTest(title=title):
+                    decision = classify(item(title))
+                    self.assertEqual(("unknown_review", [reason, "submission_unstated"]),
+                                     (decision["kind"], decision["reasons"]))
+                    self.assertEqual("excluded", admitted(register, item(title)))
+        self.assertEqual({}, register)
+        for title in STILL_OPEN:
+            with self.subTest(title=title):
+                self.assertEqual(("invitation", ["submission_unstated"]),
+                                 (classify(item(title))["kind"], classify(item(title))["reasons"]))
+                self.assertEqual("added", admitted(register, item(title)))
+        # The invitation may come from the label alone; the title's status still counts.
+        decision = classify(item("Road work suspended", notice_type="NIT"))
+        self.assertEqual(("unknown_review", ["status_participle", "submission_unstated"]),
+                         (decision["kind"], decision["reasons"]))
+        # Hiring people stays a recruitment notice, even beside hired vehicles.
+        for title in ("Tender for hiring of manpower",
+                      "Tender for hiring of vehicles and recruitment of drivers"):
+            with self.subTest(title=title):
+                self.assertEqual(["submission_unstated", "veto_district_recruitment"],
+                                 classify(item(title))["reasons"])
 
     def test_overlong_titles_and_labels_of_two_kinds_go_to_review(self):
         # A title in more than 16 parts is not trusted, even when every part is neutral.

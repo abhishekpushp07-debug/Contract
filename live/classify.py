@@ -127,7 +127,7 @@ _CUES = (
         r"पट्टा", r"पट्टे", r"बंदोबस्त", r"बन्दोबस्त", r"निस्तारण", r"निपटान")),
     # Stage results: shortlists, qualified bidders, evaluations and bids already opened.
     ("prequalification_result", _rx(
-        r"\bshort-? ?list(?:s|ed)?\b", r"\bpre-? ?qualified\b",
+        r"\bshort-? ?list(?:s|ed|ing)?\b", r"\bpre-? ?qualified\b", r"\bempanell?ment lists?\b",
         r"\b(?:eligible|qualified) (?:bidders|tenderers|applicants|firms|agencies)\b",
         r"\btechnically (?:qualified|responsive|accepted)\b",
         r"\b(?:technical|financial|commercial|bid|tender) evaluation\b",
@@ -184,6 +184,20 @@ _CUES = (
         r"^(?:e-? ?|re-? ?)?tenders?(?: notice)?(?= ?[-:|])",  # "Tender - Construction of Road"
         r"आमंत्रण निविदा", r"ई-? ?टेंडर",  # "टेंडर सूचना" opens through the टेंडर token.
         r"(?<![\u0900-\u097f])टेंडर(?![\u0900-\u097f])")),
+    # Status words in any position. They name no kind, so a person decides. ("निरस्त" and
+    # "स्थगित" are already cancellation and corrigendum words.)
+    ("status", _rx(
+        r"\boutcomes?\b", r"\blowest\b", r"\bfinali[sz]ation\b", r"\bevaluation reports?\b",
+        r"\bunder (?:evaluation|process|consideration)\b", r"\bin progress\b", r"\bdone\b",
+        r"\bcomplet(?:e|ion)\b(?! (?:period|time)s?\b)", r"\bfinal lists?\b",
+        r"\blists? of (?:the )?(?:bidders|tenderers|suppliers)\b", r"\b(?:bidders?|suppliers?) lists?\b",
+        r"\bno further action\b", r"\babeyance\b", r"\bw\.? ?e\.? ?f\b", r"\bnull\b",
+        # Status nouns that end a title: "Tender for Road final".
+        r"\b(?:rate contracts?|agreement|final|status|evaluation|comparative|scrap|close|hold|wo|w\.o|po|"
+        r"p\.o)\W{0,3}$",
+        r"सम्पन्न", r"संपन्न", r"(?<![\u0900-\u097f])बंद(?![\u0900-\u097f])", r"समाप्त", r"आवंटित",
+        r"(?<![\u0900-\u097f])पूर्ण(?![\u0900-\u097f])", r"चयनित", r"अंतिम सूची",
+        r"मूल्यांकन")),
 )
 _INVITING = frozenset(("invitation", "invitation_weak"))
 # Work-type subjects. A subject phrase starts with one of these words; Hindi puts
@@ -219,7 +233,7 @@ _ISSUER_TAIL = _rx(r"^(?:[\w.&'/-]+ ){0,7}(?:municipal corporation|corporation|d
 # Road aborted") or a status phrase. Words ending -ed or -en that name the subject stay.
 _TOKEN = re.compile(r"[a-z]+(?:-[a-z]+)*")
 _SUBJECT_PARTICIPLES = frozenset((
-    "invited", "sealed", "required", "proposed", "estimated", "detailed", "registered", "printed",
+    "abridged", "invited", "sealed", "required", "proposed", "estimated", "detailed", "registered", "printed",
     "damaged", "assorted", "treated", "reinforced", "integrated", "centralised", "centralized",
     "automated", "airconditioned", "prefabricated", "galvanised", "galvanized", "insulated",
     "armoured", "armored", "specified", "dated", "limited", "skilled", "unskilled", "semiskilled",
@@ -232,7 +246,22 @@ _SUBJECT_PARTICIPLES = frozenset((
     "nineteen", "between", "citizen", "warden", "token", "deen", "nitrogen", "hydrogen", "woven",
     "nonwoven"))
 _SUBJECT_PHRASES = re.compile(r"\b(?:selected (?=items?\b)|closed (?=(?:circuit|drains?|conduits?|loop)\b))")
-_STATUS_PHRASE = _rx(r"\bno longer\b", r"\bon hold\b", r"\bnot (?:to be )?proceeded\b", r"\bwon by\b")
+_OPENING_CUES = ("invitation", "invitation_weak", "eoi")
+_RETENDER = _rx(r"\bre-? ?tender(?:s|ed|ing)?\b", r"\bre-? ?invited\b", r"\bre-? ?ni[tb]\b")
+# Objects and parties that name a subject on their own: "NIT 45/2026 Road".
+_NOUNS = frozenset((
+    "road", "building", "bridge", "culvert", "drain", "drainage", "school", "hospital", "hall",
+    "pipeline", "pipe", "canal", "well", "tank", "toilet", "wall", "park", "bhawan", "bhavan",
+    "furniture", "cement", "stationery", "medicine", "uniform", "vehicle", "equipment", "computer",
+    "laptop", "pump", "light", "footpath", "hostel", "college", "anganwadi", "godown", "pond",
+    "architect", "consultant", "agency", "bus", "firm", "contractor", "vendor", "supplier",
+    "transporter", "सड़क", "भवन", "नाली", "पुल", "पुलिया", "नहर", "विद्यालय", "शौचालय", "तालाब",
+    "कार्य"))
+_INTRODUCER = re.compile(r"\b(?:for|of|regarding)\b (?P<en>\S+)|(?<!\S)(?P<hi>\S+) (?:हेतु|के लिए)")
+_FILLER = frozenset(("for", "of", "the", "a", "an", "and", "&", "at", "in", "to", "on", "हेतु", "के",
+                     "की", "का", "लिए", "में"))
+# "Not (to be) proceeded" needs no phrase: "proceeded" is a participle anywhere.
+_STATUS_PHRASE = _rx(r"\bno longer\b", r"\bon hold\b", r"\bwon by\b")
 # Title separators: " - ", ":", "|" and up to four trailing "(...)" or "[...]".
 _SPLIT = re.compile(r" - |\s*[:|]\s*")
 _LEADING = re.compile(r"(?:e-? ?|re-? ?)?tenders?(?: notice)?")  # A title that opens "Tender - ..."
@@ -311,11 +340,20 @@ def _signals(raw):
     return found
 
 
+# "Hiring of vehicles" hires a thing, not a person.
+_HIRED = _rx(r"\bhiring(?= of (?:[\w-]+ ){0,3}?(?:vehicles?|machinery|machines?|equipments?|taxis?|"
+             r"cabs?|bus|buses|cars?|jeeps?|trucks?|tractors?|tippers?|jcbs?|cranes?|generators?|"
+             r"boats?|tankers?|ambulances?)\b)")
+
+
 def _vetoes(texts):
     """The district and state-portal readers may object to an opening. Never overrule them."""
     texts = [t for t in texts if t]
     found = set()
     label = district_label([dict(raw=t, column=n) for n, t in enumerate(texts)], [])["kind"]
+    hired = [_HIRED.sub("hire", t) for t in texts]
+    if label == "recruitment" and hired != texts:  # Read again without "hiring of vehicles".
+        label = district_label([dict(raw=t, column=n) for n, t in enumerate(hired)], [])["kind"]
     if label in ("recruitment", "result", "disposal", "revision"):
         found.add("veto_district_" + label)
     for text in texts:
@@ -613,21 +651,59 @@ def _neutral(segment):
 
 
 def _participle(title):
-    """True when a word after the first invitation or EOI cue reports a status.
+    """True when a word anywhere outside the invitation cues reports a status.
 
-    Any English word ending -ed or -en counts ("Tender for Road aborted"), unless it
-    names the subject ("sealed", "galvanised", "kitchen", "selected items").
+    Any English word ending -ed or -en counts ("Suspended - Tender for Road", "Tender
+    for Road aborted"), unless it names the subject ("sealed", "galvanised", "kitchen",
+    "selected items"). A re-tender after the first cue reports one too.
     """
     text = _clean(title)
     if _STATUS_PHRASE.search(text):
         return True
-    ends = [match.end() for match in (_CUE[kind].search(text) for kind in
-                                      ("invitation", "invitation_weak", "eoi")) if match]
-    if not ends:
-        return False
-    rest = _SUBJECT_PHRASES.sub(" ", text[min(ends):])
+    starts = [match.start() for match in (_CUE[kind].search(text) for kind in _OPENING_CUES) if match]
+    if starts and any(match.start() > min(starts) for match in _RETENDER.finditer(text)):
+        return True  # "Tender for Road re-tender"; a leading "Re-tender for ..." opens.
+    rest = _SUBJECT_PHRASES.sub(" ", _uncued(text))
     return any(token.endswith(("ed", "en")) and token.replace("-", "") not in _SUBJECT_PARTICIPLES
                for token in _TOKEN.findall(rest))
+
+
+def _uncued(text):
+    for kind in _OPENING_CUES:
+        text = _CUE[kind].sub(" ", text)
+    return text
+
+
+def _bare(title):
+    """True when the words beside the cues name no subject: "NIT 5 बंद", "NIT 5 lowest".
+
+    "Tender for <noun>" names one. Otherwise numbers, references and joining words
+    do not count, and at most two other words, any of them not a known subject or
+    object, leave the notice without a subject.
+    """
+    text = _clean(title)
+    if any(_counts(match["en"] or match["hi"]) for match in _INTRODUCER.finditer(text)):
+        return False
+    words = [word for word in _uncued(text).split() if _counts(word)]
+    return len(words) <= 2 and not (words and all(map(_known, map(_bare_word, words))))
+
+
+def _bare_word(word):
+    return word.strip(".,;:()[]|#*/-")
+
+
+def _counts(word):
+    """A word that may name a subject: not a number, reference or joining word."""
+    word = _bare_word(word)
+    return bool(word) and word not in _FILLER and word not in _NUMBER_WORDS and not any(
+        c.isdigit() for c in word)
+
+
+def _known(word):
+    singular = {word, word.removesuffix("s"), word.removesuffix("es")}
+    if word.endswith("ies"):
+        singular.add(word[:-3] + "y")
+    return bool(_SUBJECT.fullmatch(word) or singular & _NOUNS)  # _SUBJECT holds the Hindi words too.
 
 
 def _suffix(title):
@@ -646,7 +722,7 @@ def _suffix(title):
 
 
 def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False, subject=False,
-            participle=False):
+            participle=False, bare=False):
     kinds = set().union(*by_field.values())
     negatives = kinds & _NEGATIVE
     if truncated:
@@ -671,6 +747,10 @@ def _decide(by_field, vetoes, purchase, ambiguous_type, truncated, suffix=False,
         return "unknown_review", ["status_suffix"]  # "Tender for Road - Workorder".
     if participle and kinds & (_INVITING | {"eoi"}):
         return "unknown_review", ["status_participle"]  # "Tender for Road aborted".
+    if "status" in kinds:
+        return "unknown_review", ["status_word"]  # "Tender for Road under evaluation".
+    if bare and kinds & (_INVITING | {"eoi"}):
+        return "unknown_review", ["no_subject"]  # "NIT 5 lowest".
     for kind in OPEN[::-1]:
         if kind in kinds:
             return kind, []
@@ -717,7 +797,8 @@ def _classify(item):
     vetoes = _vetoes([_clean(item.get(name)) for name in ("title", "notice_type")])
     kind, reasons = _decide(by_field, vetoes, purchase, _alternatives(item.get("notice_type")),
                             item.get("title_truncated", False), _suffix(item["title"]),
-                            bool(_SUBJECT.search(_clean(item["title"]))), _participle(item["title"]))
+                            bool(_SUBJECT.search(_clean(item["title"]))), _participle(item["title"]),
+                            _bare(item["title"]))
     submission, notes, cues = _submission(item)
     parent = None
     if kind == "corrigendum":
