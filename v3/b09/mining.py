@@ -1,4 +1,4 @@
-"""B09 group 2 controls: Coal India registers, NMDC and steel boards, works versus sales, sites and e-auctions."""
+"""B09 group 2 controls: group versus subsidiary registers, board credit, payment direction, sites, auctions."""
 import re
 
 from taxonomy.rules import path as category_path  # reuse the repository's works/goods/services category chain

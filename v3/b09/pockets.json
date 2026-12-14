@@ -1,0 +1,499 @@
+{
+ "phase": "B09",
+ "pockets": [
+  {
+   "id": "B09.01",
+   "status": "field-pending",
+   "control": "v3/b09/ownership.py:reconcile_directories",
+   "test": "v3.b09.tests.test_b09_g1.TestB09_01",
+   "predict": {
+    "A": "Coal India rows in two dated directories merge by registration number into one company with both dates; rows without or with malformed numbers go to review",
+    "B": "respelling the register row keeps one company with two name variants and both source dates; NMDC/NTPC unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "3 companies; CIN ...000101 sources DIR-PE 2026-03-31 and DIR-REG 2026-05-15; reconciled [CIL]; review no-registration-number, malformed-registration-number",
+    "B": "still 3 companies; names [COAL INDIA LTD., Coal India Limited], both dates kept, same scoped key; NMDC, NTPC and review list identical; undated directory rejected undated-directory (DIR-REG)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 2142f0fd..., ledger b09-01 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Task reconciles the real central enterprise directories: needs real dated official directory editions (public enterprise survey list and company register extract) observed through a permitted route. Directory rows, registration numbers and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.02",
+   "status": "offline-pass",
+   "control": "v3/b09/ownership.py:subsidiary_routes",
+   "test": "v3.b09.tests.test_b09_g1.TestB09_02",
+   "predict": {
+    "A": "parent CIL verified; MCL verified on its own page; NCL citing only the parent page stays unverified",
+    "B": "an added joint venture with no route record is unverified no-own-route; parent and both subsidiaries unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "verified [SUB-MCL]; SUB-NCL unverified parent-page-only; ownership dates 2026-03-31",
+    "B": "JV-CIL-NTPC joint-venture share 50 unverified no-own-route with its own route-check key; unverified [JV-CIL-NTPC, SUB-NCL]; parent, MCL, NCL identical; undated ownership row rejected undated-ownership-record",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 8aac23ad..., ledger b09-02 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.03",
+   "status": "offline-pass",
+   "control": "v3/b09/ownership.py:ownership_class",
+   "test": "v3.b09.tests.test_b09_g1.TestB09_03",
+   "predict": {
+    "A": "state company keeps state:ST-A from its latest dated disclosure up to the as-of date; undisclosed company is unknown",
+    "B": "listing the state company on a central portal changes only transaction_host/host_scope",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "SPSU-MDC state:ST-A (basis 2026-07-01, later 2027 disclosure ignored), PSU-CIL central, SPSU-POW unknown on a central host",
+    "B": "SPSU-MDC state:ST-A with host https://central-eproc.invalid/ scope central, same basis; other two identical; same-date contradictory disclosure rejected conflicting-disclosure",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 725e4b31..., ledger b09-03 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.04",
+   "status": "offline-pass",
+   "control": "v3/b09/ownership.py:purchasing_units",
+   "test": "v3.b09.tests.test_b09_g1.TestB09_04",
+   "predict": {
+    "A": "two units keyed by company and printed office code: MM-P1-07 (INV-1, INV-2) and MM-P2-03 (INV-3)",
+    "B": "same officer label on both plants still gives two units with unchanged keys",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "PSU-STL/MM-P1-07 plant P-ONE [INV-1, INV-2]; PSU-STL/MM-P2-03 plant P-TWO [INV-3]",
+    "B": "two units; MM-P2-03 officers [Officer K (synthetic)], key unchanged and distinct from MM-P1-07; MM-P1-07 identical; one office code on two plants rejected office-plant-conflict",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 6e2d9e4f..., ledger b09-04 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.05",
+   "status": "offline-pass",
+   "control": "v3/b09/ownership.py:unit_channels",
+   "test": "v3.b09.tests.test_b09_g1.TestB09_05",
+   "predict": {
+    "A": "both units have dated invitation and correction checks and are watch-ready",
+    "B": "removing P1's correction link leaves P1 with gap correction-unchecked while its invitation check and P2 are unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "both watch-ready, separate check IDs per unit and channel",
+    "B": "MM-P1-07 gap [correction-unchecked], invitation check identical; MM-P2-03 identical; undated observation rejected undated-observation",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 1bad73d1..., ledger b09-05 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.06",
+   "status": "field-pending",
+   "control": "v3/b09/mining.py:compare_registers",
+   "test": "v3.b09.tests.test_b09_g2.TestB09_06",
+   "predict": {
+    "A": "comparison by issuer, spacing-normalised reference and lot keeps NCL 0307 visible as subsidiary-only and CIL HQ row as group-only",
+    "B": "omitting MCL 0019 lot 2 from the group snapshot makes it a visible subsidiary-only row; lot 1 still matched",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "4 matched (group spacing differs), group_only [CIL|CIL/HQ/SYN/2026/0003|lot 1], subsidiary_only {NCL: [0307 lot 1]}",
+    "B": "subsidiary_only {MCL: [0019 lot 2], NCL: [0307 lot 1]}, visible_misses 2; group_only and dates unchanged; foreign-issuer row in NCL snapshot rejected issuer-mismatch",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest f24b6658..., ledger b09-06 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Task checks the real Coal India group register and subsidiary registers: needs real dated snapshots of the CIL register and at least one subsidiary board, observed under a permitted route. Issuers, references and lots here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.07",
+   "status": "field-pending",
+   "control": "v3/b09/mining.py:board_coverage",
+   "test": "v3.b09.tests.test_b09_g2.TestB09_07",
+   "predict": {
+    "A": "NMDC and STEEL-1 credited after granted rights decision and dated sample; STEEL-2 has no grant and gets no credit",
+    "B": "marking STEEL-1 unavailable removes its credit only; NMDC count unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "credited {NMDC: 2, STEEL-1: 1}; BRD-STL2 access-pending (no_grant); steel sector {STEEL-1: 1, STEEL-2: 0}",
+    "B": "BRD-STL1 credit none board-unavailable 0 listings; credited {NMDC: 2}; NMDC and STL2 rows identical; NMDC sample carrying a steel listing rejected cross-board-listing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d6b0cf34..., ledger b09-07 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs real access decisions (terms or permission) for the NMDC board and each steel enterprise board plus a real dated sample from each, observed in the separate permitted live step. Boards, terms and samples here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.08",
+   "status": "field-pending",
+   "control": "v3/b09/mining.py:classify_mining_notice",
+   "test": "v3.b09.tests.test_b09_g2.TestB09_08",
+   "predict": {
+    "A": "road maintenance notice paid by the company is works with clause cited, though listed on the same page as a coal sale",
+    "B": "replacing its scope with a mineral sale (bidder pays) makes it a sale, not procurement; sibling notices unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "MCL-NIT-0012 works [works, construction, civil, road] basis synthetic NIT clause 7.2; MCL-EA-0040 sale; NCL-NIT-0301 works",
+    "B": "MCL-NIT-0012 sale, procurement false, category none, auction-term clause cited; other two identical; sale scope with company-pays clause rejected direction-scope-conflict; missing payment rejected payment-direction-unstated",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 5bf67cf7..., ledger b09-08 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Task collects a real mining services or civil notice: needs a real permitted notice with its scope and payment clause (captured in the separate permitted live step). Scope text and clauses here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.09",
+   "status": "offline-pass",
+   "control": "v3/b09/mining.py:site_rows",
+   "test": "v3.b09.tests.test_b09_g2.TestB09_09",
+   "predict": {
+    "A": "one row per annexure site (mine and washery, District K) with HQ stored separately",
+    "B": "a second mine in District L adds a row; worksite districts K and L; HQ district H never used",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "sites mine/Mine Alpha OCP/District K, plant/Washery Delta/District K; worksite districts [District K]; hq District H",
+    "B": "mines [Mine Alpha OCP, Mine Epsilon UG]; districts [District K, District L]; first two rows and HQ identical; empty annexure rejected no-site-annexure",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 5f37e8da..., ledger b09-09 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.10",
+   "status": "offline-pass",
+   "control": "v3/b09/mining.py:auction_direction",
+   "test": "v3.b09.tests.test_b09_g2.TestB09_10",
+   "predict": {
+    "A": "fines auction is an outbound sale; lumps reverse auction and belts are purchases (count 2)",
+    "B": "flipping the lumps auction to the company selling drops purchase count to 1",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "purchase_count 2 [EA-LUMPS, RA-BELTS], sales [EA-FINES]",
+    "B": "purchase_count 1 [RA-BELTS], sales [EA-FINES, EA-LUMPS]; other two auctions identical; payer missing rejected payment-direction-unstated",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 641111b8..., ledger b09-10 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.11",
+   "status": "field-pending",
+   "control": "v3/b09/power.py:power_checklist",
+   "test": "v3.b09.tests.test_b09_g3.TestB09_11",
+   "predict": {
+    "A": "NTPC, NHPC and POWERGRID each have granted, separately dated invitation and amendment route evidence",
+    "B": "removing NHPC's amendment observation leaves NHPC with gap amendment-unobserved; NTPC and POWERGRID unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "all three evidenced; NHPC amendment last_check 2026-12-03; permissions granted",
+    "B": "NHPC amendment unobserved, status gap [amendment-unobserved]; NHPC invitation, NTPC and POWERGRID identical; one observation reused for another company rejected evidence-reused",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 66b5f677..., ledger b09-11 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs real NTPC, NHPC and POWERGRID invitation and amendment routes with real permission decisions and dated observations (separate permitted live step). URLs, terms and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.12",
+   "status": "offline-pass",
+   "control": "v3/b09/power.py:solicitation_parties",
+   "test": "v3.b09.tests.test_b09_g3.TestB09_12",
+   "predict": {
+    "A": "the inviting authority that also signs the award is the procurer; the developer is a separate project party",
+    "B": "naming a new developer changes only the project party; procurer and its key unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "RFS-SYN-2026-07 procurer REIA-ONE (synthetic implementing agency), developer Developer Alpha Renewables; RFS-SYN-2026-09 procurer UTIL-TWO",
+    "B": "developer Developer Gamma Solar; procurer and procurer_key identical; second solicitation identical; missing inviting authority rejected inviting-authority-unstated",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest c58ad9b6..., ledger b09-12 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.13",
+   "status": "field-pending",
+   "control": "v3/b09/power.py:power_notice",
+   "test": "v3.b09.tests.test_b09_g3.TestB09_13",
+   "predict": {
+    "A": "permitted, signed POWERGRID notice links to its reference and the schedule's substation and district; HQ kept apart",
+    "B": "moving the work to another substation changes substation and district only",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "PG-NIT-118 POWERGRID SYN/PG/SR2/2026/118, Substation Kappa 400/220 kV, District S; hq District Q",
+    "B": "Substation Lambda 220/132 kV, District T; utility, reference, hq identical; NTPC notice identical; URL outside the extract grant rejected not-permitted (no_grant)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 886c69d9..., ledger b09-13 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Task collects one real permitted power-sector notice: needs a real signed utility notice with its work schedule and a real permission decision for extraction. Notice, schedule and terms here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.14",
+   "status": "offline-pass",
+   "control": "v3/b09/power.py:asset_class",
+   "test": "v3.b09.tests.test_b09_g3.TestB09_14",
+   "predict": {
+    "A": "line connected to a generating station is grid with the station as endpoint; turbine job is generation",
+    "B": "replacing the turbine with a transmission line (connected to unit 2) makes it grid; the first project unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "PRJ-LINE grid endpoints [Generating Station G, Substation Kappa]; PRJ-UNIT2 generation",
+    "B": "PRJ-UNIT2 grid basis 220 kV transmission line, endpoint Generating Station G unit 2; PRJ-LINE identical; mixed line items rejected mixed-assets",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 6caeaf8d..., ledger b09-14 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.15",
+   "status": "offline-pass",
+   "control": "v3/b09/power.py:plant_extension",
+   "test": "v3.b09.tests.test_b09_g3.TestB09_15",
+   "predict": {
+    "A": "extension SYN-CORR-1 joins only Plant Sigma PKG-07 and versions its close; Plant Tau keeps 2026-12-20",
+    "B": "reusing PKG-07 at Plant Tau leaves Tau's package on 2026-12-20",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "Sigma/PKG-07 close 2027-01-05 versions [original, SYN-CORR-1]; Tau/PKG-09 2026-12-20",
+    "B": "Tau/PKG-07 close 2026-12-20 one version; Sigma identical; extension without plant rejected extension-without-plant",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 2b729aef..., ledger b09-15 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.16",
+   "status": "field-pending",
+   "control": "v3/b09/oilgas.py:oil_routes",
+   "test": "v3.b09.tests.test_b09_g4.TestB09_16",
+   "predict": {
+    "A": "ONGC, IOC, BPCL verified from their own terms and last success; GAIL granted but unchecked",
+    "B": "BPCL terms with no grant make BPCL pending while IOC, ONGC and GAIL stay as they were",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "ONGC, IOC, BPCL verified; GAIL unchecked; IOC access basis ioc-terms",
+    "B": "BPCL pending (no_grant) with last success kept; verified [IOC, ONGC]; ONGC, IOC, GAIL rows identical; two companies on one URL rejected route-shared",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 27b6e3da..., ledger b09-16 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs real ONGC, IOC, BPCL and GAIL official routes with real access bases and real last successful checks (separate permitted live step). Terms and check dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.17",
+   "status": "offline-pass",
+   "control": "v3/b09/oilgas.py:document_purpose",
+   "test": "v3.b09.tests.test_b09_g4.TestB09_17",
+   "predict": {
+    "A": "vendor panel EOI-12 is qualification; PO-77 is the only purchase",
+    "B": "an indicative future order value on the panel is recorded as indicative only; type stays qualification",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "EOI-12 qualification, PO-77 purchase estimate 4000000; purchases [PO-77]",
+    "B": "EOI-12 qualification, indicative_future_orders 50000000, estimate none, no purchase opportunity; PO-77 identical; blank purpose rejected purpose-unstated",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 2d20d6ae..., ledger b09-17 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.18",
+   "status": "field-pending",
+   "control": "v3/b09/oilgas.py:refinery_packages",
+   "test": "v3.b09.tests.test_b09_g4.TestB09_18",
+   "predict": {
+    "A": "two turnaround packages keep refinery, unit, scope and package number, each linked to its own schedule",
+    "B": "changing the second package's process unit changes only that unit field",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "TA-2027-CDU-04 Crude Distillation Unit schedule B-04; TA-2027-HCU-02 Hydrocracker Unit schedule B-02 (scope spacing normalised)",
+    "B": "TA-2027-HCU-02 unit Diesel Hydrotreater Unit, all other fields identical; CDU package identical; schedule with different scope rejected schedule-scope-mismatch",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest ce5e66e1..., ledger b09-18 returns duplicate, one receipt"
+   },
+   "evidence_need": "The Task captures a real refinery or plant package: needs a real permitted package cover and its work schedule. Refinery, units, package IDs and schedules here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.19",
+   "status": "offline-pass",
+   "control": "v3/b09/oilgas.py:framework_terms",
+   "test": "v3.b09.tests.test_b09_g4.TestB09_19",
+   "predict": {
+    "A": "rates, ceiling and an explicit 400-unit minimum are separate; no guaranteed value derived",
+    "B": "deleting the minimum clause leaves committed empty and commitment none; ceiling and rates unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "ceiling 25000000, rates [4500, 6250], committed 400 units explicit-minimum, guaranteed_value none",
+    "B": "committed none, commitment none, guaranteed_value none; ceiling and rates identical; unreadable ceiling rejected ceiling-unreadable",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 4f38156a..., ledger b09-19 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.20",
+   "status": "offline-pass",
+   "control": "v3/b09/oilgas.py:tenant_scopes",
+   "test": "v3.b09.tests.test_b09_g4.TestB09_20",
+   "predict": {
+    "A": "IOC tenant routes on the shared host are allowed with their own observation histories",
+    "B": "adding a GAIL tenant with no grant gives it pending decisions, empty history and a refused plan; IOC scopes unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "TEN-IOC tenders allow history [2026-12-01, 2026-12-08]; plans allowed",
+    "B": "TEN-GAIL tenders pending no_grant history []; plan refused:rights-pending; all IOC scopes identical with distinct keys; observation without tenant rejected unscoped-observation",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d40c12ee..., ledger b09-20 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.21",
+   "status": "field-pending",
+   "control": "v3/b09/audit.py:sector_samples",
+   "test": "v3.b09.tests.test_b09_g5.TestB09_21",
+   "predict": {
+    "A": "frozen mining and utility registers each reconcile to the local sample within their own sector",
+    "B": "dropping NCL 0301 from the local sample makes only mining unreconciled; utility unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "mining matched 3 reconciled, utility matched 2 reconciled; dates 2026-12-01 / 2026-12-02",
+    "B": "mining matched 2, official_only [NCL|NCL/SYN/2026/0301], frozen digest unchanged; utility identical; register without filters rejected register-not-frozen",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 40fccc0f..., ledger b09-21 returns duplicate, one receipt"
+   },
+   "evidence_need": "Needs real frozen official registers for a mining enterprise and a utility (dated, with filters) and the product's matching rows: private independent sample across enterprise groups. Registers here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B09.22",
+   "status": "offline-pass",
+   "control": "v3/b09/audit.py:department_mirror",
+   "test": "v3.b09.tests.test_b09_g5.TestB09_22",
+   "predict": {
+    "A": "department repost of MCL 0012 lot 1 attaches as a second source; a repost of a non-existent lot goes to review",
+    "B": "republishing 0019 under another department URL adds evidence only; invitation count stays 2",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "invitation_count 2, evidence_count 3; review [dept-coal 78 no-enterprise-original]",
+    "B": "invitation_count 2, evidence_count 4; 0019 mirrors [dept-mines repost 19]; 0012 row and review identical; repeated mirror URL not double counted; mirror without buyer rejected mirror-without-buyer",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 5bd7e81f..., ledger b09-22 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.23",
+   "status": "offline-pass",
+   "control": "v3/b09/audit.py:site_coverage",
+   "test": "v3.b09.tests.test_b09_g5.TestB09_23",
+   "predict": {
+    "A": "site rows left-joined from the roster, including a zero-official site; no zero-match site",
+    "B": "removing all Mine Epsilon matches flags it while MCL total is still 8/10",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "MCL 10/10, NCL 1/1; Siding Beta 0/0 kept; zero_match_sites []",
+    "B": "MCL 8/10; Mine Epsilon 0/2; zero_match_sites [MCL|Mine Epsilon]; other sites and NCL identical; ineligible match rejected match-not-eligible",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 78af1c99..., ledger b09-23 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.24",
+   "status": "offline-pass",
+   "control": "v3/b09/audit.py:service_class",
+   "test": "v3.b09.tests.test_b09_g5.TestB09_24",
+   "predict": {
+    "A": "housekeeping with man-month pricing is services; pump supply is goods",
+    "B": "listing the housekeeping notice on the equipment page leaves it services",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "HK-2026-31 services; EQ-2026-08 goods",
+    "B": "HK-2026-31 services [services] listed_on equipment-and-spares, basis identical; EQ identical; labour plus each-priced items rejected deliverable-conflict",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 5850cc10..., ledger b09-24 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09.25",
+   "status": "offline-pass",
+   "control": "v3/b09/audit.py:correction_channels",
+   "test": "v3.b09.tests.test_b09_g5.TestB09_25",
+   "predict": {
+    "A": "CIL and MCL verified by own dated checks; NCL unverified no-dated-check with next review 2026-12-17",
+    "B": "a parent-only correction for NCL keeps it unverified parent-correction-only; CIL and MCL unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "NCL unverified no-dated-check next_review 2026-12-17; log one entry",
+    "B": "NCL unverified parent-correction-only, parent_amendments [CIL-CORR-9 (synthetic)], last_check none; log identical; CIL and MCL identical; undated check rejected undated-check",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest ddc23cf0..., ledger b09-25 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B09-1",
+   "status": "offline-pass",
+   "test": "v3.b09.tests.test_b09_g1.TestGroupB09_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09-2",
+   "status": "offline-pass",
+   "test": "v3.b09.tests.test_b09_g2.TestGroupB09_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09-3",
+   "status": "offline-pass",
+   "test": "v3.b09.tests.test_b09_g3.TestGroupB09_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09-4",
+   "status": "offline-pass",
+   "test": "v3.b09.tests.test_b09_g4.TestGroupB09_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B09-5",
+   "status": "offline-pass",
+   "test": "v3.b09.tests.test_b09_g5.TestGroupB09_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B09-exit",
+  "status": "field-pending",
+  "test": "v3.b09.tests.test_b09_exit.TestExitB09",
+  "evidence_need": "Offline on synthetic inputs: MCL works notice (subsidiary traced by its own route, District K, second-mine change kept to mining rows) and POWERGRID substation notice (District S; extension moves only Plant Sigma PKG-07); live [PSU-CIL, SUB-MCL], withheld [JV-CIL-NTPC, SUB-NCL]; dropping MCL's route check withholds MCL; replay digest 3504fcf6... Needs real permitted notices from a mining or heavy-industry buyer and an energy or utility buyer, with their subsidiary routes and site-specific changes, and the private independent sample across enterprise groups; all notices, registers and rights here are synthetic.",
+  "review": ""
+ }
+}

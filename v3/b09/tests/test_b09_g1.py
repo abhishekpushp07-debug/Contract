@@ -38,7 +38,7 @@ def run_g1(drop_correction=False):
 
 
 class TestB09_01(B09Case):
-    """B09.01 Duplicate directory listings reconcile by registration number to one company with both source dates."""
+    """B09.01 The registration number joins rows across two dated lists; a respelt name only adds a variant."""
 
     def test_a_original(self):
         out = run_01()
@@ -74,7 +74,7 @@ class TestB09_01(B09Case):
 
 
 class TestB09_02(B09Case):
-    """B09.02 A parent's verified procurement page leaves each subsidiary and venture independently unverified."""
+    """B09.02 Parent page verified; MCL checked on its own host, NCL and the venture stay open."""
 
     def test_a_original(self):
         out = run_02()
@@ -107,7 +107,7 @@ class TestB09_02(B09Case):
 
 
 class TestB09_03(B09Case):
-    """B09.03 A state enterprise on a central transaction portal keeps its disclosed state ownership."""
+    """B09.03 Ownership follows the latest dated disclosure; the hosting portal is recorded on its own."""
 
     def test_a_original(self):
         out = run_03()
@@ -134,7 +134,7 @@ class TestB09_03(B09Case):
 
 
 class TestB09_04(B09Case):
-    """B09.04 Two plants that buy independently keep separate office identities under one corporate buyer."""
+    """B09.04 Units key on company plus printed office code, so a shared officer label merges nothing."""
 
     def test_a_original(self):
         out = run_04()
@@ -162,7 +162,7 @@ class TestB09_04(B09Case):
 
 
 class TestB09_05(B09Case):
-    """B09.05 A unit with a verified notice page keeps a gap until its own change channel is checked."""
+    """B09.05 Invitation and correction checks are counted per unit; either missing leaves the unit open."""
 
     def test_a_original(self):
         out = run_05()
@@ -189,7 +189,7 @@ class TestB09_05(B09Case):
 
 
 class TestGroupB09_1(B09Case):
-    """B09-1 One working parent portal cannot activate every subsidiary."""
+    """B09-1 Live entities need their own checked route and ready units; the parent's page lends none."""
 
     def test_group_scenario(self):
         out = run_g1()

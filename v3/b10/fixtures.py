@@ -1,6 +1,4 @@
 """B10 synthetic fixtures: every name, host, reference, date and count is a synthetic replica, never an observation."""
-from copy import deepcopy
-
 SYNTHETIC = True
 AT = "2026-12-01T10:00:00Z"
 START, END = "2026-11-01T09:00:00Z", "2027-11-01T00:00:00Z"
@@ -126,10 +124,6 @@ class FakeExtract:
     def __call__(self, body):
         self.calls += 1
         return body.decode("utf-8")
-
-
-def copy(obj):
-    return deepcopy(obj)
 
 
 # ---------------------------------------------------------------- group 2: health and education
@@ -312,3 +306,206 @@ def cleaning_notice(sealed=False):
 
 CLEANING_ANNEX = {"id": "CL-88-ANNEX-I", "text": "Annexure I - Service locations\n1. Civic Centre (synthetic)\n"
                                                 "2. Ward Office 4 (synthetic)\n3. Dispensary block (synthetic)\n"}
+
+
+# ---------------------------------------------------------------- group 4: independent authorities
+CPPP = "https://cppp.invalid"
+CG = "https://commission-gamma.invalid"
+CHANNELS = {"cppp.invalid": "CPPP"}
+AUTHORITY_REGISTRY = {"Registrar General, High Court (Synthetic) of Alpha": "COURT-HC-ALPHA",
+                      "Registrar, District Court (Synthetic) Beta": "COURT-DC-BETA",
+                      "Secretary, Constitutional Commission (Synthetic) Gamma": "CONST-GAMMA"}
+
+
+def court_invitations(both_on_portal=False, constitutional=None):
+    """B10.16 A High Court registry on CPPP and a district registry on its own site; the change moves both to CPPP."""
+    beta = CPPP + "/tenders/dc-beta-2026-4" if both_on_portal else "https://dc-beta.invalid/tenders/2026-4"
+    rows = [{"id": "CI-1", "url": CPPP + "/tenders/hc-alpha-2026-21",
+             "text": "Invitation issued by: Registrar General, High Court (Synthetic) of Alpha\n"
+                     "Work: annual maintenance of court complex lifts\n"},
+            {"id": "CI-2", "url": beta, "text": "Invitation issued by: Registrar, District Court (Synthetic) Beta\n"
+                                                "Work: hiring of housekeeping services\n"}]
+    if constitutional:
+        where = CPPP + "/tenders/cg-2026-7" if constitutional == "cppp" else CG + "/tenders/cg-2026-7"
+        rows.append({"id": "CI-3", "url": where,
+                     "text": "Invitation issued by: Secretary, Constitutional Commission (Synthetic) Gamma\n"
+                             "Work: supply of record storage compactors\n"})
+    return rows
+
+
+def regulator_docs(closing=False):
+    """B10.17 A consultation paper and a supplier invitation; the change adds a fixed closing date to the paper."""
+    paper = "The Regulatory Commission (Synthetic) Delta invites comments from stakeholders on the draft tariff regulations."
+    if closing:
+        paper += " Comments must reach the Commission by 2027-01-15 17:00."
+    return [{"id": "REG-01", "issuer": "REG-DELTA", "text": paper},
+            {"id": "REG-02", "issuer": "REG-DELTA",
+             "text": "The Regulatory Commission (Synthetic) Delta invites bids for providing data-centre maintenance "
+                     "services; the contract will be awarded to the lowest evaluated bidder; last date 2026-12-29 15:00."}]
+
+
+SOCIETY_NAME = "Society (Synthetic) for Rural Health Alpha"
+SOCIETIES = {SOCIETY_NAME: {"id": "SOC-RHA", "sponsor": "DEPT-HEALTH-SYN", "sponsor_host": "health-dept.invalid"}}
+SOCIETY_TEXT = ("Tender ID: SRHA/2026/12\nWork: hiring of mobile health unit vehicles\n"
+                "For and on behalf of " + SOCIETY_NAME + "\n")
+SOCIETY_TENDER = {"id": "SOC-T-12", "legal_name": SOCIETY_NAME, "text": SOCIETY_TEXT}
+
+
+def society_reposts(sponsor_logo=False):
+    """B10.18 A sponsor repost and an unrelated sponsor notice; the change swaps the repost logo to the sponsor's."""
+    return [{"id": "RP-1", "url": "https://health-dept.invalid/notices/srha-2026-12",
+             "logo": "DEPT-HEALTH-SYN" if sponsor_logo else "SOC-RHA", "text": SOCIETY_TEXT},
+            {"id": "RP-2", "url": "https://health-dept.invalid/notices/dh-2026-40", "logo": "DEPT-HEALTH-SYN",
+             "text": "Tender ID: DH/2026/40\nWork: supply of cold chain boxes\n"
+                     "For and on behalf of Department of Health (Synthetic)\n"}]
+
+
+GRANT_INSTITUTIONS = {"Institute (Synthetic) Epsilon": "INST-EPS"}
+FUNDERS = {"Funding Agency (Synthetic) Zeta": "FA-ZETA", "Funding Agency (Synthetic) Eta": "FA-ETA"}
+
+
+def grant_invitations(funder="Funding Agency (Synthetic) Zeta"):
+    """B10.19 A grant-funded purchase and an unfunded sibling; the change swaps the funder, not the signer."""
+    return [{"id": "GR-1", "text": "Institute (Synthetic) Epsilon invites bids for supply of a cryogenic storage system.\n"
+                                   "Clause 1.3 Funding: This purchase is funded under a research grant from %s "
+                                   "(sanction no. GRANT/2026/55)\nSigned: Registrar, Institute (Synthetic) Epsilon\n"
+                                   % funder},
+            {"id": "GR-2", "text": "Institute (Synthetic) Epsilon invites bids for supply of office furniture.\n"
+                                   "Signed: Registrar, Institute (Synthetic) Epsilon\n"}]
+
+
+CG_TERMS = {"snapshots": [{"id": "cg-terms-2026-11", "origin": CG, "url": CG + "/terms", "observed_at": START,
+                           "evidence": "synthetic commission website policy, para 1",
+                           "rules": [_rule("r-cg-tenders", "/tenders/", "CONST-GAMMA")]}]}
+CG_NOTICES = [{"id": "CG-N-7", "url": CG + "/tenders/cg-2026-7", "owner": "CONST-GAMMA", "reference": "CG/ADM/2026/7",
+               "date": "2026-11-25", "unit": "Administration Wing"},
+              {"id": "CG-N-3", "url": CG + "/tenders/cg-2026-3", "owner": "CONST-GAMMA", "reference": "CG/IT/2026/3",
+               "date": "2026-11-20", "unit": "IT Wing"}]
+
+
+def cg_board(unit="Administration Wing"):
+    """B10.20 The authority's own board; the change keeps the reference but gives the entry another unit."""
+    return [{"id": "BRD-1", "reference": "CG/ADM/2026/7", "date": "2026-11-25", "unit": unit},
+            {"id": "BRD-2", "reference": "CG/IT/2026/3", "date": "2026-11-20", "unit": "IT Wing"}]
+
+
+# ---------------------------------------------------------------- group 5: national gap review
+MINISTRY_LIST = {"edition": "2026-11-30", "source": "synthetic ministry roster of attached and autonomous bodies",
+                 "rows": [{"id": "MIN-ATT-1", "name": "Attached Office (Synthetic) One", "kind": "attached-office"},
+                          {"id": "SOC-SMALL-1", "name": "Small Research Society (Synthetic)", "kind": "society"},
+                          {"id": "AB-2", "name": "Autonomous Board (Synthetic) Two", "kind": "autonomous-board"}]}
+AUTONOMOUS_LIST = {"edition": "2026-11-28", "source": "synthetic autonomous body list",
+                   "rows": [{"id": "SOC-SMALL-1", "name": "Small Research Society (Synthetic)", "kind": "society"},
+                            {"id": "AB-2", "name": "Autonomous Board (Synthetic) Two", "kind": "autonomous-board"},
+                            {"id": "AB-3", "name": "Autonomous Trust (Synthetic) Three", "kind": "trust"}]}
+
+
+def ministry_search(drop=None):
+    """B10.21 Dated ministry search results; the change removes one listed society from them."""
+    return {"run": "2026-12-01", "source": "synthetic ministry search results",
+            "ids": [i for i in ("MIN-ATT-1", "SOC-SMALL-1", "AB-2") if i != drop]}
+
+
+def clippings(second_edition=False):
+    """B10.22 A Hindi placement and an English placement; the change adds an Urdu edition of the same title."""
+    rows = [{"id": "CLIP-1", "publication": "Dainik (Synthetic) Prabhat", "edition": "Alpha City", "district": "Alpha",
+             "language": "hi", "issue_date": "2026-11-20", "page": 7, "pr_department": "DIPR-SYN-A",
+             "pr_number": "DIPR/2026/1187", "issuer_printed": "Executive Engineer, Rural Works Division (Synthetic) Alpha",
+             "reference": "RWD-A/2026/31", "deadline": "2026-12-10 15:00",
+             "text": "synthetic replica: e-tender RWD-A/2026/31, rural road repair, bids by 10.12.2026 15:00"},
+            {"id": "CLIP-3", "publication": "Morning (Synthetic) Herald", "edition": "Alpha City", "district": "Alpha",
+             "language": "en", "issue_date": "2026-11-22", "page": 11, "pr_department": "DIPR-SYN-A",
+             "pr_number": "DIPR/2026/1190", "issuer_printed": "Block Development Office (Synthetic) Kappa",
+             "reference": "BDO-K/2026/4", "deadline": "2026-12-12 14:00",
+             "text": "synthetic replica: sealed quotations BDO-K/2026/4, hand pump repair, by 12.12.2026 14:00"}]
+    if second_edition:
+        rows.insert(1, {"id": "CLIP-2", "publication": "Dainik (Synthetic) Prabhat", "edition": "Beta Town",
+                        "district": "Beta", "language": "ur", "issue_date": "2026-11-21", "page": 5,
+                        "pr_department": "DIPR-SYN-A", "pr_number": "DIPR/2026/1192",
+                        "issuer_printed": "Executive Engineer, Rural Works Division (Synthetic) Alpha",
+                        "reference": "RWD-A/2026/31", "deadline": "2026-12-10 15:00",
+                        "text": "synthetic replica (Urdu edition): e-tender RWD-A/2026/31, bids by 10.12.2026 15:00"})
+    return rows
+
+
+PRINT_ISSUERS = {"Executive Engineer, Rural Works Division (Synthetic) Alpha": "RWD-ALPHA",
+                 "Block Development Office (Synthetic) Kappa": "BDO-KAPPA"}
+
+
+def issuer_registers(confirmed=True):
+    """B10.23 The Rural Works Division's own dated register; the group change withholds that confirmation."""
+    rows = [{"tender_id": "RWD-A-2026-31", "reference": "RWD-A/2026/31", "pr_numbers": ["DIPR/2026/1187",
+                                                                                        "DIPR/2026/1192"],
+             "lots": ["1"]}] if confirmed else []
+    return {"RWD-ALPHA": {"edition": "2026-11-19", "source": "synthetic issuer tender register", "rows": rows}}
+
+
+def web_corrections(extension=False):
+    """B10.23 An aggregator echo of a date change; the change adds the issuer's online-only extension after print."""
+    rows = [{"id": "WEB-AGG-1", "tender_id": "RWD-A-2026-31", "source": "aggregator", "published": "2026-11-25",
+             "channel": "web-only", "deadline": "2026-12-20 15:00"}]
+    if extension:
+        rows.append({"id": "WEB-ISS-1", "tender_id": "RWD-A-2026-31", "source": "issuer", "published": "2026-11-27",
+                     "channel": "web-only", "deadline": "2026-12-17 15:00"})
+    return rows
+
+
+OFFICIAL = [{"tender_id": "RWD-A-2026-31", "issuer": "RWD-ALPHA", "reference": "RWD-A/2026/31", "lots": ["1"]},
+            {"tender_id": "WRD-B-2026-77", "issuer": "WRD-BETA", "reference": "WRD-B/2026/77", "lots": ["1", "2"]},
+            {"tender_id": "PHD-C-2026-12", "issuer": "PHD-GAMMA", "reference": "PHD-C/2026/12", "lots": ["1"]}]
+EXISTING = {"WRD-B-2026-77"}
+
+
+def route_leads(one_bid=False):
+    """B10.24 Press, agency and offline leads; the change feeds one official bid through all three routes."""
+    rows = [{"id": "PL-1", "route": "press", "issuer": "RWD-ALPHA", "reference": "RWD-A/2026/31", "lot": "1"},
+            {"id": "AG-1", "route": "agency", "issuer": "WRD-BETA", "reference": "WRD-B/2026/77", "lot": "2"},
+            {"id": "OF-1", "route": "offline", "issuer": "BDO-KAPPA", "reference": "BDO-K/2026/4", "lot": "1"}]
+    if one_bid:
+        rows += [{"id": "PL-2", "route": "press", "issuer": "PHD-GAMMA", "reference": "PHD-C/2026/12", "lot": "1"},
+                 {"id": "AG-2", "route": "agency", "issuer": "PHD-GAMMA", "reference": "PHD-C / 2026 / 12", "lot": "1"},
+                 {"id": "OF-2", "route": "offline", "issuer": "PHD-GAMMA", "reference": "PHD-C/2026/12", "lot": "1"}]
+    return rows
+
+
+INACCESSIBLE = [{"edition_id": "ED-UR-DELTA", "publication": "Dainik (Synthetic) Prabhat", "language": "ur",
+                 "district": "Delta", "reason": "e-paper archive behind subscription"},
+                {"edition_id": "ED-HI-GAMMA", "publication": "Lok (Synthetic) Vani", "language": "hi",
+                 "district": "Gamma", "reason": "no archive for issues before 2026-12-01"}]
+
+
+def gap_reviews(drop_quote=None):
+    """B10.25 Review rows for each blocked edition; the change removes one licence quote."""
+    rows = {"ED-UR-DELTA": {"owner": "source-desk lead (role)", "next_action": "request e-paper licence terms",
+                           "due": "2027-01-15", "licence_cost": {"amount_inr": 18000, "period": "year",
+                                                                 "quote_ref": "synthetic quote Q-2026-11"}},
+            "ED-HI-GAMMA": {"owner": "coverage reviewer (role)", "next_action": "ask publisher for archive access",
+                            "due": "2027-01-31", "licence_cost": {"amount_inr": 9600, "period": "year",
+                                                                  "quote_ref": "synthetic quote Q-2026-14"}}}
+    if drop_quote:
+        rows[drop_quote] = dict(rows[drop_quote], licence_cost=None)
+    return rows
+
+
+def campus_feed(admission=False):
+    """B10-2 An institute feed on its permitted tenders path; the change posts an admission notice there too."""
+    rows = [{"id": "G-EQ-52", "institute": "INST-ALPHA", "url": INST + "/tenders/ia-cps-2026-52", "owner": "INST-ALPHA",
+             "text": equipment_notices()[0]["text"]}]
+    if admission:
+        rows.append({"id": "G-ADM-3", "institute": "INST-ALPHA", "url": INST + "/tenders/ia-adm-2026-3",
+                     "owner": "INST-ALPHA",
+                     "text": "Institute (Synthetic) Alpha invites applications for M.Tech admissions 2027.\n"
+                             "Ref: IA/ADM/2026/3\nLast date 2026-12-31\n"
+                             "Signed: Assistant Registrar, Academic Section, Institute (Synthetic) Alpha, Main Campus\n"})
+    return rows
+
+
+def campus_corrigenda(admission=False):
+    """B10-2 The eligibility corrigendum; the change adds a date notice citing the admission reference."""
+    rows = [corrigendum()]
+    if admission:
+        rows.append(dict(corrigendum("IA/ADM/2026/3"), id="CORR-ADM", text="admission last date extended"))
+    return rows
+
+
+CAMPUS_OFFICES = {"INST-ALPHA": "INST-A-CPS"}

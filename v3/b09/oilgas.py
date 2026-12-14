@@ -61,7 +61,7 @@ COVER = {"refinery": re.compile(r"Refinery:\s*([^|]+?)\s*\|"), "unit": re.compil
 
 
 def refinery_packages(covers, schedules):
-    """B09.18 Capture refinery, process unit and package from the cover and link the scope to its own schedule."""
+    """B09.18 Read refinery, unit and package off the cover and require the schedule with the same package and scope."""
     out = {}
     for c in covers:
         got = {k: (m.group(1) if (m := rx.search(c["text"])) else None) for k, rx in COVER.items()}

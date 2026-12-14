@@ -124,8 +124,8 @@ def own_identity(invitations, registry, channels, docs, society, grant, compare)
     soc = society_tender(*society)
     gr = grant_tender(*grant)
     cmp_ = compare_board(*compare)
-    return {"issuers": {k: (v["issuer"], v["channel"]) for k, v in courts.items()},
+    return {"issuers": {k: [v["issuer"], v["channel"]] for k, v in courts.items()},
             "tenders": sorted(k for k, v in calls.items() if v["tender"]),
             "consultations": sorted(k for k, v in calls.items() if v["kind"] == "consultation"),
             "society_buyer": soc["buyer"], "grant_buyer": gr["buyer"], "grant_funder": gr["funder"],
-            "own_board": (cmp_["status"], cmp_["unit"], cmp_["flags"])}
+            "own_board": [cmp_["status"], cmp_["unit"], cmp_["flags"]]}

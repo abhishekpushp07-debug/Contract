@@ -38,7 +38,7 @@ def run_g2(sale=False):
 
 
 class TestB09_06(B09Case):
-    """B09.06 A subsidiary-only Coal India notice stays visible when compared with the group register."""
+    """B09.06 Rows absent from the group register surface per issuer instead of disappearing."""
 
     def test_a_original(self):
         out = run_06()
@@ -68,7 +68,7 @@ class TestB09_06(B09Case):
 
 
 class TestB09_07(B09Case):
-    """B09.07 A verified NMDC listing gives no coverage credit to an inaccessible steel board."""
+    """B09.07 Board credit needs availability, a granted decision and a dated sample, board by board."""
 
     def test_a_original(self):
         out = run_07()
@@ -98,7 +98,7 @@ class TestB09_07(B09Case):
 
 
 class TestB09_08(B09Case):
-    """B09.08 Mine road maintenance by contract is works even when listed beside mineral sales."""
+    """B09.08 Payer and scope with a cited clause decide works or sale; the shared listing page decides nothing."""
 
     def test_a_original(self):
         out = run_08()
@@ -129,7 +129,7 @@ class TestB09_08(B09Case):
 
 
 class TestB09_09(B09Case):
-    """B09.09 A mining contract uses its named mine and plant sites, never the corporate address."""
+    """B09.09 Worksite districts come from annexure rows; the HQ district is stored apart."""
 
     def test_a_original(self):
         out = run_09()
@@ -158,7 +158,7 @@ class TestB09_09(B09Case):
 
 
 class TestB09_10(B09Case):
-    """B09.10 An auction selling ore adds no purchase opportunity to the enterprise's procurement count."""
+    """B09.10 Who pays decides the direction; enterprise-receives auctions leave the purchase tally."""
 
     def test_a_original(self):
         out = run_10()
@@ -184,7 +184,7 @@ class TestB09_10(B09Case):
 
 
 class TestGroupB09_2(B09Case):
-    """B09-2 A mineral sale must not be classified as a works tender."""
+    """B09-2 On a mixed sales-and-tenders board, sale rows never reach the works list or purchase tally."""
 
     def test_group_scenario(self):
         out = run_g2()

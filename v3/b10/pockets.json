@@ -1,0 +1,499 @@
+{
+ "phase": "B10",
+ "pockets": [
+  {
+   "id": "B10.01",
+   "status": "field-pending",
+   "control": "v3/b10/defence.py:sample_permitted",
+   "test": "v3.b10.tests.test_b10_g1.TestB10_01",
+   "predict": {
+    "A": "MES works, MES services and cantonment pages sampled with their grant cited; stores page (public but no grant) and the denied restricted path excluded",
+    "B": "dropping the services grant excludes P-MES-02 as no_grant; the other two sample rows and citations unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "sample [P-CB-01, P-MES-01, P-MES-02], each with snapshot, rule and evidence; excluded P-MES-03 no_grant (public=true did not qualify), P-MES-04 prohibited (rights deny reason code)",
+    "B": "P-MES-02 -> no_grant; sample [P-CB-01, P-MES-01] byte-equal to their original rows",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest b4df73fa..., ledger b10-01 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to check real authorised defence procurement channels: needs the real, dated permission or terms record (rights grant) for each real MES and cantonment route before any real notice is sampled. Permission snapshots here are synthetic on .invalid hosts; no defence site was observed.",
+   "review": ""
+  },
+  {
+   "id": "B10.02",
+   "status": "offline-pass",
+   "control": "v3/b10/defence.py:read_mes_invitation",
+   "test": "v3.b10.tests.test_b10_g1.TestB10_02",
+   "predict": {
+    "A": "INV-14 office MES-GE-ALPHA from the header, scope Clause 2 building-maintenance; INV-15 civil-works",
+    "B": "renaming the issuing office moves INV-14 to MES-GE-BETA (parent CWE-SOUTH) with the same scope clause; INV-15 unchanged; unknown office rejected",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "INV-14 MES-GE-ALPHA/MES-CWE-NORTH, GE-ALPHA/2026-27/14, Clause 2 building-maintenance, civil true; INV-15 civil-works",
+    "B": "INV-14 office_printed Beta -> MES-GE-BETA/MES-CWE-SOUTH; tender_no and scope fields identical although the page URL still says ge-alpha; INV-15 identical; Omega office -> unregistered-works-office; no header -> issuing-office-missing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest ef521244..., ledger b10-02 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.03",
+   "status": "offline-pass",
+   "control": "v3/b10/defence.py:cantonment_service",
+   "test": "v3.b10.tests.test_b10_g1.TestB10_03",
+   "predict": {
+    "A": "CB-T-03 buyer CB-ALPHA (civic authority), Alpha local area, boundary [Ward 1] from Schedule A",
+    "B": "adding Ward 2 extends the boundary only; buyer and local area unchanged; out-of-area ward rejected",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "CB-T-03 CB-ALPHA, Alpha Cantonment (synthetic), [Ward 1], Schedule A; CB-T-11 CB-BETA [Ward 2]",
+    "B": "boundary [Ward 1, Ward 2], buyer/local area/service unchanged; CB-T-11 identical; Ward 7 -> ward-outside-local-area",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 58219b9a..., ledger b10-03 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.04",
+   "status": "offline-pass",
+   "control": "v3/b10/defence.py:filter_register",
+   "test": "v3.b10.tests.test_b10_g1.TestB10_04",
+   "predict": {
+    "A": "R-01, R-02, R-03, R-06 included; stores entry on an unpermitted page excluded",
+    "B": "uncategorised R-05 on a permitted page excluded as uncategorised; included list and counts unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "included [R-01, R-02, R-03, R-06], excluded {R-04: not-permitted}, counts works 1 service 3",
+    "B": "R-05 -> uncategorised; included and counts identical; a misc category -> ambiguous-category",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest d6a64bf3..., ledger b10-04 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.05",
+   "status": "offline-pass",
+   "control": "v3/b10/defence.py:collect_routes",
+   "test": "v3.b10.tests.test_b10_g1.TestB10_05",
+   "predict": {
+    "A": "withheld stores route logged as access gap with review date, zero fetches; the two open routes fetched and extracted",
+    "B": "restricting RT-CB-SAN adds a second gap, removes its fetch and extraction; RT-MES-WORKS bytes unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "collected [RT-CB-SAN, RT-MES-WORKS], 3 fetch calls, 3 extractions; gap RT-MES-STORES review 2027-03-01, documents_collected 0, never fetched",
+    "B": "gaps [RT-CB-SAN (review 2027-02-15), RT-MES-STORES]; fetch calls only RT-MES-WORKS boq/nit, 2 extractions; RT-MES-WORKS rows identical; undated entry -> access-entry-incomplete",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest dcc7b995..., ledger b10-05 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.06",
+   "status": "offline-pass",
+   "control": "v3/b10/health.py:hospital_boards",
+   "test": "v3.b10.tests.test_b10_g2.TestB10_06",
+   "predict": {
+    "A": "three boards keyed by legal institution and campus via issuing unit",
+    "B": "both AIIMS notices on one host stay on separate boards; host listed as shared; central hospital unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "boards LEGAL-AIIMS-A|Alpha main campus, LEGAL-AIIMS-B|Beta main campus, LEGAL-CH-G|Gamma city campus; no shared host",
+    "B": "boards identical; H-A-1/H-B-1 host aiims-notices.invalid with their own boards; shared_hosts lists both; H-G-1 identical; unknown unit on the shared host stays unattributed (institution null)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest b09e9d52..., ledger b10-06 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.07",
+   "status": "offline-pass",
+   "control": "v3/b10/health.py:supply_order",
+   "test": "v3.b10.tests.test_b10_g2.TestB10_07",
+   "predict": {
+    "A": "MSO-CENTRAL buyer of ORD-311 with one consignee hospital",
+    "B": "second receiving hospital adds a consignee row; buyer unchanged; sibling order unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "MSO/PO/2026/311 buyer MSO-CENTRAL, consignee HOSP-ALPHA 4000; MSC/PO/2026/88 buyer MSC-STATE-A",
+    "B": "consignees HOSP-ALPHA 4000 and HOSP-BETA 2500 (role consignee), buyer MSO-CENTRAL ordering-authority; ORD-88 identical; missing header -> ordering-authority-missing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest ce48d42a..., ledger b10-07 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.08",
+   "status": "offline-pass",
+   "control": "v3/b10/health.py:tender_register",
+   "test": "v3.b10.tests.test_b10_g2.TestB10_08",
+   "predict": {
+    "A": "two supply invitations registered under their purchasing offices",
+    "B": "admissions notice with deadline and reference excluded as admission-notice; register unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "CU-ALPHA-PURCHASE [CUA/PUR/2026/41], INST-BETA-STORES [IB/SP/2026/09], count 2",
+    "B": "excluded {E-2: admission-notice}; register and count 2 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest abc0645a..., ledger b10-08 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.09",
+   "status": "field-pending",
+   "control": "v3/b10/health.py:institutional_tender",
+   "test": "v3.b10.tests.test_b10_g2.TestB10_09",
+   "predict": {
+    "A": "EQ-52 linked to INST-A-CPS with official URL, reference and grant citation",
+    "B": "changing the signing section on the same campus moves the unit to INST-A-DSS only",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "EQ-52 IA/CPS/2026/52 -> INST-A-CPS Main Campus, permission r-inst-tenders; EQ-19 -> INST-A-N-CPS",
+    "B": "EQ-52 -> INST-A-DSS, reference/url/institution/campus/permission identical; EQ-19 identical; unsigned -> purchase-section-unsigned; no grant -> not-permitted (no_grant)",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest afa8f759..., ledger b10-09 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to collect a real permitted institutional procurement: needs one real equipment notice with its official URL, reference and signed purchase section, read under a real permission record, and the institution's real purchase-unit list. Notice, unit IDs and terms here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B10.10",
+   "status": "offline-pass",
+   "control": "v3/b10/health.py:attach_corrigendum",
+   "test": "v3.b10.tests.test_b10_g2.TestB10_10",
+   "predict": {
+    "A": "corrigendum versions clause 4.2 of Alpha PUR/2026/117 only, not Beta's same printed number",
+    "B": "pointing to PUR/2026/118 attaches to T-A-118 only; T-A-117 stays v1",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "attached_to T-A-117, versions T-A-117 [1,2], T-A-118 [1], T-B-117 [1]",
+    "B": "attached_to T-A-118, versions T-A-117 [1], T-A-118 [1,2], T-B-117 identical; PUR/2026/119 -> no-matching-invitation; other campus -> campus-mismatch",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest dc9a7ac4..., ledger b10-10 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.11",
+   "status": "offline-pass",
+   "control": "v3/b10/services.py:bank_board",
+   "test": "v3.b10.tests.test_b10_g3.TestB10_11",
+   "predict": {
+    "A": "branch cleaning and insurer security contracts are service purchases",
+    "B": "branch property sale moves to asset-disposal while still on the Tenders page; insurer row unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "service-purchase [BK-01, IN-01], asset-disposal []",
+    "B": "BK-01 direction disposal, category asset-disposal, page_section Tenders; service-purchase [IN-01]; IN-01 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 58125ff1..., ledger b10-11 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.12",
+   "status": "offline-pass",
+   "control": "v3/b10/services.py:postal_roles",
+   "test": "v3.b10.tests.test_b10_g3.TestB10_12",
+   "predict": {
+    "A": "three local offices with their own role keys under postal and telecom networks",
+    "B": "reusing AL/CLN/2026/5 in division BE-02 keeps two distinct role keys",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "PO-1 AL-01, PO-2 BE-02 (POSTAL-NATIONAL-SYN), TL-1 TS-07 (TELECOM-NATIONAL-SYN); 3 distinct roles",
+    "B": "PO-1 and PO-2 share the printed reference but keep different role keys; distinct_roles 3, shared_references [AL/CLN/2026/5]; PO-1 and TL-1 identical; no code -> division-code-missing; unknown code -> unknown-division",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 125e5a15..., ledger b10-12 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.13",
+   "status": "offline-pass",
+   "control": "v3/b10/services.py:storage_register",
+   "test": "v3.b10.tests.test_b10_g3.TestB10_13",
+   "predict": {
+    "A": "two handling bids with the agencies as buyers; no sale lots",
+    "B": "grain lot goes to the commodity-sale register with the agency as seller; handling register unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "handling ST-1 SA-CENTRAL, ST-3 FA-NATIONAL; commodity_sales []; procurement_count 2",
+    "B": "commodity_sales [ST-2 seller FA-NATIONAL wheat Lot 7 500 MT]; handling, service_buyers, count 2 identical; unclassified entry rejected",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 59a2a7c8..., ledger b10-13 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.14",
+   "status": "offline-pass",
+   "control": "v3/b10/services.py:institute_boards",
+   "test": "v3.b10.tests.test_b10_g3.TestB10_14",
+   "predict": {
+    "A": "water institute independent with board listed on parent; environment institute via parent",
+    "B": "a link absent from the parent site becomes the institute's own board under its directory department",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "INST-WATER-A independent/listed under DEPT-WATER-SYN; INST-ENV-B via-parent",
+    "B": "INST-ENV-B board env-research-beta.invalid/procurement, independent, parent_listing absent, department DEPT-ENV-SYN; INST-WATER-A identical; off-host link -> route-not-on-institute-host; unlisted -> not-in-directory",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 2a7b284a..., ledger b10-14 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.15",
+   "status": "field-pending",
+   "control": "v3/b10/services.py:service_notice",
+   "test": "v3.b10.tests.test_b10_g3.TestB10_15",
+   "predict": {
+    "A": "authority, three annexed locations and online submission with cutoff",
+    "B": "sealed-envelope instruction recorded as offline-sealed with delivery office; area and authority unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "Municipal Services Office (Synthetic) Delta, MSD/PH/2026/88, 3 locations from CL-88-ANNEX-I, online, cutoff 2026-12-30 15:00 IST",
+    "B": "method offline-sealed, delivery office captured, instruction text kept, cutoff identical; authority/reference/area identical; missing instruction -> submission-instruction-missing",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 1d76288d..., ledger b10-15 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to collect a real public service procurement example: needs a real signed cleaning notice and its annexure (service locations and official submission instruction) from a permitted route. Notice and annexure here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B10.16",
+   "status": "offline-pass",
+   "control": "v3/b10/authorities.py:court_invitations",
+   "test": "v3.b10.tests.test_b10_g4.TestB10_16",
+   "predict": {
+    "A": "High Court registry on CPPP issuer COURT-HC-ALPHA; district registry on own site",
+    "B": "both registries on CPPP keep their own courts as issuers; CPPP is only the channel",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "CI-1 (COURT-HC-ALPHA, CPPP), CI-2 (COURT-DC-BETA, own-site)",
+    "B": "CI-2 (COURT-DC-BETA, CPPP, cppp.invalid); CI-1 identical; header removed -> issuer null/unknown, never the portal",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 36012466..., ledger b10-16 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.17",
+   "status": "offline-pass",
+   "control": "v3/b10/authorities.py:classify_call",
+   "test": "v3.b10.tests.test_b10_g4.TestB10_17",
+   "predict": {
+    "A": "consultation paper is a consultation; offer request with award terms is an invitation",
+    "B": "fixed closing date recorded on the consultation; it stays a non-tender",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "REG-01 consultation closing null; REG-02 invitation closing 2026-12-29 15:00",
+    "B": "REG-01 consultation, comments, closing 2027-01-15 17:00, tender false; REG-02 identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 8acf0596..., ledger b10-17 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.18",
+   "status": "offline-pass",
+   "control": "v3/b10/authorities.py:society_tender",
+   "test": "v3.b10.tests.test_b10_g4.TestB10_18",
+   "predict": {
+    "A": "society SOC-RHA is buyer; sponsor repost attached by tender ID and signature; unrelated sponsor notice separate",
+    "B": "sponsor logo on the repost changes only the repost row; buyer stays SOC-RHA",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "SRHA/2026/12 buyer SOC-RHA, reposts [RP-1 logo SOC-RHA], separate [RP-2]",
+    "B": "RP-1 logo DEPT-HEALTH-SYN still attached, buyer SOC-RHA; RP-2 identical; sponsor signature on the tender -> signature-does-not-match-legal-name",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest c4109125..., ledger b10-18 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.19",
+   "status": "offline-pass",
+   "control": "v3/b10/authorities.py:grant_tender",
+   "test": "v3.b10.tests.test_b10_g4.TestB10_19",
+   "predict": {
+    "A": "INST-EPS buyer, FA-ZETA funder from Clause 1.3; unfunded sibling not-stated",
+    "B": "funder becomes FA-ETA; buyer unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "GR-1 INST-EPS / FA-ZETA / Clause 1.3; GR-2 INST-EPS / none / not-stated",
+    "B": "GR-1 INST-EPS / FA-ETA / Clause 1.3; GR-2 identical; unknown funder -> unregistered-funder; unsigned -> unsigned-invitation",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 49c1cb59..., ledger b10-19 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.20",
+   "status": "field-pending",
+   "control": "v3/b10/authorities.py:compare_board",
+   "test": "v3.b10.tests.test_b10_g4.TestB10_20",
+   "predict": {
+    "A": "both notices resolve on the authority's own board by reference, date and unit",
+    "B": "same reference with another unit flags a unit conflict and leaves the unit unresolved",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "CG-N-7 resolved Administration Wing via BRD-1; CG-N-3 resolved IT Wing via BRD-2",
+    "B": "CG-N-7 conflict flags [unit], unit null, conflicting [Administration Wing, Estate Wing]; CG-N-3 identical; no grant -> not-permitted",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest a9035e45..., ledger b10-20 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to capture a real permitted independent-body example: needs a real notice and the authority's own board entry (reference, date, unit) observed through a permitted route on dated captures. Board, notice and terms here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B10.21",
+   "status": "field-pending",
+   "control": "v3/b10/gaps.py:reconcile",
+   "test": "v3.b10.tests.test_b10_g5.TestB10_21",
+   "predict": {
+    "A": "four bodies reconciled both ways; AB-3 autonomous-only, MIN-ATT-1 ministry-only kept with sources",
+    "B": "society removed from search stays with both dated sources, marked missing-from-search",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "count 4, unmatched [AB-3, MIN-ATT-1], missing_from_search [AB-3], as_of 2026-11-30/2026-11-28/2026-12-01",
+    "B": "SOC-SMALL-1 match both, search missing-from-search, sources identical; count 4; other rows identical; undated list -> undated-list",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 258378cd..., ledger b10-21 returns duplicate, one receipt"
+   },
+   "evidence_need": "Pass needs real dated ministry and autonomous-body lists and a real dated ministry search to reconcile; the lists and search here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B10.22",
+   "status": "offline-pass",
+   "control": "v3/b10/gaps.py:print_register",
+   "test": "v3.b10.tests.test_b10_g5.TestB10_22",
+   "predict": {
+    "A": "two placements keyed separately, both leads",
+    "B": "Urdu edition of the same title is a third placement with its own district, language, date and PR number",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "count 2, titles Prabhat 1 and Herald 1, all status lead",
+    "B": "count 3; Prabhat rows (Alpha City, Alpha, hi, 2026-11-20, DIPR/2026/1187) and (Beta Town, Beta, ur, 2026-11-21, DIPR/2026/1192); original rows identical; an identical copy adds nothing; missing language -> print-key-incomplete",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest b71e13be..., ledger b10-22 returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10.23",
+   "status": "field-pending",
+   "control": "v3/b10/gaps.py:confirm_print",
+   "test": "v3.b10.tests.test_b10_g5.TestB10_23",
+   "predict": {
+    "A": "CLIP-1 confirmed as RWD-A-2026-31 with printed deadline; aggregator echo ignored; CLIP-3 a lead",
+    "B": "issuer web-only extension after print moves CLIP-1 deadline to 17 Dec, print text kept; CLIP-3 unchanged lead",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "CLIP-1 confirmed RWD-A-2026-31 deadline 2026-12-10 15:00 (print); CLIP-3 lead; ignored {WEB-AGG-1: not-issuer}",
+    "B": "CLIP-1 deadline 2026-12-17 15:00 basis WEB-ISS-1, printed deadline and print text identical; CLIP-3 identical; correction dated before print -> precedes-print",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest f6da18b2..., ledger b10-23 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to test a real permitted regional print notice: needs a real lawful clipping (title, edition, page, PR number), the issuer's real dated register and any real issuer-only web revision after the issue date (issuer and edition comparison is private evidence). All print, register and correction rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B10.24",
+   "status": "field-pending",
+   "control": "v3/b10/gaps.py:count_incremental",
+   "test": "v3.b10.tests.test_b10_g5.TestB10_24",
+   "predict": {
+    "A": "one new verified (RWD), one existing (WRD), one unconfirmed offline lead",
+    "B": "one official bid via press, agency and offline counts once as a new find",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "new [RWD-A-2026-31|1], existing [WRD-B-2026-77|2], unconfirmed [OF-1]",
+    "B": "PHD-C-2026-12|1 routes [agency, offline, press] counted once (spacing variant matched); counts leads_in 6, new 2, existing 1, unconfirmed 1; other rows identical",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 9e99d46c..., ledger b10-24 returns duplicate, one receipt"
+   },
+   "evidence_need": "Task asks to measure incremental verified opportunities: needs real press, agency and offline lead lists over a dated audit window, matched to real official invitations and the real verified-ID set. The count here uses synthetic leads and proves only the counting rule.",
+   "review": ""
+  },
+  {
+   "id": "B10.25",
+   "status": "field-pending",
+   "control": "v3/b10/gaps.py:gap_log",
+   "test": "v3.b10.tests.test_b10_g5.TestB10_25",
+   "predict": {
+    "A": "two blocked editions with owner role, next action, due date and quoted cost",
+    "B": "removing a quote yields explicit unknown, owner and date kept; other row unchanged",
+    "A2": "same digest, one receipt, no duplicate write"
+   },
+   "observed": {
+    "A": "ED-HI-GAMMA INR 9600 per year due 2027-01-31; ED-UR-DELTA INR 18000 per year due 2027-01-15",
+    "B": "ED-UR-DELTA cost unknown, basis no-quote, owner/due kept; ED-HI-GAMMA identical; missing review -> gap-without-review; empty owner -> incomplete-review",
+    "A2": "untouched original replayed after the changed run on fresh state: equal digest 7c6f3c19..., ledger b10-25 returns duplicate, one receipt"
+   },
+   "evidence_need": "Pass needs the real list of inaccessible editions with owner assignments and real licence quotes or owner-confirmed unknowns (owner decision; no spending authorised). Owners here are role labels and quotes are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B10-1",
+   "status": "offline-pass",
+   "test": "v3.b10.tests.test_b10_g1.TestGroupB10_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10-2",
+   "status": "offline-pass",
+   "test": "v3.b10.tests.test_b10_g2.TestGroupB10_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10-3",
+   "status": "offline-pass",
+   "test": "v3.b10.tests.test_b10_g3.TestGroupB10_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10-4",
+   "status": "offline-pass",
+   "test": "v3.b10.tests.test_b10_g4.TestGroupB10_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B10-5",
+   "status": "offline-pass",
+   "test": "v3.b10.tests.test_b10_g5.TestGroupB10_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B10-exit",
+  "status": "field-pending",
+  "test": "v3.b10.tests.test_b10_exit.TestExitB10",
+  "evidence_need": "Offline on synthetic inputs: 4 bodies reconciled from dated lists with AB-3 and MIN-ATT-1 kept unmatched by status; three sectors sampled with permission citations (defence-civil GE-ALPHA/2026-27/14, health-education IA/CPS/2026/52, independent-authority CG/ADM/2026/7); print placement CLIP-1 traced to issuer register edition 2026-11-19 as RWD-A-2026-31 with the issuer-only extension; two inaccessible editions (hi, ur) logged with owner, due date and cost; withholding issuer confirmation, a review row, a board unit or a list date fails the matching check and names the item. Field: real dated ministry and autonomous-body lists, real permitted samples in three sectors, one real lawful print or official ad traced to the issuer's own record, and the real list of languages and editions without access (issuer and edition comparison is private evidence); no government or newspaper site was fetched; the mandated V3 reviewer has not reviewed this.",
+  "review": ""
+ }
+}

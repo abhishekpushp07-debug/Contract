@@ -38,7 +38,7 @@ def run_g3(located=True):
 
 
 class TestB09_11(B09Case):
-    """B09.11 NTPC, NHPC and POWERGRID each need their own dated invitation and amendment route evidence."""
+    """B09.11 Three power companies, two routes each, every route with its own grant and dated look."""
 
     def test_a_original(self):
         out = run_11()
@@ -66,7 +66,7 @@ class TestB09_11(B09Case):
 
 
 class TestB09_12(B09Case):
-    """B09.12 A developer named in a power solicitation never replaces the contracting procurer."""
+    """B09.12 Procurer is the inviting authority that signs; the developer is kept as a project party."""
 
     def test_a_original(self):
         out = run_12()
@@ -95,7 +95,7 @@ class TestB09_12(B09Case):
 
 
 class TestB09_13(B09Case):
-    """B09.13 A substation maintenance notice links to its issuing utility and the stated substation location."""
+    """B09.13 Utility and reference come from the signed notice; substation and district from the schedule."""
 
     def test_a_original(self):
         out = run_13()
@@ -123,7 +123,7 @@ class TestB09_13(B09Case):
 
 
 class TestB09_14(B09Case):
-    """B09.14 Transmission line work stays grid even when it connects to a generating plant."""
+    """B09.14 Line items set grid or generation; a station at the far end is only an endpoint."""
 
     def test_a_original(self):
         out = run_14()
@@ -135,8 +135,9 @@ class TestB09_14(B09Case):
     def test_b_changed(self):
         original = run_14()
         out = run_14(line=True)
-        self.assertEqual((out["PRJ-UNIT2"]["class"], out["PRJ-UNIT2"]["basis"]),
-                         ("grid", "Stringing of 220 kV transmission line (synthetic)"))
+        self.assertEqual((out["PRJ-UNIT2"]["class"], out["PRJ-UNIT2"]["basis"], out["PRJ-UNIT2"]["endpoints"]),
+                         ("grid", "Stringing of 220 kV transmission line (synthetic)",
+                          ["Generating Station G unit 2 (synthetic)"]))
         self.assertEqual(out["PRJ-LINE"], original["PRJ-LINE"])
         mixed = F.power_projects(True)
         mixed[1]["items"].append("Installation of steam turbine unit 2 (synthetic)")
@@ -148,7 +149,7 @@ class TestB09_14(B09Case):
 
 
 class TestB09_15(B09Case):
-    """B09.15 A plant-specific extension leaves comparable packages at other plants on their existing schedules."""
+    """B09.15 Extensions join on unit, plant and package, so a reused number elsewhere keeps its date."""
 
     def test_a_original(self):
         out = run_15()
@@ -173,7 +174,7 @@ class TestB09_15(B09Case):
 
 
 class TestGroupB09_3(B09Case):
-    """B09-3 The operator's headquarters cannot replace a substation location."""
+    """B09-3 An unlocated schedule leaves substation and district empty rather than borrowing the HQ."""
 
     def test_group_scenario(self):
         out = run_g3()

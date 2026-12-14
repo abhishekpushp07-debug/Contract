@@ -1,0 +1,499 @@
+{
+ "phase": "B27",
+ "pockets": [
+  {
+   "id": "B27.01",
+   "status": "field-pending",
+   "control": "v3/b27/assam.py:index_misses",
+   "test": "v3.b27.tests.test_b27_g1.TestB27_01",
+   "predict": {
+    "A": "S3 counted as a miss; S1, S2 listed",
+    "B": "S2 becomes a miss for the window; others unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "frozen sample of 3: AS-S1 and AS-S2 listed (S2 on the 2026-11-30 cutoff), AS-S3 miss absent-from-index; miss_count 1",
+    "B": "S2 index entry moved to 2026-12-01 -> S2 miss index-entry-after-cutoff, misses [AS-S2, AS-S3]; S1/S3 rows and sample digest unchanged; out-of-window sample row rejected sample-outside-window; edited frozen sample rejected sample-changed-after-freeze",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real dated sample frozen from Assam department boards and the Assam state index listings for the same window, observed in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register; the local sample and gap log are private.",
+   "review": ""
+  },
+  {
+   "id": "B27.02",
+   "status": "field-pending",
+   "control": "v3/b27/assam.py:flood_control",
+   "test": "v3.b27.tests.test_b27_g1.TestB27_02",
+   "predict": {
+    "A": "only the open embankment tender is flood control",
+    "B": "warning excluded, counts unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "procurement 3, flood_control 1 (AS-E1 open embankment tender); closed spur tender AS-E2 not eligible; school wall AS-E4 no purpose",
+    "B": "flood warning AS-E3 (subject mentions the embankment) excluded no-request-for-offers; counts and procurement rows identical; terms-less notice excluded no-bid-terms",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Assam embankment invitations and a real flood warning notice captured in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.03",
+   "status": "field-pending",
+   "control": "v3/b27/assam.py:contract_pairs",
+   "test": "v3.b27.tests.test_b27_g1.TestB27_03",
+   "predict": {
+    "A": "two PWD contracts keyed by contract ID",
+    "B": "utility contract separate on the same asset",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "two PWD drainage contracts (07 on SYN-DRAIN-GHY-14, 09 on -22), buyer AS-PWD, scope construction",
+    "B": "utility maintenance order adds a third contract on the same drain (buyer AS-UTIL-GDU, maintenance); PWD rows and the -22 asset unchanged; same contract ID signed by another buyer rejected contract-id-buyer-conflict",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real signed Assam public works drainage package and a utility maintenance order for the same drain in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register, plus the official buyer register entries.",
+   "review": ""
+  },
+  {
+   "id": "B27.04",
+   "status": "field-pending",
+   "control": "v3/b27/assam.py:attribute",
+   "test": "v3.b27.tests.test_b27_g1.TestB27_04",
+   "predict": {
+    "A": "council stays purchaser",
+    "B": "host changes to district, purchaser unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "council invitation purchaser AS-AC-HILLS (register REG-AS-03), host council board; tally council 1, district 1",
+    "B": "same file served from the district board: purchaser AS-AC-HILLS, host AS-DC-HILL, hosted_elsewhere true, file digest equal; district's own invitation unchanged; tally unchanged; blank printed issuer rejected no-issuer",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Assam autonomous council invitation and its district-hosted copy with the council's own register entry, observed in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.05",
+   "status": "field-pending",
+   "control": "v3/b27/assam.py:resolve_amendment",
+   "test": "v3.b27.tests.test_b27_g1.TestB27_05",
+   "predict": {
+    "A": "resolve within division and year, then update terms",
+    "B": "unresolved, no term change",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "Assamese reference kept verbatim; folded lookup AS-WRD-DIV-DBR/2026-27/45 resolves AS-T-45, closes updated; NLB tender with serial 45 untouched",
+    "B": "year digit altered (২০২৫-২৭): unresolved year-not-in-division, all terms equal the originals, reference still verbatim; other division gives no-parent-in-division",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Assamese-language amendment and its parent tender in the issuing division's register in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.06",
+   "status": "field-pending",
+   "control": "v3/b27/arunachal.py:channel_checks",
+   "test": "v3.b27.tests.test_b27_g2.TestB27_06",
+   "predict": {
+    "A": "department and index verified separately",
+    "B": "statewide not established; department channel still verified",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "AR-IDX, AR-PWD, AR-RWD verified by dated in-window checks; AR-WRD not-sampled; statewide listing verified",
+    "B": "state index observation removed: AR-IDX unverified, statewide_listing not-established while AR-PWD stays verified with the same evidence; observation on an unsampled route rejected unsampled-route",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real dated checks of the Arunachal state index and each department channel in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.07",
+   "status": "field-pending",
+   "control": "v3/b27/arunachal.py:road_worksite",
+   "test": "v3.b27.tests.test_b27_g2.TestB27_07",
+   "predict": {
+    "A": "assigned from chainage",
+    "B": "unresolved without route evidence",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "chainage km 24-31 on the dated route map -> AR-D-NEW; sibling road km 3-8 -> AR-D-PARENT",
+    "B": "segment removed: unresolved no-route-evidence with both division districts kept only as candidates; sibling unchanged; straddling segment ambiguous-segment; map dated after notice route-map-after-notice",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real permitted Arunachal road invitation with chainage and a dated official route map covering the new district in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.08",
+   "status": "field-pending",
+   "control": "v3/b27/arunachal.py:scheme_parties",
+   "test": "v3.b27.tests.test_b27_g2.TestB27_08",
+   "predict": {
+    "A": "body from award, operator from supply",
+    "B": "operator changes, body unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "scheme SYN-AR-RE-2026-07 contracting body AR-RWD; supplier AR-HYD-SIANG linked via SYN-SUPPLY-RE-07",
+    "B": "operator changed to Kameng: supplier AR-HYD-KAMENG, contracting body and award unchanged; sibling scheme unchanged; supply for another scheme rejected supply-scheme-mismatch; unsigned award rejected no-signatory",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Arunachal rural electrification award or invitation and its supply arrangement with a hydropower operator in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.09",
+   "status": "field-pending",
+   "control": "v3/b27/arunachal.py:board_timeline",
+   "test": "v3.b27.tests.test_b27_g2.TestB27_09",
+   "predict": {
+    "A": "months before anchor unknown",
+    "B": "one more month unknown",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "new board anchored 2026-08-14 (unverified June claim ignored): Jun-Jul unknown, Aug-Sep notice, Oct no-notice-observed, Nov notice",
+    "B": "first observation moved to 2026-09-14: anchor 2026-09-02, Aug becomes unknown, Sep-Nov unchanged; parent district board unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real dated entries from a new Arunachal district board with its earliest verified public entry in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.10",
+   "status": "field-pending",
+   "control": "v3/b27/arunachal.py:reconcile_extension",
+   "test": "v3.b27.tests.test_b27_g2.TestB27_10",
+   "predict": {
+    "A": "date preserved",
+    "B": "time-only extension, same date",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "restated cutoff: unchanged, 0 minutes, submission date 2026-11-20",
+    "B": "cutoff +2 h to 17:00 IST: time-only, delta 120, date 2026-11-20 kept; same instant stamped 11:30 UTC gives the same result; 23:00 -> 19:30 UTC extension is date-changed to 2026-11-21; naive stamp rejected naive-timestamp",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Arunachal tender and its extension notice with both closing times in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.11",
+   "status": "field-pending",
+   "control": "v3/b27/meghalaya.py:comparison_set",
+   "test": "v3.b27.tests.test_b27_g3.TestB27_11",
+   "predict": {
+    "A": "one observation per upstream listing",
+    "B": "count unchanged, extra mirror recorded",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "2 observations (two state listings); listing 0412 has one department mirror; independent set [SYN/ML-PHE/EE-TURA/2026-27/19]",
+    "B": "second department mirror with a new URL: count still 2, 0412 mirrors grow to 2, other listing and independent set unchanged; untraced copy held untraced-copy",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Meghalaya state listings and department copies with their upstream references in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.12",
+   "status": "field-pending",
+   "control": "v3/b27/meghalaya.py:supply_parties",
+   "test": "v3.b27.tests.test_b27_g3.TestB27_12",
+   "predict": {
+    "A": "office independent of facility",
+    "B": "one more consignee, same office",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "contracting office ML-PHE-DIV-SHG from the signature; consignee ML-HOSP-SHG; sibling tender consignee ML-HOSP-TURA",
+    "B": "second receiving hospital: facilities [ML-HOSP-SHG, ML-HOSP-TURA], office unchanged, row 1 unchanged, sibling unchanged; hospital signature rejected signature-is-consignee",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Meghalaya hospital water supply tender with its signature block and consignee schedule in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.13",
+   "status": "field-pending",
+   "control": "v3/b27/meghalaya.py:council_evidence",
+   "test": "v3.b27.tests.test_b27_g3.TestB27_13",
+   "predict": {
+    "A": "each council own board or gap",
+    "B": "JH missing",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "KH and JH evidenced from their own boards; GH access-gap (tls-error); missing []",
+    "B": "JH check pointing at the KH board: JH missing, access link-not-own-board, rejected_links [ML-ADC-KH]; KH and GH unchanged; council with no check shows access not-checked",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "The real autonomous district council directory and dated checks of each council's own board, or recorded access gaps, in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.14",
+   "status": "field-pending",
+   "control": "v3/b27/meghalaya.py:local_register_coverage",
+   "test": "v3.b27.tests.test_b27_g3.TestB27_14",
+   "predict": {
+    "A": "established by one council original",
+    "B": "not established",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "JH-L1 state repost, JH-L2 council-signed original -> coverage established",
+    "B": "only local notice replaced by a state repost: not-established, state-reposts-only, originals []; JH-L1 row unchanged; unsigned unmatched notice held no-signature",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real separate Meghalaya local notice register and the state list for the same window, with original council signatures, in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.15",
+   "status": "field-pending",
+   "control": "v3/b27/meghalaya.py:link_correction",
+   "test": "v3.b27.tests.test_b27_g3.TestB27_15",
+   "predict": {
+    "A": "linked by quoted number",
+    "B": "still linked, titles differ",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "quoted NIT No. 07/2026-27 linked to ML-INV-JWI-07 within its office; Tura office's 07/2026-27 linked separately",
+    "B": "heading renamed: still linked, title_changed true, both titles retained; sibling unchanged; body without a quoted number unresolved no-quoted-invitation",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Meghalaya correction notice quoting its invitation number and the parent invitation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.16",
+   "status": "field-pending",
+   "control": "v3/b27/sikkim.py:directory_validity",
+   "test": "v3.b27.tests.test_b27_g4.TestB27_16",
+   "predict": {
+    "A": "current via dated successor",
+    "B": "no current coverage from the legacy directory",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "legacy directory superseded 2022-02-15 by SK-DIR-CURRENT (current); municipal directory current; coverage established",
+    "B": "successor record removed, legacy still online: legacy-successor-missing, valid_to open, current [], coverage not-established; municipal directory unchanged; pointerless legacy legacy-no-successor",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real official Sikkim directory revisions with their dated successor entries and the boundary order, observed in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register; the order and dates in the fixture are placeholders.",
+   "review": ""
+  },
+  {
+   "id": "B27.17",
+   "status": "field-pending",
+   "control": "v3/b27/sikkim.py:district_wording",
+   "test": "v3.b27.tests.test_b27_g4.TestB27_17",
+   "predict": {
+    "A": "printed kept, current mapped",
+    "B": "former wording kept beside the same mapping",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "printed 'Mangan District' kept, current SK-MGN from crosswalk label Mangan (order SYN-SK-BOUNDARY-ORDER-1)",
+    "B": "former name 'North Sikkim District' kept verbatim, still SK-MGN via the North Sikkim crosswalk entry; sibling unchanged; unknown label unmapped with printed text kept",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real authorised Sikkim infrastructure invitation and the dated official boundary order for the crosswalk in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.18",
+   "status": "field-pending",
+   "control": "v3/b27/sikkim.py:signing_agency",
+   "test": "v3.b27.tests.test_b27_g4.TestB27_18",
+   "predict": {
+    "A": "signatory agency is buyer",
+    "B": "approval recorded as a role only",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "buyer SK-TOUR (signatory), trades [civil, electrical], no approvals; power invitation buyer SK-POWER",
+    "B": "power department added to the technical approval block: approvals [technical-approval SK-POWER], buyer still SK-TOUR; sibling unchanged; unknown approver rejected unregistered-approver",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Sikkim tourism invitation with electrical works and the official agency roster in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.19",
+   "status": "field-pending",
+   "control": "v3/b27/sikkim.py:municipal_postings",
+   "test": "v3.b27.tests.test_b27_g4.TestB27_19",
+   "predict": {
+    "A": "older-name posting counts once",
+    "B": "repost joins, count unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "two bids: Hilltown under 'East Sikkim' -> SK-GTK, Valley under Namchi -> SK-NMC",
+    "B": "repost under successor name Gangtok joins the same bid (postings SK-P1, SK-P3; labels East Sikkim, Gangtok); count 2; Valley bid unchanged; undocumented label held undocumented-district-label",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "Real Sikkim municipal postings on district boards and the documented predecessor map from the boundary order in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.20",
+   "status": "field-pending",
+   "control": "v3/b27/sikkim.py:resolve_by_parent",
+   "test": "v3.b27.tests.test_b27_g4.TestB27_20",
+   "predict": {
+    "A": "resolved by register number",
+    "B": "unresolved despite title match",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "amendment citing .../118 with the matching title resolves to 118; sibling resolves to 119",
+    "B": "parent changed by one digit to 119 (a different register entry) with the 118 title: unresolved reference-title-conflict; .../128 unresolved cited-parent-not-in-register; sibling unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "A real Sikkim amendment and the issuer register holding its cited parent number in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register.",
+   "review": ""
+  },
+  {
+   "id": "B27.21",
+   "status": "offline-pass",
+   "control": "v3/b27/regional.py:hierarchies",
+   "test": "v3.b27.tests.test_b27_g5.TestB27_21",
+   "predict": {
+    "A": "two separate purchasing roots",
+    "B": "hosting grows, purchasing unchanged",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "purchasing chains: council invitation -> council PWD -> AS-AC-HILLS; district invitation -> AS-DC-HILL -> AS-GOV",
+    "B": "council invitation attached to the district publication tree: hosting [BOARD-AC-HILLS, BOARD-DC-HILL]; purchasing chains, roots and purchasers identical; second purchasing parent rejected multiple-purchasing-parents",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B27.22",
+   "status": "offline-pass",
+   "control": "v3/b27/regional.py:nec_invitations",
+   "test": "v3.b27.tests.test_b27_g5.TestB27_22",
+   "predict": {
+    "A": "one record, one supported state",
+    "B": "one record, two states",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "NEC ref 08 posted on two state portals = 1 record with AS location; 2 records in total; uncited NL row unsupported (first smoke run raised no-location-annex for the spaced reference; key normalisation fixed before the test)",
+    "B": "ML annex row added: same record, states [AS, ML], postings unchanged; ref 09 unchanged; empty annex rejected no-location-annex",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B27.23",
+   "status": "offline-pass",
+   "control": "v3/b27/regional.py:site_district",
+   "test": "v3.b27.tests.test_b27_g5.TestB27_23",
+   "predict": {
+    "A": "version in force decides",
+    "B": "historical assignment kept",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "notice 2026-11-05: AR-D-NEW under V2; current lookup AR-D-NEW; untransferred site AR-D-PARENT",
+    "B": "notice 2024-08-31 (day before transfer): AR-D-PARENT under V1, current lookup still AR-D-NEW; sibling unchanged; transfer day itself AR-D-NEW; date before any version rejected no-boundary-version",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B27.24",
+   "status": "offline-pass",
+   "control": "v3/b27/regional.py:classify_order",
+   "test": "v3.b27.tests.test_b27_g5.TestB27_24",
+   "predict": {
+    "A": "goods from priced supply lines",
+    "B": "class unchanged, destination changes",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "pipes and valves order: goods, value 2068000.0, destination stores division; culvert order works",
+    "B": "consignee changed to the works division: still goods, same value, destination works-division; works order unchanged; unpriced order unclassified",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B27.25",
+   "status": "offline-pass",
+   "control": "v3/b27/regional.py:unverified_counts",
+   "test": "v3.b27.tests.test_b27_g5.TestB27_25",
+   "predict": {
+    "A": "route and area totals differ",
+    "B": "channel +1, area same",
+    "A2": "same digest, one receipt, no duplicate"
+   },
+   "observed": {
+    "A": "channels 2 [AR-R-DB-NEW, ML-R-ADC-GH] (repeat check counted once, later-verified SK route excluded); areas 2",
+    "B": "second inaccessible route in AR-D-NEW: channels 3, areas unchanged 2; route reported in two jurisdictions rejected route-jurisdiction-conflict",
+    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B27-1",
+   "status": "offline-pass",
+   "test": "v3.b27.tests.test_b27_g1.TestGroupB27_1",
+   "evidence_need": "Offline: a council invitation served from the district board stays AS-AC-HILLS in attribution, sample misses, flood eligibility, contract buyer and amendment parent; the district tally counts only its own invitation. Assam pockets B27.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff and review record are not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B27-2",
+   "status": "offline-pass",
+   "test": "v3.b27.tests.test_b27_g2.TestGroupB27_2",
+   "evidence_need": "Offline: with the AR-PWD channel verified, a cross-district road invitation without chainage stays unresolved (candidates AR-D-NEW, AR-D-PARENT); chainage assigns AR-D-NEW. Arunachal pockets B27.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff and review record are not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B27-3",
+   "status": "offline-pass",
+   "test": "v3.b27.tests.test_b27_g3.TestGroupB27_3",
+   "evidence_need": "Offline: a department mirror counts once in comparison, cannot evidence ML-ADC-JH (missing) and a repost-only local register is not-established; the council's own board restores evidence. Meghalaya pockets B27.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff and review record are not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B27-4",
+   "status": "offline-pass",
+   "test": "v3.b27.tests.test_b27_g4.TestGroupB27_4",
+   "evidence_need": "Offline: old labels (North Sikkim, East Sikkim) and current labels yield the same 3 geographies and 2 bids; the legacy directory is never current. Sikkim pockets B27.16-20 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff and review record are not available to the builder.",
+   "review": ""
+  },
+  {
+   "id": "B27-5",
+   "status": "offline-pass",
+   "test": "v3.b27.tests.test_b27_g5.TestGroupB27_5",
+   "evidence_need": "Offline: one NEC invitation posted on two state portals is one record with AS and ML locations, purchasing root NEC, portals only as hosts; an unverified NEC route counts one channel and one area. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff and review record are not available to the builder.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B27-exit",
+  "status": "field-pending",
+  "test": "v3.b27.tests.test_b27_exit.TestExitB27",
+  "evidence_need": "Offline on synthetic inputs: AS, AR, ML and SK each verify a departmental and a district route; 6 verified district routes reconcile to 5 districts (old East Sikkim label joins SK-GTK); councils AS-AC-HILLS and ML-ADC-KH/JH/GH are recorded apart (GH as an access gap) and never counted as districts; new district AR-D-NEW keeps Jun-Jul unknown; an undocumented label is held with its row digest; uncertain district links stay separate and change no verified result. Field: real dated departmental and district route observations in Assam, Arunachal Pradesh, Meghalaya and Sikkim through permitted routes in the independent audit window; the private per-area register, local sample and gap log; historical references C024, C026, C039, C091; and the independent V3 reviewer.",
+  "review": ""
+ }
+}

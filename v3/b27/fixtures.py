@@ -169,9 +169,12 @@ LATE_TENDER = {"id": "SYN/AR-PWD/EE-ITN/2026-27/22", "closes": "2026-11-20T23:00
 
 # ---------------------------------------------------------------- group 3: Meghalaya
 def ml_observations(mirror=False):
-    rows = [{"url": "https://ml-eproc.invalid/list/0412", "kind": "state-listing", "ref": "SYN/ML-PHE/EE-SHG/2026-27/12"},
-            {"url": "https://ml-eproc.invalid/list/0415", "kind": "state-listing", "ref": "SYN/ML-PWD/EE-JWI/2026-27/07"},
-            {"url": "https://ml-phe.invalid/tenders/12", "kind": "department-copy", "ref": "SYN/ML-PHE/EE-SHG/2026-27/12",
+    rows = [{"url": "https://ml-eproc.invalid/list/0412", "kind": "state-listing",
+             "ref": "SYN/ML-PHE/EE-SHG/2026-27/12"},
+            {"url": "https://ml-eproc.invalid/list/0415", "kind": "state-listing",
+             "ref": "SYN/ML-PWD/EE-JWI/2026-27/07"},
+            {"url": "https://ml-phe.invalid/tenders/12", "kind": "department-copy",
+             "ref": "SYN/ML-PHE/EE-SHG/2026-27/12",
              "upstream": "https://ml-eproc.invalid/list/0412"},
             {"url": "https://ml-phe.invalid/tenders/19", "kind": "department-original",
              "ref": "SYN/ML-PHE/EE-TURA/2026-27/19"}]
@@ -209,7 +212,8 @@ ADC_DIRECTORY = [{"council": "ML-ADC-KH", "board": "https://khadc.invalid/"},
 def adc_checks(swap=False):
     return [{"council": "ML-ADC-KH", "url": "https://khadc.invalid/tenders", "checked_on": "2026-11-07",
              "result": "notice-seen", "access": "ok"},
-            {"council": "ML-ADC-JH", "url": "https://khadc.invalid/tenders" if swap else "https://jhadc.invalid/notices",
+            {"council": "ML-ADC-JH",
+             "url": "https://khadc.invalid/tenders" if swap else "https://jhadc.invalid/notices",
              "checked_on": "2026-11-08", "result": "notice-seen", "access": "ok"},
             {"council": "ML-ADC-GH", "url": "https://ghadc.invalid/", "checked_on": "2026-11-09",
              "result": "access-gap", "access": "tls-error"}]
@@ -242,6 +246,7 @@ ML_SIBLING_CORRECTION = {"id": "SYN-ML-CORR-4", "office": "ML-PWD-DIV-TURA",
 
 
 # ---------------------------------------------------------------- group 4: Sikkim
+# The boundary order, its dates and the label crosswalk below are synthetic placeholders, not a gazette reading.
 SK_ORDER = {"order": "SYN-SK-BOUNDARY-ORDER-1", "effective": "2022-01-01"}
 SK_AS_OF = "2026-11-15"
 
@@ -292,7 +297,8 @@ SK_PREDECESSORS = {"East Sikkim": {"current": "SK-GTK", "order": "SYN-SK-BOUNDAR
 
 def municipal_rows(repost=False):
     rows = [{"id": "SK-P1", "board": "district-east", "district_label": "East Sikkim",
-             "municipality": "SK-MUN-SYN-HILLTOWN", "ref": "SYN/HTNP/2026-27/03", "original_published_on": "2026-11-02"},
+             "municipality": "SK-MUN-SYN-HILLTOWN", "ref": "SYN/HTNP/2026-27/03",
+             "original_published_on": "2026-11-02"},
             {"id": "SK-P2", "board": "district-namchi", "district_label": "Namchi",
              "municipality": "SK-MUN-SYN-VALLEY", "ref": "SYN/VMC/2026-27/11", "original_published_on": "2026-11-04"}]
     if repost:
@@ -302,8 +308,9 @@ def municipal_rows(repost=False):
     return rows
 
 
-SK_REGISTER = {"SK-RMD-DIV-GTK": [{"ref": "SYN/RMD/GTK/2026-27/118", "title": "Repair of synthetic link road at km 4"},
-                                  {"ref": "SYN/RMD/GTK/2026-27/119", "title": "Drainage works on synthetic ridge road"}]}
+SK_REGISTER = {"SK-RMD-DIV-GTK": [
+    {"ref": "SYN/RMD/GTK/2026-27/118", "title": "Repair of synthetic link road at km 4"},
+    {"ref": "SYN/RMD/GTK/2026-27/119", "title": "Drainage works on synthetic ridge road"}]}
 
 
 def sk_amendment(cites="SYN/RMD/GTK/2026-27/118"):

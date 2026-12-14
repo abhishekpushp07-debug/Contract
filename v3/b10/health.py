@@ -51,8 +51,6 @@ def supply_order(order, agencies, hospitals):
     rows = []
     for name, address, qty, unit in CONSIGNEE.findall(order["text"]):
         hid = hospitals.get(comparison(name.strip()))
-        if hid == buyer:
-            raise Rejected("buyer-as-consignee", order=order["id"], party=hid)
         rows.append({"hospital": hid, "printed": name.strip(), "address": address.strip(), "quantity": int(qty),
                      "unit": unit, "role": "consignee", "status": "registered" if hid else "unregistered"})
     if not rows:
@@ -131,22 +129,20 @@ def attach_corrigendum(corrigendum, tenders):
     return {"attached_to": target["key"], "tenders": out}
 
 
-def campus_check(board_inputs, register_inputs, units, terms, at, corrigenda, tenders):
+def campus_check(hosp, feed, offices, units, terms, at, orders, corrigenda, tenders):
     """B10-2 An admission notice gets no board tender, register entry, purchase unit or corrigendum attachment."""
-    boards = hospital_boards(*board_inputs)
-    reg = tender_register(*register_inputs)
+    boards = hospital_boards(*hosp)
+    supply = [supply_order(o, *orders[1:]) for o in orders[0]]
+    reg = tender_register(feed, offices)
     in_register = {e["notice"] for rows in reg["register"].values() for e in rows}
-    linked, refused = [], {}
-    for n in register_inputs[0]:
-        if n["id"] in in_register and n.get("url"):
-            linked.append(institutional_tender(n, units, terms, at)["unit_id"])
-    current = tenders
+    linked = sorted(institutional_tender(n, units, terms, at)["unit_id"] for n in feed if n["id"] in in_register)
+    current, refused = tenders, {}
     for c in corrigenda:
         try:
             current = attach_corrigendum(c, current)["tenders"]
         except Rejected as err:
             refused[c["id"]] = err.reason
-    return {"boards": boards["boards"], "shared_hosts": boards["shared_hosts"], "register": reg["register"],
-            "excluded": reg["excluded"], "units": sorted(linked), "corrigenda_refused": refused,
-            "tender_keys": sorted(t["key"] for t in current),
+    return {"boards": sorted(boards["boards"]), "supply_buyers": [o["buyer"] for o in supply],
+            "register": reg["register"], "excluded": reg["excluded"], "tender_count": reg["count"], "units": linked,
+            "corrigenda_refused": refused, "tender_keys": sorted(t["key"] for t in current),
             "versions": {t["key"]: [v["version"] for v in t["clauses"]["4.2"]] for t in current}}

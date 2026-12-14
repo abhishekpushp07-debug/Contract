@@ -1,4 +1,4 @@
-"""B27 group 5 (regional): purchasing versus hosting links, NEC postings, boundary versions, goods orders, gap counts."""
+"""B27 group 5 (regional): purchasing vs hosting links, NEC postings, boundary versions, goods orders, gaps."""
 import re
 
 from v3.b27.common import Rejected, ref_key

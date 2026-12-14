@@ -66,7 +66,7 @@ def solicitation_parties(solicitations):
 
 
 def power_notice(notices, terms, at):
-    """B09.13 Link the signed notice to its utility and reference; the substation comes only from the work schedule."""
+    """B09.13 The signer and reference come from the notice; substation and district only from a schedule row."""
     rights = decide(terms, notices, "extract", at)
     out = {}
     for n in notices:
@@ -104,7 +104,7 @@ def asset_class(projects):
 
 
 def plant_extension(packages, extensions):
-    """B09.15 Join an extension by issuing unit, plant and package before versioning that one close date."""
+    """B09.15 An extension must match unit, plant and package exactly before it adds a close-date version."""
     table = {}
     for p in packages:
         key = "%s/%s/%s" % (p["unit"], p["plant"], p["package"])

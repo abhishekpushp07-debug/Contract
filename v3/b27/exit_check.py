@@ -44,5 +44,6 @@ def exit_check(routes, observations, window, labels, links, councils, council_ch
     return {"checks": checks, "offline_pass": all(checks.values()), "states": states,
             "district_total": len(verified_codes), "districts": sorted(verified_codes),
             "autonomous": {c: r["status"] for c, r in autonomous.items()},
-            "new_districts": {c: {"covered_from": b["covered_from"], "unknown": b["unknown"]} for c, b in boards.items()},
+            "new_districts": {c: {"covered_from": b["covered_from"], "unknown": b["unknown"]}
+                              for c, b in boards.items()},
             "held": held, "uncertain_district_links": [{"route": l["route"], "label": l["label"]} for l in uncertain]}

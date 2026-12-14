@@ -26,7 +26,7 @@ PARENT = {"id": "PSU-CIL", "route": {"page": "https://cil.invalid/tenders/", "st
 
 
 def ownership(joint_venture=False):
-    """B09.02 Dated ownership links to the parent; the change adds a venture with no procurement link of its own."""
+    """B09.02 Dated ownership rows; the variant appends a 50 percent venture that has no route record."""
     rows = [{"entity": "SUB-MCL", "parent": "PSU-CIL", "kind": "subsidiary", "share": "100",
              "record": "synthetic annual return 2025-26 schedule 4 row 2", "date": "2026-03-31"},
             {"entity": "SUB-NCL", "parent": "PSU-CIL", "kind": "subsidiary", "share": "100",
@@ -90,7 +90,7 @@ def unit_pages(drop_correction=False):
 
 
 def group1_ownership():
-    """B09-1 The steel buyer is also recorded as a subsidiary-style entity under its own parent for the group view."""
+    """B09-1 Ownership rows for the group view, the venture included."""
     return ownership(True)
 
 
@@ -164,7 +164,7 @@ BOARD_TERMS = {"snapshots": [_snapshot("nmdc-terms", "nmdc.invalid", [_rule("nmd
 
 
 def board_register(steel_down=False):
-    """B09.07 Test register of board availability; the change marks one steel board unavailable."""
+    """B09.07 Availability flags per board; the variant switches STEEL-1 off."""
     return {"BRD-NMDC": {"available": True}, "BRD-STL1": {"available": not steel_down},
             "BRD-STL2": {"available": True}}
 
@@ -191,7 +191,7 @@ def mining_notices(sale=False):
 
 
 def mining_contract(second_mine=False):
-    """B09.09 Scope annexure with a mine and a plant; the change adds a mine across the district boundary."""
+    """B09.09 Annexure with one mine and one washery; the variant appends a mine in District L."""
     annexure = ["Site 1 | Mine | Mine Alpha OCP (synthetic) | District K",
                 "Site 2 | Plant | Washery Delta (synthetic) | District K"]
     if second_mine:
@@ -201,7 +201,7 @@ def mining_contract(second_mine=False):
 
 
 def auctions(ore_sale=False):
-    """B09.10 Three auctions; the change turns the enterprise's ore purchase into a sale by the enterprise."""
+    """B09.10 Three auctions; the variant flips who pays on the lumps auction."""
     ore = PAY_SALE if ore_sale else {"payer": "enterprise", "clause": "synthetic reverse auction term 3: the company "
                                      "pays the supplier"}
     return [{"id": "EA-FINES", "goods": "iron ore fines", "terms": PAY_SALE},
@@ -226,7 +226,7 @@ POWER_TERMS = {"snapshots": [
 
 
 def power_observations(drop_nhpc_amendment=False):
-    """B09.11 One dated observation per company route; the change removes NHPC's amendment observation."""
+    """B09.11 Six dated route looks; the variant drops OBS-NHPC-AMD."""
     rows = []
     for n, cid in enumerate(("NTPC", "NHPC", "POWERGRID")):
         rows.append({"id": "OBS-%s-INV" % cid, "company": cid, "route": "invitation", "date": "2026-12-0%d" % (n + 2)})
@@ -270,7 +270,8 @@ def power_projects(line=False):
               "Installation of steam turbine unit 2 (synthetic)")
     return [{"id": "PRJ-LINE", "items": ["Supply and erection of 400 kV transmission line towers (synthetic)"],
              "connects": ["Generating Station G (synthetic)", "Substation Kappa (synthetic)"]},
-            {"id": "PRJ-UNIT2", "items": [second, "Civil foundations (synthetic)"], "connects": []}]
+            {"id": "PRJ-UNIT2", "items": [second, "Civil foundations (synthetic)"],
+             "connects": ["Generating Station G unit 2 (synthetic)"] if line else []}]
 
 
 def power_packages(reuse=False):
@@ -306,7 +307,7 @@ OIL_CHECKS = {"ONGC": {"last_success": "2026-12-07"}, "IOC": {"last_success": "2
 
 
 def panel_docs(indicative=False):
-    """B09.17 A vendor panel and a later purchase order; the change adds an indicative future order value."""
+    """B09.17 Panel EOI-12 and order PO-77; the variant adds a five crore indicative figure to the panel text."""
     text = "Empanelment of vendors for steel castings (synthetic)."
     if indicative:
         text += " Indicative value of future orders: INR 5 crore."
@@ -318,7 +319,7 @@ def panel_docs(indicative=False):
 
 
 def refinery_covers(second_unit="Hydrocracker Unit"):
-    """B09.18 Two turnaround package covers; the change alters only the second package's process unit."""
+    """B09.18 Two turnaround covers; the variant renames the unit on COV-2 only."""
     return [{"id": "COV-1", "text": "Refinery: Refinery R1 (synthetic) | Process unit: Crude Distillation Unit | "
              "Package: TA-2027-CDU-04 | Work: Turnaround maintenance of heat exchangers"},
             {"id": "COV-2", "text": "Refinery: Refinery R1 (synthetic) | Process unit: %s | Package: TA-2027-HCU-02 | "
@@ -346,7 +347,7 @@ PLATFORM = "etender-shared.invalid"
 
 
 def platform_tenants(second=False):
-    """B09.20 One enterprise tenant on a shared host; the change adds a second tenant with unknown rights."""
+    """B09.20 The IOC tenant on a shared host; the variant adds a GAIL tenant with no grant."""
     rows = [{"id": "TEN-IOC", "url": "https://%s/ioc/" % PLATFORM, "owner": "IOC", "routes": ["tenders", "corrigenda"]}]
     if second:
         rows.append({"id": "TEN-GAIL", "url": "https://%s/gail/" % PLATFORM, "owner": "GAIL",
@@ -365,3 +366,141 @@ def platform_plans(second=False):
     if second:
         rows.append({"tenant": "TEN-GAIL", "route": "tenders"})
     return rows
+
+
+# ---------- group 5: sector audit ----------
+def sample_registers():
+    """B09.21 Frozen synthetic mining and utility registers with their dates and filters."""
+    return [{"sector": "mining", "register": "REG-MIN", "date": "2026-12-01", "filters": {"status": "open",
+             "issuers": ["MCL", "NCL"]}, "rows": [{"issuer": "MCL", "package": "MCL/SYN/2026/0012"},
+                                                  {"issuer": "MCL", "package": "MCL/SYN/2026/0019"},
+                                                  {"issuer": "NCL", "package": "NCL/SYN/2026/0301"}]},
+            {"sector": "utility", "register": "REG-UTL", "date": "2026-12-02", "filters": {"status": "open",
+             "issuers": ["POWERGRID", "NTPC"]}, "rows": [{"issuer": "POWERGRID", "package": "SYN/PG/SR2/2026/118"},
+                                                         {"issuer": "NTPC", "package": "SYN/NTPC/WR/2026/221"}]}]
+
+
+def local_sample(drop_mining=False):
+    """B09.21 The product's local rows; the change drops one mining item and leaves the utility rows intact."""
+    rows = [{"sector": "mining", "issuer": "MCL", "package": "MCL / SYN / 2026 / 0012"},
+            {"sector": "mining", "issuer": "MCL", "package": "MCL/SYN/2026/0019"},
+            {"sector": "mining", "issuer": "NCL", "package": "NCL/SYN/2026/0301"},
+            {"sector": "utility", "issuer": "POWERGRID", "package": "SYN/PG/SR2/2026/118"},
+            {"sector": "utility", "issuer": "NTPC", "package": "SYN/NTPC/WR/2026/221"}]
+    if drop_mining:
+        rows = [r for r in rows if r["package"] != "NCL/SYN/2026/0301"]
+    return rows
+
+
+ORIGINALS = [{"buyer": "MCL", "tender_id": "MCL/SYN/2026/0012", "lot": "1", "url": "https://mcl.invalid/tenders/0012"},
+             {"buyer": "MCL", "tender_id": "MCL/SYN/2026/0019", "lot": "1", "url": "https://mcl.invalid/tenders/0019"}]
+
+
+def mirrors(republish=False):
+    """B09.22 Department reposts; the variant adds a repost of package 0019 on another department host."""
+    rows = [{"buyer": "MCL", "tender_id": "MCL / SYN / 2026 / 0012", "lot": "1",
+             "url": "https://dept-coal.invalid/notices/77"},
+            {"buyer": "MCL", "tender_id": "MCL/SYN/2026/0012", "lot": "3", "url": "https://dept-coal.invalid/notices/78"}]
+    if republish:
+        rows.append({"buyer": "MCL", "tender_id": "MCL/SYN/2026/0019", "lot": "1",
+                     "url": "https://dept-mines.invalid/repost/19"})
+    return rows
+
+
+ROSTER = [{"company": "MCL", "site": "Mine Alpha"}, {"company": "MCL", "site": "Washery Delta"},
+          {"company": "MCL", "site": "Mine Epsilon"}, {"company": "MCL", "site": "Siding Beta"},
+          {"company": "NCL", "site": "Mine Gamma"}]
+
+
+def official_ids():
+    rows = []
+    for n, site in enumerate(["Mine Alpha"] * 5 + ["Washery Delta"] * 3 + ["Mine Epsilon"] * 2):
+        rows.append({"id": "OFF-%02d" % (n + 1), "company": "MCL", "site": site, "eligible": True})
+    rows.append({"id": "OFF-11", "company": "MCL", "site": "Mine Alpha", "eligible": False})
+    rows.append({"id": "OFF-12", "company": "NCL", "site": "Mine Gamma", "eligible": True})
+    return rows
+
+
+def site_matches(drop_epsilon=False):
+    """B09.23 Local matches; the change removes every match for Mine Epsilon."""
+    matched = ["OFF-%02d" % n for n in range(1, 11)] + ["OFF-12"]
+    if drop_epsilon:
+        matched = [m for m in matched if m not in ("OFF-09", "OFF-10")]
+    return matched
+
+
+def service_notices(equipment_page=False):
+    """B09.24 A plant housekeeping contract and an equipment supply; the change lists housekeeping on the equipment page."""
+    return [{"id": "HK-2026-31", "listed_on": "equipment-and-spares" if equipment_page else "services",
+             "scope": "Housekeeping and cleaning of plant control rooms and canteen (synthetic)",
+             "price_schedule": [{"item": "Cleaning labour", "unit": "man-month", "qty": 120},
+                                {"item": "Supervisor", "unit": "man-month", "qty": 12}]},
+            {"id": "EQ-2026-08", "listed_on": "equipment-and-spares",
+             "scope": "Supply of slurry pumps (synthetic)", "price_schedule": [{"item": "Slurry pump", "unit": "each",
+                                                                              "qty": 4}]}]
+
+
+CORRECTION_UNITS = [{"id": "CIL", "correction_route": "https://cil.invalid/corrigenda/"},
+                    {"id": "MCL", "correction_route": "https://mcl.invalid/corrigenda/"},
+                    {"id": "NCL", "correction_route": "https://ncl.invalid/corrigenda/"}]
+CORRECTION_CHECKS = [{"unit": "CIL", "url": "https://cil.invalid/corrigenda/", "date": "2026-12-05"},
+                     {"unit": "MCL", "url": "https://mcl.invalid/corrigenda/", "date": "2026-12-06"}]
+
+
+def parent_correction(supplied=False):
+    """B09.25 The variant gives NCL only a CIL corrigendum and a check that points at the CIL page."""
+    checks = list(CORRECTION_CHECKS)
+    amendments = []
+    if supplied:
+        checks.append({"unit": "NCL", "url": "https://cil.invalid/corrigenda/", "date": "2026-12-08"})
+        amendments.append({"unit": "CIL", "ref": "CIL-CORR-9 (synthetic)", "date": "2026-12-07", "mentions": ["NCL"]})
+    return checks, amendments
+
+
+def group5_registers():
+    """B09-5 A parent-level register that passes and NCL's own register with a notice absent locally."""
+    return [{"sector": "group", "register": "REG-CIL", "date": "2026-12-01", "filters": {"status": "open"},
+             "rows": [{"issuer": "MCL", "package": "MCL/SYN/2026/0012"},
+                      {"issuer": "NCL", "package": "NCL/SYN/2026/0301"}]},
+            {"sector": "NCL", "register": "REG-NCL", "date": "2026-12-02", "filters": {"status": "open"},
+             "rows": [{"issuer": "NCL", "package": "NCL/SYN/2026/0301"},
+                      {"issuer": "NCL", "package": "NCL/SYN/2026/0307"}]}]
+
+
+def group5_local(drop_gamma=False):
+    """B09-5 Local rows; the change loses NCL's own copy of package 0301 while the parent-level row stays."""
+    rows = [{"sector": "group", "issuer": "MCL", "package": "MCL/SYN/2026/0012"},
+            {"sector": "group", "issuer": "NCL", "package": "NCL/SYN/2026/0301"}]
+    if not drop_gamma:
+        rows.append({"sector": "NCL", "issuer": "NCL", "package": "NCL/SYN/2026/0301"})
+    return rows
+
+
+def group5_matches(drop_gamma=False):
+    return [m for m in site_matches() if not (drop_gamma and m == "OFF-12")]
+
+
+# ---------- exit ----------
+EXIT_TERMS = {"snapshots": [
+    _snapshot("mcl-terms", "mcl.invalid", [_rule("mcl-ext", "extract", "/tenders/", "MCL")]),
+    _snapshot("pg-terms", "pgrid.invalid", [_rule("pg-ext", "extract", "/tenders/", "POWERGRID")])]}
+
+
+def exit_mining_notice():
+    row = dict(mining_notices()[0], url="https://mcl.invalid/tenders/0012", owner="MCL", issuer="SUB-MCL")
+    return row
+
+
+def exit_registers():
+    group = group_register()
+    subs = subsidiary_registers()
+    for snap in [group] + subs:
+        for r in snap["rows"]:
+            r["issuer"] = "SUB-" + r["issuer"] if r["issuer"] != "CIL" else "PSU-CIL"
+    for s in subs:
+        s["issuer"] = "SUB-" + s["issuer"]
+    return group, subs
+
+
+def exit_checks(drop_mcl=False):
+    return group1_checks(drop_mcl)

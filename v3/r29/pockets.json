@@ -1,0 +1,499 @@
+{
+ "phase": "R29",
+ "pockets": [
+  {
+   "id": "R29.01",
+   "status": "field-pending",
+   "control": "v3/r29/firstview.py:resolve_edition,open_search",
+   "test": "v3.r29.tests.test_r29_g1.TestR29_01",
+   "predict": {
+    "A": "blank URL opens E-CUR-7 with 3 current notices and a timed Live badge",
+    "B": "both editions present: still E-CUR-7, no archive IDs; unverified current refused with warning",
+    "A2": "same digest, no duplicate IDs"
+   },
+   "observed": {
+    "A": "E-CUR-7, [CUR-BR-101, CUR-BR-103, CUR-UP-102], badge 'Live · checked 14 Dec 2026, 11:00 IST'",
+    "B": "E-CUR-7 without ARC IDs; unverified current -> edition None, empty list, warning; archive edition digest unchanged",
+    "A2": "digest equal, 3 unique IDs"
+   },
+   "evidence_need": "The B30.01-05 provisional snapshot as a verified current edition with a current pointer; none exists here. Site (RUN_BROWSER=1, port 3129): a fresh visit opens the single archived sample ('Archived sample · 11 Dec 2026 UTC · No live listings') and the API answers 400 to edition=current. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.02",
+   "status": "field-pending",
+   "control": "v3/r29/firstview.py:parse_route,QueryCache,resolve_edition",
+   "test": "v3.r29.tests.test_r29_g1.TestR29_02",
+   "predict": {
+    "A": "explicit edition=archive returns ARC-BR-001 with an Archive badge",
+    "B": "archive cache warmed with 'patna road', then current search: CUR-BR-101 only, two cache entries",
+    "A2": "same digest, one cache run"
+   },
+   "observed": {
+    "A": "E-ARC-3, [ARC-BR-001], 'Archive edition E-ARC-3 · built 30 Jun 2025, 05:30 IST'",
+    "B": "current -> [CUR-BR-101]; cache keys E-ARC-3 and E-CUR-7, runs 2; archive entry digest unchanged; edition=E-ARC-3 -> unknown_edition_choice (first run: test digested tuple-keyed dict, test corrected)",
+    "A2": "digest equal; cache runs 1, entries 1"
+   },
+   "evidence_need": "A second (current) edition from the B30 snapshot; the site serves one archive only and has no archive choice control (Site (RUN_BROWSER=1, port 3129): 0 archive buttons/links; API rejects view=archive with 400). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.03",
+   "status": "field-pending",
+   "control": "v3/r29/firstview.py:coverage_link",
+   "test": "v3.r29.tests.test_r29_g1.TestR29_03",
+   "predict": {
+    "A": "/coverage?edition=E-CUR-7 with 3 named sources",
+    "B": "E-CUR-8 without the UP channel: its own ID, 2 sources; E-CUR-7 link unchanged; unregistered channel refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "href /coverage?edition=E-CUR-7, sources Bihar, Uttar Pradesh, central channels",
+    "B": "href /coverage?edition=E-CUR-8, 2 sources, UP absent, label 'Sources in edition E-CUR-8 (2)'; unregistered_channel",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real edition manifests (channels per edition) from the B30 snapshot. Site (RUN_BROWSER=1, port 3129): the coverage link is '/coverage' with no edition ID and /api/v1/coverage has no edition manifest or contributing-source field. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.04",
+   "status": "offline-pass",
+   "control": "v3/r29/firstview.py:History,controls",
+   "test": "v3.r29.tests.test_r29_g1.TestR29_04",
+   "predict": {
+    "A": "department RCD and district Patna marked; results CUR-BR-101 lot 01",
+    "B": "open detail then Back: both still marked, detail closed, same results; unknown district refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "RCD and 'Patna, Bihar' marked; {CUR-BR-101: [01]}",
+    "B": "after Back controls equal the pre-detail controls, exactly 2 options marked, results equal; unknown_district",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: /?state=Bihar&district=Saharsa&buyer=<BSBCCL> -> open card -> Back keeps State 'Bihar', district 'Saharsa', Department 'Bihar State Building Construction Corporation Ltd.' and their chips.",
+   "review": ""
+  },
+  {
+   "id": "R29.05",
+   "status": "field-pending",
+   "control": "v3/r29/firstview.py:open_search",
+   "test": "v3.r29.tests.test_r29_g1.TestR29_05",
+   "predict": {
+    "A": "pointer present: current results with an Archive link",
+    "B": "pointer removed: warning, empty list, separate archive link; archive complete and unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "3 current IDs, archive_link {href /?edition=archive, label Archive}",
+    "B": "edition None, ids [], warning text, link 'Open the archive separately', badge 'Current notices unavailable'; following it gives ARC-BR-001, ARC-BR-002; archive digest unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A current edition pointer in the product (B30 snapshot); the held site has no current feed to lose. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.06",
+   "status": "offline-pass",
+   "control": "v3/r29/card.py:identity,result_cards",
+   "test": "v3.r29.tests.test_r29_g2.TestR29_06",
+   "predict": {
+    "A": "two cards keyed by notice ID with reference · department headings",
+    "B": "same reference on two departments: 2 distinct cards, first card unchanged; duplicate notice ID refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "BCD-201, RCD-202; 'NIT-04/2026-27 · Building Construction Department, Bihar'",
+    "B": "both cards present with distinct department headings; BCD-201 digest unchanged; duplicate_notice_id",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129): cards are keyed by data-tender-id and show '.reference' beside '.buyer'; the sample has no shared reference to observe.",
+   "review": ""
+  },
+  {
+   "id": "R29.07",
+   "status": "field-pending",
+   "control": "v3/r29/card.py:places",
+   "test": "v3.r29.tests.test_r29_g2.TestR29_07",
+   "predict": {
+    "A": "lot 02: Patna office, Saharsa site, Bihar channel as three fields",
+    "B": "railway lot: Delhi office, Patna (Bihar) site, third-party portal; unconfirmed sibling site stays unconfirmed",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "issuer 'Building Construction Department, Bihar · Patna, Bihar', worksite 'Saharsa, Bihar', portal br-eproc",
+    "B": "issuer '... · New Delhi, Delhi', worksite 'Patna, Bihar', portal thirdparty-bids; lot 02 'Worksite not confirmed', own cppp channel; unknown_lot",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A verified railway lot with a Bihar worksite and a third-party bidding portal (the public sample has no national-issuer Bihar work; all fixture records are synthetic). Site (RUN_BROWSER=1, port 3129): cards show buyer and worksite but no bidding-portal field. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.08",
+   "status": "field-pending",
+   "control": "v3/r29/card.py:amount_field,amounts",
+   "test": "v3.r29.tests.test_r29_g2.TestR29_08",
+   "predict": {
+    "A": "estimate and EMD each with their own locator; verified zero EMD shows ₹0",
+    "B": "EMD evidence removed: EMD 'Unverified · no evidence', estimate unchanged; unknown 'Not stated'",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "₹13,61,62,606 (row 02 cost) and ₹23,61,700 (row 02 EMD); RCD-202 EMD ₹0 state zero",
+    "B": "EMD value None, state unevidenced; estimate equal; lot 01 EMD ₹4,64,000; no ₹0 in missing fields",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Per-amount evidence locators in the snapshot records. Site (RUN_BROWSER=1, port 3129): unknown amounts read 'Unconfirmed' (never ₹0) but cards show no per-amount evidence locator. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.09",
+   "status": "field-pending",
+   "control": "v3/r29/card.py:deadline",
+   "test": "v3.r29.tests.test_r29_g2.TestR29_09",
+   "predict": {
+    "A": "single closing time with a countdown and the official link",
+    "B": "second authoritative closing time: disputed, both values listed with sources, no countdown; mirror value ignored",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "state single, '29 days 3 h left', official-bcd-201 link",
+    "B": "state disputed, countdown None, [(2027-01-12T15:00, NIT), (2027-01-19T15:00, corrigendum 1)]; mirror -> single; sibling lot unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real lot with two authoritative closing times (none in the sample). Code reading of app/records.tsx: the card prints 'Conflicting dates' without listing the values or their sources (no countdown exists). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.10",
+   "status": "field-pending",
+   "control": "v3/r29/card.py:check_times",
+   "test": "v3.r29.tests.test_r29_g2.TestR29_10",
+   "predict": {
+    "A": "latest successful invitation, attachment and amendment times per source",
+    "B": "invitation advances while the attachment check fails: attachment and amendment times unchanged; other source unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ch-br-eproc 04:00Z / 22:00Z / 09:30Z; UP amendment None",
+    "B": "invitation 2026-12-14T05:00:00Z; attachment 2026-12-12T22:00:00Z and amendment unchanged; UP equal; unknown_check_type",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real check logs by source and check type from authorised B30 collection runs. Site (RUN_BROWSER=1, port 3129): one 'Last checked' time per tender, not split by check type. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.11",
+   "status": "offline-pass",
+   "control": "v3/r29/detail.py:detail_link,open_detail",
+   "test": "v3.r29.tests.test_r29_g3.TestR29_11",
+   "predict": {
+    "A": "/notice/BCD-301?lot=02 opens lot 02",
+    "B": "lot list reversed: lot 02 still opens; no lot -> lowest ID; missing lot -> lot_not_found",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "open BCD-301 lot 02 'Synthetic hostel block B', default_used False",
+    "B": "identical result after reversal; default 01; lot 09 -> lot_not_found with lot None; sibling UPP-302 unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: /?tender=bsbccl-nit04-2026&lot=02 opens with 'Lot 02 · Saharsa' pressed and the museum lot heading.",
+   "review": ""
+  },
+  {
+   "id": "R29.12",
+   "status": "field-pending",
+   "control": "v3/r29/detail.py:issuer_host_id",
+   "test": "v3.r29.tests.test_r29_g3.TestR29_12",
+   "predict": {
+    "A": "issuer, host portal and tender ID from three records",
+    "B": "second issuer on the shared portal: same host, different issuer and tender ID; unknown issuer refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "Building Construction Department, Bihar / Synthetic shared state portal / 2026_BCD_301_1",
+    "B": "host equal, issuer 'Public Works Department, Uttar Pradesh', tender 2026_PWD_302_1; unknown_issuer",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real notices from two issuers hosted on one shared portal with portal tender IDs (the sample carries printed references only). Site (RUN_BROWSER=1, port 3129): the detail shows Department, Source reference and Canonical ID; a hosting portal appears only as the BSBCCL bidding route and no portal tender ID is shown. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.13",
+   "status": "offline-pass",
+   "control": "v3/r29/detail.py:dates",
+   "test": "v3.r29.tests.test_r29_g3.TestR29_13",
+   "predict": {
+    "A": "publication (day), start (minute) and closing shown independently",
+    "B": "start set to null: 'Unknown', publication and closing unchanged; sibling lot keeps its start",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "2026-12-01 day; 2026-12-05 10:00 IST minute; 2027-01-12 15:00 IST",
+    "B": "start {None, None, Unknown}; others equal; lot 02 start kept",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees on bsbccl-nit04-2026 lot 02: 'Notice issue date · 30 Apr 2026', deadline '22 Jun 2026 · 15:00 IST', 'Bid submission start · Unconfirmed'.",
+   "review": ""
+  },
+  {
+   "id": "R29.14",
+   "status": "field-pending",
+   "control": "v3/r29/detail.py:facts",
+   "test": "v3.r29.tests.test_r29_g3.TestR29_14",
+   "predict": {
+    "A": "estimates agreed per lot",
+    "B": "second INR estimate for lot 01: disputed, both values with sources, flag; siblings unchanged; mixed currency refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "estimate:01 agreed 4500000",
+    "B": "status disputed, value None, both sources, '2 different estimate values; resolution pending'; currency_mismatch",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real lot with two evidenced estimates (none in the sample). Code reading: the site detail has no grouped conflict listing for estimates. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.15",
+   "status": "offline-pass",
+   "control": "v3/r29/detail.py:ReturnPosition",
+   "test": "v3.r29.tests.test_r29_g3.TestR29_15",
+   "predict": {
+    "A": "Back waits, then restores page two's opened card and scroll",
+    "B": "delayed return: page one mounts first and is ignored; page two restores N-08 once; sibling navigator unaffected",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "waiting c2, then restored N-08 scroll 1840",
+    "B": "page one -> waiting (ignored ''), page two -> restored, re-mount -> idle; other navigator restores N-02",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: after 'Load more', the last page-two card (meghalaya-boats-52433) was opened and Back left it in view and focused, cursor kept in the URL (the list stays mounted under the detail dialog, so the delayed response was exercised offline only).",
+   "review": ""
+  },
+  {
+   "id": "R29.16",
+   "status": "field-pending",
+   "control": "v3/r29/handoff.py:document_link",
+   "test": "v3.r29.tests.test_r29_g4.TestR29_16",
+   "predict": {
+    "A": "lot 02 drawing links to its permitted URL",
+    "B": "URL swapped to lot 01's drawing: attachment_url_mismatch; wrong revision: attachment_not_permitted; sibling OK",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "DRG-02-A rev 1 -> its br-eproc.invalid attachment URL",
+    "B": "attachment_url_mismatch; attachment_not_permitted; DRG-01-A still links to rev 2",
+    "A2": "digest equal"
+   },
+   "evidence_need": "An owner-permitted register of official attachment URLs (rights grant) and real drawings by attachment ID and revision in the B30 snapshot; the archive has no drawings and links only to publisher PDFs.",
+   "review": ""
+  },
+  {
+   "id": "R29.17",
+   "status": "field-pending",
+   "control": "v3/r29/handoff.py:document_label",
+   "test": "v3.r29.tests.test_r29_g4.TestR29_17",
+   "predict": {
+    "A": "public documents carry no sign-in warning",
+    "B": "BOQ switched to authenticated: visible and accessible labels say sign-in required; siblings unchanged; unclassified refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "'Drawing DRG-01-A (rev 2)', warns False",
+    "B": "'Bill of quantities BOQ-01 (rev 1) · Sign-in required', aria '..., sign-in required on the issuer portal'; access_unclassified",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real access classifications (public vs login-only) for snapshot documents. Site (RUN_BROWSER=1, port 3129): every document reads 'Source only'; there is no access classification or sign-in label. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.18",
+   "status": "field-pending",
+   "control": "v3/r29/handoff.py:document_entry",
+   "test": "v3.r29.tests.test_r29_g4.TestR29_18",
+   "predict": {
+    "A": "three public files render as file links",
+    "B": "first file link-only -> official notice page link; its sibling unavailable -> labelled, no link; lot 02 unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "kinds file, file, file",
+    "B": "source link to official-bcd-401.invalid/notice; 'BOQ-01 ... · File unavailable' href None; entry 1 equal",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real link-only and unavailable documents in the snapshot. Site (RUN_BROWSER=1, port 3129): all documents render as 'Source only' links; only an unverified BOQ note exists for BSBCCL, no unavailable-file label. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.19",
+   "status": "field-pending",
+   "control": "v3/r29/handoff.py:wrap,phone_layout",
+   "test": "v3.r29.tests.test_r29_g4.TestR29_19",
+   "predict": {
+    "A": "390 px, short reference: one line, no horizontal scroll",
+    "B": "320 px, unbroken 47-char reference: two lines, page 320, action 154-304 reachable; unwrapped overflows to 455",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "one line, no scroll, action reachable",
+    "B": "lines 32+15, page_width 320, action {154, 304}; without wrapping 455 px and action unreachable",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real unbroken portal reference and a tender-specific official bid link (the sample's route has no transaction URL). Site (RUN_BROWSER=1, port 3129) at 320 px: the longest sample reference 'F.TTDC/MISC/7(41)/89/P-1/4489' fits (scrollWidth 320) and 'Official source' sits at x 161-304; the exit notices also fit at 320 px.",
+   "review": ""
+  },
+  {
+   "id": "R29.20",
+   "status": "offline-pass",
+   "control": "v3/r29/handoff.py:canonical,handoff",
+   "test": "v3.r29.tests.test_r29_g4.TestR29_20",
+   "predict": {
+    "A": "attachment answers: file link plus separate official page",
+    "B": "expired attachment: failed, no href, 'Link expired', same official page; sibling keeps its link; signed canonical refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "file, fallback False, official-bcd-401.invalid/notice",
+    "B": "kind failed, href None, fallback True, official equal; DRG-02-A link kept; canonical_not_stable",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129): 'Official source' (register page) is rendered separately from document links for all three exit notices on phone and desktop. Liveness of issuer pages was not checked (no network).",
+   "review": ""
+  },
+  {
+   "id": "R29.21",
+   "status": "field-pending",
+   "control": "v3/r29/recovery.py:zero_explanation",
+   "test": "v3.r29.tests.test_r29_g5.TestR29_21",
+   "predict": {
+    "A": "zero matches in two checked districts, nothing unknown",
+    "B": "unchecked Saharsa added: listed as unknown, covered list unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "covered [br-patna, br-gaya], unknown []",
+    "B": "unknown [br-saharsa], text names it",
+    "A2": "digest equal"
+   },
+   "evidence_need": "The edition's checked-district list from the B30 snapshot. Site (RUN_BROWSER=1, port 3129): zero results read 'No matches in this archive' with a 'Check coverage' button; unchecked districts are not named. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.22",
+   "status": "field-pending",
+   "control": "v3/r29/recovery.py:validate,suggest_wider",
+   "test": "v3.r29.tests.test_r29_g5.TestR29_22",
+   "predict": {
+    "A": "suggestion drops only the district",
+    "B": "with EMD ceiling, sort and cursor: keeps EMD and sort, drops district and cursor; original not mutated; unknown key refused",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{q road, department auth-br-rcd}",
+    "B": "{q, department, emd_max 250000, sort closing}; input equal to its copy; unknown_filter",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Code reading of app/discovery.tsx: the zero-result panel offers 'Clear search and filters' and a district hint, but no one-step wider search that keeps the other criteria. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.23",
+   "status": "field-pending",
+   "control": "v3/r29/recovery.py:Retry",
+   "test": "v3.r29.tests.test_r29_g5.TestR29_23",
+   "predict": {
+    "A": "one timeout, one retry with the same query, answered",
+    "B": "stalled across the final retry (cap 2): stopped, query kept, retry refused; sibling request count 0",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "retries 1, query equal, answered",
+    "B": "stopped after 2 retries, 'Search stopped after 2 retries. Your query is kept.'; retry_not_allowed; req-2 '2 retries left' (message grammar fixed after first run)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129): an aborted search shows 'Search is unavailable' with an unlimited 'Try again' button and no stated retry limit. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.24",
+   "status": "field-pending",
+   "control": "v3/r29/recovery.py:department_picker",
+   "test": "v3.r29.tests.test_r29_g5.TestR29_24",
+   "predict": {
+    "A": "'road' -> one option, then the missing-department action in tab order",
+    "B": "no match: empty options, status 'No matching department', action still reachable and outside the list",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "[auth-br-rcd]; tab order search, option, missing-department",
+    "B": "options [], tab order [search, missing-department], action carries the typed name",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3129): typing 'Zila Parishad Saharsaa' shows 'No matching department names. Try part of a name.' and the dialog offers only Close, Clear department search and Browse National departments; no missing-department entry. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R29.25",
+   "status": "field-pending",
+   "control": "v3/r29/recovery.py:trace",
+   "test": "v3.r29.tests.test_r29_g5.TestR29_25",
+   "predict": {
+    "A": "both sampled cards match their evidence",
+    "B": "sibling lot's evidence (same issuer and reference): mismatch on lot; other card unchanged; unknown evidence flagged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "BCD-501 matched, UPP-502 matched",
+    "B": "status mismatch, ['lot']; UPP-502 equal; no_permitted_evidence",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real sampled query on the B30 private edition with permitted official evidence; the offline exit traces public-sample stand-ins only (not V3-verified).",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R29-1",
+   "status": "offline-pass",
+   "test": "v3.r29.tests.test_r29_g1.TestGroupR29_1",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): the first view reads 'Archived sample · 11 Dec 2026 UTC · No live listings'; no unqualified live badge.",
+   "review": ""
+  },
+  {
+   "id": "R29-2",
+   "status": "offline-pass",
+   "test": "v3.r29.tests.test_r29_g2.TestGroupR29_2",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): none of the 18 sample cards shows ₹0; unknown estimates and deposits read 'Unconfirmed'.",
+   "review": ""
+  },
+  {
+   "id": "R29-3",
+   "status": "offline-pass",
+   "test": "v3.r29.tests.test_r29_g3.TestGroupR29_3",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): /?tender=no-such-tender shows 'This tender is unavailable · Try again'; lot 99 shows 'This lot is unavailable' with an explicit 'Show the first listed lot' button; the API answers 404 to both.",
+   "review": ""
+  },
+  {
+   "id": "R29-4",
+   "status": "offline-pass",
+   "test": "v3.r29.tests.test_r29_g4.TestGroupR29_4",
+   "evidence_need": "Independent V3 review of the private diff/review record. Verified source pages come with the B30 snapshot; issuer page liveness was not checked (no network).",
+   "review": ""
+  },
+  {
+   "id": "R29-5",
+   "status": "offline-pass",
+   "test": "v3.r29.tests.test_r29_g5.TestGroupR29_5",
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): a failed search reads 'Search paused / Search is unavailable / Try again' and a zero-match search '0 tenders / No matches in this archive'; the failure panel has no role=alert.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R29-exit",
+  "status": "field-pending",
+  "test": "v3.r29.tests.test_r29_exit.TestExitR29",
+  "evidence_need": "The B30.01-05 provisional private edition with V3-verified national, Bihar and other-state notices, checked on real phone and desktop devices, and the independent V3 reviewer. Offline stand-ins from the public sample (not V3-verified, one edition digest): iitk-boundary-38 (reviewed national label), bsbccl-nit04-2026 lot 02 (Bihar) and karaikal-roads-26 lot 26-01 (Puducherry); search hit, card and detail name the same lot, the file and notice page are separate and an expired file falls back to the notice page. Site (RUN_BROWSER=1, port 3129) at 320 px and 1280 px: each opens with its lot in the URL (Lot 02 / Lot 26-01 pressed), 'Official source' inside the viewport, no horizontal scroll, asOf 2026-12-11.",
+  "review": ""
+ }
+}

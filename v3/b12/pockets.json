@@ -1,0 +1,499 @@
+{
+ "phase": "B12",
+ "pockets": [
+  {
+   "id": "B12.01",
+   "status": "field-pending",
+   "control": "v3/b12/offices.py:expand_headings",
+   "test": "v3.b12.tests.test_b12_g1.TestB12_01",
+   "predict": {
+    "A": "17 synthetic Volume III lines give 22 function rows, each under its line's source ID; Law (H03) and Home (H04) are separate rows",
+    "B": "Law and Home on one line H03: 16 lines, still 22 rows, Law and Home stay two rows (AP01-SYN/H03#law, AP01-SYN/H03#home) sharing one source ID; all other rows identical",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "lines 17, functions 22, 5 shared lines (H01, H02, H08, H09, H16); rows AP01-SYN/H03#law and AP01-SYN/H04#home present",
+    "B": "lines 16, functions 22, shared_lines[AP01-SYN/H03] = [Law, Home], both rows source AP01-SYN/H03; the 20 other rows unchanged; a repeated function name is rejected (function-listed-twice)",
+    "A2": "untouched original replayed on fresh state: equal digest 9319fc95..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "AP01 (private capture) with the real 17 Volume III funding headings and the functions each names. Only Law and Home sharing a line is stated by the spec; the other 15 headings, their grouping and the source IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.02",
+   "status": "field-pending",
+   "control": "v3/b12/offices.py:resolve_departments",
+   "test": "v3.b12.tests.test_b12_g1.TestB12_02",
+   "predict": {
+    "A": "17 covered departments of 18 allocated; Finance unmatched (no buyer code), Legislature unmatched (no allocation)",
+    "B": "Adding a treasury line allocated to a treasury directorate with no buyer code raises allocated to 19 but covered stays 17; treasury listed as unmatched no-buyer-code; Energy row unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "covered_count 17, allocated_count 18, unmatched [H06#finance no-buyer-code, H17#legislature no-allocation]; Energy codes [APB-05, APB-06]; Law -> LAW, Home -> HOME; a date before the order is rejected (allocation-not-in-force)",
+    "B": "covered_count 17 (same covered list), allocated_count 19, last unmatched = APX-2#treasuries-and-accounts no-buyer-code; Energy row and the first two unmatched rows identical",
+    "A2": "untouched original replayed on fresh state: equal digest ddfa6b78..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The current dated AP business-allocation order, the budget appendices with any treasury lines, and an authorised buyer-code export. Order SYN-GO-ALLOC-2026-01, export SYN-BUYER-EXPORT-2026-11 and all 20 buyer codes are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.03",
+   "status": "offline-pass",
+   "control": "v3/b12/offices.py:central_purchases",
+   "test": "v3.b12.tests.test_b12_g1.TestB12_03",
+   "predict": {
+    "A": "3 statewide rate contracts, one per delegated agent (APMSIDC, Samagra Shiksha office, APSCSCL), 4 consignees in total",
+    "B": "A second school consignee joins the same education contract: still 3 contracts, 5 consignees, agent and delegation unchanged; health contract identical",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "count 3, agents [APMSIDC, APSCSCL, Samagra Shiksha State Office], consignees 4; school contract delegation SYN-GO-SE-04 clause 5",
+    "B": "count 3, consignees 5, school contract consignees [KGBV Tenali, Model School Repalle], beneficiaries [SE]; APMSIDC contract identical; a split copy is rejected (duplicate-rate-contract), a clause citing another agent's order is rejected (delegation-agency-mismatch)",
+    "A2": "untouched original replayed on fresh state: equal digest 6d8fe2db..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.04",
+   "status": "offline-pass",
+   "control": "v3/b12/offices.py:station_issuers",
+   "test": "v3.b12.tests.test_b12_g1.TestB12_04",
+   "predict": {
+    "A": "1007468 and 1006192 issued by APGENCO, the APPDCL package by APPDCL; 1006192 cover tagged as the AP09 control",
+    "B": "APPDCL package listed under an APGENCO heading keeps issuer APPDCL with a heading-differs flag; company register unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "companies {APGENCO: [1006192, 1007468], APPDCL: [SYN-APPDCL-PKG-31]}; 1006192 control AP09; a 2014 package at the same station without a cover resolves to APGENCO by dated relation and is flagged issuer-unsigned",
+    "B": "SYN-APPDCL-PKG-31 issuer APPDCL, listed_under APGENCO, flags [heading-differs-from-issuer]; companies and 1007468 identical; a cover naming APGENCO for the APPDCL station is rejected (cover-station-mismatch)",
+    "A2": "untouched original replayed on fresh state: equal digest 8bbd0a65..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.05",
+   "status": "offline-pass",
+   "control": "v3/b12/offices.py:jurisdictions",
+   "test": "v3.b12.tests.test_b12_g1.TestB12_05",
+   "predict": {
+    "A": "Each of 4 local notices attributed to its issuing office's dated jurisdiction; project place read separately",
+    "B": "Changing only LN-1's address to Amaravati keeps buyer Mangalagiri Tadepalli MC (JUR-ULB-MTMC), sets location Amaravati (JUR-DA-CRDA) with an outside-jurisdiction flag, never APCRDA",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "LN-1 buyer MTMC, jurisdiction JUR-ULB-MTMC by SYN-GO-MA-245, location Tadepalli, no flags; LN-2 buyer APCRDA",
+    "B": "LN-1 buyer still MTMC/JUR-ULB-MTMC, location Amaravati/JUR-DA-CRDA, flags [location-outside-issuer-jurisdiction]; LN-2..LN-4 identical; blank issuer with Amaravati address rejected (issuer-unresolved); a 2020 MTMC notice rejected (no-jurisdiction-in-force)",
+    "A2": "untouched original replayed on fresh state: equal digest 5aff41de..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.06",
+   "status": "field-pending",
+   "control": "v3/b12/eproc.py:route_check",
+   "test": "v3.b12.tests.test_b12_g2.TestB12_06",
+   "predict": {
+    "A": "Public list response is a verified listing with 3 rows; usage recorded separately (extract allowed under r-ap-public); export route has no usage grant",
+    "B": "A login form in place of the list gives access login-handoff, state unverified, 0 rows; usage record and export route unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "listing access public-listing, state verified-listing, 3 rows, usage allow/granted (ap-eproc-terms-2026-11, r-ap-public) via rights.evaluate; export usage pending/no_grant",
+    "B": "listing access login-handoff, state unverified, rows []; usage identical to A; export record identical; without the listing rule the listing stays verified but usage turns pending (access and usage kept apart)",
+    "A2": "untouched original replayed on fresh state: equal digest 44021045..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "AP02 (private) with a real dated observation of the AP eProcurement public listing or authorised export and the portal's actual usage terms. The guide states the initial login handoff leaves register access unverified; responses, the terms snapshot and rules here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.07",
+   "status": "field-pending",
+   "control": "v3/b12/eproc.py:compare_bounds",
+   "test": "v3.b12.tests.test_b12_g2.TestB12_07",
+   "predict": {
+    "A": "Works and Services first/last IDs agree with an independent list observed within 60 minutes",
+    "B": "Removing the last visible Works ID gives Works last-differs with the independent last ID absent; Services unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "complete [Services, Works], incomplete []; Works first 1007468, last SYN-1007502, gap 20 min, district NTR; an independent list 90 min away is rejected (outside-window)",
+    "B": "Works state last-differs, last SYN-1007475, absent_bounds [SYN-1007502]; complete [Services], incomplete [Works]; Services identical",
+    "A2": "untouched original replayed on fresh state: equal digest 0d287988..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted capture of real AP eProcurement categories with enabled buyer, district, stage and pagination controls, and an independent dated list observed in the same window (live observation). Categories, IDs and windows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.08",
+   "status": "offline-pass",
+   "control": "v3/b12/eproc.py:index_notices",
+   "test": "v3.b12.tests.test_b12_g2.TestB12_08",
+   "predict": {
+    "A": "1007468 and 1006192 indexed separately under parent APGENCO with station, work reference and fiscal year; source files agree",
+    "B": "Both rows given the bare APGENCO label still give two entries with their own stations even though the titles match",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "parents {APGENCO: [1006192, 1007468]}; identity of 1007468 = APGENCO|SYN-TPS-A|SYN/TPS-A/CHP/2025-26/14|2025-26|1007468; source_check agrees for both",
+    "B": "parents {APGENCO: [1006192, 1007468]}, 2 entries, stations SYN-TPS-A and SYN-TPS-B, same title; 1006192 identity unchanged; one portal ID with two stations is rejected (portal-id-conflict)",
+    "A2": "untouched original replayed on fresh state: equal digest bce20427..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.09",
+   "status": "field-pending",
+   "control": "v3/b12/eproc.py:read_schedule",
+   "test": "v3.b12.tests.test_b12_g2.TestB12_09",
+   "predict": {
+    "A": "Download end 2025-12-14 11:00 and bid close 2025-12-14 18:00 read from their own rows; physical receipt, technical and price opening separate",
+    "B": "Moving the download cutoff to 09:00 leaves the 18:00 close and every other field unchanged; with no close row the close is unknown, never the download time",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "download_end 2025-12-14T11:00, bid_close 2025-12-14T18:00, physical_receipt 2025-12-15T15:00, technical_open 2025-12-16T11:30, price_open None (raw 'To be intimated'), unmapped [Bid Validity]; dropping the close row gives bid_close None, close-unknown",
+    "B": "download_end 2025-12-14T09:00, bid_close 2025-12-14T18:00, other fields identical; changed schedule without its close row gives bid_close None; two different close rows rejected (conflicting-label)",
+    "A2": "untouched original replayed on fresh state: equal digest a0bac126..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "AP07 (private) 1007468 schedule with its real labels and year. The spec states 11 am on 14 December is a download time and 6 pm the bid close; the label wording, the year 2025 and the other rows are synthetic, so the label map must be confirmed against the real capture.",
+   "review": ""
+  },
+  {
+   "id": "B12.10",
+   "status": "offline-pass",
+   "control": "v3/b12/eproc.py:parse_listing",
+   "test": "v3.b12.tests.test_b12_g2.TestB12_10",
+   "predict": {
+    "A": "Four listing rows keep detail and amendment links (6 links); blank 993206 station filled from its linked AP08 sheet; SYN-1007475 stays unresolved",
+    "B": "Blanking 1006192's station (after the SYN-TPS-A row) fills it from its own linked AP10 sheet as SYN-TPS-B, never SYN-TPS-A; other rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "993206 station SYN-HPS-C basis linked:AP08-SYN with both links; SYN-1007475 station None (not the preceding row's station), unresolved [SYN-1007475], links 6",
+    "B": "1006192 station SYN-TPS-B basis linked:AP10-SYN; 1007468 and 993206 identical; with no linked evidence 1006192 is None and unresolved [1006192, 993206, SYN-1007475]",
+    "A2": "untouched original replayed on fresh state: equal digest 345e173f..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.11",
+   "status": "offline-pass",
+   "control": "v3/b12/files.py:fingerprint",
+   "test": "v3.b12.tests.test_b12_g3.TestB12_11",
+   "predict": {
+    "A": "Invitation and amendment links for 1007468 hashed separately; differing bytes compared by clause give one clause-4 change",
+    "B": "Same 1007468 PDF from the second URL: two observations with one SHA-256, relation identical-content, no change event; 1006192 untouched",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "3 observations; 1007468 second link operative-revision changed [4]; one event clause 4 -> 22/12/2025 06:00 PM",
+    "B": "two 1007468 observations, 2 URLs, 1 hash; relation identical-content; events []; 1006192 tender and observation identical",
+    "A2": "untouched original replayed on fresh state: equal digest 73671f02..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.12",
+   "status": "offline-pass",
+   "control": "v3/b12/files.py:classify_second_file",
+   "test": "v3.b12.tests.test_b12_g3.TestB12_12",
+   "predict": {
+    "A": "1006192 recovered from the AP10-style sheet and checked against the AP09-style cover; byte-identical second file is no amendment; displayed ₹0 kept raw as not disclosed",
+    "B": "Second file with only metadata changed: different hash, same clauses, no amendment, estimate still not disclosed",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "portal_id 1006192, checked_against AP09-SYN, relation identical-content, amendment False, estimate {raw ₹0, value None, not-disclosed}; a real clause-4 change classifies operative-revision; ₹ 12,40,000 reads as 1240000",
+    "B": "second hash differs, relation same-clauses, changed [], amendment False, estimate identical; first hash and work reference unchanged; a sheet with another work reference is rejected (work-reference-mismatch)",
+    "A2": "untouched original replayed on fresh state: equal digest 18e0a1eb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.13",
+   "status": "field-pending",
+   "control": "v3/b12/files.py:classify_tables",
+   "test": "v3.b12.tests.test_b12_g3.TestB12_13",
+   "predict": {
+    "A": "Invitations table (5 rows, 3 open on the as-of date) and 32-row awards table typed by heading and columns; awards add no open tender",
+    "B": "Adding a Successful Bidder column keeps the awards table as results with 32 rows and zero open tenders; invitations table unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "TBL-AWD results 32 rows (signals heading:award, column:agreement date); open [SYN-CRDA-T3, T4, T5]; result_rows 32",
+    "B": "TBL-AWD results 32 rows with column:successful bidder; open unchanged; TBL-INV identical; a neutral-heading table with a close column and a Successful Bidder column is results with open []",
+    "A2": "untouched original replayed on fresh state: equal digest a45cf59e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real APCRDA notifications page (private capture) with its nearest headings, column labels and the 32-row successful-bidder table; headings, columns and rows here are synthetic, so the classifier needs confirming against the real table structure.",
+   "review": ""
+  },
+  {
+   "id": "B12.14",
+   "status": "offline-pass",
+   "control": "v3/b12/files.py:reconcile_archive",
+   "test": "v3.b12.tests.test_b12_g3.TestB12_14",
+   "predict": {
+    "A": "Ten dated Krishna archive pages with bounds; issuer copies matched only inside their page window; current view lists 3 IDs",
+    "B": "An empty current view with the same ten pages cancels nothing: known notice states, page bounds and matches unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "current_view listed, page_count 10, page 1 2026-11-01..30 KRI-SYN-2026-100..098; matches 012 and 031 matched, 100 outside-window; 27 IDs without copies; new_current [KRI-SYN-2026-050]",
+    "B": "current_view empty, page_count 10, cancelled []; states of all four known notices unchanged (041 open, absent-from-current); pages and matches identical",
+    "A2": "untouched original replayed on fresh state: equal digest e5af18cb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.15",
+   "status": "field-pending",
+   "control": "v3/b12/files.py:sealed_requests",
+   "test": "v3.b12.tests.test_b12_g3.TestB12_15",
+   "predict": {
+    "A": "Recipient, sealed delivery clause and cutoff read from each signed request; the October 2024 sand request is an archive control, the 2026 request current",
+    "B": "Listing the sand request as current keeps it archive-control with a listed-current-but-archive flag; current list unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "SYN-SAND-2024-10 issued 2024-10-15, cutoff 2024-10-25T15:00, archive-control; current [SYN-SEALED-2026-11], archive [SYN-SAND-2024-10]",
+    "B": "sand class archive-control, flags [listed-current-but-archive]; current/archive lists unchanged; current request identical; a request without a sealed clause is rejected (sealed-field-missing [delivery])",
+    "A2": "untouched original replayed on fresh state: equal digest 85bec284..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real signed October 2024 sand service request (private) with its recipient, sealed delivery wording and cutoff; only its month and year are stated by the spec, so the text pattern and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.16",
+   "status": "field-pending",
+   "control": "v3/b12/packages.py:match_revision",
+   "test": "v3.b12.tests.test_b12_g4.TestB12_16",
+   "predict": {
+    "A": "993206 revision matches the signed original by station and reference (spacing normalised), names the same portal and quotes the prior close, so the close moves 2025-09-05 15:00 -> 2025-09-19 15:00",
+    "B": "Revision naming another portal leaves the prior close in place, state unresolved with a portal-differs hold; 1007468 untouched",
+    "A2": "same digest, no duplicate receipt; re-applying the same revision changes nothing"
+   },
+   "observed": {
+    "A": "993206 close 2025-09-19T15:00, state revised, one history row; a misquoted prior close gives unresolved [prior-close-differs]",
+    "B": "close 2025-09-05T15:00, state unresolved, history [], holds [{REV-993206-1, [portal-differs], proposed 2025-09-19T15:00}]; 1007468 row identical; another station rejected (revision-not-matched)",
+    "A2": "untouched original replayed on fresh state: equal digest 36f236d6..., ledger returns duplicate, one receipt; re-applying REV-993206-1 returns the same register"
+   },
+   "evidence_need": "The real signed APGENCO 993206 original and its amendment (private) with the named controlling portal and quoted prior close, paired with the AP eProcurement reference. Portal names, references and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.17",
+   "status": "offline-pass",
+   "control": "v3/b12/packages.py:apply_quantities",
+   "test": "v3.b12.tests.test_b12_g4.TestB12_17",
+   "predict": {
+    "A": "Three-item package in two lots with shared terms; no revision, every item visible at version ORIG",
+    "B": "Doubling I-02 versions only that item (250 -> 500) and marks only L1 changed; terms, I-01 and L2 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "changed_lots [], visible [L1/I-01, L1/I-02, L2/I-03], I-02 qty 250",
+    "B": "I-02 qty 500 versions [ORIG 250, REV-Q1 500]; changed_lots [L1]; visible items, terms, L2 and I-01 identical; a line naming an item outside its lot is rejected (item-not-in-package)",
+    "A2": "untouched original replayed on fresh state: equal digest 49964c5b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.18",
+   "status": "offline-pass",
+   "control": "v3/b12/packages.py:map_packages",
+   "test": "v3.b12.tests.test_b12_g4.TestB12_18",
+   "predict": {
+    "A": "792527 -> phase 1A package row, 792545 -> phase 1B, each with its own source pointer; no shared description",
+    "B": "Identical descriptions are reported as shared but the two IDs keep separate phases, packages and identity keys",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "792527 (1A, SYN-CRDA-PKG-1A-03, AP04-SYN page 2 row 3), 792545 (1B, SYN-CRDA-PKG-1B-01, AP04-SYN page 2 row 7); shared_descriptions {}",
+    "B": "2 packages; shared_descriptions lists both IDs; phases and identity keys unchanged and distinct; an ID without a cited phase row is rejected (phase-unsourced)",
+    "A2": "untouched original replayed on fresh state: equal digest e1f23db4..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.19",
+   "status": "offline-pass",
+   "control": "v3/b12/packages.py:pair_variants",
+   "test": "v3.b12.tests.test_b12_g4.TestB12_19",
+   "predict": {
+    "A": "Telugu and English copies pair by office and reference (spacing normalised) into one work whose site comes from its works schedule; the unrelated water work has no verified site",
+    "B": "Giving the water work the same transliterated village name assigns it no site and no pairing; only a hint with action none",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "work PR Guntur|SYN/PRGNT/2026/14 copies [EN-14, TE-14], langs [en, te], site SITE-SYN-0141 via WS-SYN-14; water work site None; 2 works, no hints",
+    "B": "water work copies [EN-08], site None, basis unverified; still 2 works; place_only_hints [water -> PR Guntur, action none]; PR Guntur work identical",
+    "A2": "untouched original replayed on fresh state: equal digest 399cab48..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.20",
+   "status": "offline-pass",
+   "control": "v3/b12/packages.py:register_rounds",
+   "test": "v3.b12.tests.test_b12_g4.TestB12_20",
+   "predict": {
+    "A": "Water project round 1 awarded, road project round 1 withdrawn; no open call",
+    "B": "Reissuing the awarded water project with a new call number adds round 2 open with the same title; round 1 stays awarded; road unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "PRJ-SYN-WATER-7 [(CALL-SYN-2025-031, 1, awarded)], road withdrawn, open []",
+    "B": "water [(CALL-SYN-2025-031, 1, awarded), (CALL-SYN-2026-007, 2, open)], round 1 identical, road identical; a later award on the closed round is rejected (round-already-closed); reusing the old call number is rejected (call-number-reused)",
+    "A2": "untouched original replayed on fresh state: equal digest 5c09f462..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.21",
+   "status": "field-pending",
+   "control": "v3/b12/holdout.py:draw_holdout+accept_draw",
+   "test": "v3.b12.tests.test_b12_g5.TestB12_21",
+   "predict": {
+    "A": "Seeded draw excludes APGENCO development IDs and fills a non-energy slot, a local-publication slot and two general picks",
+    "B": "Inserting training ID 1007468 into the draw quarantines it; accepted picks and requirements unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "excluded [1006192, 1007468]; slots non-energy SYN-HM-2026-03, local SYN-ULB-GNT-2026-21, general [SYN-WR-2026-11, SYN-ZP-GNT-2026-04]; quarantined [], missing []",
+    "B": "quarantined [1007468]; accepted identical; requirements non-energy and local True; an energy-only register leaves missing [local, non-energy]",
+    "A2": "untouched original replayed on fresh state: equal digest 655deb6b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real AP department registers outside the APGENCO training examples, a frozen blind draw and checks of the drawn non-energy and local notices in an audit window. Registers, seed and IDs here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.22",
+   "status": "offline-pass",
+   "control": "v3/b12/holdout.py:cross_list",
+   "test": "v3.b12.tests.test_b12_g5.TestB12_22",
+   "predict": {
+    "A": "Water package with differing state and project-office references merges only through confirmation XREF-SYN-1; road package merges on the same reference",
+    "B": "Replacing the state entry's package with an unrelated code keeps both water entries separate (package-differs) despite the confirmation; road merge unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "pairs ST-1/PO-1 merged confirmed:XREF-SYN-1, ST-2/PO-2 merged same-reference; with no confirmation ST-1/PO-1 kept separate (needs-confirmation)",
+    "B": "ST-1/PO-1 kept-separate package-differs; merged 1, separate [PO-1, ST-1]; ST-2/PO-2 identical",
+    "A2": "untouched original replayed on fresh state: equal digest daba03cb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.23",
+   "status": "offline-pass",
+   "control": "v3/b12/holdout.py:trace_results",
+   "test": "v3.b12.tests.test_b12_g5.TestB12_23",
+   "predict": {
+    "A": "Results trace back to invitations; INV-SYN-1 and INV-SYN-2 found before close are timely; INV-SYN-3 found only via its result is an absent invitation and historical",
+    "B": "Setting INV-SYN-2's first discovery to its award date makes it historical (result-only, after-close) with a 35-day delay; INV-SYN-1 unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "timely [INV-SYN-1, INV-SYN-2], absent [INV-SYN-3]; INV-SYN-2 delay 2 days, open; INV-SYN-3 reasons [result-only, after-close]",
+    "B": "INV-SYN-2 historical, delay 35, reasons [result-only, after-close]; timely [INV-SYN-1]; INV-SYN-1 identical; a listing find after close is historical [after-close]",
+    "A2": "untouched original replayed on fresh state: equal digest f85e8a09..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12.24",
+   "status": "field-pending",
+   "control": "v3/b12/holdout.py:replay_window",
+   "test": "v3.b12.tests.test_b12_g5.TestB12_24",
+   "predict": {
+    "A": "Overlapping replay of 1007468 original (duplicate) then extension gives one change event and the extended close",
+    "B": "Original replayed after the newer extension is skipped as older; store and the single event equal A; another replay emits nothing",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "events [1007468 rev 1 2025-12-14T18:00 -> 2025-12-22T18:00], skipped [rev 0 duplicate], close 2025-12-22T18:00",
+    "B": "store and events identical to A, skipped [rev 0 older-than-stored]; 1006192 unchanged; second replay events []; same revision with another close rejected (revision-conflict)",
+    "A2": "untouched original replayed on fresh state: equal digest a4c87bbb..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A controlled restart of the authorised AP worker on a permitted overlapping date interval and inspection of the next real run's version order and emitted events. Notices, revisions and dates here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B12.25",
+   "status": "field-pending",
+   "control": "v3/b12/holdout.py:evidence_matrix",
+   "test": "v3.b12.tests.test_b12_g5.TestB12_25",
+   "predict": {
+    "A": "APGENCO gets direct credit (portal invitation 993206 linked to verified event REV-993206-1); APCRDA issuer-only (event unverified); WR circle none; portal qualified",
+    "B": "Removing APGENCO portal evidence while keeping both issuer PDFs gives issuer-only and no portal qualification; APCRDA row unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "direct [APGENCO], issuer_only [APCRDA], portal_qualified True; APGENCO events [REV-993206-1]; WR circle credit none",
+    "B": "APGENCO credit issuer-only, files 2 complete; direct [], portal_qualified False; APCRDA identical",
+    "A2": "untouched original replayed on fresh state: equal digest 21ec4a0a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real direct AP eProcurement invitation linked to a verified change event (e.g. the 993206 amendment) observed through a permitted route, plus real local checks and file manifests per buyer. Buyers, evidence and events here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B12-1",
+   "status": "offline-pass",
+   "test": "v3.b12.tests.test_b12_g1.TestGroupB12_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12-2",
+   "status": "offline-pass",
+   "test": "v3.b12.tests.test_b12_g2.TestGroupB12_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12-3",
+   "status": "offline-pass",
+   "test": "v3.b12.tests.test_b12_g3.TestGroupB12_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12-4",
+   "status": "offline-pass",
+   "test": "v3.b12.tests.test_b12_g4.TestGroupB12_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B12-5",
+   "status": "field-pending",
+   "test": "v3.b12.tests.test_b12_g5.TestGroupB12_5",
+   "evidence_need": "Offline scenario: of four accepted non-energy picks only SYN-WR-2026-11 is confirmed through a second route (project-office entry PO-1 via confirmation XREF-SYN-1); the health and local picks have no second route; with no confirmation nothing is confirmed. Field: a real non-energy AP notice from the blind draw rechecked through a second real route (state register or project-office list) in an audit window.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B12-exit",
+  "status": "field-pending",
+  "test": "v3.b12.tests.test_b12_exit.TestExitB12",
+  "evidence_need": "Offline on synthetic inputs: direct chain for APGENCO (verified public listing, 993206 revision applied, portal invitation linked to verified event REV-993206-1), non-energy SYN-WR-2026-11 confirmed through a second route, a local comparison (Krishna archive copies 012 and 031 matched in window, four local offices by dated jurisdiction), and a register of 17 departments, 2 unmatched budget rows, 4 delegated consignees and 4 local offices with 9 exceptions each listed once; a login handoff or issuer-only APGENCO evidence makes the verdict limited. Field: a real direct AP invitation and change event through a permitted route, a real non-energy procurement and local comparison, the dated AP office map (AP01-AP10, E33), and the mandated V3 reviewer.",
+  "review": ""
+ }
+}
