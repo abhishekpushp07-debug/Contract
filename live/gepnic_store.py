@@ -114,3 +114,59 @@ def coverage(registry, code):
     n = len(registry.get(code, {}))
     return (f"{n} organisation{'' if n == 1 else 's'} known so far for {code}; the portal's own "
             "organisation list is captcha-gated and not used")
+
+
+# L03.04 Tender store: {portal code: {tenderId: entry}}, one entry per tender.
+#
+# An entry keeps the latest fields per route scope ("detail", "page") so two routes that word a
+# field differently never fight each other, plus first_seen, last_seen, last_changed, the sha256
+# of the response each scope's fields came from, the digests they replaced, and not_listed_since.
+
+FIELDS = ("work_item_id", "tender_id", "reference", "title", "published", "closing", "opening",
+          "org_chain", "status", "stage")
+
+
+def put(store, outcome, now):
+    """Fold a detail or page outcome in. A row whose provenance does not match its outcome
+    refuses the whole outcome. Unknown, empty and slice outcomes write nothing."""
+    _verified(outcome)
+    if outcome.coverage != "rows" or outcome.scope not in ("detail", "page"):
+        return store
+    tenants, scope = _copy(store), outcome.scope
+    entries = tenants.setdefault(outcome.tenant, {})
+    for row in outcome.rows:
+        if row.tender_id is None:
+            continue
+        fields = {k: list(v) if k == "org_chain" else v for k in FIELDS
+                  if (v := getattr(row, k)) is not None}
+        entry = entries.setdefault(row.tender_id, {
+            "first_seen": now, "last_seen": now, "last_changed": now, "digest": {}, "fields": {},
+            "previous": [], "not_listed_since": None})
+        if entry["fields"].get(scope) != fields:
+            if scope in entry["digest"]:
+                entry["previous"].append(entry["digest"][scope])
+            entry["fields"][scope], entry["digest"][scope] = fields, outcome.body_sha256
+            entry["last_changed"] = max(entry["last_changed"], now)
+        entry["last_seen"], entry["not_listed_since"] = max(entry["last_seen"], now), None
+    return tenants
+
+
+def org_of(entry):
+    return next((f["org_chain"][0] for f in entry["fields"].values() if f.get("org_chain")), None)
+
+
+def work_items(store, code):
+    return {f["work_item_id"] for e in store.get(code, {}).values() for f in e["fields"].values()}
+
+
+def reconcile(store, listing, now):
+    """Mark tenders of this organisation that a COMPLETE listing no longer shows as
+    not_listed_since. An incomplete listing implies nothing. Nothing is ever deleted."""
+    if not (isinstance(listing, g.Listing) and listing.complete):
+        return store
+    tenants = _copy(store)
+    listed = {row.tender_id for row in listing.rows}
+    for tender_id, entry in tenants.get(listing.tenant, {}).items():
+        if org_of(entry) == listing.org and tender_id not in listed and entry["not_listed_since"] is None:
+            entry["not_listed_since"] = now
+    return tenants
