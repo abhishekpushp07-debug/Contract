@@ -595,3 +595,23 @@ class Listing:
 
     def to_bytes(self):
         return _canon(asdict(self))
+
+
+# L02.05 Plan only allowlisted public requests.
+
+def _asked(pace, listing):
+    """Offsets of orgwise requests sent for this listing's organisation, one per request."""
+    return [dict(request.params)["offset"] for request, _ in pace.sent
+            if allowed(request) and request.endpoint == "orgwise" and request.url == listing.route
+            and dict(request.params)["org"] == listing.org and dict(request.params)["limit"] == listing.limit]
+
+
+def next_page(pace, listing, *, now, budget):
+    """The next orgwise request for a listing, or None once the listing is settled (complete
+    or unable to complete) or once `budget` requests were sent for its organisation."""
+    if not _int(budget, 1, MAX_ROWS):
+        raise ValueError("budget must be 1-1000 requests")
+    if listing.settled or len(_asked(pace, listing)) >= budget:
+        return None
+    return plan(pace, listing.service, "orgwise", now=now, limit=listing.limit,
+                offset=listing.next_offset, org=listing.org)

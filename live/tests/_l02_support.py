@@ -132,3 +132,17 @@ def answer(request, tenders, count=None):
     params = dict(request.params)
     chunk = tenders[params["offset"]:params["offset"] + params["limit"]]
     return 200, org_page(chunk, len(tenders) if count is None else count)
+
+
+def drive(listing, respond, *, budget=20, now=1000.0, pace=None):
+    """A test job runner: send each planned page at its planned time and fold the answer in."""
+    from live import gepnic as g
+    pace = pace or g.Pace()
+    for _ in range(1000):
+        request = g.next_page(pace, listing, now=now, budget=budget)
+        if request is None:
+            return listing, pace
+        pace, now = pace.record(request, request.not_before), request.not_before
+        status, body = respond(request)
+        listing = listing.add(g.read_page(request, status, body, source_key=SOURCE_KEY, tenant=TENANT))
+    raise AssertionError("planner did not stop")
