@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import unittest
 
-from _b02_4_support import ISSUER, OBSERVED, admitted, arm, check_tripwire, dump, item
+from _b02_4_support import ISSUER, OBSERVED, OPEN_UNTIL, admitted, arm, check_tripwire, dump, item
 from awards import reader
 from cancellations import evidence
 from live import classify as layer
@@ -187,6 +187,80 @@ REVIEW_REPROS = {
     ),
 }
 
+# Every title from the fourth review, pinned to its decision and checked with admit() and a
+# closing time still ahead. Three "Tender for <noun>" titles still open: a word after the
+# subject that is not a status word is read as part of the subject (accepted residual risk).
+REVIEW4_REPROS = {
+    ("invitation", "submission_unstated"): (
+        "Tender for Road stands", "Tender for Road panel", "Tender for Road contract",
+    ),
+    ("cancellation", "submission_unstated"): (
+        "Cancelled: NIT 5 for Road", "Tender for Road tender cancel", "Tender for Road cancel",
+        "Tender for Road scrapped", "Tender for Road withdrawn", "Tender for Road dropped",
+        "Tender for Road annulled", "Tender for Road expired", "Tender for Road closed",
+        "Tender for Road void", "NIT 5 रद्द", "NIT 5 रद्द किया", "NIT 5 निरस्त", "NIT 5 cancel",
+        "Tender for Road - Cancelled", "Tender for Road :: Cancelled", "Tender for Road / Cancelled",
+        "Tender for Road, cancelled", "Tender for Road (cancelled)",
+        "Tender for Road dropped due to low response", "Tender for Road bids rejected",
+    ),
+    ("corrigendum", "parent_unmatched submission_unstated"): (
+        "Tender for Road postponed", "NIT 5 स्थगित",
+    ),
+    ("unknown_review", "ambiguous_cue submission_unstated"): (
+        "Tender for Road technical bid opening",
+    ),
+    ("unknown_review", "cue_conflict submission_unstated"): (
+        "NIT 5 L1", "NIT 5 award", "Tender for Road selected items awarded", "Award of NIT 5 for Road",
+        "Tender for Road L-1 rates", "Tender for Road comparative statement",
+        "Tender for Road shortlist", "Tender for Road shortlisting", "Tender for Road work order",
+        "Tender for Road LOA", "Tender for Road LoI", "Tender for Road awarded to ABC",
+        "NIT 5 कार्यादेश", "NIT 5 कार्य आदेश", "NIT 5 अवार्ड", "NIT 5 वर्क ऑर्डर",
+        "Tender for Road gets awarded", "Tender for Road ab awarded", "Tender for Road Vendor selected",
+        "Tender for Road contractor appointed", "Tender for Road contractor appointed ABC Ltd",
+        "Tender for Road L1 ABC", "Tender for Road L1 Rs 5 Lakh", "Tender for Road Rs 5 Lakh awarded",
+        "Tender for Road status: awarded", "Tender for Road PO issued",
+        "Tender for Road purchase order", "Tender for Road work-order", "Tender for Road workorder",
+        "Tender for Road rate contract finalised", "Tender for Road empanelled firms",
+        "Tender for Road empanelment list", "Tender for Road agreement signed",
+    ),
+    ("unknown_review", "no_subject submission_unstated"): (
+        "NIT 5 Road open",
+    ),
+    ("unknown_review", "status_participle submission_unstated"): (
+        "NIT 5 rate fixed", "NIT 5 Road opened", "Suspended - Tender for Road",
+        "Tender for Road retender", "Tender for Road re-tender", "Tender for Road extended",
+        "Tender for Road deferred", "Tender for Road discarded", "Tender for Road accepted",
+        "Tender for Road allotted", "Tender for Road allocated", "Tender for Road stopped",
+        "Tender for Road completed", "Tender for Road finalised", "Tender for Road issued to",
+        "Tender for Road no bids received", "Tender for Road single bid received",
+        "Tender for Road not issued", "Tender for Road not floated", "Tender for Road signed",
+    ),
+    ("unknown_review", "status_suffix submission_unstated"): (
+        "Tender for Road status: final", "Tender for Road - Suspended",
+        "Tender for Road - Tender suspended",
+    ),
+    ("unknown_review", "status_word submission_unstated"): (
+        "NIT 5 lowest", "NIT 5 finalisation", "NIT 5 finalization", "NIT 5 outcome", "NIT 5 सम्पन्न",
+        "NIT 5 पूर्ण", "NIT 5 बंद", "Tender for Road scrap", "Tender for Road evaluation",
+        "Tender for Road evaluation report", "Tender for Road close", "Tender for Road hold",
+        "Tender for Road null", "Tender for Road in progress", "Tender for Road under evaluation",
+        "Tender for Road under process", "Tender for Road done", "Tender for Road complete",
+        "NIT 5 समाप्त", "NIT 5 आवंटित", "NIT 5 ठेकेदार चयनित", "Tender for Road no further action",
+        "Tender for Road kept in abeyance", "Tender for Road abeyance", "Tender for Road wef",
+        "Tender for Road done deal", "Tender for Road final", "Tender for Road final list",
+        "Tender for Road list of bidders", "Tender for Road bidders list",
+        "Tender for Road comparative", "Tender for Road status", "Tender for Road PO",
+        "Tender for Road WO", "Tender for Road rate contract", "Tender for Road agreement",
+        "Tender for Road supplier list",
+    ),
+    ("unknown_review", "submission_unstated veto_district_result"): (
+        "NIT 5 परिणाम",
+    ),
+    ("unknown_review", "submission_unstated veto_district_result veto_state_lifecycle"): (
+        "Tender for Road \u2013 result", "Tender for Road - Result",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class ListingRow:
@@ -301,6 +375,21 @@ class AwardLetterGroupCheck(unittest.TestCase):
                     opened += kind in OPEN
         self.assertEqual((286, 21), (sum(map(len, REVIEW_REPROS.values())), opened))
         self.assertEqual(opened, len(register))
+
+    def test_every_fourth_review_repro_is_pinned_and_checked_with_a_live_deadline(self):
+        register, opened = {}, []
+        for (kind, reasons), titles in REVIEW4_REPROS.items():
+            for title in titles:
+                with self.subTest(title=title):
+                    notice = item(title, dates=dict(closing=OPEN_UNTIL))
+                    decision = classify(notice)
+                    self.assertEqual((kind, reasons.split()), (decision["kind"], decision["reasons"]))
+                    status = admit(register, notice, OBSERVED)["status"]
+                    self.assertEqual("added" if kind in OPEN else "excluded", status)
+                    opened += [title] if status == "added" else []
+        residual = ["Tender for Road stands", "Tender for Road panel", "Tender for Road contract"]
+        self.assertEqual((124, residual), (sum(map(len, REVIEW4_REPROS.values())), opened))
+        self.assertEqual(3, len(register))
 
     def test_replay_is_byte_identical(self):
         notices = [item(prefix + phrase, notice_type="Tender") for phrase in AWARD_PHRASES
