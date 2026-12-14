@@ -3,7 +3,7 @@ import copy
 from datetime import UTC, datetime
 import unittest
 
-from live.scan import (HostBudget, ScanRefused, canonical, cursor_digest, freeze_plan, persist,
+from live.scan import (_seal, HostBudget, ScanRefused, canonical, cursor_digest, freeze_plan, persist,
                        resume_sync)
 
 Tripwire = S.Tripwire
@@ -170,6 +170,119 @@ class Resume(unittest.TestCase):
         self.assertEqual([persist(store, r) for r in outputs], [True, False])
         self.assertEqual(len(store), 1)
         self.assertNotIn('"c2"', canonical(outputs[0]))
+
+
+class Round2(unittest.TestCase):
+    def moved(self):
+        site = S.Site({"c1": rows(1, A[0:3], "c2"),
+                       "c2": [rows(2, A[3:6], "c3"), rows(2, [M] + A[3:5], "c3")],
+                       "c3": rows(3, A[5:8], None)})
+        book = {}
+        return S.run(site, book=book), book
+
+    def test_restart_required_sends_no_old_refs_as_new(self):
+        previous, book = self.moved()
+        self.assertTrue(previous["new_refs"])
+        for gap in ("boundary_moved", "unrecovered_shift"):
+            fake = dict(previous, gaps=[dict(page=1, cursor_sha256=None, reason=gap)])
+            fake = _seal({k: v for k, v in fake.items() if k != "sha256"})
+            probe = S.Site({})
+            record = S.again(fake, probe, book=book)
+            self.assertEqual((probe.calls, record["new_refs"], record["refs"]), ([], [], fake["refs"]))
+            self.assertEqual(record["gaps"][-1]["reason"], "restart_required")
+
+    def test_unrecovered_shift_also_requires_restart(self):
+        book = {}
+        site = S.Site({"c1": rows(1, A[0:3], "c2"), "c2": rows(2, A[2:5], "c3"),
+                       "c3": rows(3, A[5:8], None)})
+        previous = S.run(site, book=book)
+        self.assertEqual([g["reason"] for g in previous["gaps"]], ["unrecovered_shift"])
+        probe = S.Site({})
+        record = S.again(previous, probe, book=book)
+        self.assertEqual((probe.calls, record["gaps"][-1]["reason"]), ([], "restart_required"))
+
+    def test_malformed_records_are_refused_before_any_request(self):
+        previous, book = interrupted()
+
+        def tamper(change):
+            body = copy.deepcopy({k: v for k, v in previous.items() if k != "sha256"})
+            change(body)
+            return _seal(body)
+
+        cases = {
+            "page str": lambda r: r["pages"][-1].__setitem__("page", "2"),
+            "page bool": lambda r: r["pages"][-1].__setitem__("page", True),
+            "ref list": lambda r: r["refs"].append(["x"]),
+            "ref int": lambda r: r["refs"].append(7),
+            "dup refs": lambda r: r["refs"].append(r["refs"][0]),
+            "complete str": lambda r: r.__setitem__("complete", "yes"),
+            "version": lambda r: r.__setitem__("version", 99),
+            "window foreign": lambda r: r.__setitem__("window_id", "x/y"),
+            "source foreign": lambda r: r.__setitem__("source_key", "other"),
+            "tenant foreign": lambda r: r.__setitem__("tenant", "other"),
+            "buyer foreign": lambda r: r.__setitem__("buyer", "OTHER"),
+            "resumes negative": lambda r: r.__setitem__("resumes", -5),
+            "requests negative": lambda r: r.__setitem__("requests", -1),
+            "first not in refs": lambda r: r["pages"][-1].__setitem__("first", "ZZZ"),
+            "rows disagree": lambda r: r["pages"][-1].__setitem__("count", 9),
+            "fingerprint disagrees": lambda r: r["pages"][-1].__setitem__("fingerprint", "0" * 64),
+            "gap page list": lambda r: r["gaps"].append(dict(reason="x", page=[1], cursor_sha256=None)),
+            "flags int": lambda r: r["flags"].append(5),
+            "extra key": lambda r: r.__setitem__("extra", 1),
+            "missing key": lambda r: r.pop("flags"),
+        }
+        for name, change in cases.items():
+            site, budget = later_site(), HostBudget(S.HOST, 10)
+            plan, _ = S.target()
+            with self.assertRaises(ScanRefused, msg=name):
+                resume_sync(plan, plan["sha256"], tamper(change), site, budget, S.clock,
+                            cursor_book=dict(book))
+            self.assertEqual((site.calls, budget.spent), ([], 0), name)
+        plan, _ = S.target()
+        for change in (dict(cursor_book=[]), dict(fetch_page=None), dict(fetch_page="x")):
+            call = dict(plan=plan, expected_plan=plan["sha256"], previous=previous,
+                        fetch_page=later_site(), budget=HostBudget(S.HOST, 10), clock=S.clock,
+                        cursor_book=dict(book))
+            call.update(change)
+            with self.assertRaises(ScanRefused):
+                resume_sync(**call)
+            self.assertEqual(call["budget"].spent, 0)
+
+    def test_cursor_book_entries_must_hash_to_their_digest(self):
+        previous, book = interrupted()
+        site = S.Site({})
+        record = S.again(previous, site, book={cursor_digest("c2"): "something-else"})
+        self.assertEqual(site.calls, [])
+        self.assertEqual(record["gaps"][-1]["reason"], "resume_cursor_unavailable")
+
+    def test_verification_never_skips_a_page_without_a_cursor(self):
+        previous, _ = interrupted()
+        site = later_site()  # the book knows page 2 only, not page 1
+        record = S.again(previous, site, book={cursor_digest("c2"): "c2"})
+        self.assertIn((1, "verify_failed:cursor_unavailable"),
+                      [(g["page"], g["reason"]) for g in record["gaps"]])
+        self.assertEqual((record["complete"], "c1" in site.calls), (False, False))
+
+    def test_old_tail_shapes_after_an_insertion(self):
+        # Two rows inserted into page 2: page 3 now repeats two rows of the old page 2.
+        previous, book = interrupted()
+        m1, m2 = "2026_PWD_123501_1", "2026_PWD_123502_1"
+        site = S.Site({"c1": rows(1, A[0:3], "c2"), "c2": rows(2, [A[3], m1, m2], "c3"),
+                       "c3": rows(3, [A[4], A[5], A[6]], "c4"), "c4": rows(4, [A[7]], None)})
+        record = S.again(previous, site, book=book)
+        self.assertEqual((record["gaps"], record["overlap"], record["inserted"], record["new_refs"]),
+                         ([], [A[4], A[5]], [m1, m2], [m1, m2, A[6], A[7]]))
+        self.assertEqual(record["flags"], ["resume_last_changed@2"])
+        # Interrupted twice: the rows page 3 repeats are on neither version of page 2.
+        one = S.again(previous, S.Site({"c2": rows(2, [A[3], M, A[4]], "c3")}), limit=1, book=book)
+        self.assertEqual(one["pages"][-1]["rows"], [A[3], M, A[4]])
+        n2 = "2026_PWD_123502_1"
+        site = S.Site({"c1": rows(1, A[0:3], "c2"), "c2": rows(2, [A[3], M, n2, A[4]], "c3"),
+                       "c3": rows(3, A[5:8], None)})
+        record = S.again(one, site, book=book)
+        self.assertEqual([(g["page"], g["reason"]) for g in record["gaps"]], [(3, "boundary_moved")])
+        self.assertEqual((record["complete"], len(record["refs"]) == len(set(record["refs"]))),
+                         (False, True))
 
 
 if __name__ == "__main__":

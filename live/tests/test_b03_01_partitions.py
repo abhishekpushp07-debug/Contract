@@ -90,5 +90,17 @@ class Partitions(unittest.TestCase):
         self.assertEqual(freeze_plan(shuffled)["sha256"], one["sha256"])
 
 
+
+class Validity(unittest.TestCase):
+    def test_validity_compares_instants_not_strings(self):
+        # Fractional seconds sort wrongly as text ("0.5Z" < "0Z" is false, "00.5" < "00Z" is true).
+        for low, high in (("2026-03-01T00:00:00.5Z", "2026-03-01T00:00:00Z"),
+                          ("2026-03-01T00:00:00Z", "2026-03-01T00:00:00Z")):
+            with self.assertRaises(ScanRefused):
+                freeze_plan(dict(S.spec(), valid_from=low, valid_until=high))
+        plan = freeze_plan(dict(S.spec(), valid_until="2026-06-01T00:00:00.250Z"))
+        self.assertEqual(plan["valid_until"], "2026-06-01T00:00:00.250000Z")
+
+
 if __name__ == "__main__":
     unittest.main()

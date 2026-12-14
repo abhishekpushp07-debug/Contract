@@ -3,6 +3,7 @@ import asyncio
 import copy
 from datetime import UTC, datetime
 import unittest
+import unittest.mock
 
 from live.scan import (HostBudget, Row, ScanRefused, canonical, cursor_digest, persist, scan,
                        scan_sync, verify_record)
@@ -243,6 +244,60 @@ class Replay(unittest.TestCase):
             with self.assertRaisesRegex(ScanRefused, "stored record differs"):
                 persist(store, record)
             self.assertEqual(store, {record["sha256"]: damaged})
+
+
+
+class Round2(unittest.TestCase):
+    def test_tail_growth_past_a_full_last_page_is_a_gap(self):
+        # The last page was full and had no next link while walking; a link appeared before verify.
+        site = S.Site({"c1": rows(1, A[0:3], "c2"),
+                       "c2": [rows(2, A[3:6], None), rows(2, A[3:6], "c3")]})
+        record = S.run(site)
+        self.assertEqual(reasons(record), [(2, "next_link_changed")])
+        self.assertEqual((record["terminal"], record["complete"]), (True, False))
+        # The reverse: the link to a later page vanished.
+        site = S.Site({"c1": rows(1, A[0:3], "c2"), "c2": [rows(2, A[3:6], "c3"), rows(2, A[3:6], None)],
+                       "c3": rows(3, A[6:8], None)})
+        self.assertEqual(reasons(S.run(site)), [(2, "next_link_changed")])
+        # A short last page that grew is a changed page.
+        site = S.Site({"c1": rows(1, A[0:3], "c2"), "c2": [rows(2, A[3:5], None), rows(2, A[3:6], None)]})
+        self.assertEqual(reasons(S.run(site)), [(2, "boundary_moved")])
+
+    def test_changed_middle_row_is_caught_by_the_fingerprint(self):
+        # First, last and count all agree; only the middle row differs.
+        site = quiet(c1=[rows(1, A[0:3], "c2"), rows(1, [A[0], N, A[2]], "c2")])
+        record = S.run(site)
+        self.assertEqual(reasons(record), [(1, "boundary_moved")])
+        self.assertEqual((record["flags"], record["inserted"], record["complete"]), ([], [N], False))
+
+    def test_expired_plan_is_compared_in_microseconds(self):
+        late = lambda: datetime(2026, 6, 1, 0, 0, 0, 500000, tzinfo=UTC)
+        with self.assertRaises(ScanRefused):
+            S.run(quiet(), clock=late)
+
+    def test_non_mapping_book_and_non_callable_fetch_are_refused_before_budget(self):
+        _, args = S.target()
+        for change in (dict(cursor_book=[]), dict(cursor_book="x"), dict(fetch_page=None),
+                       dict(fetch_page="site")):
+            budget = HostBudget(S.HOST, 5)
+            call = dict(start_cursor="c1", fetch_page=quiet(), budget=budget, clock=S.clock, **args)
+            call.update(change)
+            with self.assertRaises(ScanRefused):
+                scan_sync(**call)
+            self.assertEqual(budget.spent, 0)
+
+    def test_record_page_cap_defers_across_resumes(self):
+        import live.scan as module
+        with unittest.mock.patch.object(module, "MAX_RECORD_PAGES", 2):
+            record = S.run(quiet(), book=(book := {}))
+            self.assertEqual(record["deferred"][0]["reason"], "record_page_cap")
+            self.assertEqual((reasons(record), len(record["pages"]), record["complete"]),
+                             ([(3, "deferred_record_page_cap")], 2, False))
+            site = quiet()
+            again = S.again(record, site, book=book)
+            self.assertEqual(len(again["pages"]), 2)
+            self.assertEqual(again["deferred"][0]["reason"], "record_page_cap")
+            self.assertEqual(site.calls, ["c2"])
 
 
 if __name__ == "__main__":

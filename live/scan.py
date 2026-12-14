@@ -6,6 +6,11 @@ after a verification pass has re-read every confirmed page and found it unchange
 The record seal is an unkeyed checksum. It detects corruption and accidental edits,
 not a forger with write access. Keyed sealing belongs to the persistence pocket.
 Raw cursors live only in memory (the caller's `cursor_book`); records keep digests.
+
+`complete` assumes the site serves one consistent listing. Re-reads that agree with the
+walk prove the pages did not move, not that every replica agrees: a stale replica or a
+link that skips a page cannot be detected here (a skipped-page link is only visible as
+a row appearing in a later verify pass).
 """
 import asyncio
 from copy import deepcopy
@@ -23,6 +28,7 @@ _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 COVERAGE = ("rows", "empty_confirmed", "unknown")
 MAX_ROWS = 1000
 MAX_PAGES = 200  # absolute bound on pages walked in one run
+MAX_RECORD_PAGES = 500  # total confirmed pages in one record, across every resume
 MAX_OVERLAP = 20
 # A moved boundary cannot be repaired by resuming; the scan must restart at the base.
 RESTART = ("boundary_moved", "unrecovered_shift")
@@ -103,9 +109,13 @@ def _utc(value):
 
 
 @_guarded
-def _now(clock):
+def _now_us(clock):
     refuse(callable(clock), "A clock is required")
-    return stamp(micros(_aware(clock())))
+    return micros(_aware(clock()))
+
+
+def _now(clock):
+    return stamp(_now_us(clock))
 
 
 # ---- B03.01: frozen partitions -------------------------------------------------------
@@ -132,7 +142,7 @@ def freeze_plan(spec):
     low = spec["low_volume_max"]
     refuse(type(low) is int and low >= 0, "Invalid low-volume threshold")
     valid_from, valid_until = _utc(spec["valid_from"]), _utc(spec["valid_until"])
-    refuse(valid_from < valid_until, "Invalid validity range")
+    refuse(parse_time(valid_from) < parse_time(valid_until), "Invalid validity range")
     offices = {}
     for entry in _seq(spec["offices"]):
         refuse(isinstance(entry, dict) and {"office", "buyer", "observed"} <= set(entry)
@@ -355,7 +365,8 @@ RECORD_KEYS = {"version", "plan_sha256", "window_id", "group", "office", "buyer"
                "updated_at", "requests", "pages", "refs", "overlap", "inserted", "deferred",
                "gaps", "flags", "new_refs", "resumes", "terminal", "complete", "sha256"}
 PAGE_KEYS = {"page", "cursor_sha256", "next_sha256", "first", "last", "count", "fingerprint",
-             "body_sha256"}
+             "body_sha256", "rows"}
+_HEX = re.compile(r"[0-9a-f]{64}")
 
 
 def _seal(record):
@@ -363,20 +374,56 @@ def _seal(record):
     return dict(body, sha256=digest(body))
 
 
+def _strings(values):
+    return isinstance(values, list) and all(isinstance(v, str) for v in values)
+
+
 @_guarded
 def verify_record(record):
+    """Refuse a record that is corrupt, malformed or internally inconsistent."""
     refuse(isinstance(record, dict) and set(record) == RECORD_KEYS, "Incorrect record fields")
     refuse(isinstance(record["sha256"], str) and digest(
         {k: v for k, v in record.items() if k != "sha256"}) == record["sha256"],
         "Scan record changed after sealing")
-    for name in ("pages", "refs", "overlap", "inserted", "deferred", "gaps", "flags", "new_refs"):
-        refuse(isinstance(record[name], list), "Incorrect record fields")
-    refuse(all(isinstance(p, dict) and set(p) == PAGE_KEYS for p in record["pages"]),
-           "Incorrect page entries")
-    refuse(all(isinstance(g, dict) and isinstance(g.get("reason"), str)
-               for g in record["gaps"] + record["deferred"]), "Incorrect gap entries")
-    refuse(type(record["resumes"]) is int and type(record["requests"]) is int
-           and isinstance(record["terminal"], bool), "Incorrect record fields")
+    refuse(record["version"] == 2, "Unknown record version")
+    for name in ("plan_sha256", "window_id", "group", "office", "buyer", "event", "source_key",
+                 "tenant", "route", "started_at", "updated_at"):
+        refuse(isinstance(record[name], str), "Incorrect record fields")
+    refuse(isinstance(record["start_cursor_sha256"], str)
+           and _HEX.fullmatch(record["start_cursor_sha256"]), "Incorrect record fields")
+    for name in ("requests", "resumes"):
+        refuse(type(record[name]) is int and record[name] >= 0, "Incorrect record fields")
+    refuse(isinstance(record["terminal"], bool) and isinstance(record["complete"], bool),
+           "Incorrect record fields")
+    for name in ("refs", "overlap", "inserted", "new_refs", "flags"):
+        refuse(_strings(record[name]), "Incorrect record fields")
+    refs = set(record["refs"])
+    refuse(len(refs) == len(record["refs"]), "Duplicate references")
+    refuse(all(set(record[n]) <= refs for n in ("overlap", "inserted", "new_refs")),
+           "Unknown references")
+    refuse(isinstance(record["pages"], list), "Incorrect page entries")
+    for index, page in enumerate(record["pages"], 1):
+        refuse(isinstance(page, dict) and set(page) == PAGE_KEYS, "Incorrect page entries")
+        refuse(page["page"] == index and type(page["page"]) is int, "Incorrect page entries")
+        refuse(isinstance(page["cursor_sha256"], str) and _HEX.fullmatch(page["cursor_sha256"])
+               and (page["next_sha256"] is None or (isinstance(page["next_sha256"], str)
+                                                    and _HEX.fullmatch(page["next_sha256"]))),
+               "Incorrect page entries")
+        rows = page["rows"]
+        refuse(_strings(rows) and len(set(rows)) == len(rows) and set(rows) <= refs
+               and page["count"] == len(rows) and type(page["count"]) is int
+               and page["first"] == (rows[0] if rows else None)
+               and page["last"] == (rows[-1] if rows else None)
+               and page["fingerprint"] == fingerprint(rows) and isinstance(page["body_sha256"], str),
+               "Incorrect page entries")
+    for name, keys in (("gaps", {"page", "cursor_sha256", "reason"}),
+                       ("deferred", {"page", "cursor_sha256", "reason", "stage"})):
+        refuse(isinstance(record[name], list), "Incorrect gap entries")
+        for entry in record[name]:
+            refuse(isinstance(entry, dict) and set(entry) == keys and type(entry["page"]) is int
+                   and isinstance(entry["reason"], str)
+                   and (entry["cursor_sha256"] is None or isinstance(entry["cursor_sha256"], str)),
+                   "Incorrect gap entries")
     return record
 
 
@@ -424,6 +471,14 @@ class _Run:
         self.attempts, self.exhausted = {}, False
         self.shift = self.recovered = 0
 
+    def cursor(self, sha):
+        """The raw cursor for a digest, only if it still hashes to that digest."""
+        raw = self.book.get(sha)
+        try:
+            return raw if raw is not None and cursor_digest(raw) == sha else None
+        except ScanRefused:
+            return None
+
     def remember(self, raw):
         if raw is None:
             return None
@@ -463,7 +518,8 @@ def _entry(run, cursor_sha, view):
     refs = view.refs
     return dict(page=view.page, cursor_sha256=cursor_sha, next_sha256=run.remember(view.next_cursor),
                 first=refs[0] if refs else None, last=refs[-1] if refs else None,
-                count=len(refs), fingerprint=fingerprint(refs), body_sha256=view.body_sha256)
+                count=len(refs), fingerprint=fingerprint(refs), body_sha256=view.body_sha256,
+                rows=list(refs))
 
 
 async def _walk(run, record, cursor, number, tails):
@@ -481,6 +537,9 @@ async def _walk(run, record, cursor, number, tails):
         # never reach new rows.
         if sha in visited:
             _gap(record, number, sha, "loop_detected")
+            return False
+        if len(record["pages"]) >= MAX_RECORD_PAGES:
+            _defer(record, number, sha, "record_page_cap", "walk")
             return False
         if walked >= run.max_pages:
             _defer(record, number, sha, "page_limit", "walk")
@@ -520,19 +579,11 @@ async def _walk(run, record, cursor, number, tails):
     return True
 
 
-def _slice(refs, entry):
-    """The rows a confirmed page showed: refs run contiguously from its first to its last."""
-    try:
-        return tuple(refs[refs.index(entry["first"]):refs.index(entry["last"]) + 1])
-    except ValueError:
-        return ()
-
-
 async def _verify(run, record):
     """Re-read every confirmed page in order; any difference is a gap, never silent success."""
     seen = set(record["refs"])
     for index, saved in enumerate(record["pages"]):
-        cursor = run.book.get(saved["cursor_sha256"])
+        cursor = run.cursor(saved["cursor_sha256"])
         if cursor is None:
             _gap(record, saved["page"], saved["cursor_sha256"], "verify_failed:cursor_unavailable")
             continue
@@ -553,6 +604,9 @@ async def _verify(run, record):
         now = _entry(run, saved["cursor_sha256"], view)
         if any(now[k] != saved[k] for k in ("first", "last", "count", "fingerprint")):
             _gap(record, saved["page"], saved["cursor_sha256"], "boundary_moved")
+        if (now["next_sha256"] is None) != (saved["next_sha256"] is None):
+            # The listing grew or shrank past this page; the new tail was never read.
+            _gap(record, saved["page"], saved["cursor_sha256"], "next_link_changed")
     # Rows repeated at a page head mean an insertion before that page; the re-reads must
     # have recovered at least as many rows, or something moved unseen.
     if run.shift > run.recovered:
@@ -569,7 +623,8 @@ def _finish(record, terminal, clock):
 
 
 @_guarded
-def _prepare(plan, expected_plan, group, office, event, budget, clock, overlap, max_pages):
+def _prepare(plan, expected_plan, group, office, event, budget, clock, overlap, max_pages,
+             fetch_page, cursor_book):
     check_plan(plan, expected_plan)
     refuse(callable(getattr(budget, "take", None)), "A host budget is required")
     refuse(type(overlap) is int and 0 <= overlap <= MAX_OVERLAP, "Invalid overlap window")
@@ -578,8 +633,10 @@ def _prepare(plan, expected_plan, group, office, event, budget, clock, overlap, 
     refuse(len(found) == 1 and office in found[0]["named"] + found[0]["pooled"],
            "Scope is outside the frozen plan")
     refuse(event in plan["events"], "Event is outside the frozen plan")
-    now = _now(clock)
-    refuse(plan["valid_from"] <= now < plan["valid_until"], "Plan is outside its validity range")
+    now = _now_us(clock)
+    refuse(parse_time(plan["valid_from"]) <= now < parse_time(plan["valid_until"]),
+           "Plan is outside its validity range")
+    refuse(isinstance(cursor_book, dict) and callable(fetch_page), "Invalid scan inputs")
     return found[0]
 
 
@@ -590,9 +647,10 @@ async def scan(plan, expected_plan, group, office, event, start_cursor, fetch_pa
     `fetch_page(cursor, purpose, attempt)` is awaited with purpose walk, head or verify.
     Raw cursors are stored only in `cursor_book` (caller-owned memory).
     """
-    row = _prepare(plan, expected_plan, group, office, event, budget, clock, overlap, max_pages)
-    refuse(isinstance(start_cursor, str) and start_cursor, "A start cursor is required")
     book = {} if cursor_book is None else cursor_book
+    row = _prepare(plan, expected_plan, group, office, event, budget, clock, overlap, max_pages,
+                   fetch_page, book)
+    refuse(isinstance(start_cursor, str) and start_cursor, "A start cursor is required")
     run = _Run(plan, fetch_page, budget, book, overlap, max_pages)
     start = run.remember(start_cursor)
     record = dict(version=2, plan_sha256=plan["sha256"], window_id=row["window_id"], group=group,
@@ -608,6 +666,20 @@ async def scan(plan, expected_plan, group, office, event, start_cursor, fetch_pa
     return _finish(record, terminal, clock)
 
 
+@_guarded
+def _prepare_resume(plan, expected_plan, previous, fetch_page, budget, clock, overlap, max_pages,
+                    book):
+    """Every refusal happens here, before any budget is spent or request made."""
+    verify_record(previous)
+    row = _prepare(plan, expected_plan, previous["group"], previous["office"], previous["event"],
+                   budget, clock, overlap, max_pages, fetch_page, book)
+    refuse(previous["plan_sha256"] == plan["sha256"], "Record belongs to a different plan")
+    refuse((previous["window_id"], previous["source_key"], previous["tenant"], previous["route"],
+            previous["buyer"]) == (row["window_id"], plan["source_key"], plan["tenant"],
+                                   plan["route"], plan["offices"][previous["office"]]["buyer"]),
+           "Record does not match the plan scope")
+
+
 async def resume(plan, expected_plan, previous, fetch_page, budget, clock, overlap=3,
                  max_pages=50, cursor_book=None):
     """Re-read the last confirmed page, recover inserted records, continue, then verify.
@@ -616,21 +688,20 @@ async def resume(plan, expected_plan, previous, fetch_page, budget, clock, overl
     cannot be trusted the confirmed state is returned unchanged plus a gap. A record
     whose boundary moved must be restarted at the base, not resumed.
     """
-    verify_record(previous)
-    _prepare(plan, expected_plan, previous["group"], previous["office"], previous["event"],
-             budget, clock, overlap, max_pages)
-    refuse(previous["plan_sha256"] == plan["sha256"], "Record belongs to a different plan")
+    book = {} if cursor_book is None else cursor_book
+    _prepare_resume(plan, expected_plan, previous, fetch_page, budget, clock, overlap, max_pages,
+                    book)
     record = deepcopy({k: v for k, v in previous.items() if k != "sha256"})
     if any(g["reason"] in RESTART for g in record["gaps"]):
         _gap(record, record["pages"][-1]["page"] if record["pages"] else 1, None,
              "restart_required")
+        record["new_refs"] = []
         return _finish(record, previous["terminal"], clock)
-    book = {} if cursor_book is None else cursor_book
     run = _Run(plan, fetch_page, budget, book, overlap, max_pages)
     record["resumes"] += 1
     record["new_refs"] = []
     if not record["pages"]:
-        start = book.get(record["start_cursor_sha256"])
+        start = run.cursor(record["start_cursor_sha256"])
         if start is None:
             _gap(record, 1, record["start_cursor_sha256"], "resume_cursor_unavailable")
             return _finish(record, previous["terminal"], clock)
@@ -638,7 +709,7 @@ async def resume(plan, expected_plan, previous, fetch_page, budget, clock, overl
         terminal = await _walk(run, record, start, 1, [])
     else:
         last = record["pages"][-1]
-        cursor = book.get(last["cursor_sha256"])
+        cursor = run.cursor(last["cursor_sha256"])
         if cursor is None:
             _gap(record, last["page"], last["cursor_sha256"], "resume_cursor_unavailable")
             return _finish(record, previous["terminal"], clock)
@@ -650,8 +721,8 @@ async def resume(plan, expected_plan, previous, fetch_page, budget, clock, overl
             _flag(record, "resume_" + flag, last["page"])
         seen = set(record["refs"])
         found = [r for r in view.refs if r not in seen]
-        # Rows already confirmed on the old version of this page may now head the next page.
-        old = _slice(record["refs"], last)
+        # Rows confirmed on the old version of this page may now head the next page.
+        old = tuple(last["rows"])
         record["inserted"].extend(found)
         record["refs"].extend(found)
         run.recovered += len(found)
