@@ -112,12 +112,18 @@ _CUES = (
         r"\b(?:open )?bids? for sale\b", r"\bfor sale\b",
         r"\b(?:highest|h-?1) (?:bidder|bid|offer|tenderer|quote|rate|price|party)s?\b",
         r"\bupset price\b", r"\breserve price\b", r"नीलामी", r"लिलाव", r"कबाड़", r"बिक्री", r"विक्रय",
-        r"(?:उच्चतम|अधिकतम) (?:बोली|बोलीदाता)")),
+        r"(?:उच्चतम|अधिकतम) (?:बोली|बोलीदाता)", r"\bsold\b", r"\bscraps? (?:disposal|sale|auction)\b",
+        r"(?<!document )(?<!documents )(?<!form )(?<!forms )\bsales?\b"
+        r"(?! tax| of (?:the )?(?:e-? ?)?(?:tender|bid|nit)s? (?:documents?|forms?|papers?)\b)")),
     # Leases, licences, settlements and disposals earn revenue. Without explicit
     # sale wording a person decides what they are; they never open a purchase.
     ("revenue", _rx(
         r"\blease of\b", r"\bleas(?:e|ing) out\b", r"\bon lease\b", r"\bletting out\b",
         r"\blicen[cs](?:e|ing) (?:of|for)\b", r"\bsettlement of\b", r"\bdisposal of\b",
+        r"\bcollection of (?:the )?(?:tolls?|parking(?: fees?| charges)?|fees?|user (?:fees?|charges)|"
+        r"entry fees?|market fees?|rent)\b", r"\b(?:toll|parking|fee) collection\b",
+        r"\ballotment of (?:the )?(?:shops?|spaces?|kiosks?|stalls?|plots?|premises|counters?|land)\b",
+        r"(?:टोल|पार्किंग|शुल्क) (?:की )?वसूली", r"दुकान(?:ों)? (?:का |की |के )?आवंटन",
         r"पट्टा", r"पट्टे", r"बंदोबस्त", r"बन्दोबस्त", r"निस्तारण", r"निपटान")),
     # Stage results: shortlists, qualified bidders, evaluations and bids already opened.
     ("prequalification_result", _rx(
