@@ -219,8 +219,13 @@ def _defer(record, page, cursor, reason):
 def _walk(record, cursor, number, fetch_page, budget, overlap, max_pages):
     """Confirm pages from `cursor`; stop at the first doubt. True when the last page is reached."""
     seen = set(record["refs"])
+    visited = {p["cursor"] for p in record["pages"]}
     walked = 0
     while cursor is not None:
+        # A cursor already confirmed (a self-loop included) can never reach new rows.
+        if cursor in visited:
+            _gap(record, number, cursor, "loop_detected")
+            return False
         if walked >= max_pages:
             _defer(record, number, cursor, "page_limit")
             return False
@@ -255,6 +260,7 @@ def _walk(record, cursor, number, fetch_page, budget, overlap, max_pages):
         record["refs"].extend(fresh)
         seen.update(fresh)
         record["pages"].append(dict(cursor=cursor, next=view.next_cursor, **boundary(view)))
+        visited.add(cursor)
         cursor, number = view.next_cursor, number + 1
     return True
 
