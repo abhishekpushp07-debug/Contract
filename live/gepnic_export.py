@@ -1,7 +1,10 @@
 """GePNIC edition exporter: the L03 tender store as a live edition for the site (L04).
 
+    python3 -m live.gepnic_export --state-dir S --editions-dir E [--now ISO]
+
 It reads the sealed L03 files S/store.json and S/portals.json and never opens a socket. Every
-stored tender still open at the given instant `now` becomes one Tender record shaped like
+stored tender still open at `now` (default: the current UTC second; --now takes an ISO instant
+with an offset, such as 2026-12-14T06:00:00Z) becomes one Tender record shaped like
 data/sample.json, and the records go to E as one edition file plus E/current.json, the manifest
 the site reads with CONTRACT_ARCHIVE=live (data/README.md, "Live editions").
 
@@ -18,12 +21,13 @@ the same way; when current.json already names the same bytes nothing is written.
 the 3 newest gepnic-*.json files are kept, by modification time and best effort, and the one
 current.json names is never deleted. Run one exporter at a time per editions directory.
 
-export() returns (exit code, summary): 0 written or unchanged; 2 refused, with nothing written
-and the last good edition kept (no eligible row, a record that fails the checks of validate() in
-lib/search.ts, an edition over 64 MiB, E or S missing or not a directory, or corrupt state); 3 on
-an I/O error. The summary holds counts only: status, exported, excluded (by reason), edition
-(sha256 or null), changed, and the reasons of a refusal. It never holds tender text.
+Exit codes: 0 written or unchanged; 2 refused, with nothing written and the last good edition
+kept (no eligible row, a record that fails the checks of validate() in lib/search.ts, an edition
+over 64 MiB, E or S missing or not a directory, or corrupt state); 3 I/O error. stdout is one JSON
+line of counts: status, exported, excluded (by reason), edition (sha256 or null), changed, and the
+reasons of a refusal. It never holds tender text.
 """
+import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
@@ -32,6 +36,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 import tempfile
 from urllib.parse import urlsplit
 
@@ -318,3 +323,31 @@ def export(state_dir, editions_dir, now):
     except OSError:
         return 3, summary | {"status": "io-error"}
     return 0, summary | {"status": "written" if summary["changed"] else "unchanged", "exported": len(records)}
+
+
+# L04.05 Entry.
+
+def _now(value):
+    try:
+        instant = datetime.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("not an ISO instant") from None
+    if instant.tzinfo is None:
+        raise argparse.ArgumentTypeError("give an offset, such as Z or +05:30")
+    return instant.astimezone(timezone.utc)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="gepnic_export", description="Export open GePNIC tenders as a live edition.")
+    ap.add_argument("--state-dir", required=True, help="the L03 state directory (read only)")
+    ap.add_argument("--editions-dir", required=True, help="CONTRACT_EDITIONS_DIR of the site")
+    ap.add_argument("--now", type=_now, help="the export instant, ISO with an offset (default: now)")
+    args = ap.parse_args(argv)
+    now = args.now or datetime.now(timezone.utc).replace(microsecond=0)
+    code, summary = export(args.state_dir, args.editions_dir, now)
+    print(json.dumps(summary, sort_keys=True, separators=(",", ":")))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
