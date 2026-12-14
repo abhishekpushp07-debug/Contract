@@ -72,11 +72,8 @@ def _binding(source_key, tenant):
 
 
 def _pairs(pairs):
-    doc = {}
-    for key, value in pairs:
-        _need(key not in doc, "json-duplicate-key")
-        doc[key] = value
-    return doc
+    _need(len(dict(pairs)) == len(pairs), "json-duplicate-key")
+    return dict(pairs)
 
 
 def _constant(name):
@@ -112,7 +109,7 @@ class Service:
     name: str
 
     def __post_init__(self):
-        if not (_is(self.origin, _ORIGIN) and len(self.origin) <= 200):
+        if not (isinstance(self.origin, str) and len(self.origin) <= 200 and _ORIGIN.fullmatch(self.origin)):
             raise ValueError("origin must be https:// and a host name, with no port, path or slash")
         if not _is(self.name, _NAME):
             raise ValueError("a service name is 1-60 of A-Z a-z 0-9 _ -")
@@ -374,7 +371,8 @@ _FEED = (("work_item_id", "id", "work_item", True), ("reference", "referenceNo",
 @dataclass(frozen=True)
 class Row:
     """One tender as the portal printed it. A malformed field is None and named in `unknown`
-    with its reason; the row itself is kept. Every row carries its provenance."""
+    with its reason; the row itself is kept. A field the route does not carry (tenderId on the
+    home feed, for example) is None and not unknown. Every row carries its provenance."""
     work_item_id: str
     tender_id: str | None = None
     reference: str | None = None
@@ -615,3 +613,31 @@ def next_page(pace, listing, *, now, budget):
         return None
     return plan(pace, listing.service, "orgwise", now=now, limit=listing.limit,
                 offset=listing.next_offset, org=listing.org)
+
+
+# Group check.
+
+def verdict(listing, pace):
+    """An organisation's list is complete only when its rows reconcile to tendersCount, every
+    sent request stayed on the allowlist and its spacing, every page answers a sent request, and
+    every row carries the source_key, tenant, route and body_sha256 of one of its pages."""
+    reasons = list(listing.reasons)
+    if not (reasons or listing.complete):
+        reasons.append("pages remain" if not listing.settled else
+                       f"{len(listing.rows)} distinct tenderIds for tendersCount {listing.count}")
+    last = {}
+    for request, at in pace.sent:
+        if not allowed(request):
+            reasons.append("a sent request is outside the public allowlist")
+            continue
+        if at < request.not_before or (request.host in last and at - last[request.host] < SPACING):
+            reasons.append(f"requests to {request.host} broke the {SPACING:g} s spacing")
+        last[request.host] = at
+    asked = _asked(pace, listing)
+    reasons += [f"page at offset {offset} answers no sent request"
+                for offset, _ in listing.pages if offset not in asked]
+    shas, binding = {sha for _, sha in listing.pages}, (listing.source_key, listing.tenant, listing.route)
+    reasons += [f"row {row.tender_id} lacks its provenance" for row in listing.rows
+                if (row.source_key, row.tenant, row.route) != binding or row.body_sha256 not in shas]
+    return dict(complete=not reasons, reasons=tuple(dict.fromkeys(reasons)), count=listing.count,
+                rows=len(listing.rows))
