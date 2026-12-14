@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 from adapter import Context, UnexpectedContent, Unreadable
 from adapter.contract import MAX_BYTES, MAX_MS
 from network.policy import Blocked, parse
-from adapter.html import _VOID
+from adapter.html import _VOID, _hidden
 from nic.reader import _NAMES, ListingReader, _key, _literal
 
 ROUTES = ("active", "latest", "corrigendum", "archive", "search")
@@ -326,18 +326,31 @@ def _norm(text):
 
 
 class _Table:
-    __slots__ = ("rows", "row", "cell")
+    __slots__ = ("rows", "row", "cell", "hidden")
 
-    def __init__(self):
-        self.rows, self.row, self.cell = [], None, None  # row: ([th texts], [td texts])
+    def __init__(self, hidden):
+        # rows: (th texts, td texts, start, end) with source offsets of the whole row
+        self.rows, self.row, self.cell, self.hidden = [], None, None, hidden
 
 
 class _Tables(HTMLParser):
-    """Read every table's header row, marker rows and data rows, nested tables separately."""
+    """Read every table's header row, marker rows and data rows, nested tables separately.
 
-    def __init__(self):
+    Text that does not render is dropped: anything inside a hidden element, script, style,
+    noscript, template or textarea. A table inside such an element is ignored. Row offsets are
+    kept so the marker row can be cut out and the rest of the page given to the real reader.
+    """
+
+    def __init__(self, markup):
         super().__init__(convert_charrefs=True)
-        self.stack, self.done, self.overflow = [], [], False
+        self.markup = markup
+        self.starts = [0] + [i + 1 for i, c in enumerate(markup) if c == "\n"]
+        self.stack, self.done, self.overflow, self.unclosed = [], [], False, False
+        self.elements, self.dead = [], 0  # open elements and how many of them hide their content
+
+    def _pos(self):
+        line, column = self.getpos()
+        return self.starts[line - 1] + column
 
     @staticmethod
     def _close_cell(table):
@@ -345,92 +358,136 @@ class _Tables(HTMLParser):
             table.row[0 if table.cell[0] == "th" else 1].append(table.cell[1])
             table.cell = None
 
-    def _close_row(self, table):
+    def _close_row(self, table, end):
         self._close_cell(table)
         if table.row is not None:
             if len(table.rows) >= 20_000:
                 self.overflow = True
             else:
-                table.rows.append(table.row)
+                table.rows.append((*table.row[:2], table.row[2], end))
             table.row = None
 
-    def _close_table(self):
+    def _close_table(self, end):
         table = self.stack.pop()
-        self._close_row(table)
+        self._close_row(table, end)
         if len(self.done) >= 256:
             self.overflow = True
-        else:
+        elif not table.hidden:
             self.done.append(table)
 
     def handle_starttag(self, tag, attrs):
+        attributes = {k: (v or "") for k, v in attrs}
+        dead = bool(self.dead) or tag in ("script", "style") or bool(_hidden(tag, attributes))
+        if tag not in _VOID:
+            self.elements.append((tag, dead))
+            self.dead += dead
         if tag == "table":
-            self.stack.append(_Table())
+            self.stack.append(_Table(dead))
         elif self.stack and tag in ("tr", "th", "td"):
             table = self.stack[-1]
+            position = self._pos()
             if tag == "tr":
-                self._close_row(table)
-            elif table.row is None:
-                table.row = ([], [])
-            if tag == "tr":
-                table.row = ([], [])
+                self._close_row(table, position)
+                table.row = ([], [], position)
             else:
+                if table.row is None:
+                    table.row = ([], [], position)
                 self._close_cell(table)
                 table.cell = [tag, ""]
 
     def handle_endtag(self, tag):
+        for depth in range(len(self.elements) - 1, max(len(self.elements) - 33, -1), -1):
+            if self.elements[depth][0] == tag:
+                while len(self.elements) > depth:
+                    self.dead -= self.elements.pop()[1]
+                break
         if not self.stack:
             return
         table = self.stack[-1]
         if tag in ("th", "td"):
             self._close_cell(table)
         elif tag == "tr":
-            self._close_row(table)
+            position = self._pos()
+            self._close_row(table, self.markup.find(">", position) + 1)
         elif tag == "table":
-            self._close_table()
+            self._close_table(self._pos())
 
     def handle_data(self, data):
-        if self.stack and self.stack[-1].cell is not None:
+        if self.stack and self.stack[-1].cell is not None and not self.dead:
             cell = self.stack[-1].cell
             cell[1] = (cell[1] + data)[:300]
 
     def finish(self):
         self.close()
-        while self.stack:
-            self._close_table()
+        if self.stack:
+            self.unclosed = True  # a table that never closed: the page was cut short
+        self.stack.clear()
 
 
 def _summaries(markup, checkpoint):
-    """Return (header labels or None, marker rows, data rows) for every table, or None on overflow."""
-    parser = _Tables()
+    """Return a list of (labels, markers, data rows, marker row spans), one per visible table.
+
+    Returns None when the page is cut short or has too many tables or rows to trust.
+    """
+    parser = _Tables(markup)
     for start in range(0, len(markup), CHUNK):
         checkpoint()
         parser.feed(markup[start:start + CHUNK])
     checkpoint()
     parser.finish()
-    if parser.overflow:
+    if parser.overflow or parser.unclosed:
         return None
     result = []
     for table in parser.done:
         head = table.rows[0] if table.rows else None
         labels = tuple(_norm(t) for t in head[0]) if head and head[0] and not head[1] else None
-        markers = data = 0
-        for th, td in (table.rows[1:] if labels is not None else ()):
+        markers, data, spans = 0, 0, []
+        for th, td, start, end in (table.rows[1:] if labels is not None else ()):
             text = _norm(" ".join(th + td))
             if text in _MARKERS:
                 markers += 1
+                spans.append((start, end))
             elif text:
                 data += 1
-        result.append((labels, markers, data))
+        result.append((labels, markers, data, spans))
     return result
 
 
 def _template_reason(markup, labels, checkpoint):
-    """None when the page has the control's results table, empty, with the marker inside it."""
+    """Return (reason, marker row spans): reason is None when the page has the control's results
+    table, empty, with the marker inside it."""
     tables = _summaries(markup, checkpoint)
-    matching = [t for t in tables or () if t[0] == labels]
+    if tables is None:
+        return "malformed_markup", ()
+    matching = [t for t in tables if t[0] == labels]
     if len(matching) != 1 or matching[0][2]:
-        return "template_missing"
-    return None if matching[0][1] else "marker_outside_results"
+        return "template_missing", ()
+    if not matching[0][1]:
+        return "marker_outside_results", ()
+    return None, matching[0][3]
+
+
+def _reader_check(capture, markup, spans, checkpoint):
+    """Give the real reader the page with its marker rows cut out. Its own checks (hidden content,
+    script in a table, an unclosed table, a login or captcha prompt, a base URL) then decide.
+    Returns a reason, or None when the reader accepts a clean, row-free listing."""
+    pieces, last = [], 0
+    for start, end in sorted(spans):
+        if start < last or end <= start:
+            return "malformed_markup"
+        pieces.append(markup[last:start])
+        last = end
+    pieces.append(markup[last:])
+    clean = "".join(pieces)
+    reader = ListingReader(capture.route, capture.status)
+    context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
+    try:
+        parsed = reader.parse(clean.encode("utf-8"), context=context, checkpoint=checkpoint)
+    except UnexpectedContent:
+        return _prompt_reason(reader, clean)
+    except Unreadable:
+        return "unreadable"
+    return "unreadable" if parsed.rows or parsed.empty else None
 
 
 def _malformed(markup, checkpoint):
@@ -709,7 +766,7 @@ def _read(capture, markup, checkpoint, scope, pagers, scan):
             return ("rows", (), rows), facts
         return _u(reason), facts if reason in ("missing_identifier", "missing_title") else None
     if not page.empty:
-        return _u("empty_shell"), facts
+        return _u("empty_shell"), None
     if _access_prompt(scan, checkpoint):
         return _u("access_prompt"), None
     return _u("empty_unproven"), dict(facts, more_pages=page.next_page is not None)
@@ -756,7 +813,8 @@ def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_n
             else:
                 labels = control_facts["labels"]
         if labels is not None:
-            reason = _template_reason(facts["markup"], labels, checkpoint)
+            reason, spans = _template_reason(facts["markup"], labels, checkpoint)
+            reason = reason or _reader_check(page, facts["markup"], spans, checkpoint)
             if reason:
                 reasons.append(reason)
     except TimeoutError:

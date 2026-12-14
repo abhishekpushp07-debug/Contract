@@ -92,6 +92,105 @@ class EmptyTests(unittest.TestCase):
                 self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
                                  ("unknown", (reason,), ()), name)
 
+    HEAD = "<tr><th>Tender ID</th><th>Tender Reference Number</th><th>Title</th></tr>"
+
+    def around(self, inner, wrap="{}"):
+        return "<html><body>" + wrap.format("<table>" + self.HEAD + inner + "</table>") + "</body></html>"
+
+    def test_a_marker_that_does_not_render_is_not_a_marker(self):
+        row = "<tr{}><td colspan=3>No Results</td></tr>"
+        hidden = ("style=display:none", "hidden", "aria-hidden='true'", "class='d-none'",
+                  "style='visibility:hidden'", "style='display: none !important'")
+        cases = {f"row {attrs}": self.around(row.format(" " + attrs)) for attrs in hidden}
+        cases.update({f"cell {attrs}": self.around(f"<tr><td {attrs} colspan=3>No Results</td></tr>")
+                      for attrs in hidden})
+        cases["ancestor div"] = self.around("<tr><td colspan=3><div style=display:none>No Results</div></td></tr>")
+        cases["hidden tbody"] = self.around("<tbody style=display:none><tr><td colspan=3>No Results</td></tr></tbody>")
+        for tag in ("script", "style", "noscript", "template", "textarea"):
+            cases[f"marker in {tag}"] = self.around(f"<tr><td colspan=3><{tag}>No Results</{tag}></td></tr>")
+        for name, markup in cases.items():
+            with self.subTest(name):
+                outcome = confirm(markup)
+                self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                 ("unknown", ("marker_outside_results",), ()), name)
+        inert_table = {
+            "table in noscript": "<noscript>{}</noscript>", "table in template": "<template>{}</template>",
+            "table in display:none div": "<div style=display:none>{}</div>",
+            "table in aria-hidden div": "<div aria-hidden='true'>{}</div>",
+        }
+        for name, wrap in inert_table.items():
+            with self.subTest(name):
+                outcome = confirm(self.around("<tr><td colspan=3>No Results</td></tr>", wrap))
+                self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                 ("unknown", ("empty_shell",), ()), name)  # the reader sees no table at all
+        self.assertEqual(confirm(self.around("<tr><td colspan=3>No Results</td></tr>")).coverage, "empty_confirmed")
+
+    def test_a_hidden_duplicate_table_is_ignored(self):
+        hidden = "<div hidden>" + empty_table(TEMPLATE) + "</div>"
+        outcome = confirm(empty(after=hidden))
+        self.assertEqual((outcome.coverage, outcome.reasons[0]), ("empty_confirmed", "official_marker"))
+
+    def test_an_unclosed_or_truncated_page_cannot_confirm(self):
+        for name, markup in {
+            "no closing tags": "<html><body><table>" + self.HEAD + "<tr><td colspan=3>No Results",
+            "row closed, table open": "<html><body><table>" + self.HEAD + "<tr><td colspan=3>No Results</td></tr>",
+            "cut inside the marker cell": "<html><body><table>" + self.HEAD + "<tr><td colspan=3>No Res",
+        }.items():
+            with self.subTest(name):
+                outcome = confirm(markup)
+                self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                 ("unknown", ("malformed_markup",), ()), name)
+
+    def test_interrupted_pages_with_the_template_are_unknown(self):
+        for text in ("<p>Request failed. Please try again.</p>", "<p>Loading...</p>",
+                     "<p>An error occurred while processing your request</p>",
+                     "<p>Your session is no longer active</p>", "<p>Session closed due to inactivity</p>",
+                     "<meta http-equiv='refresh' content='0;url=/sso/login'>"):
+            for markup in (empty(before=text), empty(after=text)):
+                with self.subTest(text):
+                    outcome = confirm(markup)
+                    self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                     ("unknown", ("access_prompt",), ()), text)
+
+    def test_the_real_reader_still_judges_the_rest_of_the_page(self):
+        marker = "<tr><td colspan=3>No Results</td></tr>"
+        cases = {
+            "script in the table": "<html><body><table>" + self.HEAD + "<script>x=1</script>" + marker
+                                   + "</table></body></html>",
+            "base url": "<html><head><base href='/x/'></head><body><table>" + self.HEAD + marker
+                        + "</table></body></html>",
+            "hidden element in the table": "<html><body><table>" + self.HEAD + "<tr><td hidden>x</td></tr>" + marker
+                                           + "</table></body></html>",
+            "a second table": "<html><body><table>" + self.HEAD + marker + "</table><table><tr><th>X</th></tr>"
+                              "</table></body></html>",
+        }
+        for name, markup in cases.items():
+            with self.subTest(name):
+                outcome = confirm(markup)
+                self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                 ("unknown", ("unreadable",), ()), name)
+
+    def test_too_many_tables_or_rows_cannot_confirm(self):
+        marker = "<tr><td colspan=3>No Results</td></tr>"
+        many_rows = "<html><body><table>" + self.HEAD + marker + "<tr></tr>" * 20_001 + "</table></body></html>"
+        many_tables = "<table></table>" * 257 + MARKER
+        for name, markup in {"rows": many_rows, "tables": many_tables}.items():
+            with self.subTest(name):
+                outcome = confirm(markup)
+                self.assertEqual((outcome.coverage, outcome.reasons, outcome.rows),
+                                 ("unknown", ("malformed_markup",), ()), name)
+        self.assertEqual(confirm("<html><body>" + "<table></table>" * 20 + empty_table(TEMPLATE)
+                                 + "</body></html>").reasons, ("unreadable",))  # the reader rejects a second table
+
+    def test_a_marker_in_a_nested_table_never_counts_for_the_outer_template(self):
+        inner = "<table><tr><th>Notice</th></tr><tr><td>No Results</td></tr></table>"
+        outer = self.around("<tr><td colspan=3>" + inner + "</td></tr>")
+        outcome = confirm(outer)
+        self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("marker_outside_results",)))
+        same_header = ("<table>" + self.HEAD + "<tr><td colspan=3>No Results</td></tr></table>")
+        outcome = confirm(self.around("<tr><td colspan=3>" + same_header + "</td></tr>"))
+        self.assertEqual((outcome.coverage, outcome.reasons), ("unknown", ("template_missing",)))
+
     def test_label_comparison_ignores_case_spacing_and_compatibility_forms(self):
         for headers in (("TENDER ID", "tender  reference\n number", "Title"),
                         ("Tender ID", "Tender Reference Number", "TITLE"),
