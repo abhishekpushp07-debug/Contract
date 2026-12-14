@@ -16,16 +16,21 @@ Select: a row is exported only when it is still listed, not withdrawn, has a tit
 closing time, and closes after `now`. Each excluded row is counted under its first reason.
 Write: records sorted by (deadline, id) as canonical JSON (sorted keys, no spaces, UTF-8, no final
 newline) in a file named gepnic-<first 16 hex digits of its sha256>.json, so equal content has an
-equal name. The edition goes to a temp file in E, is fsynced and renamed, then current.json follows
-the same way; when current.json already names the same bytes nothing is written. After a write
-the 3 newest gepnic-*.json files are kept, by modification time and best effort, and the one
-current.json names is never deleted. Run one exporter at a time per editions directory.
+equal name. With no open row the edition is empty ([], count 0), so closed tenders vanish. The
+edition goes to a temp file in E, is fsynced and renamed, then current.json follows the same way.
+current.json also carries stale_after: the earliest open closing time, capped at generated_at + 6
+h. From that instant the site serves no live records (X-Edition-Refresh: stale) until a newer
+manifest arrives, so neither a passed deadline nor a stopped exporter shows a closed tender as open.
+Nothing is written while current.json names the same bytes with a stale_after that is still within
+both limits and either is the earliest deadline or has at least 3 h left. After a write the 3
+newest gepnic-*.json files are kept, by modification time and best effort, and the one current.json
+names is never deleted. Run one exporter at a time per editions directory.
 
 Exit codes: 0 written or unchanged; 2 refused, with nothing written and the last good edition
-kept (no eligible row, a record that fails the checks of validate() in lib/search.ts, an edition
-over 64 MiB, E or S missing or not a directory, or corrupt state); 3 I/O error. stdout is one JSON
-line of counts: status, exported, excluded (by reason), edition (sha256 or null), changed, and the
-reasons of a refusal. It never holds tender text.
+kept (a record that fails the checks of validate() in lib/search.ts, an edition over 64 MiB, E
+or S missing or not a directory, a missing store or corrupt state); 3 I/O error. stdout is one
+JSON line of counts: status, exported, excluded (by reason), edition (sha256 or null), changed,
+and the reasons of a refusal. It never holds tender text.
 """
 import argparse
 from collections import Counter
@@ -45,6 +50,7 @@ from live import gepnic_store as st
 IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
 LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
 KEEP = 3  # edition files kept after a write, the current one included
+CAP = timedelta(hours=6)  # the longest an edition is served without a newer export
 BUYER_LIMIT = 256  # buyerNameLimit in lib/catalogue.ts, in UTF-16 code units as JS counts
 EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
@@ -56,6 +62,7 @@ _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _LOCAL = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T(?:[01][0-9]|2[0-3]):[0-5][0-9])?")
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
+_MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
 _LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases"}
 
@@ -98,6 +105,12 @@ def merged(entry):
     read again every round, the detail only once."""
     fields = entry["fields"]
     return fields.get("detail", {}) | fields.get("page", {})
+
+
+def _deadline(record):
+    """A record's IST deadline as an aware UTC instant."""
+    local = datetime.strptime(record["lots"][0]["deadline"], "%Y-%m-%dT%H:%M").replace(tzinfo=IST)
+    return local.astimezone(timezone.utc)
 
 
 # L04.01 Map.
@@ -226,9 +239,7 @@ def valid(t):
 
 
 def render(records):
-    """The canonical edition bytes, or Refused."""
-    if not records:
-        raise Refused("no-eligible-rows")
+    """The canonical edition bytes ([] when no row is open), or Refused."""
     if len({r["id"] for r in records}) != len(records) or not all(map(valid, records)):
         raise Refused("record-invalid")
     payload = st.canon(records)
@@ -261,20 +272,36 @@ def write_atomic(path, data):
     _sync_dir(path.parent)
 
 
-def _same(root, digest, name, count, payload):
-    """True when current.json is a manifest the site accepts that already names these exact bytes."""
+def stale_after(earliest, now):
+    """From this instant the site must stop serving the edition: its earliest open closing time,
+    capped at CAP after the export. Raises OverflowError near year 9999."""
+    limit = now.replace(microsecond=0) + CAP
+    return limit if earliest is None else min(earliest, limit)
+
+
+def _kept(root, digest, name, count, earliest, until, now):
+    """True when current.json is a manifest the site accepts that names this edition with a
+    stale_after that is within both limits and either is the earliest deadline or has half the cap
+    left. Anything else, an older or damaged manifest included, is rewritten."""
     try:
-        manifest = json.loads((root / "current.json").read_bytes())
-        return (isinstance(manifest, dict) and set(manifest) == {"count", "edition", "file", "generated_at"}
-                and (manifest["edition"], manifest["file"], manifest["count"]) == (digest, name, count)
-                and isinstance(manifest["generated_at"], str) and _STAMP.fullmatch(manifest["generated_at"])
-                and (root / name).read_bytes() == payload)
-    except (OSError, ValueError):
+        m = json.loads((root / "current.json").read_bytes())
+        old = _instant(m["stale_after"])
+        return (set(m) == _MANIFEST_KEYS and (m["edition"], m["file"], m["count"]) == (digest, name, count)
+                and isinstance(m["generated_at"], str) and _STAMP.fullmatch(m["generated_at"]) is not None
+                and old is not None and old <= until and (old == earliest or old >= now + CAP / 2))
+    except (OSError, ValueError, TypeError, KeyError):
         return False
 
 
+def _bytes(path):
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
 def prune(root, current):
-    """Keep the current edition and the newest others, KEEP files in all. Best effort."""
+    """Keep the current edition and the newest other regular edition files, KEEP in all. Best effort."""
     try:
         others = [(p.lstat().st_mtime_ns, p.name, p) for p in root.iterdir()
                   if EDITION.fullmatch(p.name) and p.name != current and stat.S_ISREG(p.lstat().st_mode)]
@@ -284,23 +311,32 @@ def prune(root, current):
         pass  # the next write prunes again
 
 
-def publish(root, payload, count, now):
-    """(sha256, changed). Writes the edition, then current.json, unless both already match."""
-    digest = sha256(payload).hexdigest()
+def publish(root, payload, records, now):
+    """(sha256, changed). Writes the edition unless it is already in place, then current.json,
+    unless the manifest can be kept."""
+    digest, count = sha256(payload).hexdigest(), len(records)
     name = f"gepnic-{digest[:16]}.json"
-    if _same(root, digest, name, count, payload):
+    earliest = _deadline(records[0]) if records else None
+    until = stale_after(earliest, now)  # before any write: it can overflow
+    in_place = _bytes(root / name) == payload
+    if in_place and _kept(root, digest, name, count, earliest, until, now):
         return digest, False
-    write_atomic(root / name, payload)
+    if not in_place:
+        write_atomic(root / name, payload)
     write_atomic(root / "current.json", st.canon(
-        {"count": count, "edition": digest, "file": name, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+        {"count": count, "edition": digest, "file": name, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+         "stale_after": until.strftime("%Y-%m-%dT%H:%M:%SZ")}))
     prune(root, name)
     return digest, True
 
 
 def _state(state_dir):
+    """The store and the origins, read successfully, or Refused."""
     state = Path(state_dir)
     if not state.is_dir():
         raise Refused("state-dir-missing")
+    if not all((state / name).exists() for name in ("store.json", "portals.json")):
+        raise Refused("store-missing")
     try:
         store, portals = st.load(state / "store.json", "store"), st.load(state / "portals.json", "portals")
     except st.Corrupt:
@@ -317,7 +353,7 @@ def export(state_dir, editions_dir, now):
             raise Refused("editions-dir-missing")
         store, origins = _state(state_dir)
         records, summary["excluded"] = select(store, origins, now)
-        summary["edition"], summary["changed"] = publish(root, render(records), len(records), now)
+        summary["edition"], summary["changed"] = publish(root, render(records), records, now)
     except Refused as refused:
         return 2, summary | {"reasons": [refused.args[0]]}
     except OSError:
