@@ -3,9 +3,10 @@ critical correction checks."""
 import asyncio
 import json
 import unittest
+from unittest import mock
 
 from network.rules import review
-from live.limits import DEFAULTS, HostCapacity
+from live.limits import DEFAULTS, GRACE_SECONDS, MIB, HostCapacity, deadline
 from live.worker import Worker
 from live.tests.support import (AGENT, HANG, RESOURCES, STALL, Clock, Drip, FakeNet, ok, profile,
                                 tripwire)
@@ -74,6 +75,44 @@ class ResponseLimits(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(worker.capacity.busy, dict.fromkeys(HOSTS, 0))
                 state = worker.routes.snapshot()["routes"]["boq"]
                 self.assertEqual((state["status"], state["last_success"]), ("active", None))
+
+    async def test_listing_default_cap_is_exactly_two_mebibytes(self):
+        net, worker = self.build({RESOURCES["latest"]: ok(b"x" * (2 * MIB))}, profile())
+        outcome, body = await worker.run(dict(key="list-1", route="latest"))
+        self.assertEqual((outcome["status"], outcome["reason"], len(body or b"")),
+                         ("received", "received", 2 * MIB))
+        net, worker = self.build({RESOURCES["latest"]: ok(b"x" * (2 * MIB + 1))}, profile())
+        outcome, body = await worker.run(dict(key="list-1", route="latest"))
+        self.assertEqual((outcome["status"], outcome["reason"], body), ("failed", "body_size", None))
+        self.assertLess(net.consumed, 2 * MIB)
+        self.assertEqual(worker.capacity.busy, dict.fromkeys(HOSTS, 0))
+        self.assertEqual(DEFAULTS["listing"]["body_bytes"], 2 * MIB)
+
+    async def test_backstop_deadline_stops_a_client_that_never_returns(self):
+        spec = profile()
+        spec["limits"] = dict(listing=dict(total_ms=300))
+        calls = []
+
+        async def never(*args, **kwargs):
+            calls.append(args[0])
+            await asyncio.Event().wait()
+
+        net, worker = self.build({RESOURCES["latest"]: ok()}, spec)
+        bound = deadline(dict(total_ms=300))
+        self.assertEqual((bound, GRACE_SECONDS), (1.3, 1))
+        loop = asyncio.get_running_loop()
+        start = loop.time()
+        with mock.patch("live.worker.retrieve", never):
+            outcome, body = await asyncio.wait_for(worker.run(dict(key="list-1", route="latest")), 10)
+        elapsed = loop.time() - start
+        self.assertEqual((outcome["status"], outcome["reason"], body), ("failed", "stalled", None))
+        self.assertEqual(calls, [RESOURCES["latest"]])
+        self.assertGreaterEqual(elapsed, bound)
+        self.assertLess(elapsed, bound + 0.5)
+        self.assertEqual(worker.capacity.busy, dict.fromkeys(HOSTS, 0))
+        self.assertEqual((net.lookups, net.wire), ([], []))
+        replay, _ = await worker.run(dict(key="list-1", route="latest"))
+        self.assertEqual((replay, calls), (outcome, [RESOURCES["latest"]]))
 
     async def test_raised_limits_or_full_reservations_are_rejected_without_side_effects(self):
         changes = (
