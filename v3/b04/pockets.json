@@ -1,0 +1,499 @@
+{
+ "phase": "B04",
+ "pockets": [
+  {
+   "id": "B04.01",
+   "status": "field-pending",
+   "control": "v3/b04/runner.py:wake",
+   "test": "v3.b04.tests.test_b04_g1.TestB04_01",
+   "predict": {
+    "A": "session queues 3 jobs and closes; a separately opened authorised runner dispatches the two 11:30 IST jobs, leaves the 12:30 job queued; unlisted worker refused",
+    "B": "source disabled after queuing: BR job held source-disabled, GEM job dispatched as in A",
+    "A2": "same digest, second wake dispatches nothing, one receipt"
+   },
+   "observed": {
+    "A": "dce82bcd...; early wake []; wake dispatched J-BR-new-1130 and J-GEM-new-1130 by svc-runner-1; again []; J-BR-files-1230 queued; worker-not-authorised",
+    "B": "J-BR-new-1130 held source-disabled; J-GEM-new-1130 identical to A; files job still queued; again []",
+    "A2": "digest dce82bcd... equal on fresh state; ledger duplicate; 2 dispatched, no second dispatch"
+   },
+   "evidence_need": "Offline the durable store is reopened by a separate runner connection after the queuing session closes; no persistent service, timer or schedule was started. Field: an owner-authorised persistent worker on the real host observed triggering a due check after the interactive session has ended.",
+   "review": ""
+  },
+  {
+   "id": "B04.02",
+   "status": "offline-pass",
+   "control": "v3/b04/runner.py:complete",
+   "test": "v3.b04.tests.test_b04_g1.TestB04_02",
+   "predict": {
+    "A": "invitation run at 11:35 IST advances only 'new' (next 06:20Z); archives, awards, changes, files stay overdue and listed separately; failed completeness does not advance",
+    "B": "archive completes while changes overdue: archives next 2026-06-15T06:10Z; awards, changes, files still overdue; other rows unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "660eb1cc...; new next_due 2026-06-14T06:20:00Z; overdue [archives, awards, changes, files] all due 06:00Z; changes with coverage false -> completeness-failed, still overdue",
+    "B": "archives {next 2026-06-15T06:10Z, last 06:10Z}; overdue [awards, changes, files]; new/changes/files/awards schedule rows equal A",
+    "A2": "digest 660eb1cc... equal; duplicate; 4 overdue"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.03",
+   "status": "offline-pass",
+   "control": "v3/b04/runner.py:open_window",
+   "test": "v3.b04.tests.test_b04_g1.TestB04_03",
+   "predict": {
+    "A": "window start 11:30 IST; same ID up to 06:14:59.999Z, new ID at 06:15Z; checkpoint failure rolls back window row",
+    "B": "second scheduler 1 ms later derives the same ID, created False, one 'changes' row; files window distinct",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "e2b4bb29...; start 2026-06-14T11:30:00+05:30; boundary held; NULL checkpoint -> IntegrityError and 0 window rows",
+    "B": "second {same window, created False}; windows table identical to A (2 rows); files window unchanged and distinct",
+    "A2": "digest e2b4bb29... equal; duplicate; created True on fresh state"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.04",
+   "status": "offline-pass",
+   "control": "v3/b04/runner.py:commit",
+   "test": "v3.b04.tests.test_b04_g1.TestB04_04",
+   "predict": {
+    "A": "worker-1 claims gen 1 (expires 06:05Z) and commits page-3",
+    "B": "worker-2 refused while lease live, claims gen 2 after expiry, commits page-5; late worker-1 gen-1 commit rejected stale-lease; files window unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "fe2f20ec...; claim gen 1 expires 2026-06-14T06:05:00Z; checkpoint page-3 gen 1 by worker-1",
+    "B": "lease-held (owner worker-1); worker-2 gen 2; worker-1 commit -> stale-lease; checkpoint page-5 gen 2 worker-2; sibling window rows equal A",
+    "A2": "digest fe2f20ec... equal; duplicate; 2 steps"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.05",
+   "status": "field-pending",
+   "control": "v3/b04/runner.py:recover",
+   "test": "v3.b04.tests.test_b04_g1.TestB04_05",
+   "predict": {
+    "A": "after restart at T0+360 s runner-a claims the abandoned window (gen 2); live lease waits; finished window untouched",
+    "B": "two runners restart at T0+299 s: both wait; at expiry both scan, one claims, the other loses; a stale retry later also loses; siblings unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "d38a5813...; abandoned -> claimed gen 2 by runner-a; live -> wait-live-lease gen 1; done window owner None",
+    "B": "early: wait-live-lease for both; at T0+300 s runner-a claimed, runner-b lost-race; stale scan at T0+601 s lost-race; owner runner-a gen 2; done/live rows equal A",
+    "A2": "digest d38a5813... equal; duplicate; owner runner-a"
+   },
+   "evidence_need": "Restart simulated here by closing and reopening the SQLite store. Field: a restart of the authorised runner during an abandoned window on the real host, showing a single replacement after lease expiry.",
+   "review": ""
+  },
+  {
+   "id": "B04.06",
+   "status": "offline-pass",
+   "control": "v3/b04/traffic.py:fetch_register",
+   "test": "v3.b04.tests.test_b04_g2.TestB04_06",
+   "predict": {
+    "A": "capacity 5: register pages 1-5 served, nothing outstanding, refill 07:00Z",
+    "B": "capacity 4: pages 1-4 served, page 5 outstanding until 07:00Z, still outstanding at 06:30Z, served at 07:00Z without refetching 1-4; GEM bucket unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "078bf559...; served [1..5]; outstanding None; tokens 0 refill 2026-06-14T07:00:00Z; 5 spends",
+    "B": "run1 served [1,2,3,4] outstanding {cursor 5, wait 07:00Z}; run2 served [] same cursor; run3 served [5]; first 4 spends equal A; GEM tokens 10",
+    "A2": "digest 078bf559... equal; duplicate; 5 spends"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.07",
+   "status": "offline-pass",
+   "control": "v3/b04/traffic.py:spend",
+   "test": "v3.b04.tests.test_b04_g2.TestB04_07",
+   "predict": {
+    "A": "listing, file retry and a second portal resolve to one host key; 4 tokens spent by BR channels, energy portal gets 0",
+    "B": "one token left, listing and file route both see 1: listing served, files waits; total spends 4; energy and GEM unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "233e3d9a...; 4 served on eproc.synthetic.invalid; 4 energy requests wait until 07:00Z; GEM 10 tokens",
+    "B": "seen [1,1]; listing:p4 served, files:doc-1 not served; spent 4, tokens 0; first 3 spends, energy and GEM equal A",
+    "A2": "digest 233e3d9a... equal; duplicate; spent 4"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.08",
+   "status": "field-pending",
+   "control": "v3/b04/traffic.py:change_list_plan",
+   "test": "v3.b04.tests.test_b04_g2.TestB04_08",
+   "predict": {
+    "A": "2-page permitted change list queues 0103, 0105, 0107 once; 5 unchanged notices not downloaded; second read in same window refused; unpermitted list rejected",
+    "B": "0105 repeated on page 2: still 3 detail requests, repeat recorded; unchanged set equal",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "031d8015...; enqueued [0103, 0105, 0107]; list 2 + detail 3 requests vs 8 notices; again read False; change-list-not-permitted",
+    "B": "enqueued equal A; repeats [{SYN-BR-2026-0105, page 2}]; detail 3; not_downloaded equal A",
+    "A2": "digest 031d8015... equal; duplicate; 3 enqueued"
+   },
+   "evidence_need": "Logic proven on a synthetic change register. Field: a real source whose shared change list is permitted under a rights review (grant) and a real dated change list compared with its unchanged tender packets.",
+   "review": ""
+  },
+  {
+   "id": "B04.09",
+   "status": "offline-pass",
+   "control": "v3/b04/traffic.py:final_day_plan",
+   "test": "v3.b04.tests.test_b04_g2.TestB04_09",
+   "predict": {
+    "A": "22 h x 4 + 2 h x 12 = 112 checks, total 112 with no paging",
+    "B": "two pages per check in the last hour adds 12 pages to the same host: 124",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "e44997e0...; 112 checks (88 + 24), first 2026-06-14T09:30Z, last 2026-06-15T09:25Z, total 112",
+    "B": "checks 112, extra_pages 12, total 124 on eproc.synthetic.invalid; base counts equal A",
+    "A2": "digest e44997e0... equal; duplicate; total 112"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.10",
+   "status": "offline-pass",
+   "control": "v3/b04/traffic.py:admit",
+   "test": "v3.b04.tests.test_b04_g2.TestB04_10",
+   "predict": {
+    "A": "hour capacity 40, reserves discovery 4 + urgent 12; 10 archive jobs granted; 14 left",
+    "B": "500 archive jobs resumed first: archive gets 24, 476 deferred; discovery 4 and urgent 12 all granted from reserve",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "564ecb97...; archive 10/0, discovery 4/0, urgent 12/0; left 14",
+    "B": "archive 24 granted 476 deferred (ARC-0025 first deferred reserved-for-priority); discovery and urgent equal A; URG-55 granted from reserve; left 0",
+    "A2": "digest 564ecb97... equal; duplicate; left 14"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.11",
+   "status": "offline-pass",
+   "control": "v3/b04/fetch.py:check_route",
+   "test": "v3.b04.tests.test_b04_g3.TestB04_11",
+   "predict": {
+    "A": "ETag route sends only If-None-Match, omits stored Last-Modified, 304 keeps store",
+    "B": "Last-Modified-only route omits If-None-Match, full 200 goes through completeness (10/10) and stores only last_modified; 9/10 is incomplete and not stored; GEM store unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "f42952da...; sent {If-None-Match: \"v7\"}, omitted [last_modified], not-modified",
+    "B": "sent {If-Modified-Since}, omitted [etag], complete 10/10, store {last_modified new}; short response incomplete keeps old validators; GEM equal A",
+    "A2": "digest f42952da... equal; duplicate"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.12",
+   "status": "offline-pass",
+   "control": "v3/b04/fetch.py:bind_304",
+   "test": "v3.b04.tests.test_b04_g3.TestB04_12",
+   "predict": {
+    "A": "304 with en ETag binds to the complete en copy and advances en freshness to 06:00Z; incomplete archive copy stays inconclusive",
+    "B": "same ETag presented for the hi variant: inconclusive validator-mismatch, freshness unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "2667c50b...; reused en-digest-synthetic; en fresh 2026-06-14T06:00:00Z; archive inconclusive prior-incomplete",
+    "B": "hi inconclusive validator-mismatch; freshness equals the 05:45Z input for both variants",
+    "A2": "digest 2667c50b... equal; duplicate; reused"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.13",
+   "status": "offline-pass",
+   "control": "v3/b04/fetch.py:scan_listing",
+   "test": "v3.b04.tests.test_b04_g3.TestB04_13",
+   "predict": {
+    "A": "unchanged listing and file metadata: no queue",
+    "B": "PDF for 0105 replaced at same link, listing bytes identical: listing unchanged, only that file version queued; other cursors unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "4c40c389...; listing_changed False; queue []; 3 file cursors",
+    "B": "listing_changed False; queue [SYN-BR-2026-0105/nit.pdf new version]; 0103 and 0107 cursors and listing digest equal A",
+    "A2": "digest 4c40c389... equal; duplicate; queue []"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.14",
+   "status": "offline-pass",
+   "control": "v3/b04/fetch.py:request_extraction",
+   "test": "v3.b04.tests.test_b04_g3.TestB04_14",
+   "predict": {
+    "A": "first request queues and charges 1; new parser version is a separate job; replay of same version exists with 0 charge",
+    "B": "two workers both see no job, then both request: one queued, one exists; ledger equal A",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "2e11f962...; queued 1, sibling queued, replay exists charged 0; 2 jobs 2 units",
+    "B": "peeks [False, False]; worker-1 queued 1, worker-2 exists 0; ledger and sibling equal A",
+    "A2": "digest 2e11f962... equal; duplicate; 2 units"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.15",
+   "status": "offline-pass",
+   "control": "v3/b04/fetch.py:byte_savings",
+   "test": "v3.b04.tests.test_b04_g3.TestB04_15",
+   "predict": {
+    "A": "3 comparable checks: full 360000, moved 120700, saved 239300; GEM check excluded (unknown baseline)",
+    "B": "failed 40000-byte partial before the third 304: moved 160700, saved 199300",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "0a02ca7b...; full 360000, transferred 120700, saved 239300, excluded [C4]",
+    "B": "transferred 160700, saved 199300; C3 actual 40350 over 2 attempts; C1, C2 and exclusions equal A",
+    "A2": "digest 0a02ca7b... equal; duplicate; saved 239300"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.16",
+   "status": "field-pending",
+   "control": "v3/b04/failures.py:note_retry_after",
+   "test": "v3.b04.tests.test_b04_g4.TestB04_16",
+   "predict": {
+    "A": "Retry-After 600 at 06:00Z stored as 06:10Z; HTTP date 06:20Z beats 06:08Z backoff; invalid header falls back to backoff",
+    "B": "restart at 06:05Z: gate still 06:10Z (not recomputed), blocked at 06:09:59Z, allowed at 06:10Z; other routes unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "a046f2d5...; earliest 06:10Z retry-after, 06:20Z retry-after, 06:02Z backoff (invalid); allowed [F, F, T, F, T]",
+    "B": "after restart checks identical to A; 06:05Z blocked earliest 06:10Z; 06:10Z allowed",
+    "A2": "digest a046f2d5... equal; duplicate"
+   },
+   "evidence_need": "Retry-After parsing reuses retry.response.retry_after; restart simulated here by closing and reopening the SQLite store. Field: a restart of the authorised scheduler during a real publisher Retry-After delay, and real publisher Retry-After headers (seconds and HTTP date) observed under permitted access.",
+   "review": ""
+  },
+  {
+   "id": "B04.17",
+   "status": "offline-pass",
+   "control": "v3/b04/failures.py:retry_run",
+   "test": "v3.b04.tests.test_b04_g4.TestB04_17",
+   "predict": {
+    "A": "503, 502 then 200 listing: delays grow (seeded jitter), done; 8 x 503 delays grow and cap at 1800 s; maintenance 503 is temporary",
+    "B": "503, 502 then a 200 challenge page: state review after attempt 3, no further retry, 4th reply unread; GEM run unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "5ec234fb...; delays [32, 73]; done; storm [32, 73, 129, 252, 495, 973, 1800, 1800]",
+    "B": "classes [temporary, temporary, challenge]; review; next_retry None; 3 attempts; first two attempts and GEM equal A",
+    "A2": "digest 5ec234fb... equal; duplicate; done"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.18",
+   "status": "offline-pass",
+   "control": "v3/b04/failures.py:dispatch_attempt",
+   "test": "v3.b04.tests.test_b04_g4.TestB04_18",
+   "predict": {
+    "A": "limit 3: three timeouts seal the window failed; fourth dispatch refused; success checkpoint stays RUN-BR-0545 page-4; dispatches without reports stop at 3",
+    "B": "restart after attempt 2: third dispatch is attempt 3, its timeout seals failed, fourth refused; GEM window unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "0b7548f5...; attempts 1,2,3 then window-failed; count 3 failed; success page-4 at 05:45Z; crash path attempts-exhausted",
+    "B": "post-restart attempt 3, outcome failed, then window-failed; success and GEM equal A",
+    "A2": "digest 0b7548f5... equal; duplicate; failed"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.19",
+   "status": "offline-pass",
+   "control": "v3/b04/failures.py:escalate",
+   "test": "v3.b04.tests.test_b04_g4.TestB04_19",
+   "predict": {
+    "A": "sealed failure creates one operator-queue incident with source, last success RUN-BR-0545, missed 06:00-06:15Z and reason timeout",
+    "B": "same failure after restart: still one BR incident, occurrences 2, other fields equal; GEM incident unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "e0ce2fd6...; BR incident {SYN-BR-EPROC, RUN-BR-0545, [06:00Z, 06:15Z], timeout, 1}; 2 incidents total",
+    "B": "1 BR incident, occurrences 2; GEM incident equal A",
+    "A2": "digest e0ce2fd6... equal; duplicate; occurrences 1"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.20",
+   "status": "offline-pass",
+   "control": "v3/b04/failures.py:recovery_scan",
+   "test": "v3.b04.tests.test_b04_g4.TestB04_20",
+   "predict": {
+    "A": "last good 06:00Z, access back 10:00Z, overlap 30 min: scan 05:30-10:00Z covers last good, applies CORR-0103-2; replay applies nothing",
+    "B": "already processed CORR-0101-1 returned too: skipped, CORR-0103-2 applied once; checkpoint untouched; out-of-range CORR-0099-1 ignored",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "b4f9a786...; from 05:30Z to 10:00Z, covers_last_good True, applied [CORR-0103-2], replay applied []",
+    "B": "applied [CORR-0103-2], skipped [CORR-0101-1]; processed and checkpoint equal A",
+    "A2": "digest b4f9a786... equal; duplicate"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.21",
+   "status": "offline-pass",
+   "control": "v3/b04/evidence.py:apply_event",
+   "test": "v3.b04.tests.test_b04_g5.TestB04_21",
+   "predict": {
+    "A": "planned, publisher 05:52Z and fetched 06:00:40Z set; indexed/searchable/public null; lag 8.667 min",
+    "B": "publisher omitted and search delayed: publisher null (fetch not substituted), indexed set on confirmation, unconfirmed searchable ignored, lag unknown; GEM unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "b623c611...; downstream null; publication_to_fetch 8.667",
+    "B": "publisher None, fetched 06:00:40Z, indexed 06:03Z, searchable None, public None; lag None; GEM equal A",
+    "A2": "digest b623c611... equal; duplicate; searchable None"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.22",
+   "status": "offline-pass",
+   "control": "v3/b04/evidence.py:finish_run",
+   "test": "v3.b04.tests.test_b04_g5.TestB04_22",
+   "predict": {
+    "A": "pages 1-3 and controls pass: attempt_completed and last_complete both 06:02Z",
+    "B": "HTTP success with page 2 missing: attempt_completed 06:02Z, last_complete stays 05:47Z, gaps [2]; GEM unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "5e3f0aa2...; last_complete 06:02Z, gaps []",
+    "B": "incomplete, gaps [2], last_complete 2026-06-14T05:47:00Z; GEM equal A",
+    "A2": "digest 5e3f0aa2... equal; duplicate"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04.23",
+   "status": "field-pending",
+   "control": "v3/b04/evidence.py:coverage",
+   "test": "v3.b04.tests.test_b04_g5.TestB04_23",
+   "predict": {
+    "A": "5 six-hour windows all complete, span 24 h: qualifies",
+    "B": "successes at 06:03Z, 12:03Z and next-day 05:03Z (23 h), 18:00Z window unrun: not qualified, miss listed, current window open; GEM unchanged",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "0170b071...; complete 5, span 24.0, missed [], qualifies True",
+    "B": "complete 3, span 23.0, missed [2026-06-14T18:00:00Z], last window open, qualifies False; GEM equal A",
+    "A2": "digest 0170b071... equal; duplicate"
+   },
+   "evidence_need": "Measurement logic proven on synthetic windows. Field: three complete scheduled windows spanning at least 24 hours per real source from the authorised runner, with real misses preserved.",
+   "review": ""
+  },
+  {
+   "id": "B04.24",
+   "status": "field-pending",
+   "control": "v3/b04/evidence.py:process_page",
+   "test": "v3.b04.tests.test_b04_g5.TestB04_24",
+   "predict": {
+    "A": "pages 1-2 committed with event IDs and checkpoint, jobs acked; outbox 4 incl. GEM",
+    "B": "stop after page 2 commit before ack; restart replays checkpoint page 2: 0 emitted, 2 suppressed; final state equals A",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "3cbb3832...; emitted 1 then 2; outbox 4; unacked []; checkpoints BR page 2, GEM page 1",
+    "B": "stopped JOB-BR-p2; before restart unacked [JOB-BR-p2], outbox 4; resume page 2 emitted [] suppressed 2; state equal A",
+    "A2": "digest 3cbb3832... equal; duplicate; outbox 4"
+   },
+   "evidence_need": "Restart simulated here by closing and reopening the SQLite store after a synthetic stop point. Field: a restart of the authorised runner between checkpoint and acknowledgement on the real host, with public change emission observed once.",
+   "review": ""
+  },
+  {
+   "id": "B04.25",
+   "status": "field-pending",
+   "control": "v3/b04/evidence.py:amendment_metrics",
+   "test": "v3.b04.tests.test_b04_g5.TestB04_25",
+   "predict": {
+    "A": "synthetic late extension published 13:45 IST, prior close 15:00 IST: margin 75, lag 5.5, 13 requests, 1 missed window, all separate",
+    "B": "discovery 10 min later plus one retry: lag 15.5, requests 14; margin 75 and missed windows unchanged; notice version same",
+    "A2": "same digest, one receipt"
+   },
+   "observed": {
+    "A": "e1bc29a4...; margin 75.0, lag 5.5, requests 13, missed [08:05Z]",
+    "B": "lag 15.5, requests 14, margin 75.0, missed equal A; notice/version/published equal",
+    "A2": "digest e1bc29a4... equal; duplicate; margin 75.0"
+   },
+   "evidence_need": "Synthetic replica only. Field: the real Bihar late-extension evidence (BR01-02, E19-24) giving its publication time, prior close and first sighting by the authorised runner, plus that route's real request and missed-window counts.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B04-1",
+   "status": "offline-pass",
+   "test": "v3.b04.tests.test_b04_g1.TestGroupB04_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04-2",
+   "status": "offline-pass",
+   "test": "v3.b04.tests.test_b04_g2.TestGroupB04_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04-3",
+   "status": "offline-pass",
+   "test": "v3.b04.tests.test_b04_g3.TestGroupB04_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04-4",
+   "status": "offline-pass",
+   "test": "v3.b04.tests.test_b04_g4.TestGroupB04_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B04-5",
+   "status": "field-pending",
+   "test": "v3.b04.tests.test_b04_g5.TestGroupB04_5",
+   "evidence_need": "Offline an injected clock jump over the 12:00Z window records it missed with gap, last success and catch-up. Field: the authorised runner's machine actually asleep across a real scheduled window, with the missed run recorded.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B04-exit",
+  "status": "field-pending",
+  "test": "v3.b04.tests.test_b04_exit.TestExitB04",
+  "evidence_need": "Offline on synthetic routes with an injected clock: BR 3 complete windows over 24 h with a mid-window restart recovered after lease expiry, GEM 3 complete over 36 h with one missed window and a restart between windows, source delay 8.667 min per window, search timing null pending R27/R29, rollback holds the paused queue and keeps checkpoint page-3. Field: private schedule, restart and lag evidence from the authorised runner per real route (three scheduled windows across at least 24 h and one restart each), source-side delay and missed windows; end-to-end search timing awaits R27 and R29.",
+  "review": ""
+ }
+}
