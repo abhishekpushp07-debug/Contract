@@ -1,14 +1,20 @@
-from live.tests import _b03_1_support as S  # arms the tripwire before live code loads
+import _b03_1_support as S  # arms the tripwire before live code loads
 import unittest
 
-from live.scan import PageView, boundary, canonical, compare_boundary
+from live.scan import (PageView, Row, ScanRefused, boundary, canonical, compare_boundary,
+                       malformed, page_view_from_outcome)
 
 Tripwire = S.Tripwire
 REFS = ("2026_PWD_123456_1", "2026_PWD_123455_1", "NIT-04/2026-27", "2026_PWD_123450_2")
 
 
 def view(refs=REFS, page=3, coverage="rows", nxt="c4"):
-    return PageView(page, tuple(refs), nxt, coverage)
+    return S.mk(page, refs, nxt, coverage)
+
+
+def outcome(rows, coverage="rows", reason=None):
+    return dict(coverage=coverage, rows=rows, source_key=S.BINDING[0], tenant=S.BINDING[1],
+                route=S.BINDING[2], body_sha256="a" * 64, reason=reason)
 
 
 class Boundaries(unittest.TestCase):
@@ -26,13 +32,41 @@ class Boundaries(unittest.TestCase):
 
     def test_unproven_reread_is_never_unchanged(self):
         saved = boundary(view())
-        for bad in (view((), coverage="empty_unproven"), view((), coverage="unknown"),
-                    view(REFS + REFS[:1]), view(("bad ref!",)), view(REFS, page=4)):
+        for bad in (view((), coverage="unknown"), view((), coverage="empty_unproven"),
+                    view(REFS + REFS[:1]), view(("bad ref!",)), view(REFS, page=4),
+                    view(REFS, coverage="empty_confirmed")):
             result = compare_boundary(saved, bad)
             self.assertTrue(result["possible_movement"], bad)
             self.assertNotEqual(result["flags"], [])
         self.assertIsNone(boundary(view((), coverage="unknown")))
         self.assertEqual(saved["first"], "2026_PWD_123456_1")  # saved boundary untouched
+
+    def test_adapter_row_keys(self):
+        # Two tenders sharing a reference number are two rows; None tender_id falls back.
+        shared = outcome([dict(tender_id="2026_PWD_123456_1", reference_number="NIT-04/2026-27"),
+                          dict(tender_id="2026_PWD_123457_1", reference_number="NIT-04/2026-27"),
+                          dict(tender_id=None, reference_number="NIT-04/2026-27")])
+        got = page_view_from_outcome(shared, 2, "c3")
+        self.assertEqual(got.refs, ("2026_PWD_123456_1", "2026_PWD_123457_1", "ref:NIT-04/2026-27"))
+        self.assertIsNone(malformed(got))
+        self.assertEqual((got.page, got.next_cursor, got.body_sha256), (2, "c3", "a" * 64))
+        self.assertEqual(boundary(got)["last"], "ref:NIT-04/2026-27")
+        # A row with neither identifier is not a row.
+        self.assertEqual(malformed(page_view_from_outcome(outcome([dict(tender_id=None)]), 1, None)),
+                         "malformed_page")
+        with self.assertRaises(ScanRefused):
+            page_view_from_outcome(outcome(5), 1, None)
+
+    def test_adapter_coverage_values(self):
+        empty = page_view_from_outcome(outcome([], "empty_confirmed"), 1, None)
+        self.assertEqual((malformed(empty), boundary(empty)),
+                         (None, dict(page=1, first=None, last=None, count=0)))
+        unknown = page_view_from_outcome(outcome([], "unknown", "empty_unproven"), 1, None)
+        self.assertEqual(malformed(unknown), "unknown:empty_unproven")
+        self.assertEqual(malformed(page_view_from_outcome(outcome([], "empty_unproven"), 1, None)),
+                         "malformed_page")
+        self.assertEqual(malformed(page_view_from_outcome(outcome([], "rows"), 1, None)),
+                         "malformed_page")
 
     def test_replay_is_byte_identical(self):
         saved = boundary(view())
