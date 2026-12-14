@@ -75,3 +75,34 @@ def feed(rows):
     return encode({"latestTenders": {"latestTendersList": rows, "isEnable": True, "isViewMore": True},
                    "latestCorregendum": {"latestCorregendumList": corrigenda, "isEnable": True,
                                          "isViewMore": True}})
+
+
+def tender_id(n):
+    return f"2026_DEMO_{100000 + n}_1"
+
+
+def detail(n, details=None, dates=None):
+    """A synthetic home/tender-details answer for work item n."""
+    info = {"id": work_id(n), "tenderId": tender_id(n), "tenderRefNo": f"DEMO/RD/{n:03d}/2026-27",
+            "tenderTitle": f"Resurfacing of Lakeview Link Road Section {n}",
+            "orgChain": "Demo Water Board||North Circle||Works Division",
+            "tenderBasicId": f"DemoBasic{n:013d}", "tenderStage": "To_be_Opened",
+            "formOfContract": "Percentage", "packetNumber": 2, "boTypeId": 3,
+            "tenderStatus": "Published", "enableTemplateDetail": "Yes", "twoStageTender": False}
+    critical = {"mediaPublishDate": None, "tenderBulletinDate": None,
+                "publishDate": "14-Dec-2026 06:55 PM", "docSaleStartDate": "14-Dec-2026 06:55 PM",
+                "docSaleEndDate": "22-Dec-2026 09:00 AM", "clarificationStartDate": "NA",
+                "clarificationEndDate": "NA", "bidSubStartDate": "14-Dec-2026 06:55 PM",
+                "bidSubEndDate": "22-Dec-2026 09:00 AM", "bidOpeningDate": "23-Dec-2026 09:00 AM",
+                "finBidOpeningDate": None, "ndaBidSubClosingDate": "NA", "isNdaTender": False,
+                "tenderStatus": None, "preBidMeetingDate": None, "publishedDate": None}
+    info.update(details or {})
+    critical.update(dates or {})
+    other = {"tenderBasicDetails": {"tenderType": "Open Tender", "tenderCategory": "Works",
+                                    "noOfCovers": 2, "publishDate": "01-Jan-2026 01:00 AM"},
+             "tenderWorkItemDetails": {"workDescription": "Lakeview link road resurfacing. " * 120,
+                                       "tenderValue": "12,34,567", "pincode": 400001},
+             "tenderCriticalDates": {k: v for k, v in critical.items() if v is not DROP},
+             "nitDocuments": [], "tenderCorrigendums": []}
+    return encode({"tenderDetails": {k: v for k, v in info.items() if v is not DROP},
+                   "tenderOtherInfo": other})

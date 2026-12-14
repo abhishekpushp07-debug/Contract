@@ -351,12 +351,21 @@ def _text(value):
     return (value, None) if value.strip() else (None, "empty")
 
 
+def _chain(value):
+    """"Top||Sub||Dept" as a trimmed chain. An empty part or a stray pipe makes it unknown."""
+    text, reason = _text(value)
+    if reason:
+        return None, reason
+    parts = tuple(part.strip() for part in text.split("||"))
+    return (None, "org-chain-malformed") if not all(parts) or any("|" in p for p in parts) else (parts, None)
+
+
 def _ident(pattern):
     return lambda value: (value, None) if _is(value, pattern) else (None, "malformed")
 
 
 _KINDS = {"work_item": _ident(_WORK_ITEM), "tender": _ident(_TENDER_ID), "text": _text,
-          "date": ist_to_utc}
+          "date": ist_to_utc, "chain": _chain}
 _FEED = (("work_item_id", "id", "work_item", True), ("reference", "referenceNo", "text", False),
          ("title", "tenderTitle", "text", False), ("closing", "closingDate", "date", False),
          ("opening", "BidOpeningDate", "date", False))
@@ -456,3 +465,30 @@ def read_feed(request, status, body, *, source_key, tenant):
     except _Refused as refused:
         return Outcome("unknown", "slice", refused.args, (), **base)
     return Outcome("rows", "slice", (), rows, **base)
+
+
+# L02.03 Read one tender detail.
+
+_DETAIL = (("work_item_id", "id", "work_item", True), ("tender_id", "tenderId", "tender", False),
+           ("reference", "tenderRefNo", "text", False), ("title", "tenderTitle", "text", False),
+           ("org_chain", "orgChain", "chain", False), ("status", "tenderStatus", "text", False),
+           ("stage", "tenderStage", "text", False), ("published", "publishDate", "date", False),
+           ("closing", "bidSubEndDate", "date", False), ("opening", "bidOpeningDate", "date", False))
+_DATES = ("publishDate", "bidSubEndDate", "bidOpeningDate")
+
+
+def read_detail(request, status, body, *, source_key, tenant):
+    """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
+    tenderId is kept verbatim and orgChain becomes a trimmed chain."""
+    base = _start(request, "detail", body, source_key, tenant)
+    try:
+        doc = _parse(status, body)
+        info, dates = _dig(doc, "tenderDetails"), _dig(doc, "tenderOtherInfo", "tenderCriticalDates")
+        _need(isinstance(info, dict) and isinstance(dates, dict), "detail-shape")
+        _need(info.get("id") == dict(request.params)["workItemId"], "id-mismatch")
+        item = {k: v for k, v in info.items() if k not in _DATES} | {
+            k: dates[k] for k in _DATES if k in dates}
+        rows = _rows([item], _DETAIL, base)
+    except _Refused as refused:
+        return Outcome("unknown", "detail", refused.args, (), **base)
+    return Outcome("rows", "detail", (), rows, **base)
