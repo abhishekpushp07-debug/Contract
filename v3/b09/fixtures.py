@@ -282,3 +282,86 @@ def power_packages(reuse=False):
 
 EXTENSIONS = [{"ref": "SYN-CORR-1", "unit": "NTPC-WR", "plant": "Plant Sigma", "package": "PKG-07",
                "new_close": "2027-01-05", "date": "2026-12-12"}]
+
+
+# ---------- group 4: oil, gas and manufacturing ----------
+OIL_COMPANIES = [{"id": "ONGC", "url": "https://ongc.invalid/tenders/", "owner": "ONGC"},
+                 {"id": "IOC", "url": "https://ioc.invalid/tenders/", "owner": "IOC"},
+                 {"id": "BPCL", "url": "https://bpcl.invalid/tenders/", "owner": "BPCL"},
+                 {"id": "GAIL", "url": "https://gail.invalid/tenders/", "owner": "GAIL"}]
+
+
+def oil_terms(bpcl_pending=False):
+    """B09.16 Per-company dated terms; the change leaves BPCL's terms without a grant (decision pending)."""
+    bpcl = [] if bpcl_pending else [_rule("bpcl-meta", "metadata", "/tenders/", "BPCL")]
+    return {"snapshots": [_snapshot("ongc-terms", "ongc.invalid", [_rule("ongc-meta", "metadata", "/tenders/", "ONGC")]),
+                          _snapshot("ioc-terms", "ioc.invalid", [_rule("ioc-meta", "metadata", "/tenders/", "IOC")]),
+                          _snapshot("bpcl-terms", "bpcl.invalid", bpcl),
+                          _snapshot("gail-terms", "gail.invalid", [_rule("gail-meta", "metadata", "/tenders/",
+                                                                         "GAIL")])]}
+
+
+OIL_CHECKS = {"ONGC": {"last_success": "2026-12-07"}, "IOC": {"last_success": "2026-12-08"},
+              "BPCL": {"last_success": "2026-12-08"}}
+
+
+def panel_docs(indicative=False):
+    """B09.17 A vendor panel and a later purchase order; the change adds an indicative future order value."""
+    text = "Empanelment of vendors for steel castings (synthetic)."
+    if indicative:
+        text += " Indicative value of future orders: INR 5 crore."
+    return [{"id": "EOI-12", "company": "PSU-ENG", "purpose": "Empanelment of vendors for steel castings",
+             "mechanism": "qualified vendors receive later limited enquiries", "text": text},
+            {"id": "PO-77", "company": "PSU-ENG", "purpose": "Purchase of steel castings against panel EOI-12",
+             "mechanism": "purchase order", "purchase_order": "SYN/PO/2026/77", "panel_ref": "EOI-12",
+             "estimate": "INR 40,00,000", "text": ""}]
+
+
+def refinery_covers(second_unit="Hydrocracker Unit"):
+    """B09.18 Two turnaround package covers; the change alters only the second package's process unit."""
+    return [{"id": "COV-1", "text": "Refinery: Refinery R1 (synthetic) | Process unit: Crude Distillation Unit | "
+             "Package: TA-2027-CDU-04 | Work: Turnaround maintenance of heat exchangers"},
+            {"id": "COV-2", "text": "Refinery: Refinery R1 (synthetic) | Process unit: %s | Package: TA-2027-HCU-02 | "
+             "Work: Turnaround maintenance of  reactor internals" % second_unit}]
+
+
+REFINERY_SCHEDULES = {"TA-2027-CDU-04": {"ref": "synthetic schedule B-04", "items": 42,
+                                         "work": "Turnaround maintenance of heat exchangers"},
+                      "TA-2027-HCU-02": {"ref": "synthetic schedule B-02", "items": 17,
+                                         "work": "Turnaround maintenance of reactor internals"}}
+
+
+def framework(minimum=True):
+    """B09.19 A rate contract with ceiling and an explicit minimum; the change deletes the minimum clause."""
+    clauses = ["Clause 3: total orders shall not exceed the ceiling value (synthetic).",
+               "Clause 4: rates stay firm for the agreement term (synthetic)."]
+    if minimum:
+        clauses.append("Clause 5: the purchaser guarantees a minimum quantity of 400 units (synthetic).")
+    return {"id": "RC-SYN-2026-11", "ceiling": "INR 2.5 crore", "clauses": clauses,
+            "rates": [{"item": "Gate valve 50 mm", "rate": "INR 4,500", "unit": "each"},
+                      {"item": "Gate valve 80 mm", "rate": "INR 6,250", "unit": "each"}]}
+
+
+PLATFORM = "etender-shared.invalid"
+
+
+def platform_tenants(second=False):
+    """B09.20 One enterprise tenant on a shared host; the change adds a second tenant with unknown rights."""
+    rows = [{"id": "TEN-IOC", "url": "https://%s/ioc/" % PLATFORM, "owner": "IOC", "routes": ["tenders", "corrigenda"]}]
+    if second:
+        rows.append({"id": "TEN-GAIL", "url": "https://%s/gail/" % PLATFORM, "owner": "GAIL",
+                     "routes": ["tenders", "corrigenda"]})
+    return rows
+
+
+PLATFORM_TERMS = {"snapshots": [_snapshot("shared-terms", PLATFORM, [_rule("ioc-tenant", "metadata", "/ioc/", "IOC")])]}
+PLATFORM_OBS = [{"id": "PO-1", "platform": PLATFORM, "tenant": "TEN-IOC", "route": "tenders", "date": "2026-12-01"},
+                {"id": "PO-2", "platform": PLATFORM, "tenant": "TEN-IOC", "route": "tenders", "date": "2026-12-08"},
+                {"id": "PO-3", "platform": PLATFORM, "tenant": "TEN-IOC", "route": "corrigenda", "date": "2026-12-08"}]
+
+
+def platform_plans(second=False):
+    rows = [{"tenant": "TEN-IOC", "route": "tenders"}, {"tenant": "TEN-IOC", "route": "corrigenda"}]
+    if second:
+        rows.append({"tenant": "TEN-GAIL", "route": "tenders"})
+    return rows

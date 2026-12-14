@@ -380,3 +380,57 @@ def gap_checks(second=False):
         rows.append({"route": "AR-R-PWD-NEW", "jurisdiction": "AR-D-NEW", "status": "inaccessible",
                      "checked_on": "2026-11-13"})
     return rows
+
+
+# ---------------------------------------------------------------- exit
+EXIT_ROUTES = [
+    {"route": "AS-R-WRD", "state": "AS", "kind": "department", "department": "AS-WRD"},
+    {"route": "AS-R-DB-HILL", "state": "AS", "kind": "district", "department": None},
+    {"route": "AS-R-AC-HILLS", "state": "AS", "kind": "council", "department": None},
+    {"route": "AR-R-PWD", "state": "AR", "kind": "department", "department": "AR-PWD"},
+    {"route": "AR-R-DB-PARENT", "state": "AR", "kind": "district", "department": None},
+    {"route": "AR-R-DB-NEW", "state": "AR", "kind": "district", "department": None},
+    {"route": "ML-R-PHE", "state": "ML", "kind": "department", "department": "ML-PHE"},
+    {"route": "ML-R-DB-EKH", "state": "ML", "kind": "district", "department": None},
+    {"route": "SK-R-RMD", "state": "SK", "kind": "department", "department": "SK-RMD"},
+    {"route": "SK-R-DB-GTK", "state": "SK", "kind": "district", "department": None},
+    {"route": "SK-R-DB-EAST", "state": "SK", "kind": "district", "department": None}]
+
+
+def exit_observations(sk_district=True):
+    rows = [{"route": "AS-R-WRD", "checked_on": "2026-11-03", "found": "SYN/WRD/EE-DBR/2026-27/31"},
+            {"route": "AS-R-DB-HILL", "checked_on": "2026-11-07", "found": "SYN/DC-HILL/DEV/2026-27/04"},
+            {"route": "AS-R-AC-HILLS", "checked_on": "2026-11-06", "found": "SYN/HAC/PWD/2026-27/11"},
+            {"route": "AR-R-PWD", "checked_on": "2026-11-05", "found": "SYN/AR-PWD/EE-ITN/2026-27/14"},
+            {"route": "AR-R-DB-PARENT", "checked_on": "2026-11-06", "found": "SYN/AR-DC-PARENT/2026-27/02"},
+            {"route": "AR-R-DB-NEW", "checked_on": "2026-11-03", "found": "SYN/AR-DC-NEW/2026-27/01"},
+            {"route": "ML-R-PHE", "checked_on": "2026-11-04", "found": "SYN/ML-PHE/EE-TURA/2026-27/19"},
+            {"route": "ML-R-DB-EKH", "checked_on": "2026-11-08", "found": "SYN/ML-DC-EKH/2026-27/05"},
+            {"route": "SK-R-RMD", "checked_on": "2026-11-06", "found": "SYN/SK-RMD/EE-MGN/2026-27/05"},
+            {"route": "SK-R-DB-EAST", "checked_on": "2026-11-09", "found": "SYN/HTNP/2026-27/03"}]
+    if sk_district:
+        rows.append({"route": "SK-R-DB-GTK", "checked_on": "2026-11-10", "found": "SYN/HTNP/2026-27/03"})
+    return rows
+
+
+EXIT_LABELS = {"Synthetic Hill District": "AS-DC-HILL", "Parent District": "AR-D-PARENT", "New District": "AR-D-NEW",
+               "East Khasi Hills": "ML-D-EKH", "Gangtok": "SK-GTK", "East Sikkim": "SK-GTK"}
+
+
+def exit_links(undocumented=False, uncertain=False):
+    rows = [{"route": "AS-R-DB-HILL", "label": "Synthetic Hill District", "certain": True},
+            {"route": "AR-R-DB-PARENT", "label": "Parent District", "certain": True},
+            {"route": "AR-R-DB-NEW", "label": "New District", "certain": True},
+            {"route": "ML-R-DB-EKH", "label": "East Khasi Hills", "certain": True},
+            {"route": "SK-R-DB-GTK", "label": "Gangtok", "certain": True},
+            {"route": "SK-R-DB-EAST", "label": "East Sikkim" if not undocumented else "Old East Circle",
+             "certain": True}]
+    if uncertain:
+        rows.append({"route": "AR-R-DB-NEW-2", "label": "New District", "certain": False})
+    return rows
+
+
+EXIT_COUNCILS = [{"council": "AS-AC-HILLS", "board": "https://council-hills.invalid/"}] + ADC_DIRECTORY
+EXIT_COUNCIL_CHECKS = [{"council": "AS-AC-HILLS", "url": "https://council-hills.invalid/tenders",
+                        "checked_on": "2026-11-06", "result": "notice-seen", "access": "ok"}] + adc_checks()
+EXIT_NEW_BOARDS = {"AR-D-NEW": new_board_entries()}
