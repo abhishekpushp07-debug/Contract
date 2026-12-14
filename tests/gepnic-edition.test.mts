@@ -22,6 +22,7 @@ mock.method(console, 'error', () => {});
 const { live } = await import('../lib/search.ts');
 const tenders = await import('../app/api/v1/tenders/route.ts');
 const tender = await import('../app/api/v1/tenders/[id]/route.ts');
+const buyerList = await import('../app/api/v1/buyers/route.ts');
 test.after(() => rmSync(dir, { recursive: true, force: true }));
 
 // Publish it as the exporter does: the edition file first, then current.json.
@@ -73,18 +74,41 @@ test('no record has a state or district, so no worksite facet appears', async ()
   assert.equal((await search('?state=Maharashtra').json()).total, 0);
 });
 
-test('a deadline that has passed is never returned as open', async () => {
-  // The manifest's stale_after is the earliest closing time: 12:00 UTC, 17:30 IST, for the laptops.
-  mock.timers.tick(Date.parse('2026-12-21T11:59:59Z') - Date.now());
+test('each tender leaves every API at its IST deadline, and every one at stale_after', async () => {
+  const at = (instant: string) => mock.timers.tick(Date.parse(instant) - Date.now());
+  const labels = (response: Response) => ['X-Edition', 'X-Edition-Source', 'X-Edition-Refresh'].map(name => response.headers.get(name));
+  const buyers = async () => (await buyerList.GET(new Request('http://localhost/api/v1/buyers')).json()).items;
+  const detail = (id: string) => tender.GET(new Request('http://localhost/api/v1/tenders/' + id), { params: Promise.resolve({ id }) });
+  const water = '?buyer=' + encodeURIComponent('Demo Water Board');
+  // t1, t2, t3: the laptops at 17:30 IST on 21 December, the drain at 09:00 IST on 22 December,
+  // the ward at 11:00 IST on 24 December. The fixture manifest's stale_after is 14:00 UTC on 21 December.
+  at('2026-12-21T11:59:59.999Z');
   assert.deepEqual(await ids(search('?sort=deadline')), [laptops, drain, ward]);
-  mock.timers.tick(1000);
-  const closed = search('?sort=deadline');
-  assert.deepEqual(['X-Edition', 'X-Edition-Source', 'X-Edition-Refresh'].map(name => closed.headers.get(name)),
-    [digest, 'live', 'stale']);
+  assert.deepEqual(await ids(search(water + '&sort=deadline')), [laptops, drain]);
+  assert.deepEqual(await buyers(), [{ name: 'Demo Water Board', count: 2 }, { name: 'Demo Roads Department', count: 1 }]);
+  assert.equal((await detail(laptops)).status, 200);
+  at('2026-12-21T12:00:00Z');  // t1 exactly
+  const listed = search('?sort=deadline');
+  assert.deepEqual(labels(listed), [digest, 'live', 'ok']);
+  assert.deepEqual(await listed.json().then(body => [body.total, body.items.map((t: Tender) => t.id)]), [2, [drain, ward]]);
+  assert.deepEqual(await ids(search('?q=laptops')), []);
+  assert.deepEqual(await ids(search(water)), [drain]);
+  assert.deepEqual(await buyers(), [{ name: 'Demo Roads Department', count: 1 }, { name: 'Demo Water Board', count: 1 }]);
+  assert.equal((await detail(laptops)).status, 404);
+  // A newer manifest for the same edition moves stale_after on. The site drops each lot by itself.
+  writeFileSync(join(dir, 'current.json'), JSON.stringify({ ...JSON.parse(manifest.toString()),
+    generated_at: '2026-12-22T00:00:00Z', stale_after: '2026-12-22T06:00:00Z' }));
+  at('2026-12-22T04:00:00Z');  // between t2 and t3
+  assert.deepEqual(await ids(search()), [ward]);
+  assert.deepEqual(await ids(search(water)), []);
+  assert.deepEqual(await buyers(), [{ name: 'Demo Roads Department', count: 1 }]);
+  assert.deepEqual([(await detail(drain)).status, (await detail(ward)).status], [404, 200]);
+  at('2026-12-22T06:00:00Z');  // stale_after, still before t3
+  const stale = search();
+  assert.deepEqual(labels(stale), [digest, 'live', 'stale']);
   // No live record, and not the bundled sample either.
-  assert.deepEqual(await closed.json().then(body => [body.total, body.items]), [0, []]);
-  const one = await tender.GET(new Request('http://localhost/api/v1/tenders/' + laptops), { params: Promise.resolve({ id: laptops }) });
-  assert.equal(one.status, 404);
+  assert.deepEqual(await stale.json().then(body => [body.total, body.items]), [0, []]);
+  assert.deepEqual([(await detail(ward)).status, (await buyers()).length], [404, 0]);
   mock.timers.tick(30 * 60_000);  // still nothing while no newer manifest arrives
   assert.equal((await search().json()).total, 0);
 });
@@ -93,7 +117,7 @@ test('an empty edition is accepted and lists nothing', async () => {
   const empty = 'gepnic-' + sha256('[]').slice(0, 16) + '.json';
   writeFileSync(join(dir, empty), '[]');
   writeFileSync(join(dir, 'current.json'), JSON.stringify({ count: 0, edition: sha256('[]'), file: empty,
-    generated_at: '2026-12-21T12:30:00Z', stale_after: '2026-12-21T18:30:00Z' }));
+    generated_at: '2026-12-22T06:30:00Z', stale_after: '2026-12-22T12:30:00Z' }));
   mock.timers.tick(30_000);
   const response = search();
   assert.deepEqual(['X-Edition', 'X-Edition-Source', 'X-Edition-Refresh'].map(name => response.headers.get(name)),
