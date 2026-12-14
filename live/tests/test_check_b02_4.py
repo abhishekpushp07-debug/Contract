@@ -1,0 +1,70 @@
+"""Group check B02-4: an award letter must not appear as a fresh invitation."""
+import unittest
+
+from _b02_4_support import arm, check_tripwire, dump, item
+from live.classify import OPEN, admit, classify
+
+
+def setUpModule():
+    arm(unittest.addModuleCleanup)
+
+
+AWARD_PHRASES = (
+    "Letter of Award", "Letter of Acceptance (LoA) issued to M/s Example Builders",
+    "LoA for construction of CC road at Ward 4", "LOA No. 12/2026-27 for supply of 40 laptops",
+    "Award of contract for housekeeping services", "Notification of award",
+    "Work order issued", "Work order issued to M/s Example Builders for repair of school building",
+    "Supply order placed for steel", "Result of tender", "Result of tender for supply of cement",
+    "Tender result", "Financial bid result", "Contract awarded to L1 bidder",
+    "Successful bidder for repair of road", "Award", "Result",
+    "कार्यादेश", "कार्यादेश जारी - नाली निर्माण", "कार्य आदेश जारी", "निविदा परिणाम",
+    "निविदा परिणाम - सड़क निर्माण", "स्वीकृति पत्र", "आपूर्ति आदेश", "परिणाम",
+)
+NOTICE_TYPES = ("", "Tender", "NIT", "e-Tender", "Award", "Result", "निविदा", "EOI")
+PREFIXES = ("", "NIT-11/2026-27: ", "e-Tender ", "Tenders are invited - ", "निविदा सूचना: ")
+
+
+def flattened(text):
+    """The same phrase after HTML flattening: entities, no-break spaces, capitals, soft hyphens."""
+    return text.upper().replace(" ", "&nbsp;", 1).replace("O", "O\u00ad", 1)
+
+
+class AwardLetterGroupCheck(unittest.TestCase):
+    def test_network_is_unreachable(self):
+        check_tripwire(self)
+
+    def test_award_letters_never_classify_as_fresh_invitations(self):
+        register = {}
+        for phrase in AWARD_PHRASES:
+            for notice_type in NOTICE_TYPES:
+                for prefix in PREFIXES:
+                    for title in (prefix + phrase, flattened(prefix + phrase)):
+                        notice = item(title, notice_type=notice_type, reference="RWD3/NIT-11/2026-27")
+                        with self.subTest(title=title, notice_type=notice_type):
+                            self.assertNotIn(classify(notice)["kind"], OPEN)
+                            self.assertEqual("excluded", admit(register, notice))
+        self.assertEqual({}, register)
+
+    def test_control_invitation_with_the_same_reference_is_admitted(self):
+        register = {}
+        notice = item("NIT-11/2026-27: construction of CC road at Ward 4", notice_type="Tender",
+                      reference="RWD3/NIT-11/2026-27")
+        self.assertEqual("invitation", classify(notice)["kind"])
+        self.assertEqual("added", admit(register, notice))
+        letter = dict(notice, title="Letter of Acceptance for NIT-11/2026-27: construction of CC road "
+                                    "at Ward 4")
+        self.assertEqual("award", classify(letter)["kind"])
+        self.assertEqual("excluded", admit(register, letter))
+        self.assertEqual(1, len(register))
+
+    def test_replay_is_byte_identical(self):
+        notices = [item(prefix + phrase, notice_type="Tender") for phrase in AWARD_PHRASES
+                   for prefix in PREFIXES]
+        inputs = dump(notices)
+        first = [dump(classify(notice)) for notice in notices]
+        self.assertEqual(first, [dump(classify(notice)) for notice in notices])
+        self.assertEqual(inputs, dump(notices))
+
+
+if __name__ == "__main__":
+    unittest.main()
