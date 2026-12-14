@@ -1,12 +1,12 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import crypto, { createHash } from 'node:crypto';
 import fs, { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Tender } from '../lib/catalogue.ts';
+import type { Lot, Tender } from '../lib/catalogue.ts';
 import { current, findTender, live, liveEditions, QueryError, revision, search } from '../lib/search.ts';
 import { problem, reply } from '../lib/response.ts';
 import { GET } from '../app/api/v1/tenders/route.ts';
@@ -15,7 +15,12 @@ const sample = readFileSync('data/sample.json');
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const archive = { ...current(), edition: { digest: sha256(sample), source: 'archive' as const, refreshFailed: false } };
 const records: Tender[] = JSON.parse(sample.toString('utf8'));
-const marked = JSON.stringify(records.map(t => t.id === 'bsbccl-nit04-2026' ? { ...t, title: t.title + ' Quillwort' } : t));
+// A live lot is served only until an IST deadline. Give every sample lot one and leave out the
+// withdrawn and cancelled tenders, so the whole edition is served at the test clock's time 0.
+const dated: Tender[] = records.filter(t => t.lots.every(lot => !lot.status)).map(t => ({ ...t,
+  lots: t.lots.map(lot => ({ ...lot, timeZone: 'IST' as const, deadline: lot.deadline ?? '2027-01-29T17:00' })) }));
+const opened = JSON.stringify(dated);
+const marked = JSON.stringify(dated.map(t => t.id === 'bsbccl-nit04-2026' ? { ...t, title: t.title + ' Quillwort' } : t));
 
 // A fresh editions directory outside the repository, with an injected clock.
 // Its parent is private to the test, so files beside the directory stay contained.
@@ -64,10 +69,10 @@ test('without a valid edition the bundled sample is served and labelled as the a
 
 test('an edition swap is picked up without a rebuild and changes the revision', t => {
   const { dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
-  assert.deepEqual(a.edition, { digest: sha256(sample), source: 'live', refreshFailed: false });
-  assert.equal(a.revision, revision);
+  assert.deepEqual(a.edition, { digest: sha256(opened), source: 'live', refreshFailed: false });
+  assert.equal(a.search({}).total, dated.length);
   publish(dir, 'b.json', marked);
   // The manifest is read at most once per interval.
   assert.equal(current(), a);
@@ -82,7 +87,7 @@ test('an edition swap is picked up without a rebuild and changes the revision', 
   publish(dir, 'b-copy.json', marked, { generated_at: '2026-12-14T07:00:00Z' });
   later();
   assert.equal(current(), b);
-  publish(dir, 'b-copy.json', marked, { count: records.length + 1 });
+  publish(dir, 'b-copy.json', marked, { count: dated.length + 1 });
   later();
   assert.equal(current().search, b.search);
   assert.equal(current().edition?.refreshFailed, true);
@@ -90,10 +95,10 @@ test('an edition swap is picked up without a rebuild and changes the revision', 
 
 test('a manifest that does not match its edition keeps the last good edition', t => {
   const { dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   for (const manifest of [
-    { edition: sha256('another file') }, { count: records.length - 1 }, { file: '../b.json' },
+    { edition: sha256('another file') }, { count: dated.length - 1 }, { file: '../b.json' },
     { file: 'current.json' }, { generated_at: '14 December 2026' }, { count: '18' }, { note: 'extra' },
     { stale_after: '2026-12-21' }, { stale_after: null },
   ]) {
@@ -111,14 +116,14 @@ test('a manifest that does not match its edition keeps the last good edition', t
 
 test('an invalid record keeps the last good edition', t => {
   const { dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   const withdrawn = records.find(r => r.id === 'bsbccl-nit82-2025')!;
   const conflicting = { ...withdrawn, lots: [{ ...withdrawn.lots[0], deadline: '2026-06-10T15:00' }] };
   for (const invalid of [
-    records.map(r => r === withdrawn ? conflicting : r),
-    [...records, records[0]],
-    records.map(r => ({ ...r, checked: undefined })),
+    [...dated, conflicting],
+    [...dated, dated[0]],
+    dated.map(r => ({ ...r, checked: undefined })),
   ]) {
     publish(dir, 'b.json', JSON.stringify(invalid));
     later();
@@ -148,9 +153,65 @@ test('from its stale_after on an edition lists nothing, and an empty edition loa
   assert.equal(current().search({}).total, 0);
 });
 
+test('a lot without an IST deadline and time is never served live', t => {
+  const { dir, current, later } = editions(t);
+  publish(dir, 'raw.json', sample);  // no sample lot names its time zone
+  assert.deepEqual([current().search({}).total, current().edition], [0, { digest: sha256(sample), source: 'live', refreshFailed: false }]);
+  const [first, second] = dated.find(t => t.id === 'bsbccl-nit04-2026')!.lots;
+  const cases: [Lot[], string[] | undefined][] = [
+    [[{ ...first, timeZone: undefined }, second], ['02']],
+    [[first, { ...second, deadline: '2026-06-22' }], ['01']],
+    [[{ ...first, timeZone: undefined }, { ...second, deadline: '2026-06-22' }], undefined],
+  ];
+  for (const [lots, kept] of cases) {
+    publish(dir, 'b.json', JSON.stringify(dated.map(t => t.id === 'bsbccl-nit04-2026' ? { ...t, lots } : t)));
+    later();
+    assert.equal(current().edition?.refreshFailed, false);
+    assert.deepEqual(current().findTender('bsbccl-nit04-2026')?.lots.map(lot => lot.id), kept);
+    assert.equal(current().search({}).total, kept ? dated.length : dated.length - 1);
+  }
+});
+
+test('a lot leaves at its IST deadline, and only a closing rebuilds the catalogue', t => {
+  const { dir } = editions(t);
+  // bsbccl-nit04-2026 has lot 01 closing at 15:00 IST on 10 June 2026 and lot 02 on 22 June.
+  const first = Date.parse('2026-06-10T15:00:00+05:30'), second = Date.parse('2026-06-22T15:00:00+05:30');
+  let time = first - 60_000;
+  const current = liveEditions(dir, archive, () => time);
+  publish(dir, 'a.json', opened);
+  const open = current();
+  const cursor = open.search({}).next!;
+  // Two tenders closed in 2023 and 2025. Every catalogue build hashes its revision, so the hash
+  // count is a spy on rebuilds. A refresh of an unchanged manifest hashes nothing.
+  assert.deepEqual([open.search({}).total, open.findTender('bsbccl-nit04-2026')?.lots.map(lot => lot.id)], [dated.length - 2, ['01', '02']]);
+  const hash = t.mock.method(crypto, 'createHash');
+  syncBuiltinESMExports();
+  try {
+    const at = (instant: number) => { time = instant; return current(); };
+    for (const instant of [first - 30_001, first - 1]) assert.equal(at(instant), open);
+    assert.equal(hash.mock.callCount(), 0);
+    const closed = at(first);
+    const builds = hash.mock.callCount();
+    assert.equal(builds > 0, true);
+    assert.deepEqual([closed.search({}).total, closed.findTender('bsbccl-nit04-2026')?.lots.map(lot => lot.id)], [dated.length - 2, ['02']]);
+    hash.mock.resetCalls();
+    for (const instant of [first + 1, first + 30_000, second - 1]) assert.equal(at(instant), closed);
+    assert.equal(hash.mock.callCount(), 0);
+    const gone = at(second);
+    assert.equal(hash.mock.callCount(), builds);
+    assert.deepEqual([gone.search({}).total, gone.findTender('bsbccl-nit04-2026')], [dated.length - 3, undefined]);
+  } finally {
+    hash.mock.restore();
+    syncBuiltinESMExports();
+  }
+  // A cursor from before a closing is refused, as after an edition swap.
+  assert.throws(() => current().search({cursor}), (error: Error) => error instanceof QueryError &&
+    error.message === 'This page belongs to a different search or snapshot. Start at the first page.');
+});
+
 test('a cursor from an earlier edition is refused after a swap', t => {
   const { dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   const cursor = a.search({}).next!;
   assert.equal(a.search({cursor}).items.length > 0, true);
@@ -192,7 +253,7 @@ test('the bundled archive stays pinned to its build in sample and live modes', (
 
 test('the manifest can only name a file inside the editions directory', t => {
   const { root, dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   // Valid editions beside and below the directory would load without the file name check.
   mkdirSync(join(dir, 'sub'));
@@ -208,7 +269,7 @@ test('the manifest can only name a file inside the editions directory', t => {
 
 test('a clock that moves back still picks up a new edition', t => {
   const { dir, current, later, rewind } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   later();
   const a = current();
   publish(dir, 'b.json', marked);
@@ -219,7 +280,7 @@ test('a clock that moves back still picks up a new edition', t => {
 
 test('non-regular and oversized files are refused before they are read', t => {
   const { dir, log, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   mkdirSync(join(dir, 'x.json'));
   point(dir, 'x.json', marked);
@@ -241,7 +302,7 @@ test('non-regular and oversized files are refused before they are read', t => {
 
 test('a refused edition is not read again until its manifest or file changes', t => {
   const { dir, log, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   // Same size and modification time, different bytes: a digest mismatch.
   const path = join(dir, 'b.json');
@@ -264,7 +325,7 @@ test('a refused edition is not read again until its manifest or file changes', t
 
 test('a corrected edition file under the same manifest is retried', t => {
   const { dir, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   current();
   writeFileSync(join(dir, 'b.json'), marked + ' ');
   point(dir, 'b.json', marked);
@@ -277,19 +338,19 @@ test('a corrected edition file under the same manifest is retried', t => {
 
 test('an edition file that appears after its manifest is picked up', t => {
   const { dir, log, current, later } = editions(t);
-  point(dir, 'a.json', sample);
+  point(dir, 'a.json', opened);
   assert.deepEqual(current().edition, { ...archive.edition, refreshFailed: true });
   assert.equal(lastLog(log), 'Live edition refresh failed: edition-unreadable (Error ENOENT)');
   later();
   assert.equal(current().edition?.source, 'archive');
-  writeFileSync(join(dir, 'a.json'), sample);
+  writeFileSync(join(dir, 'a.json'), opened);
   later();
-  assert.deepEqual(current().edition, { digest: sha256(sample), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256(opened), source: 'live', refreshFailed: false });
 });
 
 test('a read error on an unchanged file is retried at the next interval', t => {
   const { dir, log, current, later } = editions(t);
-  publish(dir, 'a.json', sample);
+  publish(dir, 'a.json', opened);
   const a = current();
   publish(dir, 'b.json', marked);
   // Fail one read of the edition after its stat succeeds, as EIO or EMFILE would.

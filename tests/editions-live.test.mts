@@ -20,9 +20,12 @@ test.after(() => rmSync(dir, { recursive: true, force: true }));
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const sample = readFileSync('data/sample.json');
 const id = 'bsbccl-nit04-2026';
-const marked = JSON.stringify((JSON.parse(sample.toString('utf8')) as Tender[])
-  .map(t => t.id === id ? { ...t, title: t.title + ' Quillwort' } : t));
-const [a, b] = [sha256(sample), sha256(marked)];
+// A live lot is served only until an IST deadline: give every lot one, without withdrawn tenders.
+const dated = (JSON.parse(sample.toString('utf8')) as Tender[]).filter(t => t.lots.every(lot => !lot.status))
+  .map(t => ({ ...t, lots: t.lots.map(lot => ({ ...lot, timeZone: 'IST' as const, deadline: lot.deadline ?? '2027-01-29T17:00' })) }));
+const opened = JSON.stringify(dated);
+const marked = JSON.stringify(dated.map(t => t.id === id ? { ...t, title: t.title + ' Quillwort' } : t));
+const [archived, a, b] = [sha256(sample), sha256(opened), sha256(marked)];
 
 function publish(name: string, body: Buffer | string, edition = sha256(body)) {
   writeFileSync(join(dir, name), body);
@@ -39,12 +42,12 @@ const edition = (response: Response) => ['X-Edition', 'X-Edition-Source', 'X-Edi
 test('live mode serves the pinned sample as the archive until an edition loads', async () => {
   assert.equal(live, true);
   const response = search();
-  assert.deepEqual(edition(response), [a, 'archive', 'failed']);
+  assert.deepEqual(edition(response), [archived, 'archive', 'failed']);
   assert.equal((await response.json()).mode, 'archive');
 });
 
 test('a swap is served without a rebuild and refuses a cursor from the old edition', async () => {
-  publish('a.json', sample);
+  publish('a.json', opened);
   const first = search();
   assert.deepEqual(edition(first), [a, 'live', 'ok']);
   const { next } = await first.json();
@@ -61,7 +64,7 @@ test('a swap is served without a rebuild and refuses a cursor from the old editi
 });
 
 test('a failed refresh keeps the last good edition and says so', async () => {
-  publish('c.json', sample, sha256('another file'));
+  publish('c.json', opened, sha256('another file'));
   const kept = search('?q=Quillwort');
   assert.deepEqual(edition(kept), [b, 'live', 'failed']);
   assert.equal((await kept.json()).total, 1);
@@ -74,7 +77,7 @@ test('one request keeps its edition when the manifest flips mid-request', async 
     params: new Promise(resolve => { resume = resolve; }),
   });
   // The handler is waiting for its route parameters. Publish edition A meanwhile.
-  publish('a.json', sample);
+  publish('a.json', opened);
   resume({ id });
   const response = await pending;
   assert.equal(response.headers.get('X-Edition'), b);

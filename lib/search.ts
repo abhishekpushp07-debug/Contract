@@ -439,6 +439,27 @@ function readManifest(dir: string): Manifest {
   return manifest;
 }
 
+// A live lot is served until its IST deadline. Without a parseable one it is never served.
+function closes(lot: Lot) {
+  const time = lot.timeZone === 'IST' && lot.deadline?.length === 16 ? Date.parse(lot.deadline + ':00+05:30') : NaN;
+  return Number.isNaN(time) ? -Infinity : time;
+}
+// Each loaded live edition keeps its records and every lot's closing instant, sorted.
+const plans = new WeakMap<Catalogue['search'], { records: Tender[]; closing: number[] }>();
+// How many sorted closing instants are at or before time, by binary search.
+function passed(closing: number[], time: number) {
+  let low = 0, high = closing.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (closing[mid] <= time) low = mid + 1; else high = mid;
+  }
+  return low;
+}
+const open = (records: Tender[], time: number) => records.flatMap(t => {
+  const lots = t.lots.filter(lot => closes(lot) > time);
+  return lots.length ? [{ ...t, lots }] : [];
+});
+
 // Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
 function loadEdition(path: string, size: number, { edition, count, generated_at }: Manifest): Labelled {
   if (size > editionLimit) throw new Refusal('edition-too-large');
@@ -447,6 +468,8 @@ function loadEdition(path: string, size: number, { edition, count, generated_at 
   const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
   if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
   const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10)));
+  const closing: number[] = data.flatMap((t: Tender) => t.lots.map(closes)).sort((x: number, y: number) => x - y);
+  plans.set(catalogue.search, { records: data, closing });
   return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
 }
 
@@ -460,7 +483,9 @@ const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalo
 // catalogue and says so. The bundled archive is never labelled as live.
 export function liveEditions(dir: string | undefined, archive: Labelled, now = () => Date.now()) {
   let served = archive, checked = -Infinity, failure = '', rejected = '';
-  let withheld: { from: Labelled; catalogue: Labelled } | undefined;
+  // The closed-out view is rebuilt only when a lot closes, and relabelled only when the edition label changes.
+  let view: { plan: object; closed: number; catalogue: Catalogue } | undefined;
+  let shown: { view: object; edition: Edition; catalogue: Labelled } | undefined;
   function refresh() {
     let identity = '';
     try {
@@ -501,13 +526,18 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
       checked = time;
       served = refresh();
     }
-    // From stale_after on, an edition may list closed tenders. Serve no live records instead.
-    const until = served.edition.staleAfter;
-    if (until === undefined || time < until) return served;
-    if (withheld?.from !== served) {
-      withheld = { from: served, catalogue: { ...publish([], served.coverage.asOf), edition: { ...served.edition, stale: true } } };
+    const plan = plans.get(served.search);
+    if (!plan) return served;
+    // Drop every lot whose deadline has passed. From stale_after on, serve no live records at all.
+    const until = served.edition.staleAfter, stale = until !== undefined && time >= until;
+    const closed = stale ? Infinity : passed(plan.closing, time);
+    if (view?.plan !== plan || view.closed !== closed) {
+      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf) };
     }
-    return withheld.catalogue;
+    if (shown?.view !== view || shown.edition !== served.edition) {
+      shown = { view, edition: served.edition, catalogue: { ...view.catalogue, edition: stale ? { ...served.edition, stale: true } : served.edition } };
+    }
+    return shown.catalogue;
   };
 }
 
