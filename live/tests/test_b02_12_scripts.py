@@ -31,7 +31,7 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(outcome.coverage, "rows")
         row = outcome.rows[0]
         self.assertEqual([ord(c) for c in row.title], [ord(c) for c in TITLE])
-        self.assertEqual([ord(c) for c in row.reference], [ord(c) for c in REFERENCE])
+        self.assertEqual([ord(c) for c in row.reference_number], [ord(c) for c in REFERENCE])
         self.assertTrue(any("ऀ" <= c <= "ॿ" for c in row.title))
         self.assertTrue(any("A" <= c <= "z" for c in row.title))
 
@@ -41,15 +41,15 @@ class ScriptTests(unittest.TestCase):
             title = unicodedata.normalize(form, mixed)
             reference = unicodedata.normalize(form, REFERENCE)
             row = read(title, reference).rows[0]
-            self.assertEqual((row.title, row.reference), (title, reference), form)
+            self.assertEqual((row.title, row.reference_number), (title, reference), form)
         self.assertNotEqual(unicodedata.normalize("NFC", mixed), unicodedata.normalize("NFD", mixed))
 
     def test_ascii_whitespace_collapses_and_unicode_spaces_stay(self):
         row = read("  सड़क\n\t निर्माण\r\n  कार्य ", "PWD/\n      रोड/04").rows[0]
-        self.assertEqual(row.reference, "PWD/ रोड/04")
+        self.assertEqual(row.reference_number, "PWD/ रोड/04")
         self.assertEqual(row.title, "सड़क निर्माण कार्य")
         kept = read("Road\u00a0works\u2003Block", "R\u00a0/1").rows[0]
-        self.assertEqual((kept.title, kept.reference), ("Road\u00a0works\u2003Block", "R\u00a0/1"))
+        self.assertEqual((kept.title, kept.reference_number), ("Road\u00a0works\u2003Block", "R\u00a0/1"))
         edge = read("\u00a0Road\u00a0", "R/1").rows[0]
         self.assertEqual(edge.title, "\u00a0Road\u00a0")  # not ASCII space: untouched
 
