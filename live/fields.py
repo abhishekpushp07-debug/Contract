@@ -1,4 +1,4 @@
-"""Normalize printed tender amounts into fields with exact provenance (B03.16).
+"""Normalize printed tender amounts into fields with exact provenance (B03.16, B03.17).
 
 A reader hands over cells: the field a printed value belongs to, its exact wording and label, and
 where it was found. Nothing here fetches, reads a clock or guesses: a value that needs a guess stays
@@ -8,6 +8,13 @@ B03.16: amounts are integer paise. Figures take ₹, Rs., INR or रु. and /-,
 western (125,000) grouping, Devanagari digits and lakh, lac(s), crore, cr, लाख or करोड़. Mixed
 grouping (1,2,5,000), 1.25.000, signs, sub-paisa fractions, mixed digit scripts, words, other
 currencies, a unit only in the label and a missing rupee mark (text or label) are unresolved.
+
+B03.17: estimate, tender_fee, processing_fee and emd never stand in for each other, and a cell whose
+label names one of them cannot be recorded as another. An EMD is "amount"; "exempt" only on explicit
+wording (exempted, Nil (exempted), EMD exemption, छूट); "unknown" when blank, "-" or NA; otherwise
+"unresolved", as are cells that disagree. Decision: a bare zero ("0", "Nil", "₹ 0.00") is unresolved
+"zero" in every money field. Portals print it for exempted deposits and for unfilled fields alike,
+so it is neither an amount nor an exemption until the wording says which.
 
 Each field lists every cell it was read from as a Source (source id, version = the capture's
 SHA-256, page, locator, label, original text, character span, rule id), deduplicated and sorted.
@@ -24,7 +31,7 @@ from policy.model import fields as _members, require
 
 MONEY = ("estimate", "tender_fee", "processing_fee", "emd")
 FIELDS = MONEY
-SETTLED = ("amount",)
+SETTLED = ("amount", "exempt")
 _VALUE = ("state", "reason", "paise", "currency", "local", "utc")  # what a Field takes from a Reading
 MAX_TEXT, MAX_CELLS = 512, 256
 
@@ -38,13 +45,21 @@ _CUR = r"(?:₹|rs\.?|inr|रु\.?)"
 _BLANK = _rx(rf"(?:{_CUR} ?)?(?:[-–—]{{1,3}}|na|n/a|n\.a\.?|not applicable)?")
 _AMOUNT = _rx(rf"(?P<neg>[-−–] ?)?(?:(?P<cur>{_CUR}) ?)?(?P<neg2>[-−–] ?)?(?P<num>[0-9][0-9,.]*)"
               r"(?: ?(?P<unit>lakhs?|lacs?|crores?|cr|लाख|करोड़)\.?)?(?: ?/-)?(?: only)?")
+_ZERO = _rx(rf"(?:{_CUR} ?)?(?:nil|zero)(?: ?/-)?")
 _LABEL_CUR = _rx(r"₹|(?<![a-z])(?:rs|inr)(?![a-z])|रु|rupees")
 _LABEL_UNIT = _rx(r"(?<![a-z])(?:lakhs?|lacs?|crores?|cr|thousands?)(?![a-z])|लाख|करोड़")
+_EXEMPT = _rx(r"(?:(?:nil|0|zero) )?(?:emd )?(?:is )?(?:exempted|exempt|exemption)|(?:ईएमडी )?छूट")
+_ROLES = {name: _rx(pattern) for name, pattern in (
+    ("estimate", r"estimat|tender value|value of (?:the )?(?:work|tender)|put to tender|अनुमानित"),
+    ("tender_fee", r"(?:tender|document|form) (?:fee|cost)|cost of (?:the )?(?:tender |bid )?"
+                   r"documents?|निविदा शुल्क"),
+    ("processing_fee", r"processing (?:fee|charges?)"),
+    ("emd", r"\bemd\b|earnest money|bid security|धरोहर"))}
 
 
 @dataclass(frozen=True)
 class Reading:
-    """What one printed value says. state: amount, unknown or unresolved."""
+    """What one printed value says. state: amount, exempt, unknown or unresolved."""
     state: str
     reason: str | None = None
     rule: str = ""
@@ -104,6 +119,8 @@ def amount(text, label=None, currency=True):
     folded = _fold(text)
     if _BLANK.fullmatch(folded):
         return Reading("unknown", rule="blank.v1")
+    if _ZERO.fullmatch(folded):
+        return _doubt("zero", "amount.v1")
     if _mixed(text):
         return _doubt("mixed_digits", "amount.v1")
     match = _AMOUNT.fullmatch(folded)
@@ -121,10 +138,22 @@ def amount(text, label=None, currency=True):
     paise = Decimal((0, digits, exponent + places + 2))  # an exact shift, no context rounding
     if paise != paise.to_integral_value():
         return _doubt("fraction_of_paisa", "amount.v1")
+    if not paise:
+        return _doubt("zero", "amount.v1")
     inr = bool(match["cur"] or label and _LABEL_CUR.search(_fold(label)))
     if currency and not inr:
         return _doubt("no_currency", "amount.v1")
     return Reading("amount", rule="amount.v1", paise=int(paise), currency="INR" if inr else None)
+
+
+def deposit(text, label=None):
+    """Read an EMD: an amount, an explicit exemption, unknown when blank, or unresolved."""
+    words = " ".join(re.sub(r"[()\[\]:;,.\-–—/]", " ", _fold(text)).split())
+    if _EXEMPT.fullmatch(words):
+        return Reading("exempt", rule="exempt.v1")
+    if "exempt" in words or "छूट" in words:
+        return _doubt("qualified_exemption", "exempt.v1")  # "Exempted for MSEs", "Not exempted"
+    return amount(text, label)
 
 
 def _cell(item):
@@ -141,11 +170,14 @@ def _cell(item):
     require(page is not None or locator is not None, "A cell needs a page or a locator")
     require(span is None or isinstance(span, (list, tuple)) and len(span) == 2
             and all(type(n) is int for n in span), "Invalid span")
+    roles = {role for role, pattern in _ROLES.items() if label and pattern.search(_fold(label))}
+    require(name not in MONEY or not roles or name in roles,
+            f"Label names {'/'.join(sorted(roles))}, not {name}")
     return name, text, label, page, locator, span and tuple(span)
 
 
 def _field(name, cells, source_id, version):
-    read = [amount(c[1], c[2]) for c in cells]
+    read = [deposit(c[1], c[2]) if name == "emd" else amount(c[1], c[2]) for c in cells]
     sources = tuple(Source(source_id, version, page, locator, label, text, span, r.rule)
                     for r, (_, text, label, page, locator, span) in zip(read, cells))
     settled = [r for r in read if r.state in SETTLED]
@@ -211,3 +243,15 @@ class Book:
             dict(source_id=source, tender=tender, version=version,
                  fields={name: asdict(field) for name, field in found.items()})
             for (source, tender), versions in self._history.items() for version, found in versions])
+
+
+def site(current):
+    """The amounts lib/catalogue.ts shows on a Lot: estimate and emd. Only amounts in rupees
+    appear: a fee never stands in for an estimate and an exempt EMD is not a zero. Whole rupees
+    are ints, other amounts exact Decimals."""
+    view = {}
+    for name in ("estimate", "emd"):
+        field = current.get(name)
+        if field and field.state == "amount" and field.currency == "INR":
+            view[name] = field.paise // 100 if field.paise % 100 == 0 else field.rupees
+    return view
