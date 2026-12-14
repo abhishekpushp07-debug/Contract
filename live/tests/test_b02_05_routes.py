@@ -4,9 +4,12 @@ from copy import deepcopy
 import json
 import unittest
 
+from live import state
+from live.profile import load
+from live.routes import RouteBook
 from live.worker import Worker
-from live.tests.support import (AT, BODY, MIRROR, RESOURCES, Clock, FakeNet, moved, ok, profile,
-                                status, tripwire, without)
+from live.tests.support import (AT, BODY, LATER, MIRROR, RESOURCES, Clock, FakeNet, moved, ok,
+                                profile, status, tripwire, without)
 
 
 MIRRORED = b"<html><table><tr><td>Bridge works (mirror)</td></tr></table></html>"
@@ -127,6 +130,124 @@ class BlockedRoutes(unittest.IsolatedAsyncioTestCase):
         fresh_net, fresh, replay, fresh_body = await self.block(status(403))
         self.assertEqual(json.dumps(replay, sort_keys=True), json.dumps(first, sort_keys=True))
         self.assertEqual((fresh_body, fresh_net.wire), (body, net.wire))
+
+
+    async def test_route_and_host_stops_survive_a_restart(self):
+        net, worker, first, _ = await self.block(status(403))
+        saved = worker.snapshot()
+        text = json.dumps(saved)
+        self.assertEqual(text, json.dumps(saved, sort_keys=True))  # Deterministic key order.
+        self.assertEqual(worker.snapshot(), saved)
+        self.assertEqual(saved["routes"]["latest"]["last_success"], AT)
+        self.assertEqual(sorted(saved["hosts"]), ["bids.example"])
+        fresh_net = FakeNet({url: ok() for url in RESOURCES.values()})
+        restored = Worker(with_alternatives("mirror"), resolver=fresh_net.resolve,
+                          connect=fresh_net.connect, clock=self.clock, system_clock=self.clock,
+                          restore=json.loads(text))
+        self.assertEqual(restored.snapshot(), saved)
+        self.clock.advance(1)
+        refusals = (("t3", "latest", "route_stopped"), ("a1", "active", "host_stopped"),
+                    ("m2", "mirror", "interval"))
+        for key, route, reason in refusals:
+            outcome, body = await restored.run(dict(key=key, route=route))
+            self.assertEqual((outcome["status"], outcome["reason"], body), ("refused", reason, None))
+        replay, body = await restored.run(dict(key="t2", route="latest"))
+        self.assertEqual((replay, body), (first, None))
+        self.assertEqual((fresh_net.lookups, fresh_net.wire), ([], []))
+        self.assertEqual(restored.snapshot(), saved)
+        # Past its interval the authorised alternative is checked as usual.
+        self.clock.advance(60)
+        later, body = await restored.run(dict(key="m3", route="mirror"))
+        self.assertEqual((later["status"], body, fresh_net.hosts()), ("received", BODY,
+                                                                      ["mirror.example"]))
+
+    async def test_malformed_or_foreign_snapshots_are_refused(self):
+        net, worker, first, _ = await self.block(status(403))
+        saved = worker.snapshot()
+        pristine = deepcopy(saved)
+        earlier = "2026-12-01T09:30:00Z"
+
+        def edit(change):
+            bad = deepcopy(saved)
+            change(bad)
+            return bad
+
+        def resume(bad):
+            bad["routes"]["latest"].update(status="active", stopped=None)
+
+        def impossible(bad):  # Consistent with the log, but no such day.
+            for event in bad["events"]:
+                if event["route"] == "mirror":
+                    event["at"] = "2026-13-41T09:00:00Z"
+            bad["routes"]["mirror"]["last_attempt"] = "2026-13-41T09:00:00Z"
+
+        bad_snapshots = {
+            "not an object": [saved],
+            "unknown format": edit(lambda b: b.update(version=2)),
+            "extra field": edit(lambda b: b.update(note="x")),
+            "another source": edit(lambda b: b.update(source="other-source")),
+            "unknown route": edit(lambda b: b["routes"].update(gone=b["routes"]["latest"])),
+            "resumed route": edit(resume),
+            "resumed route and host": edit(lambda b: (resume(b), b["hosts"].clear())),
+            "host stop dropped": edit(lambda b: b["hosts"].clear()),
+            "cadence clock rolled back": edit(
+                lambda b: b["routes"]["mirror"].update(last_attempt=earlier)),
+            "timestamp text": edit(lambda b: b["routes"]["latest"].update(last_attempt="today")),
+            "impossible date": edit(impossible),
+            "forged health": edit(lambda b: b["routes"]["latest"]["health"].update(
+                result="success", httpStatus=200)),
+            "journal of another job": edit(lambda b: b["journal"].update(t9=b["journal"]["t2"])),
+            "refusal journaled": edit(lambda b: b["journal"]["t2"].update(status="refused")),
+            "error message journaled": edit(
+                lambda b: b["journal"]["t2"].update(error="RuntimeError: detail")),
+            "alternative not authorised": edit(
+                lambda b: b["journal"]["t2"]["alternative"].update(route="active")),
+            "tuple": edit(lambda b: b["routes"]["latest"].update(stopped=tuple(
+                b["routes"]["latest"]["stopped"].items()))),
+            "not a number": edit(lambda b: b["routes"]["latest"]["stopped"].update(
+                http_status=float("nan"))),
+            "integer key": edit(lambda b: b["hosts"].update({1: b["hosts"]["bids.example"]})),
+        }
+        for label, bad in bad_snapshots.items():
+            with self.subTest(label), self.assertRaises(ValueError):
+                Worker(with_alternatives("mirror"), resolver=net.resolve, connect=net.connect,
+                       clock=self.clock, system_clock=self.clock, restore=bad)
+        self.assertEqual((saved, len(net.wire)), (pristine, 3))
+        restored = Worker(with_alternatives("mirror"), resolver=net.resolve, connect=net.connect,
+                          clock=self.clock, system_clock=self.clock, restore=saved)
+        self.assertEqual(restored.snapshot(), pristine)
+
+    def test_regressed_clock_stops_the_route_instead_of_raising(self):
+        digest = "a" * 64
+        cases = (("failure", lambda book, at: book.fail("latest", at, "read_timeout", None),
+                  None, None),
+                 ("challenge", lambda book, at: book.stop("latest", at, "access_challenge", 403,
+                                                          "bids.example"), 403, "bids.example"))
+        for label, failure, code, host in cases:
+            for at in ("2026-12-01T08:59:00Z", AT):  # Earlier than, or equal to, the success.
+                with self.subTest(label, at=at):
+                    book = RouteBook(["latest", "active"])
+                    book.start("latest", AT)
+                    book.succeed("latest", AT, digest)
+                    health = deepcopy(book.state["latest"]["health"])
+                    failure(book, at)
+                    route = book.state["latest"]
+                    self.assertEqual((route["status"], route["stopped"]),
+                                     ("stopped", dict(at=at, reason="clock_regressed",
+                                                      http_status=code)))
+                    self.assertEqual((route["last_success"], route["health"]), (AT, health))
+                    self.assertEqual(book.events[-1], dict(route="latest", at=at, event="stopped",
+                                                           reason="clock_regressed",
+                                                           http_status=code, host=host))
+                    self.assertEqual(book.refusal("latest", ["bids.example"], LATER, 60),
+                                     "route_stopped")
+                    if host:
+                        self.assertEqual(book.hosts[host]["reason"], "access_challenge")
+                    # A restart keeps the stop.
+                    profile_ = load(profile())
+                    again, _ = state.restore(profile_, state.dump(profile_, book, {}))
+                    self.assertEqual((again.state["latest"], again.hosts, again.events),
+                                     (book.state["latest"], book.hosts, book.events))
 
 
 if __name__ == "__main__":

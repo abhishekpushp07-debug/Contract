@@ -3,12 +3,13 @@
 A stopped route or host stays stopped until an operator reviews it. Nothing
 here resumes a route or retries a request. Reading state changes nothing.
 Health uses the register's refresh rules, so a failure never moves the success
-clock or drops the last good capture.
+clock or drops the last good capture. A failure dated at or before the last
+success means the clock went back: the route stops as `clock_regressed` and
+its health is left as it was.
 """
 from copy import deepcopy
 from datetime import datetime, timedelta
 
-from policy.model import require
 from register.engine import moment, summarize
 from register.refresh import apply_failure
 
@@ -28,17 +29,20 @@ class RouteBook:
         self.events.append(dict(route=route, at=at, event=event, **detail))
 
     def _failed(self, route, at, status):
+        """Record a failure in health. Return False, changing nothing, if the clock went back."""
         state = self.state[route]
         # A challenge page served with 200 records no HTTP failure status.
         code = status if status is not None and not 200 <= status < 300 else None
         failure = dict(at=at, result="failed", status=code)
         if state["last_success"] is None:
             state["health"] = summarize([failure], moment(at))
-            return
-        require(state["last_success"] < at, "Failure must follow the last success")
+            return True
+        if _instant(at) <= _instant(state["last_success"]):
+            return False
         success = dict(at=state["last_success"], result="success", status=200, retainedCount=1)
         records = [dict(id=state["last_sha256"], checked=state["last_success"])]
         state["health"] = apply_failure(records, success, failure)
+        return True
 
     def refusal(self, route, hosts, at, interval):
         """Return why a new attempt may not start, or None."""
@@ -63,16 +67,21 @@ class RouteBook:
         self._record(route, at, "succeeded")
 
     def fail(self, route, at, reason, status):
-        self._failed(route, at, status)
-        self._record(route, at, "failed", reason=reason, http_status=status)
+        if self._failed(route, at, status):
+            self._record(route, at, "failed", reason=reason, http_status=status)
+        else:
+            self._halt(route, at, "clock_regressed", status, None)
 
     def stop(self, route, at, reason, status, host=None):
         """Stop a route. An access challenge also stops every route to its host."""
-        record = dict(at=at, reason=reason, http_status=status)
-        self._failed(route, at, status)
-        self.state[route].update(status="stopped", stopped=record)
         if host is not None:
-            self.hosts.setdefault(host, dict(record, route=route))
+            self.hosts.setdefault(host, dict(at=at, reason=reason, http_status=status, route=route))
+        self._halt(route, at, reason if self._failed(route, at, status) else "clock_regressed",
+                   status, host)
+
+    def _halt(self, route, at, reason, status, host):
+        self.state[route].update(status="stopped",
+                                 stopped=dict(at=at, reason=reason, http_status=status))
         self._record(route, at, "stopped", reason=reason, http_status=status, host=host)
 
     def snapshot(self):

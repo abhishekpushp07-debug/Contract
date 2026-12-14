@@ -16,6 +16,10 @@ with no request and no state change.
 
 Any exception from the injected resolver or connector ends the attempt as
 blocked with reason "error". Only the exception type name is recorded.
+
+`snapshot()` returns the route stops, cadence clocks, journal and events as
+plain JSON data. A worker built with `restore=` that data keeps every stop,
+interval and journaled outcome across a restart; see live/state.py.
 """
 import asyncio
 from copy import deepcopy
@@ -32,6 +36,7 @@ from .outcomes import classify
 from .profile import load
 from .redirects import follows, scope
 from .routes import RouteBook
+from . import state
 
 
 class _Seams:
@@ -73,7 +78,8 @@ def _aware(clock):
 class Worker:
     """One reviewed source. Construct again for each new profile revision."""
 
-    def __init__(self, profile, *, resolver, connect, clock, system_clock=_system_now):
+    def __init__(self, profile, *, resolver, connect, clock, system_clock=_system_now,
+                 restore=None):
         require(callable(resolver) and callable(connect) and callable(clock)
                 and callable(system_clock), "Inject a resolver, connector and clock")
         self.profile = load(profile)
@@ -82,6 +88,12 @@ class Worker:
         self.routes = RouteBook(self.profile["routes"])
         self.capacity = HostCapacity(self.profile["hosts"], self.profile["capacity"])
         self.journal = {}
+        if restore is not None:
+            self.routes, self.journal = state.restore(self.profile, restore)
+
+    def snapshot(self):
+        """Plain JSON data with sorted keys for restore= after a restart."""
+        return state.dump(self.profile, self.routes, self.journal)
 
     async def run(self, job):
         """Return (outcome, body). A journaled job replays without a new request.
