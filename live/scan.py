@@ -1,5 +1,6 @@
 """Plan and walk one listing scan within explicit boundaries (offline, injected fetch)."""
 from copy import deepcopy
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from hashlib import sha256
 import json
@@ -112,3 +113,60 @@ def locate(plan, instant, category, office):
              and office in g["named"] + g["pooled"]]
     refuse(len(found) == 1, "No predetermined group")
     return found[0]["group"]
+
+
+COVERAGE = ("rows", "empty_unproven", "unknown")
+_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _./()\-]{0,127}")
+
+
+@dataclass(frozen=True)
+class PageView:
+    """One fetched listing page: ordered references, next cursor and coverage."""
+    page: int
+    refs: tuple
+    next_cursor: object
+    coverage: str
+
+
+def malformed(view):
+    """Why a view cannot be trusted as a confirmed page, or None."""
+    if not isinstance(view, PageView) or type(view.page) is not int or view.page < 1:
+        return "malformed_page"
+    if view.coverage not in COVERAGE:
+        return "malformed_page"
+    if view.next_cursor is not None and not (isinstance(view.next_cursor, str)
+                                             and 0 < len(view.next_cursor) <= 2048):
+        return "malformed_page"
+    if view.coverage != "rows":
+        return view.coverage
+    refs = view.refs
+    if not isinstance(refs, tuple) or not refs or len(set(refs)) != len(refs):
+        return "malformed_page"
+    if not all(isinstance(r, str) and _REF.fullmatch(r) for r in refs):
+        return "malformed_page"
+    return None
+
+
+def boundary(view):
+    """First and last visible references of a page, or None if it shows no proven rows."""
+    if malformed(view):
+        return None
+    return dict(page=view.page, first=view.refs[0], last=view.refs[-1], count=len(view.refs))
+
+
+def compare_boundary(saved, view):
+    """Flag possible movement across the saved page boundary.
+
+    An unproven or malformed re-read is never treated as unchanged.
+    """
+    now = boundary(view)
+    if now is None:
+        return dict(flags=["boundary_unproven"], possible_movement=True)
+    flags = []
+    if now["page"] != saved["page"]:
+        flags.append("page_changed")
+    if now["first"] != saved["first"]:
+        flags.append("first_changed")
+    if now["last"] != saved["last"]:
+        flags.append("last_changed")
+    return dict(flags=flags, possible_movement=bool(flags))
