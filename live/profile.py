@@ -12,6 +12,7 @@ from policy.model import fields, require
 from sources.onboarding import evaluate as onboard
 
 from .gate import KINDS
+from .limits import check_hosts, check_limits
 
 
 def _source_key(panel):
@@ -48,7 +49,7 @@ def _routes(routes, catalogue):
 def load(profile):
     """Return a private, validated copy. Invalid input raises ValueError."""
     profile = deepcopy(profile)
-    fields(profile, "onboarding revision agent allowlist panel routes")
+    fields(profile, "onboarding revision agent allowlist panel routes", "hosts limits")
     policy = review(dict(source=_source_key(profile["onboarding"]), revision=profile["revision"],
                          agent=profile["agent"], grants=profile["allowlist"]))
     require(all(g["origin"].startswith("https://") for g in policy["grants"]),
@@ -57,5 +58,8 @@ def load(profile):
     fields(panel, "snapshots resources")
     rights.evaluate(dict(panel, requests=[]))
     catalogue = {item["id"]: item["url"] for item in panel["resources"]}
+    hosts = sorted({grant["origin"].split("/")[2] for grant in policy["grants"]})
     return dict(source=policy["source"], policy=policy, panel=panel,
-                routes=_routes(profile["routes"], catalogue))
+                routes=_routes(profile["routes"], catalogue), hosts=hosts,
+                capacity=check_hosts(profile.get("hosts", {}), hosts),
+                limits=check_limits(profile.get("limits", {})))

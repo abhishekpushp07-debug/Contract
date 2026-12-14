@@ -8,6 +8,7 @@ GET requests only, never a credential or cookie, writes no files and keeps an
 in-memory journal. The caller injects the resolver, connector and clock. There
 are no defaults, so nothing here can reach a network by accident.
 """
+import asyncio
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -17,6 +18,7 @@ from network.rules import identifier
 from policy.model import fields, require
 
 from .gate import decide, hold
+from .limits import HostCapacity, deadline, response_limits
 from .outcomes import classify
 from .profile import load
 from .redirects import follows, scope
@@ -54,6 +56,7 @@ class Worker:
         self.profile = load(profile)
         self._resolver, self._connect, self._clock = resolver, connect, clock
         self.routes = RouteBook(self.profile["routes"])
+        self.capacity = HostCapacity(self.profile["hosts"], self.profile["capacity"])
         self.journal = {}
 
     def _now(self):
@@ -89,14 +92,27 @@ class Worker:
         outcome["gate"] = {k: v["status"] for k, v in decision["decisions"].items()}
         if not decision["retrieval"]:
             return dict(outcome, reason=decision["refusal"]), None
+        policy = self.profile["policy"]
+        limits = response_limits(route["kind"], self.profile["limits"])
         try:
-            scoped = scope(self.profile["policy"], self.profile["panel"], route["urls"])
+            scoped = scope(dict(policy, limits=dict(policy["limits"], **limits)),
+                           self.profile["panel"], route["urls"])
         except Blocked as exc:
             return dict(outcome, reason=exc.reason), None
+        if not self.capacity.acquire(route["hosts"], route["kind"]):
+            return dict(outcome, status="deferred", reason="capacity"), None
         seams = _Seams(scoped["policy"]["grants"], self._resolver, self._connect)
         self.routes.start(name, at)
-        audit, body = await retrieve(route["url"], scoped["policy"], scoped["panel"],
-                                     credential=None, resolver=seams.resolve, connect=seams.connect)
+        try:
+            async with asyncio.timeout(deadline(limits)):
+                audit, body = await retrieve(route["url"], scoped["policy"], scoped["panel"],
+                                             credential=None, resolver=seams.resolve,
+                                             connect=seams.connect)
+        except TimeoutError:
+            # Backstop only. The network client normally stops first.
+            audit, body = dict(complete=False, reason="stalled", requests=[]), None
+        finally:
+            self.capacity.release(route["hosts"])
         status, reason, code, host = classify(audit, route["kind"], body)
         if status == "received" and not follows(audit, scoped["urls"]):
             status, reason, body = "blocked", "unexpected_redirect", None

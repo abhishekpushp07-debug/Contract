@@ -146,6 +146,20 @@ STALL = "stall"   # headers promise a body that never arrives
 HANG = "hang"     # the peer accepts the request and never answers
 
 
+class Drip:
+    """Declare `size` bytes, then send one every `seconds`. Each read is prompt, the whole is slow."""
+
+    def __init__(self, size, seconds):
+        self.size, self.seconds = size, seconds
+
+    async def feed(self, reader):
+        reader.feed_data(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % self.size)
+        for _ in range(self.size):
+            await asyncio.sleep(self.seconds)
+            reader.feed_data(b"x")
+        reader.feed_eof()
+
+
 class _Reader(asyncio.StreamReader):
     def __init__(self, net):
         super().__init__(limit=8192)
@@ -197,6 +211,7 @@ class FakeNet:
         self.lookups, self.connections, self.wire = [], [], []
         self.closed = self.consumed = 0
         self.stalled = asyncio.Event()
+        self.tasks = []
 
     async def resolve(self, name, port):
         self.lookups.append(name)
@@ -213,10 +228,13 @@ class FakeNet:
 
     def serve(self, url, reader):
         response = self.pages.get(url, status(404))
-        if response == HANG:
+        if isinstance(response, Drip):
+            self.tasks.append(asyncio.get_running_loop().create_task(response.feed(reader)))
+            self.stalled.set()
+        elif response == HANG:
             self.stalled.set()
         elif response == STALL:
-            reader.feed_data(b"HTTP/1.1 200 OK\r\nContent-Length: 4096\r\n\r\n")
+            reader.feed_data(b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n")
             self.stalled.set()
         else:
             reader.feed_data(response)
