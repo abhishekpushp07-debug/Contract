@@ -1,9 +1,9 @@
 """Account for every listing row once, keyed by page and row fingerprint.
 
 Inputs are plain data from earlier live stages: page captures from the
-listing parser and the classifier's kind for each row fingerprint. Nothing
-here fetches, stores or reads a clock. Keep one Book per listing scan and
-one writer per Book.
+listing parser, the classifier's kind for each row fingerprint and an
+optional independent ledger of references. Nothing here fetches, stores or
+reads a clock. Keep one Book per listing scan and one writer per Book.
 """
 from collections import Counter, defaultdict
 from dataclasses import asdict, astuple, dataclass
@@ -59,6 +59,16 @@ def _known(value):
     """Placeholders such as N/A never confirm or separate a match."""
     if value is not None and _compact(value) not in PLACEHOLDERS:
         return comparison(value)
+
+
+def _ledger(value):
+    if value is None:
+        return None
+    require(isinstance(value, (set, frozenset, list, tuple)) and len(value) <= MAX_ROWS,
+            "Expected a collection of ledger references")
+    references = {_label(reference, "ledger reference") for reference in value}
+    require(all(map(_known, references)), "Placeholder ledger reference")
+    return references
 
 
 def _identity(facts):
@@ -185,20 +195,44 @@ def _reasons(items):
 @dataclass(frozen=True)
 class Page:
     """Counts for one page key. Coverage is "rows" only when every complete
-    read listed exactly the rows recorded for the page, otherwise "partial"."""
+    read listed exactly the rows recorded for the page, otherwise "partial".
+    A page is complete only with "rows" coverage and no unresolved or
+    unclassified row."""
     page: str
     coverage: str
     counts: Tally
+    complete: bool
 
 
 @dataclass(frozen=True)
 class Account:
     """Every row with its disposition, page counts, totals and a breakdown of
-    (disposition, reason, rows) for each row set aside with a reason."""
+    (disposition, reason, rows) for each row set aside with a reason.
+
+    omissions lists ledger references found in no row, or None without a
+    ledger. They are never rows. An account that does not reconcile to its
+    rows cannot be constructed.
+    """
     rows: tuple[Row, ...]
     pages: tuple[Page, ...]
     totals: Tally
     reasons: tuple[tuple[str, str, int], ...]
+    omissions: tuple[str, ...] | None
+
+    def __post_init__(self):
+        by_page = defaultdict(list)
+        for row in self.rows:
+            by_page[row.page].append(row)
+        names = [page.page for page in self.pages]
+        printed = {comparison(row.reference_number) for row in self.rows if row.reference_number}
+        require(self.totals == _tally(self.rows) and self.reasons == _reasons(self.rows)
+                and len({(row.page, row.fingerprint) for row in self.rows}) == len(self.rows)
+                and len(set(names)) == len(names) and by_page.keys() <= set(names)
+                and all(page.counts == _tally(by_page[page.page]) and page.complete == (
+                    page.coverage == "rows" and not page.counts.unresolved
+                    and not page.counts.unclassified) for page in self.pages)
+                and (self.omissions is None or not printed & set(map(comparison, self.omissions))),
+                "Account does not reconcile to its rows")
 
     def encode(self):
         """Canonical JSON bytes. Equal accounts give identical bytes."""
@@ -267,8 +301,10 @@ class Book:
         self._writes.extend(("kind", fingerprint, kind) for fingerprint, kind in new.items())
         return dict(rows=len(kinds), new=len(new), repeated=len(kinds) - len(new))
 
-    def account(self):
-        """Give every recorded row exactly one disposition and count them."""
+    def account(self, ledger=None):
+        """Give every recorded row exactly one disposition, count them and list
+        the references of an independent ledger that appear in no row."""
+        references = _ledger(ledger)
         clashes = Counter((page, facts["tender_id"]) for (page, _), facts in self._rows.items())
         matcher = _Matcher(Counter(word for facts in self._rows.values()
                                    for word in set(_words(facts["title"]))))
@@ -294,5 +330,11 @@ class Book:
             listed = frozenset(row.fingerprint for row in by_page[page])
             full = [fingerprints for coverage, fingerprints in reads if coverage == "rows"]
             coverage = "rows" if full and all(found == listed for found in full) else "partial"
-            pages.append(Page(page, coverage, _tally(by_page[page])))
-        return Account(tuple(result), tuple(pages), _tally(result), _reasons(result))
+            counts = _tally(by_page[page])
+            pages.append(Page(page, coverage, counts, coverage == "rows" and not counts.unresolved
+                              and not counts.unclassified))
+        omissions = None
+        if references is not None:
+            printed = {comparison(row.reference_number) for row in result if row.reference_number}
+            omissions = tuple(sorted(ref for ref in references if comparison(ref) not in printed))
+        return Account(tuple(result), tuple(pages), _tally(result), _reasons(result), omissions)

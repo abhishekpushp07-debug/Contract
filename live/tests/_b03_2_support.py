@@ -48,3 +48,33 @@ def capture(page, coverage, *items):
 def outcomes(account):
     """The disposition of each row in account order."""
     return [(r.page, r.tender_id, r.disposition, r.reason) for r in account.rows]
+
+
+PWD, RWD = "bihar-pwd/active/1", "bihar-rwd/active/1"
+PWD_NEXT = "bihar-pwd/active/2"
+
+
+def scan():
+    """Captures, kinds and an independent ledger for a scan touching every disposition."""
+    pwd = dict(issuer="PWD Patna", financial_year="2026-27")
+    wall = row("2026_PWD_123456_1", "NIT-04/2026-27",
+               "Construction of boundary wall at Block office Saharsa", **pwd)
+    award = row("2026_PWD_120001_1", "NIT-01/2026-27", "Award: repair of PWD rest house, Saharsa", **pwd)
+    notice = row("2026_PWD_123499_1", "Corr-02/2026-27",
+                 "Corrigendum: closing date of NIT-03/2026-27 extended", **pwd)
+    eoi = row("2026_UDHD_130007_1", "EOI-07/2026-27", "Expression of interest: city sanitation plan, Gaya",
+              issuer="UDHD Patna", financial_year="2026-27")
+    unknown = row("2026_PWD_123470_1", "NIT-08/2026-27", "Notice regarding pre-bid meeting venue", **pwd)
+    # The same reference under another issuer is a collision, not a copy.
+    collision = row("2026_RWD_55012_1", "NIT-04/2026-27", "Rural road from Simri to Bakhtiyarpur",
+                    issuer="RWD Gaya", financial_year="2026-27")
+    captures = [capture(PWD, "rows", wall, award, notice),
+                capture(PWD_NEXT, "partial", wall, eoi),
+                capture(PWD_NEXT, "rows", wall, eoi, unknown),
+                capture(RWD, "rows", collision)]
+    kinds = {wall["fingerprint"]: "invitation", award["fingerprint"]: "award",
+             notice["fingerprint"]: "corrigendum", eoi["fingerprint"]: "eoi",
+             unknown["fingerprint"]: "unknown_review", collision["fingerprint"]: "invitation"}
+    ledger = {"NIT-04/2026-27", "NIT-01/2026-27", "EOI-07 / 2026-27", "NIT-09/2026-27",
+              "WRD/EE/14/2026-27"}
+    return captures, kinds, ledger
