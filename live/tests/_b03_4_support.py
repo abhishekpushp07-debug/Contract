@@ -25,9 +25,11 @@ def capture(name, *cells, tender=TENDER, source=SOURCE):
     return dict(source_id=source, version=version(name), tender=tender, cells=list(cells))
 
 
-def book():
+def book(dates=None, source=SOURCE):
     from live.fields import Book
-    return Book()
+    result = Book()
+    result.declare(dict(source_id=source, dates=dates))
+    return result
 
 
 def receipt(name, new=True, tender=TENDER, source=SOURCE):

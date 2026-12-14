@@ -1,4 +1,4 @@
-"""Normalize printed tender amounts and dates into fields with exact provenance (B03.16 - B03.18).
+"""Normalize printed tender amounts and dates into fields with exact provenance (B03.16 - B03.19).
 
 A reader hands over cells: the field a printed value belongs to, its exact wording and label, and
 where it was found. Nothing here fetches, reads a clock or guesses: a value that needs a guess stays
@@ -17,9 +17,11 @@ wording (exempted, Nil (exempted), EMD exemption, छूट); "unknown" when bla
 "zero" in every money field. Portals print it for exempted deposits and for unfilled fields alike,
 so it is neither an amount nor an exemption until the wording says which.
 
-B03.18: published, submission_start, closing and opening are each read only from their own cells.
-ISO dates and named months are read. A time with no zone, or marked IST, is IST. A submission start
-after the closing time is refused.
+B03.18 and B03.19: published, submission_start, closing and opening are each read only from their
+own cells. A numeric date is read day- or month-first only when the source profile declares "dmy"
+or "mdy"; without one, only when the order cannot matter (a part above 12, or equal parts). ISO
+dates and named months need no convention; two-digit years are not read. A time with no zone, or
+marked IST, is IST. A submission start after the closing time is refused.
 
 Each field lists every cell it was read from as a Source (source id, version = the capture's
 SHA-256, page, locator, label, original text, character span, rule id), deduplicated and sorted.
@@ -39,6 +41,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 MONEY = ("estimate", "tender_fee", "processing_fee", "emd")
 DATES = ("published", "submission_start", "closing", "opening")
 FIELDS = MONEY + DATES
+CONVENTIONS = ("dmy", "mdy")
 SETTLED = ("amount", "exempt", "resolved")
 _VALUE = ("state", "reason", "paise", "currency", "local", "utc")  # what a Field takes from a Reading
 MAX_TEXT, MAX_CELLS = 512, 256
@@ -70,6 +73,7 @@ _CLOCK = (r"(?:(?:,? |t)(?P<h>[0-9]{1,2})[:.](?P<mi>[0-9]{2})(?::(?P<s>[0-9]{2})
           r"(?: ?(?P<ap>[ap])\.?m\.?)?(?: ?hrs?\.?)?)?(?: ?\(?ist\)?)?")
 _FORMS = tuple((kind, re.compile(pattern + _CLOCK)) for kind, pattern in (
     ("iso", r"(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})"),
+    ("numeric", r"(?P<a>[0-9]{1,2})(?P<sep>[/.-])(?P<b>[0-9]{1,2})(?P=sep)(?P<y>[0-9]{4})"),
     ("named", r"(?P<d>[0-9]{1,2})(?:st|nd|rd|th)?[ /-](?P<name>[a-z]{3,9})\.?[ ,/-]{1,2}"
               r"(?P<y>[0-9]{4})"),
     ("named", r"(?P<name>[a-z]{3,9})\.? (?P<d>[0-9]{1,2})(?:st|nd|rd|th)?,? (?P<y>[0-9]{4})")))
@@ -175,8 +179,8 @@ def deposit(text, label=None):
     return amount(text, label)
 
 
-def moment(text):
-    """Read one printed date or time: an ISO date or one with a named month, and an optional time."""
+def moment(text, dates=None):
+    """Read one printed date or time. `dates` is the source profile's numeric order, if declared."""
     folded = _fold(text)
     if _BLANK.fullmatch(folded):
         return Reading("unknown", rule="blank.v1")
@@ -186,10 +190,19 @@ def moment(text):
     if not found:
         return _doubt("unrecognized", "date.v1")
     kind, match = found
-    rule, day = f"date.{kind}.v1", int(match["d"])
-    month = int(match["m"]) if kind == "iso" else _NAMES.get(match["name"])
-    if month is None:
-        return _doubt("unrecognized", rule)
+    if kind == "numeric":
+        a, b = int(match["a"]), int(match["b"])
+        if dates:
+            (day, month), rule = (a, b) if dates == "dmy" else (b, a), f"date.{dates}.v1"
+        elif a == b or (a > 12) != (b > 12):  # the order cannot change the date
+            (day, month), rule = (a, b) if b <= 12 else (b, a), "date.unambiguous.v1"
+        else:
+            return _doubt("ambiguous_date" if a <= 12 else "invalid_date", "date.numeric.v1")
+    else:
+        rule, day = f"date.{kind}.v1", int(match["d"])
+        month = int(match["m"]) if kind == "iso" else _NAMES.get(match["name"])
+        if month is None:
+            return _doubt("unrecognized", rule)
     year, ap = int(match["y"]), match["ap"]
     clock = match["h"] and [int(match["h"]), int(match["mi"]), int(match["s"] or 0)]
     if not 2000 <= year <= 2099:
@@ -229,8 +242,8 @@ def _cell(item):
     return name, text, label, page, locator, span and tuple(span)
 
 
-def _field(name, cells, source_id, version):
-    read = [moment(c[1]) if name in DATES else deposit(c[1], c[2]) if name == "emd"
+def _field(name, cells, source_id, version, dates):
+    read = [moment(c[1], dates) if name in DATES else deposit(c[1], c[2]) if name == "emd"
             else amount(c[1], c[2]) for c in cells]
     sources = tuple(Source(source_id, version, page, locator, label, text, span, r.rule)
                     for r, (_, text, label, page, locator, span) in zip(read, cells))
@@ -252,10 +265,12 @@ class Book:
     """Normalized fields per (source id, tender) and version, in recorded order.
 
     Each call validates its whole input before changing anything. A version binds its cells:
-    sending them again writes nothing, and other cells under it are refused.
+    sending them again writes nothing, and other cells under it are refused. A source profile is
+    fixed once declared, since reading stored dates in another order would change what they say.
     """
 
     def __init__(self):
+        self._profiles = {}  # source id -> declared numeric date order, or None
         self._versions = {}  # (source id, version) -> (tender, cells)
         self._history = {}   # (source id, tender) -> [(version, {name: Field})]
         self._writes = []
@@ -265,10 +280,21 @@ class Book:
         """Every recorded change, in order."""
         return tuple(self._writes)
 
+    def declare(self, profile):
+        """Register a source profile: its id and the numeric date order it declares, if any."""
+        _members(profile, "source_id", "dates")
+        source, dates = _label(profile["source_id"], "source_id"), profile.get("dates")
+        require(dates is None or dates in CONVENTIONS, "Unknown date convention")
+        require(self._profiles.get(source, dates) == dates, "Conflicting profile for source")
+        if source not in self._profiles:
+            self._profiles[source] = dates
+            self._writes.append(("profile", source, dates))
+
     def record(self, capture):
         """Normalize the cells of one captured version of a tender page."""
         _members(capture, "source_id version tender cells")
         source, version = _label(capture["source_id"], "source_id"), capture["version"]
+        require(source in self._profiles, "Undeclared source")
         require(type(version) is str and re.fullmatch("[0-9a-f]{64}", version),
                 "Expected the capture's SHA-256 as version")
         tender, items = _label(capture["tender"], "tender"), capture["cells"]
@@ -280,7 +306,8 @@ class Book:
             require(self._versions[source, version] == (tender, cells),
                     "Version reused for different content")
             return receipt
-        found = {name: _field(name, mine, source, version) for name in FIELDS
+        dates = self._profiles[source]
+        found = {name: _field(name, mine, source, version, dates) for name in FIELDS
                  if (mine := [c for c in cells if c[0] == name])}
         merged = {**self.current(source, tender), **found}
         start, close = merged.get("submission_start"), merged.get("closing")
@@ -300,12 +327,17 @@ class Book:
             merged.update(found)
         return merged
 
+    def history(self, source_id, tender, name):
+        """Every recorded reading of one field, oldest first."""
+        versions = self._history.get((source_id, tender), ())
+        return tuple(found[name] for _, found in versions if name in found)
+
     def encode(self):
-        """Canonical bytes of every recorded field. Equal books give equal bytes."""
-        return evidence.encode([
+        """Canonical bytes of every profile and recorded field. Equal books give equal bytes."""
+        return evidence.encode(dict(profiles=self._profiles, records=[
             dict(source_id=source, tender=tender, version=version,
                  fields={name: asdict(field) for name, field in found.items()})
-            for (source, tender), versions in self._history.items() for version, found in versions])
+            for (source, tender), versions in self._history.items() for version, found in versions]))
 
 
 def site(current):
