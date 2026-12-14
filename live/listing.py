@@ -30,6 +30,7 @@ CHUNK = 64 * 1024  # every pre-scan checks the deadline at least this often
 _PAGER = re.compile(r"(?:\b(?:page|pg)|\u092a\u0943\u0937\u094d\u0920)\.?\s{0,4}(?:no\.?)?\s{0,4}:?\s{0,4}(\d{1,9})\s{0,8}"
                     r"(?:of|/|\u0915\u093e)\s{0,8}(\d{1,9})", re.I)
 _OF = re.compile(r"\bof\s{0,8}(\d{1,9})\b", re.I)
+_MARKERS = frozenset(("no results", "no tenders found"))  # the official empty-result markers
 _NEXT_TEXT = frozenset(("next", "\u203a", "\u00bb", "\u0905\u0917\u0932\u093e", ">", ">>"))
 _NEXT_HINTS = ("page=2", "pageno=2", "__dopostback")
 _ACCESS = re.compile(
@@ -39,7 +40,8 @@ _ACCESS = re.compile(
     r"|invalid\s{1,8}session|one[\s-]{1,3}time\s{1,8}password|(?:verification|security)\s{1,8}code"
     r"|characters\s{1,8}shown\s{1,8}in\s{1,8}(?:the\s{1,8})?image|an\s{1,8}error\s{1,8}has\s{1,8}occurred"
     r"|bad\s{1,8}request|404|page\s{1,8}not\s{1,8}found|too\s{1,8}many\s{1,8}requests"
-    r"|internal\s{1,8}server\s{1,8}error|service\s{1,8}unavailable"
+    r"|internal\s{1,8}server\s{1,8}error|service\s{1,8}unavailable|maintenance"
+    r"|temporar(?:y|ily)\s{1,8}unavailable|try\s{1,8}again\s{1,8}later"
     r"|account\s{1,8}(?:is\s{1,8}|has\s{1,8}been\s{1,8})?locked|java\.[a-z.]{2,60}|\w{0,40}exception"
     r"|(?:expired|invalid|timed[\s-]{0,3}out)\s{1,8}session"
     r"|session[\s\S]{0,40}?(?:expir|ended|time[ds]?[\s-]{0,3}out|timeout|over|invalid|terminat"
@@ -55,6 +57,7 @@ _CHROME_LABELS = frozenset(("\u0932\u0949\u0917\u093f\u0928", "\u0932\u0949\u091
                             "bidder enrollment", "bidder enrolment"))
 _CHROME_TOKENS = frozenset("nav navbar navigation menu header topnav topbar navmenu".split())
 _SEPARATORS = re.compile(r"[\s|/\\\u00b7\u2022\-\u2013\u2014,.:;>\u00bb\u203a]*")
+_JUNK = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]")
 _FIELD_WORDS = frozenset("otp mobile captcha password passwd pwd login userid username".split())
 _CHARSET = re.compile(r"charset\s{0,8}=\s{0,8}[\"']?\s{0,8}([A-Za-z0-9_.:-]{1,64})", re.I)
 _XML = re.compile(r"\s*<\?xml[^>]{0,256}>", re.I)
@@ -310,6 +313,134 @@ def _access_prompt(scan, checkpoint):
     return False
 
 
+def _norm(text):
+    """NFKC, casefold and collapse whitespace: how header labels are compared."""
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+class _Table:
+    __slots__ = ("rows", "row", "cell")
+
+    def __init__(self):
+        self.rows, self.row, self.cell = [], None, None  # row: ([th texts], [td texts])
+
+
+class _Tables(HTMLParser):
+    """Read every table's header row, marker rows and data rows, nested tables separately."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.done, self.overflow = [], [], False
+
+    @staticmethod
+    def _close_cell(table):
+        if table.cell is not None:
+            table.row[0 if table.cell[0] == "th" else 1].append(table.cell[1])
+            table.cell = None
+
+    def _close_row(self, table):
+        self._close_cell(table)
+        if table.row is not None:
+            if len(table.rows) >= 20_000:
+                self.overflow = True
+            else:
+                table.rows.append(table.row)
+            table.row = None
+
+    def _close_table(self):
+        table = self.stack.pop()
+        self._close_row(table)
+        if len(self.done) >= 256:
+            self.overflow = True
+        else:
+            self.done.append(table)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self.stack.append(_Table())
+        elif self.stack and tag in ("tr", "th", "td"):
+            table = self.stack[-1]
+            if tag == "tr":
+                self._close_row(table)
+            elif table.row is None:
+                table.row = ([], [])
+            if tag == "tr":
+                table.row = ([], [])
+            else:
+                self._close_cell(table)
+                table.cell = [tag, ""]
+
+    def handle_endtag(self, tag):
+        if not self.stack:
+            return
+        table = self.stack[-1]
+        if tag in ("th", "td"):
+            self._close_cell(table)
+        elif tag == "tr":
+            self._close_row(table)
+        elif tag == "table":
+            self._close_table()
+
+    def handle_data(self, data):
+        if self.stack and self.stack[-1].cell is not None:
+            cell = self.stack[-1].cell
+            cell[1] = (cell[1] + data)[:300]
+
+    def finish(self):
+        self.close()
+        while self.stack:
+            self._close_table()
+
+
+def _summaries(markup, checkpoint):
+    """Return (header labels or None, marker rows, data rows) for every table, or None on overflow."""
+    parser = _Tables()
+    for start in range(0, len(markup), CHUNK):
+        checkpoint()
+        parser.feed(markup[start:start + CHUNK])
+    checkpoint()
+    parser.finish()
+    if parser.overflow:
+        return None
+    result = []
+    for table in parser.done:
+        head = table.rows[0] if table.rows else None
+        labels = tuple(_norm(t) for t in head[0]) if head and head[0] and not head[1] else None
+        markers = data = 0
+        for th, td in (table.rows[1:] if labels is not None else ()):
+            text = _norm(" ".join(th + td))
+            if text in _MARKERS:
+                markers += 1
+            elif text:
+                data += 1
+        result.append((labels, markers, data))
+    return result
+
+
+def _template_reason(markup, labels, checkpoint):
+    """None when the page has the control's results table, empty, with the marker inside it."""
+    tables = _summaries(markup, checkpoint)
+    matching = [t for t in tables or () if t[0] == labels]
+    if len(matching) != 1 or matching[0][2]:
+        return "template_missing"
+    return None if matching[0][1] else "marker_outside_results"
+
+
+def _malformed(markup, checkpoint):
+    """True when the markup ends inside an unterminated construct or is mostly junk."""
+    if markup.rfind("<") > markup.rfind(">"):
+        return True
+    low = markup.lower()
+    if (low.count("<!--") > low.count("-->") or low.count("<script") > low.count("</script")
+            or low.count("<style") > low.count("</style") or low.count("<![cdata[") > low.count("]]>")):
+        return True
+    junk = 0
+    for start in range(0, len(markup), CHUNK):
+        checkpoint()
+        junk += len(_JUNK.findall(markup[start:start + CHUNK]))
+    return junk * 2 > len(markup)
+
+
 def _text(value, name):
     if not isinstance(value, str) or not value.strip() or not value.isprintable():
         raise ValueError("Invalid " + name)
@@ -557,27 +688,34 @@ def _observe(capture, checkpoint):
 def _read(capture, markup, checkpoint, scope, pagers, scan):
     reader = ListingReader(capture.route, capture.status)
     context = Context("listing", None, capture.source_key, capture.tenant, capture.tenant, "")
+    facts = dict(scan=scan, pagers=pagers, markup=markup, labels=None)
     try:
         page = reader.parse(capture.body, context=context, checkpoint=checkpoint)
     except UnexpectedContent:
         return _u(_prompt_reason(reader, markup)), None
     except Unreadable:
-        return _u("unreadable"), None
+        return _u("unreadable"), facts
     if page.rows:
         rows, reason = _rows(page, scope)
-        return (("rows", (), rows) if rows is not None else _u(reason)), None
+        facts["labels"] = tuple(_norm(cell.label) for cell in page.rows[0].cells)
+        if rows is not None:
+            return ("rows", (), rows), facts
+        return _u(reason), facts if reason in ("missing_identifier", "missing_title") else None
     if not page.empty:
-        return _u("empty_shell"), None
+        return _u("empty_shell"), facts
     if _access_prompt(scan, checkpoint):
         return _u("access_prompt"), None
-    # A marker alone never proves zero results: confirm_empty adds the other two proofs.
-    facts = dict(more_pages=page.next_page is not None or _more_pages(scan, pagers, checkpoint))
-    return _u("empty_unproven"), facts
+    return _u("empty_unproven"), dict(facts, more_pages=page.next_page is not None)
 
 
 def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_ns):
-    """Confirm zero results only with all of: the official marker on page 1 of 1 with no
-    further page, and a control capture of the same listing that returns a known record.
+    """Confirm zero results only on positive structural proof, all of:
+
+    * the control capture (a page with rows) defines the listing template, its header row;
+    * the empty page has a table with exactly that header row, the official marker inside
+      that table after the header, and no data rows;
+    * page 1 of 1, no further page, no access wording anywhere, and the control returns the
+      known record.
     One deadline covers both parses.
     """
     if not isinstance(control, Capture):
@@ -586,24 +724,37 @@ def confirm_empty(page, control, control_reference, *, clock_ns=time.monotonic_n
         raise ValueError("Invalid control reference")
     checkpoint = _budget(clock_ns)
     verdict, facts = _observe(page, checkpoint)
-    if facts is None:
-        return _bind(page, verdict)  # already unknown or rows: never an empty result
-    reasons = []
-    if page.page != 1 or facts["more_pages"]:
-        reasons.append("pagination_incomplete")
-    if not control_reference.strip():
-        reasons.append("control_missing")
-    elif (control.source_key, control.tenant, control.route) != (page.source_key, page.tenant,
-                                                                 page.route):
-        reasons.append("control_mismatch")
-    else:
-        seen, _ = _observe(control, checkpoint)
-        if seen[1] == ("timeout",):
-            reasons.append("timeout")
-        elif seen[0] != "rows" or not any(control_reference in (row.tender_id, row.reference_number)
-                                          for row in seen[2]):
-            reasons.append("control_failed")
+    if facts is None or verdict[0] == "rows":
+        return _bind(page, verdict)  # a hard failure, or rows: never an empty result
+    try:
+        if _access_prompt(facts["scan"], checkpoint):
+            return _bind(page, _u("access_prompt"))
+        if _malformed(facts["markup"], checkpoint):
+            return _bind(page, _u("malformed_markup"))
+        reasons, labels = [], None
+        if page.page != 1 or facts.get("more_pages") or _more_pages(facts["scan"], facts["pagers"], checkpoint):
+            reasons.append("pagination_incomplete")
+        if not control_reference.strip():
+            reasons.append("control_missing")
+        elif (control.source_key, control.tenant, control.route) != (page.source_key, page.tenant,
+                                                                     page.route):
+            reasons.append("control_mismatch")
+        else:
+            seen, control_facts = _observe(control, checkpoint)
+            if seen[1] == ("timeout",):
+                reasons.append("timeout")
+            elif seen[0] != "rows" or not any(control_reference in (row.tender_id, row.reference_number)
+                                              for row in seen[2]):
+                reasons.append("control_failed")
+            else:
+                labels = control_facts["labels"]
+        if labels is not None:
+            reason = _template_reason(facts["markup"], labels, checkpoint)
+            if reason:
+                reasons.append(reason)
+    except TimeoutError:
+        return _bind(page, _u("timeout"))
     if reasons:
         return _bind(page, _u(*reasons))
-    return _bind(page, ("empty_confirmed", ("official_marker", "pagination_complete",
+    return _bind(page, ("empty_confirmed", ("official_marker", "template_matched", "pagination_complete",
                                             "control_passed"), ()))
