@@ -1,0 +1,505 @@
+{
+ "phase": "R35",
+ "pockets": [
+  {
+   "id": "R35.01",
+   "status": "offline-pass",
+   "control": "v3/r35/triage.py:resolve_fields",
+   "test": "v3.r35.tests.test_r35_g1.TestR35_01",
+   "predict": {
+    "A": "verified structured closing date and EMD used as-is; only bid_amount sent to the document reader",
+    "B": "closing date unverified -> reader asked for closing_date and bid_amount; EMD still structured",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "closing_date via structured (evidence row 7), parsed_fields ['bid_amount'], reader calls [('bid_amount',)], bid_amount 'INR 4,52,30,000' read from native text",
+    "B": "verified flag removed (value and evidence kept) -> parsed_fields ['closing_date','bid_amount'], closing date read from page 3 text; EMD entry identical to A; with the verified check removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.02",
+   "status": "offline-pass",
+   "control": "v3/r35/triage.py:route_pages",
+   "test": "v3.r35.tests.test_r35_g1.TestR35_02",
+   "predict": {
+    "A": "five searchable pages all native, no OCR pages",
+    "B": "scan inserted at page 3 -> only page 3 routed to OCR, other five keep native text",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "routes 1-5 native, ocr_pages []; a page whose glyphs decode to replacement characters routes to ocr (parser_warning, corrupt_characters)",
+    "B": "routes native,native,ocr,native,native,native; page 3 reasons ['sparse_text'], text_layer image_only; native text hashes equal A's five pages; with per-page routing replaced by a document-level scan test B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.03",
+   "status": "offline-pass",
+   "control": "v3/r35/triage.py:PageStore",
+   "test": "v3.r35.tests.test_r35_g1.TestR35_03",
+   "predict": {
+    "A": "first run parses 5 pages; replay parses 0 and reuses 5",
+    "B": "parser error on page 3 -> queue [3]; replay re-parses page 3 only",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "parsed [1..5], failed []; second run parsed [], reused [1..5], extracts equal",
+    "B": "failed [3], queue [3], pending [3]; retry parsed [3], reused [1,2,4,5] with extracts identical to a clean run; 5 ok rows; with reuse removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.04",
+   "status": "offline-pass",
+   "control": "v3/r35/triage.py:settle",
+   "test": "v3.r35.tests.test_r35_g1.TestR35_04",
+   "predict": {
+    "A": "two compatible bid readings (lakh grouping and crore) publish INR 45230000; queue empty",
+    "B": "incompatible second reading -> bid_amount public None and one review row; EMD still public",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "public {bid_amount: 'INR 45230000', emd: 'INR 125000.5'}, queue []",
+    "B": "bid_amount None, state in_review:incompatible_readings, one row (N1@rev-1, bid_amount, both readings); EMD unchanged; re-settle keeps 1 row; with the incompatibility check removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.05",
+   "status": "offline-pass",
+   "control": "v3/r35/triage.py:paid_gate",
+   "test": "v3.r35.tests.test_r35_g1.TestR35_05",
+   "predict": {
+    "A": "routing on, current approval and processing grant for the exact excerpt -> may reserve; default config refuses",
+    "B": "expired approval -> refused paid_approval_expired; other excerpt still allowed",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "may_reserve True with test routing switch; default config reasons ['model_routing_off']",
+    "B": "reasons ['paid_approval_expired']; difficult scan with nothing else -> ['paid_approval_missing','processing_rights_missing']; display-only grant -> ['processing_rights_not_covering']; sibling excerpt may_reserve True; with the expiry check removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.06",
+   "status": "offline-pass",
+   "control": "v3/r35/eligibility.py:Eligibility.observe",
+   "test": "v3.r35.tests.test_r35_g2.TestR35_06",
+   "predict": {
+    "A": "new notice + material amendment = 2 eligible revisions for S1",
+    "B": "same amendment replayed -> not counted, counts unchanged",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "(True,new),(True,material_change); sources {S1:2,S2:1}, service 3",
+    "B": "replay returns same revision, counted False; day counts identical, S2 still 1; with replay-dependent revision keys B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.07",
+   "status": "offline-pass",
+   "control": "v3/r35/eligibility.py:business_fingerprint",
+   "test": "v3.r35.tests.test_r35_g2.TestR35_07",
+   "predict": {
+    "A": "poll repeat and mirrored copy add nothing; S1 1",
+    "B": "new parser build on the same edition -> not counted",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "counted [True, False, False, True]; sources {S1:1, S2:1}",
+    "B": "parser p2 rerun counted False, logged as one more poll; day counts unchanged; with parser build in the fingerprint B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.08",
+   "status": "offline-pass",
+   "control": "v3/r35/eligibility.py:Eligibility.day_counts",
+   "test": "v3.r35.tests.test_r35_g2.TestR35_08",
+   "predict": {
+    "A": "original + amendment with 4 attachments -> S1 2",
+    "B": "fifth attachment under the same amendment -> files 5, S1 still 2",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "4 files on the amendment; sources {S1:2}, service 2",
+    "B": "fifth observation same revision, counted False; files annex-1..5; counts unchanged; original revision has no files; with COUNT(*) instead of distinct parents the count follows files and B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.09",
+   "status": "offline-pass",
+   "control": "v3/r35/eligibility.py:Eligibility.retry",
+   "test": "v3.r35.tests.test_r35_g2.TestR35_09",
+   "predict": {
+    "A": "revision seen 23:50 IST 30 Nov; retry 23:55 charged to 2026-11-30",
+    "B": "retry at 00:05 IST 1 Dec still charged to 2026-11-30; 1 Dec untouched",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "ist_day 2026-11-30, charged 2026-11-30",
+    "B": "charged 2026-11-30; re-poll after midnight not counted, day 2026-11-30; 2026-12-01 counts {} / 0; one retry row; with the retry clock's day B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.10",
+   "status": "offline-pass",
+   "control": "v3/r35/eligibility.py:Eligibility.day_counts",
+   "test": "v3.r35.tests.test_r35_g2.TestR35_10",
+   "predict": {
+    "A": "S1 six revisions, service 6, source cap 0",
+    "B": "94 unrelated revisions from S2/S3 -> S1 still 6, service 100, caps 0 and 15",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "sources {S1:6}, service 6, hard cap 0",
+    "B": "sources {S1:6,S2:50,S3:44}, service 100, caps (0, 15); with source counts replaced by the service total B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.11",
+   "status": "offline-pass",
+   "control": "v3/r35/limits.py:target_breach / Allowances.flags",
+   "test": "v3.r35.tests.test_r35_g3.TestR35_11",
+   "predict": {
+    "A": "10 assisted of 100 -> no flag",
+    "B": "11th assisted -> flags service and source:S1; mirrored sources can breach at service level alone",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "flags [] on both days; target_breach(10,100) False, (11,100) True",
+    "B": "11th reservation still allowed (cap 15); flags ['service','source:S1']; other day []; mirrored S4/S5 6+5 of shared 100 -> ['service'] only; with the breach test removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.12",
+   "status": "offline-pass",
+   "control": "v3/r35/limits.py:hard_cap / Allowances.reserve",
+   "test": "v3.r35.tests.test_r35_g3.TestR35_12",
+   "predict": {
+    "A": "7 eligible -> cap 1, first reservation succeeds",
+    "B": "6 eligible -> cap 0, refused; S2 with 100 takes exactly 15 distinct",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "reserved; hard_cap 6,7,100,106 = 0,1,15,15",
+    "B": "source_cap_reached cap 0, no reservation; S2 15 reserved then source_cap_reached; repeat of S2-r000 new False; S2 usage 15/15; with rounding instead of floor B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.13",
+   "status": "offline-pass",
+   "control": "v3/r35/limits.py:Allowances.reserve",
+   "test": "v3.r35.tests.test_r35_g3.TestR35_13",
+   "predict": {
+    "A": "three distinct reservations fill caps of 3 at source and service",
+    "B": "competing request during the last-slot transaction -> ledger_busy, then source_cap_reached",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "3 reserved; usage service 3/3, source:S1 3/3",
+    "B": "last slot reserved; rival got ledger_busy inside the lock, then source_cap_reached cap 3; reservations r000-r002 only; S2 day untouched; with a deferred or split transaction B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "Proved on one SQLite file (BEGIN IMMEDIATE); a production ledger on another store needs its own concurrency proof.",
+   "review": ""
+  },
+  {
+   "id": "R35.14",
+   "status": "offline-pass",
+   "control": "v3/r35/limits.py:Allowances.attempt",
+   "test": "v3.r35.tests.test_r35_g3.TestR35_14",
+   "predict": {
+    "A": "charge committed before dispatch; successful call; usage 1/1",
+    "B": "timeout on first call -> usage still 1 at source and service; failure recorded apart; release refused",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "outcome ok; usage source 1 service 1; attempts [(call-1, S1-r000, ok)]",
+    "B": "outcome timeout; usage 1/1; attempts row timeout; release -> charged_attempt_kept; reservation state charged; S2 0; duplicate call id refused; a non-stub callable is refused (paid_ai_off); with release allowed after a charge B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.15",
+   "status": "offline-pass",
+   "control": "v3/r35/limits.py:Allowances.reserve",
+   "test": "v3.r35.tests.test_r35_g3.TestR35_15",
+   "predict": {
+    "A": "both counters present -> reserved",
+    "B": "service counter missing -> service_counter_unavailable while S1 has 6 spare",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "reserved True",
+    "B": "reason service_counter_unavailable; S1 0/6 and S2 0/6 unchanged; no reservation; with a default for missing counters B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.16",
+   "status": "offline-pass",
+   "control": "v3/r35/spend.py:ceiling_minor / CostRecord.hold",
+   "test": "v3.r35.tests.test_r35_g4.TestR35_16",
+   "predict": {
+    "A": "explicit 500-paise test ceiling -> 120 held",
+    "B": "ceiling unset -> denied spend_ceiling_zero with the revision allowance still free",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "held; row (call-1, 120, held)",
+    "B": "denied spend_ceiling_zero, row logged not_dispatched; allowance usage identical (S1 1 of 6); None -> 0; 1.5 -> ceiling_not_minor_units; with an unlimited default B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.17",
+   "status": "offline-pass",
+   "control": "v3/r35/spend.py:CostRecord",
+   "test": "v3.r35.tests.test_r35_g4.TestR35_17",
+   "predict": {
+    "A": "C1 hold 100 times out; retry C1-r1 holds its own 100 and succeeds",
+    "B": "retry estimate 201 (> 200 unreserved) -> denied and logged; never dispatched",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "rows C1 held timeout, C1-r1 parent C1 held ok; totals calls 2 held 200 failed 1 succeeded 1",
+    "B": "C1-r1 denied insufficient_unreserved_funds not_dispatched; C1 row unchanged; stub calls 1; dispatch of C1-r1 -> no_cost_hold; with the estimate left out of the check B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.18",
+   "status": "offline-pass",
+   "control": "v3/r35/spend.py:build_request",
+   "test": "v3.r35.tests.test_r35_g4.TestR35_18",
+   "predict": {
+    "A": "approved clause 4.1 span gives exactly that clause text",
+    "B": "span extended 5 characters into clause 4.2 -> span_outside_approval",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "text equals clause 4.1, span page 4 0..56, no 4.2 text",
+    "B": "span_outside_approval; tampered payload adding page 5 -> payload_text_mismatch; other file's approved clause 7.1 unchanged; with the span check removed B fails (validation then reports payload_text_mismatch)",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.19",
+   "status": "field-pending",
+   "control": "v3/r35/spend.py:screen / model_payload",
+   "test": "v3.r35.tests.test_r35_g4.TestR35_19",
+   "predict": {
+    "A": "clean clause 4.1 payload passes with only reviewed fields",
+    "B": "synthetic bidder account number in the clause -> whole excerpt blocked",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "payload {revision, clause_id 4.1, clause_text}",
+    "B": "private_content_detected kinds ['bank_account','long_digits']; next clause 4.2 still passes; extra bidder field -> field_not_reviewed; with the screen removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "Pattern screen and field allowlist are proved only for the synthetic cases (account numbers, IFSC, PAN, email, phone, credential markers); bidder names and addresses are not detectable by pattern. Needs a reviewed sample of real permitted clause passages labelled for private content and the owner's list of reviewed public clause fields.",
+   "review": ""
+  },
+  {
+   "id": "R35.20",
+   "status": "offline-pass",
+   "control": "v3/r35/spend.py:Staging.review",
+   "test": "v3.r35.tests.test_r35_g4.TestR35_20",
+   "predict": {
+    "A": "staged closing date and EMD withheld until reviewed, then confirmed against pages 3 and 2",
+    "B": "suggested date one day later -> withheld suggestion_not_in_source; EMD confirmed",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "public {} before review; both confirmed; public closing_date and emd",
+    "B": "closing_date withheld suggestion_not_in_source; public {emd}; bid-opening time offered as closing date also withheld; with value matching removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.21",
+   "status": "field-pending",
+   "control": "v3/r35/audit.py:build_sample",
+   "test": "v3.r35.tests.test_r35_g5.TestR35_21",
+   "predict": {
+    "A": "three samples with current grants and checker-b references frozen",
+    "B": "one grant expired -> that sample excluded, others identical",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "samples S-EN-1, S-HI-1, S-XL-1; excluded []; grant GRANT-S-HI-1, checkers ['checker-b']",
+    "B": "excluded [S-HI-1 processing_grant_expired]; remaining samples identical to A; self-checked reference -> reference_not_independent; with the expiry check removed B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "Needs the private quality sample: real processing-permission records for each checked document and reference values confirmed by an independent checker; synthetic grants and checker labels prove only the join and exclusion logic.",
+   "review": ""
+  },
+  {
+   "id": "R35.22",
+   "status": "offline-pass",
+   "control": "v3/r35/audit.py:stratify",
+   "test": "v3.r35.tests.test_r35_g5.TestR35_22",
+   "predict": {
+    "A": "digital/en 2/3 and scan/hi 1/2 (1 unresolved) reported separately",
+    "B": "Hindi scan labelled English digital -> strata unchanged, label conflict recorded",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "strata digital/en samples 1 checked 3 correct 2; scan/hi samples 1 checked 2 correct 1 unresolved 1",
+    "B": "same strata; label_conflicts [S-HI-1 declared digital/en observed scan/hi]; English stratum still 1 sample; with declared labels used B fails. No real accuracy is claimed.",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.23",
+   "status": "offline-pass",
+   "control": "v3/r35/audit.py:exact_match",
+   "test": "v3.r35.tests.test_r35_g5.TestR35_23",
+   "predict": {
+    "A": "INR 1,25,000.50 = 1,25,000.5; 4.523 crore = 4,52,30,000; Devanagari date = ASCII date",
+    "B": "reference 1,25,000.51 -> mismatch; other comparisons unchanged",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "three matches: INR 125000.5, INR 45230000, 2026-11-30T15:00",
+    "B": "emd mismatch (INR 125000.51 vs INR 125000.5); siblings equal; 30/11/2025 vs 30/11/2026 mismatch; unreadable reference refused; with rupee-level comparison B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.24",
+   "status": "offline-pass",
+   "control": "v3/r35/audit.py:Measures",
+   "test": "v3.r35.tests.test_r35_g5.TestR35_24",
+   "predict": {
+    "A": "S-EN-1: 6 pages, 1 OCR page, 40 ms (test clock), 5 fields, 1 unresolved",
+    "B": "replay forcing page 1 through local OCR -> 2 OCR pages, 80 ms, exceptions still 1/5",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "row (6, 1, 40, 5, 1); run report cpu 80 ms over 2 samples, ocr 2 per page /7, exceptions 2 per field /7",
+    "B": "run-2 ocr 2/6 and cpu 80; exceptions 1/5; run-1 report unchanged; sibling sample still 1 OCR page; with forced pages not counted B fails. CPU uses an injected test clock and OCR is a local stand-in callback.",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R35.25",
+   "status": "offline-pass",
+   "control": "v3/r35/audit.py:freeze_audit",
+   "test": "v3.r35.tests.test_r35_g5.TestR35_25",
+   "predict": {
+    "A": "dated audit 2026-11-30: 2 matches, 1 wrong bid amount kept with expected and observed",
+    "B": "EMD value cleared -> unresolved row kept; rewrite of the frozen date refused",
+    "A2": "same digest, no duplicate row"
+   },
+   "observed": {
+    "A": "written; counts match 2 mismatch 1 unresolved 0; wrong row INR 45230000 vs INR 42530000 (raw INR 4,25,30,000)",
+    "B": "same-date rewrite -> audit_already_frozen; new audit emd unresolved (expected INR 125000.5, observed None); counts 1/1/1; other rows identical; with omitted values dropped B fails",
+    "A2": "digest equal; no duplicate rows"
+   },
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R35-1",
+   "status": "offline-pass",
+   "test": "v3.r35.tests.test_r35_g1.TestGroupR35_1",
+   "observed": "R35.01-05: scanned cost page with no processing grant: closing date from verified structured row, routes native/ocr/native x3, bid_amount unresolved and queued, gate ['processing_rights_missing'], model calls 0; contrast with a current grant reaches the offline stub once; replay digest equal, no duplicate review record",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R35-2",
+   "status": "offline-pass",
+   "test": "v3.r35.tests.test_r35_g2.TestGroupR35_2",
+   "observed": "R35.06-10: 7 eligible on 2026-11-30 (cap 1); late revision at 23:50 IST reserved; retry at 00:05 IST charged to 2026-11-30, already_reserved, second S1 revision source_cap_reached; eligible/cap/used 7/1/1 before and after; 2026-12-01 has no counts; replay equal",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R35-3",
+   "status": "offline-pass",
+   "test": "v3.r35.tests.test_r35_g3.TestGroupR35_3",
+   "observed": "R35.11-15: S1 6 eligible -> source_cap_reached cap 0; S2 94 -> 14 then source cap; mirrored S4/S5 sharing 100 -> 15 distinct then service_cap_reached with S5 at 5/15; retry not counted; service flag raised; replay equal",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R35-4",
+   "status": "offline-pass",
+   "test": "v3.r35.tests.test_r35_g4.TestGroupR35_4",
+   "observed": "R35.16-20: cost record rows C1 held timeout, C1-r1 held ok, C1-r2 denied insufficient funds, P1 denied private content, Z1 denied zero ceiling; DELETE and rewrites aborted by triggers; totals calls 5 held 200 denied 3 failed 1; replay equal with no extra rows",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  },
+  {
+   "id": "R35-5",
+   "status": "offline-pass",
+   "test": "v3.r35.tests.test_r35_g5.TestGroupR35_5",
+   "observed": "R35.21-25: wrong Hindi-scan EMD blocks the emd class (English EMD match not published); closing_date, bid_amount and tender_fee released; unresolved XLSX value withheld; corrected value releases emd; replay digest equal",
+   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R35-exit",
+  "status": "field-pending",
+  "test": "v3.r35.tests.test_r35_exit.TestExitR35",
+  "observed": "Offline stand-in on a synthetic ZIP (English searchable PDF, two-page Hindi scan, BOQ XLSX): native text and workbook cells read deterministically; scan routed ocr/ocr and its three fields queued; default config -> gate ['model_routing_off','paid_approval_missing','processing_rights_missing'], cost hold denied spend_ceiling_zero, a non-stub dispatcher refused paid_ai_off, 0 model calls; test counters S1 6 -> cap 0, S2 94, service 100, mirrored 100 -> 15 distinct then service_cap_reached; quality by file class pdf-digital 3/3, pdf-scan 0/2 with 2 withheld and nothing published, xlsx 1/1; replay digest equal, same-folder rerun adds no rows or allowance.",
+  "evidence_need": "Private evidence named by the phase (quality sample and AI counter checks) is not in this repo: needs a permission-cleared, independently checked sample of real documents per file class, daily eligible-revision counters from an authorised runner across real IST days, the owner's spend-authority decision (ceiling stays zero), R34 prerequisite (exit field-pending; tracker: no recorded phase decision) and the independent V3 reviewer. No live document, OCR service or model was used.",
+  "review": ""
+ }
+}

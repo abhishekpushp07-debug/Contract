@@ -38,6 +38,13 @@ def notice_pdf(scan_at=None, pages=None):
     return text_pdf(specs)
 
 
+def garbled_pdf():
+    """R35 A page whose text layer decodes to replacement characters, with a scan image behind it."""
+    return text_pdf([dict(runs=[(60, 700, "Schedule of rates continues"),
+                                dict(x=60, y=686, text=bytes(range(5, 15)), font="Mark")],
+                          image=(0, 0, 100, 100, 2, 2, bytes(4)))])
+
+
 def hindi_scan_pdf(pages=1):
     """R35 Image-only pages standing in for a scanned Hindi notice (no text layer at all)."""
     return text_pdf([scan_page(seed=n) for n in range(pages)])
@@ -62,7 +69,7 @@ def structured(closing_verified=True):
     """R35 Portal structured fields for the synthetic notice; only verified values may skip parsing."""
     return {
         "closing_date": dict(value="30/11/2026 15:00 IST", verified=closing_verified,
-                             evidence="portal.invalid structured row 7" if closing_verified else None),
+                             evidence="portal.invalid structured row 7"),
         "emd": dict(value="INR 1,25,000.50", verified=True, evidence="portal.invalid structured row 9"),
         "bid_amount": dict(value=None, verified=False, evidence=None),
     }

@@ -1,0 +1,499 @@
+{
+ "phase": "B15",
+ "pockets": [
+  {
+   "id": "B15.01",
+   "status": "field-pending",
+   "control": "v3/b15/directory.py:capture_directory",
+   "test": "v3.b15.tests.test_b15_g1.TestB15_01",
+   "predict": {
+    "A": "4 pages followed to the stated last page: 182 raw labels, 180 normalised hosts (181 raw), no flags; a reference of 183 labels or a capture that stops at page 3 is flagged",
+    "B": "fourth page unavailable: incomplete with page-unavailable, missing-final-page [4] and count changes (pages 3, labels 150, hosts 148); pages 1-3 rows and digests unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "complete, counts {pages 4, labels 182, hosts 180, raw_hosts 181}, page sizes 50/50/50/32, flags []; reference 183 -> one count-change flag; page 3 with no next link -> missing-final-page [4]",
+    "B": "incomplete; flags exactly page-unavailable(4), missing-final-page [4], count-change pages 4->3, labels 182->150, hosts 180->148; pages 1-3 identical to the original including per-page digests",
+    "A2": "untouched original replayed on fresh state: equal digest 6d82c595..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "DL01 (private) real capture of all four GNCTD directory pages with outbound links, to reproduce 182 labels on 180 hosts on the reference capture. The 182/180 counts and 4 pages are encoded only as a synthetic reference; filler labels and hosts are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.02",
+   "status": "field-pending",
+   "control": "v3/b15/directory.py:classify_bodies",
+   "test": "v3.b15.tests.test_b15_g1.TestB15_02",
+   "predict": {
+    "A": "types and parents from charter/signed-notice rows only: DJB statutory-body via signed NIT 05 (2026-27) (DL07); DTC statutory-body under TRANSPORT; Transport Department a department; unchartered offices unclassified",
+    "B": "DTC listed under the Departments heading: DTC keeps statutory-body type and basis, one review item directory-category-disagrees; Transport and every other body unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "DJB {statutory-body, parent UD, basis signed-notice NIT 05 (2026-27) DL07}; DTC statutory-body/TRANSPORT; counts department 47, directorate 42, statutory-body 42, hospital 3, training-institute 1, other-office 44; unclassified ACAD-HI, SYN-OFF-077, SYN-OFF-151; without the NIT row DJB type None",
+    "B": "review [{DTC, directory-category-disagrees, Departments, statutory-body}]; DTC not in department list; counts and all other 181 bodies identical",
+    "A2": "untouched original replayed on fresh state: equal digest 2fd18ea8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "DL07 (private) signed NIT text that states the Jal Board's statutory status, and the real charters or signed notices for Transport Department and DTC. Charter rows, parents and directory headings here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.03",
+   "status": "offline-pass",
+   "control": "v3/b15/directory.py:review_aliases",
+   "test": "v3.b15.tests.test_b15_g1.TestB15_03",
+   "predict": {
+    "A": "grouping by normalised host keeps all 182 labels on 180 hosts; DSCI East/West linked by a cited identity proof; health department and DGHS distinct; the two academy names held for review; no proof -> every pair review",
+    "B": "both academy names given one URL: hosts 179, academy pair basis multilingual-name + shared-host, still review with both labels; DSCI and health pairs unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "labels_kept 182, hosts 180, merged 1; pairs ACAD review, DGHS/HFW distinct, DSCI linked; academy labels 'Hindi Academy' and the Hindi-script name kept; identity [] -> all review, merged 0",
+    "B": "hosts 179, labels_kept 182, academy pair {basis [multilingual-name, shared-host], decision review, evidence None}; new shared host lists both academy labels; other pairs and shared-host lists identical",
+    "A2": "untouched original replayed on fresh state: equal digest 6aa4259e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real DL01 DSCI labels, academy names and hosts, or the legal-identity documents behind each pair (synthetic references).",
+   "review": ""
+  },
+  {
+   "id": "B15.04",
+   "status": "field-pending",
+   "control": "v3/b15/directory.py:reconcile_budget",
+   "test": "v3.b15.tests.test_b15_g1.TestB15_04",
+   "predict": {
+    "A": "two budget pages expand to D-1..D-36 with no missing or extra code; units join to the directory or DL06 issuers; DoE matched in the directory; DIET Keshav Puram and Patrachar Vidyalaya kept as education-only issuers; dropping page 2 lists D-19..D-36 missing",
+    "B": "DoE omitted from the directory: DoE kept as education-only under D-7; codes still D-1..D-36; all other units unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "codes D-1..D-36, missing [], accounted True, counts directory 43 / education-only 0 / budget-only 1 (Delhi State Cancer Institute); D-7 DoE status directory office DOE; education-only issuers [DIET Keshav Puram, Patrachar Vidyalaya]; page 2 dropped -> D-19..D-36 missing",
+    "B": "D-7 DoE {status education-only, office None, education True}; counts 42/1/1; accounted True; education-only issuers gain DoE; every other demand's units identical",
+    "A2": "untouched original replayed on fresh state: equal digest 780d7539..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "DL02 (private) both 2026-27 budget demand pages with the real D-1..D-36 units, the DL06 education issuers and the real DL01 join. Demand titles and units here are synthetic; only the 36-code range and the DoE case come from the spec.",
+   "review": ""
+  },
+  {
+   "id": "B15.05",
+   "status": "offline-pass",
+   "control": "v3/b15/directory.py:jurisdiction",
+   "test": "v3.b15.tests.test_b15_g1.TestB15_05",
+   "predict": {
+    "A": "jurisdiction from the authority's own record: DJB gnctd (statutory description, DL07 shape), MCD municipal (civic record, DL09 shape), Delhi Police union (Union demand, DL10 shape); a buyer with only a Delhi worksite stays unresolved",
+    "B": "DJB, MCD and Delhi Police given one Delhi worksite: groups and bases unchanged, three different groups; other worksites unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "groups gnctd [DJB, DOE, GTBH, HFW, PWD], municipal [MCD, NDMC-C], union [POLICE], unresolved [SYN-UNK]; bases statutory-description/DL07, civic-record/DL09, union-demand/DL10; SYN-UNK with Delhi worksite unresolved",
+    "B": "worksites of the three equal the common worksite; groups and buyer mapping identical; three distinct groups; other worksites identical",
+    "A2": "untouched original replayed on fresh state: equal digest e64037ae..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the contents of DL07, DL09 and DL10; the evidence rows are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.06",
+   "status": "offline-pass",
+   "control": "v3/b15/eproc.py:read_org_view",
+   "test": "v3.b15.tests.test_b15_g2.TestB15_06",
+   "predict": {
+    "A": "a valid organisation table becomes the snapshot; wrong headers or zero rows without an empty notice are unavailable and keep the prior snapshot",
+    "B": "expiry message on HTTP 200: unavailable (stale-session), previous snapshot preserved byte-for-byte, one failure logged separately",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "available, snapshot of 6 organisations at 2026-12-14T10:00, failures []; wrong headers -> unexpected-headers; empty rows -> unconfirmed-empty with prior snapshot kept",
+    "B": "unavailable/stale-session, failures [{2026-12-14T10:00, stale-session, http 200}], snapshot digest equals the prior snapshot (DJB count 12 kept)",
+    "A2": "untouched original replayed on fresh state: equal digest 2be797a4..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real DL03 organisation view or its expiry wording; table rows are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.07",
+   "status": "field-pending",
+   "control": "v3/b15/eproc.py:compare_portal",
+   "test": "v3.b15.tests.test_b15_g2.TestB15_07",
+   "predict": {
+    "A": "portal office paths map to directory IDs both ways: 6 matched with full paths, 1 portal-only, 2 directory-only; completeness not declared for a portal snapshot; declared only for a dated official list with a date",
+    "B": "an extra portal-only organisation is retained; matched and directory-only unchanged; completeness still undeclared",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "matched DHE, DJB (2 paths), DOE, DTC, IFC, PWD; portal-only [SYN-P-08]; directory-only [GTBH, TRANSPORT]; completeness {declared False, no-dated-list}; dated list 2026-11-30 -> declared as of that date; undated official list -> not declared; unpermitted snapshot rejected",
+    "B": "portal-only [SYN-P-08, SYN-P-09] with full path; matched and directory-only identical; completeness {declared False, no-dated-list}",
+    "A2": "untouched original replayed on fresh state: equal digest 4d3da9ae..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A dated public organisation list or an authorised export of the Delhi eProcurement portal (needs a rights grant), with full office paths. Until then completeness stays undeclared. Portal rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.08",
+   "status": "field-pending",
+   "control": "v3/b15/eproc.py:trace_references",
+   "test": "v3.b15.tests.test_b15_g2.TestB15_08",
+   "predict": {
+    "A": "2026_DJB_298986_1 and 2025_DE_281261_1 looked up separately; issuers confirmed against DL07 (DJB) and DL06 (DoE); a wrong issuer becomes that ID's own gap",
+    "B": "education ID unavailable: one retrieval gap for 2025_DE_281261_1 only; DJB still located with the same record",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "both located (DJB / Executive Engineer (IT) vs DL07; DoE / Patrachar Vidyalaya vs DL06), gaps []; DJB chain printed as PWD -> issuer-mismatch gap for DJB only, DoE still located",
+    "B": "gaps [{2025_DE_281261_1, retrieval-failed:http-404}]; located {2026_DJB_298986_1} identical to the original",
+    "A2": "untouched original replayed on fresh state: equal digest 9fa5b63d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted live lookup of 2026_DJB_298986_1 and 2025_DE_281261_1 on the Delhi eProcurement portal, and the DL07/DL06 issuer texts. The lookup results here are synthetic replicas of the spec's IDs.",
+   "review": ""
+  },
+  {
+   "id": "B15.09",
+   "status": "offline-pass",
+   "control": "v3/b15/eproc.py:verify_gem_change",
+   "test": "v3.b15.tests.test_b15_g2.TestB15_09",
+   "predict": {
+    "A": "the single bid number GEM/2022/B/2059577 is extracted and matched exactly against a bid-specific revision with the same changed text; a near-miss bid number or two numbers in the text are refused",
+    "B": "the revision URL replaced by the GeM homepage: unverified, generic-gem-link; extracted bid number unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "verified, revision 2, bid GEM/2022/B/2059577; 2059578 page -> bid-number-mismatch; two numbers in the text -> rejected bid-number-count",
+    "B": "unverified/generic-gem-link with bid_number GEM/2022/B/2059577; the original notice fixture keeps the revision URL",
+    "A2": "untouched original replayed on fresh state: equal digest f821eb9e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL06 education copy or the real GeM revision for GEM/2022/B/2059577 (synthetic replica on a .invalid host).",
+   "review": ""
+  },
+  {
+   "id": "B15.10",
+   "status": "offline-pass",
+   "control": "v3/b15/eproc.py:match_ppp",
+   "test": "v3.b15.tests.test_b15_g2.TestB15_10",
+   "predict": {
+    "A": "MCD PPP merges with the central listing only when buyer, reference (spacing-normalised) and all seven facilities agree; issuer stays MCD even on the central host; another buyer chain is held",
+    "B": "one of seven facilities replaced on the portal copy: held facilities-mismatch with the missing and extra facility named; buyer and reference checks still true; issuer MCD",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "merged, issuer Municipal Corporation of Delhi, tender 2026_MCD_SYN_88213_1, checks all true, 7/7 facilities, routes [DL09, eprocure.syn.invalid]; different buyer chain -> held buyer-mismatch with issuer MCD",
+    "B": "held, reasons [facilities-mismatch], missing [Najafgarh Zone], extra [Keshav Puram Zone], tender_id None; buyer and reference true; notice facilities unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest ee578ac1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL09 PPP reference, its seven facility names and the real central listing; all synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.11",
+   "status": "field-pending",
+   "control": "v3/b15/routes.py:board_inventory",
+   "test": "v3.b15.tests.test_b15_g3.TestB15_11",
+   "predict": {
+    "A": "current and archive links indexed by date (newest first) and issuer; 12 May EOI and 16 March CEO notice traced in the current list; a notice absent from both is a gap",
+    "B": "March CEO notice moved to the archive: recorded migrated-to-archive (was current); the EOI stays current; other rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "EOI-0512 current (Department of Environment), CEO-0316 current; counts current 3 / archive 2; index dates 2026-06-02..2025-11-03; CEO absent from both -> gap CEO-0316 missing",
+    "B": "CEO-0316 {migrated-to-archive, archive, was current}; EOI state/list/issuer unchanged; counts current 2 / archive 3; every other original index row present",
+    "A2": "untouched original replayed on fresh state: equal digest 6021d201..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real DL03 board snapshot (current and archive lists) observed through a permitted route, to recover the 12 May EOI and 16 March CEO notice or record their migration. Items here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.12",
+   "status": "field-pending",
+   "control": "v3/b15/routes.py:low_value_service",
+   "test": "v3.b15.tests.test_b15_g3.TestB15_12",
+   "predict": {
+    "A": "low-value link logs final URL after one redirect, access, last dated notice (2024-02-10) and dormant maintenance; the label's 5 lakh cutoff applies only under an order in force on 2026-12-14",
+    "B": "current order removed: cutoff not applied (no-current-order); destination, access and last notice unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "destination https://lvt.syn-delhi.invalid/home, 2 hops, accessible, last notice SYN-LV/2024/007 2024-02-10, 1 undated, dormant (1038 days), label 500000, cutoff applied under SYN-FIN/2021/LV-02; expiry text -> stale_session; label without value -> no-value-in-label",
+    "B": "cutoff {applied False, reason no-current-order}; every other field identical",
+    "A2": "untouched original replayed on fresh state: equal digest 00fe2ce3..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted observation of DL03's low-value link (final URL, access status, latest dated notice) and the current threshold order. Hops, notices and orders here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.13",
+   "status": "offline-pass",
+   "control": "v3/b15/routes.py:rfq_keys",
+   "test": "v3.b15.tests.test_b15_g3.TestB15_13",
+   "predict": {
+    "A": "RFQs keyed by portal ID, else by branch + issue date + PDF digest; an RFQ missing branch or PDF is held; two RFQs with one provisional key are refused",
+    "B": "portal number stripped from the Patrachar relocation RFQ: kept with a provisional key; other keys and held list unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "R1 portal:2025_DE_281261_1, R2 prov:it branch|2026-07-01|<pdf16>, R3 portal ID; held R4 missing [branch, pdf]; duplicate twin -> key-collision",
+    "B": "R1 {prov:patrachar vidyalaya|2025-09-15|<pdf16>, provisional, title kept}; R2, R3 and held identical",
+    "A2": "untouched original replayed on fresh state: equal digest 6406c173..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL06 branch PDFs and RFQ texts; synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.14",
+   "status": "offline-pass",
+   "control": "v3/b15/routes.py:index_council",
+   "test": "v3.b15.tests.test_b15_g3.TestB15_14",
+   "predict": {
+    "A": "D/2024 council quotation keyed by council reference (physical, 04 Dec 2026 15:00) and 2026_NDMC_301903_1 by portal ID (online, 10 Dec 2026 15:00); a clause without a clear mode is refused",
+    "B": "quotation given the e-tender's publication date: still two opportunities with their own deadlines; one review note, no merge; e-tender record unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "two opportunities: council:D/2024 physical 2026-12-04T15:00:00+05:30, portal:2026_NDMC_301903_1 online 2026-12-10T15:00:00+05:30, review []; vague clause -> ambiguous-submission-mode",
+    "B": "two opportunities; quotation published 2026-11-25, deadline 2026-12-04T15:00 kept; review [same-buyer-and-date-not-merged]; e-tender identical",
+    "A2": "untouched original replayed on fresh state: equal digest 99d32445..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL08 D/2024 quotation text and the real 2026_NDMC_301903_1 record; clauses are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.15",
+   "status": "offline-pass",
+   "control": "v3/b15/routes.py:attribute_postings",
+   "test": "v3.b15.tests.test_b15_g3.TestB15_15",
+   "predict": {
+    "A": "issuer read from the attachment's reference and signature: CEO media notice -> CEO, IT RFP -> IT department (posted on two hosts); a document without a signature leaves the issuer unresolved, never the host owner",
+    "B": "CEO notice posted under an IT procurement heading on the IT host: issuer still CEO, not IT procurement, one heading-issuer-mismatch review; IT RFP unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "CEO {issuer CEO, document-signature, it_procurement False, review []}; IT RFP {ITDEPT, it_procurement True, postings P2, P3}; unsigned CEO document on the IT host -> issuer None, issuer-not-in-document",
+    "B": "CEO issuer CEO via document-signature, posting on it.syn-delhi.invalid owner ITDEPT, it_procurement False, review [heading-issuer-mismatch]; IT RFP entry identical",
+    "A2": "untouched original replayed on fresh state: equal digest d31659fe..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL05/DL03 attachments or the CEO document's signature block; synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.16",
+   "status": "offline-pass",
+   "control": "v3/b15/records.py:join_references",
+   "test": "v3.b15.tests.test_b15_g4.TestB15_16",
+   "predict": {
+    "A": "signed NIT links NIT 05 (2026-27), DJB/IT-RFP/2026-27/03 and 2026_DJB_298986_1 into one opportunity; listings join by any of the three (spacing-normalised); an unsigned source is refused",
+    "B": "a second listing citing only the RFP number joins the same opportunity; all three references intact",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "one opportunity OPP:2026_DJB_298986_1, references intact, listings [L-PORTAL, L-BOARD], source DL07; spaced RFP joins, RFP .../04 unlinked; unsigned -> unsigned-source",
+    "B": "still one opportunity, listings [L-PORTAL, L-BOARD, L-RFP], L-RFP cites the RFP number, references identical, unlinked []",
+    "A2": "untouched original replayed on fresh state: equal digest 2c2942d1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL07 signed NIT itself; the three references are the spec's values used as synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B15.17",
+   "status": "offline-pass",
+   "control": "v3/b15/records.py:parse_schedule",
+   "test": "v3.b15.tests.test_b15_g4.TestB15_17",
+   "predict": {
+    "A": "schedule rows read by label: receipt 30 Oct 2026 15:00 IST and technical opening 15:30 IST stored separately; a 15:30 derived deadline is rejected; a missing opening row is refused",
+    "B": "submission and opening rows reversed: identical result; 15:30 deadline still rejected",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "submission 2026-10-30T15:00:00+05:30, technical_opening 2026-10-30T15:30:00+05:30; 15:00 accepted; 15:30 -> deadline-from-opening-row; three rows only -> missing-schedule-row",
+    "B": "output equal to the original; 15:30 -> deadline-from-opening-row; other rows unchanged",
+    "A2": "untouched original replayed on fresh state: equal digest a3eccc34..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real DL07 schedule; rows are synthetic with the spec's date and times.",
+   "review": ""
+  },
+  {
+   "id": "B15.18",
+   "status": "offline-pass",
+   "control": "v3/b15/records.py:eoi_history",
+   "test": "v3.b15.tests.test_b15_g4.TestB15_18",
+   "predict": {
+    "A": "PEC/686 events ordered by effective date and rebuilt after each new file: open -> extension to 18 Apr 2023 -> cancelled citing PEC/686; an extension seen after the cancellation cannot reopen",
+    "B": "earlier extension replayed after the cancellation: duplicate, no new event, status cancelled",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "status cancelled, deadline 2023-04-18, 3 events, log open/open/cancelled; extension {EXT, 2023-04-18}; cancellation {CAN, PEC/686}; files seen EOI, CAN, EXT -> still cancelled with extension 2023-04-18",
+    "B": "status cancelled, events 3, last log {EXT, duplicate}; first three log rows, extension and cancellation identical",
+    "A2": "untouched original replayed on fresh state: equal digest bac778dd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL06 Abacus files; effective dates other than 18 April 2023 are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.19",
+   "status": "offline-pass",
+   "control": "v3/b15/records.py:scan_it",
+   "test": "v3.b15.tests.test_b15_g4.TestB15_19",
+   "predict": {
+    "A": "a date-filtered scan (since 2026-10-01) keeps the undated cancellation; its cited RFP number closes IT-1; IT-2 stays open",
+    "B": "reference removed from the undated cancellation: IT-1 stays open; the entry is held no-cited-reference with title-similar candidates only listed",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "included [IT-2, IT-3], undated [IT-3], skipped [IT-0]; RFP/2026/11 cancelled by IT-3; RFP/2026/12 open; held []",
+    "B": "RFP/2026/11 open; held [{IT-3, no-cited-reference, similar [IT-1, IT-2]}]; included/undated unchanged; RFP/2026/12 identical",
+    "A2": "untouched original replayed on fresh state: equal digest 4085588b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the real DL05 entries; synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.20",
+   "status": "offline-pass",
+   "control": "v3/b15/records.py:resolve_ndmc",
+   "test": "v3.b15.tests.test_b15_g4.TestB15_20",
+   "predict": {
+    "A": "NDMC resolved from full legal name and date (buyers.evaluate): a North Delhi notice on/after 22 May 2022 goes to MCD as a transition; New Delhi council resolves separately; acronym-only stays unresolved with both candidates",
+    "B": "North Delhi notice dated 21 May 2022: resolves to North Delhi with history successor MCD from 22 May 2022; council and acronym-only rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "NN-1 (2022-05-23) {L-MCD, transition, legacy L-NORTH, effective 2022-05-22}; NN-2 L-NDMC resolved; NN-3 unresolved acronym-only [L-NDMC, L-NORTH]; 2022-05-22 -> L-MCD",
+    "B": "NN-1 {L-NORTH, resolved, history successor L-MCD effective 2022-05-22}; NN-2 and NN-3 identical",
+    "A2": "untouched original replayed on fresh state: equal digest 93b70d77..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: the DL09 transition record and DL08 council record; the 22 May 2022 date is taken from the spec.",
+   "review": ""
+  },
+  {
+   "id": "B15.21",
+   "status": "field-pending",
+   "control": "v3/b15/omissions.py:health_sample",
+   "test": "v3.b15.tests.test_b15_g5.TestB15_21",
+   "predict": {
+    "A": "GTB Hospital and both DSCI labels verified only by their own dated tender evidence; the shared DSCI domain logged separately",
+    "B": "DSCI tender evidence removed while the health board link stays: both DSCI labels become parent-link-only gaps; GTBH unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "GTBH, DSCI-E, DSCI-W verified with own refs and dates; gaps []; shared_domains {dsci.syn-delhi.invalid: [DSCI-E, DSCI-W]}; no evidence and no link -> no-own-tender-evidence",
+    "B": "DSCI-E and DSCI-W {gap, parent-link-only, health board link}; gaps [DSCI-E, DSCI-W]; GTBH and shared domains identical",
+    "A2": "untouched original replayed on fresh state: equal digest d61fac3d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real dated tender sample for Guru Teg Bahadur Hospital and both DL01 DSCI labels from their own publications, plus the observed health board link. Evidence rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.22",
+   "status": "field-pending",
+   "control": "v3/b15/omissions.py:education_sample",
+   "test": "v3.b15.tests.test_b15_g5.TestB15_22",
+   "predict": {
+    "A": "separate check rows for two schools, DIET Keshav Puram, ITI Pusa and the Directorate of Higher Education, each verified by its own publication; a school verified via DoE's publication is a gap",
+    "B": "ITI Pusa observation removed: ITI row becomes a gap, stratum iti gap, sample incomplete; other rows unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "5 rows all verified (school x2, diet, iti, higher-education), complete True; school notice published by DoE -> school stratum gap",
+    "B": "ITI Pusa {gap, ref None}; strata iti gap; complete False; other rows and strata identical",
+    "A2": "untouched original replayed on fresh state: equal digest 562b1de9..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated own-publication notices for DIET Keshav Puram, ITI Pusa, Directorate of Higher Education and sampled schools. Sample rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.23",
+   "status": "field-pending",
+   "control": "v3/b15/omissions.py:infra_checks",
+   "test": "v3.b15.tests.test_b15_g5.TestB15_23",
+   "predict": {
+    "A": "PWD, I&FC, DJB, Transport Department and DTC each verified only by their own dated, office-specific notice",
+    "B": "Transport notice substituted for DTC: DTC gap (issuer-mismatch, reference-not-office-specific, evidence-belongs-to:TRANSPORT); Transport and others still verified",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "verified [DJB, DTC, IFC, PWD, TRANSPORT], gaps []; DTC SYN-DTC/CME/2026/61 2026-11-24",
+    "B": "DTC gap with the three reasons; verified [DJB, IFC, PWD, TRANSPORT]; other buyers identical",
+    "A2": "untouched original replayed on fresh state: equal digest 83b3d1ce..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Real dated office-specific notices for PWD, Irrigation and Flood Control, DJB, Transport Department and DTC. Check rows here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.24",
+   "status": "field-pending",
+   "control": "v3/b15/omissions.py:district_coverage",
+   "test": "v3.b15.tests.test_b15_g5.TestB15_24",
+   "predict": {
+    "A": "current Revenue edition chosen by date; District Magistrate (Central) and West District matched first; 8 Revenue districts without a directory office listed as unresolved",
+    "B": "an extra Revenue district missing from the directory joins the unresolved list; Central and West comparisons unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "edition 2026-04-01, 11 districts, Central SYN-D01 DM-CENTRAL matched, West SYN-D11 DM-WEST matched, 8 absent all unresolved; as of 2011 -> 2010 edition with 9; as of 2009 -> no-current-revenue-edition",
+    "B": "absent gains SYN-D12 Outer North (SYN) unresolved; priority and matched identical; 12 districts",
+    "A2": "untouched original replayed on fresh state: equal digest 3003fb46..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The current, dated Revenue Department district list and the real DL01 district office labels. District codes and editions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B15.25",
+   "status": "offline-pass",
+   "control": "v3/b15/omissions.py:coverage_report",
+   "test": "v3.b15.tests.test_b15_g5.TestB15_25",
+   "predict": {
+    "A": "route checks grouped by jurisdiction and buyer; live, verified-empty, inaccessible and unmapped kept apart; exhaustive claim only with a dated roster and no inaccessible or unmapped source",
+    "B": "portal roster date removed from an otherwise complete report: exhaustive blocked (no-dated-portal-roster); groups and counts unchanged",
+    "A2": "same digest, no duplicate receipt"
+   },
+   "observed": {
+    "A": "counts live 7 / verified-empty 1 / 0 / 0, exhaustive True, roster 2026-11-30; HFW verified-empty; mixed variant -> inaccessible 2 (http-503, unconfirmed-empty), unmapped 1 (DTC), blockers [inaccessible-sources, unmapped-buyers]",
+    "B": "exhaustive False, blockers [no-dated-portal-roster], roster_date None; groups and counts identical",
+    "A2": "untouched original replayed on fresh state: equal digest 3f024160..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "None for the offline Pass. Not claimed: a published real coverage report; the portal roster date and route checks are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B15-1",
+   "status": "offline-pass",
+   "test": "v3.b15.tests.test_b15_g1.TestGroupB15_1",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B15-2",
+   "status": "offline-pass",
+   "test": "v3.b15.tests.test_b15_g2.TestGroupB15_2",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B15-3",
+   "status": "offline-pass",
+   "test": "v3.b15.tests.test_b15_g3.TestGroupB15_3",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B15-4",
+   "status": "offline-pass",
+   "test": "v3.b15.tests.test_b15_g4.TestGroupB15_4",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B15-5",
+   "status": "offline-pass",
+   "test": "v3.b15.tests.test_b15_g5.TestGroupB15_5",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B15-exit",
+  "status": "field-pending",
+  "test": "v3.b15.tests.test_b15_exit.TestExitB15",
+  "evidence_need": "Offline on synthetic inputs: a direct DJB chain (directory label -> statutory-body via signed NIT 05 (2026-27) -> GNCTD -> 2026_DJB_298986_1 with confirmed issuer -> 15:00 receipt / 15:30 technical opening); the DJB multi-reference join (NIT, DJB/IT-RFP/2026-27/03, portal ID; 3 listings); the D/2024 physical council quotation kept apart from 2026_NDMC_301903_1; Union worksite filters independent (Delhi Police in the Union group whatever the worksite); 182 directory bodies by type with 3 unclassified, delegated units (3 health, 5 education, 3 district offices, 3 RFQ branches), 9 buyers by group and 23 unresolved routes each listed once. An unsigned NIT, an online-only quotation or an unlinked police record turns the verdict limited. Field: a real direct Delhi eProcurement invitation and change observed through a permitted route, the real DJB NIT/RFP/portal join, a real NDMC council quotation, the dated office map (DL01, DL02, DL07, DL09, DL10), local comparison and gaps with retest dates, and the mandated V3 reviewer.",
+  "review": ""
+ }
+}

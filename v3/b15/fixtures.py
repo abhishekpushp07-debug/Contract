@@ -43,7 +43,7 @@ UNCHARTERED = ("SYN-OFF-077", "SYN-OFF-151", "ACAD-HI")
 
 
 def directory_rows(omit=(), academy_same_url=False):
-    """Every directory row in page order; fillers are numbered synthetic offices on their own hosts."""
+    """B15.01 Every directory row in page order; fillers are numbered synthetic offices on their own hosts."""
     rows, filler = [], 0
     named = {p: [r for r in NAMED if r[0] == p] for p in range(1, 5)}
     for page, size in enumerate(PAGE_SIZES, start=1):
@@ -60,7 +60,7 @@ def directory_rows(omit=(), academy_same_url=False):
 
 
 def directory_pages(drop_page=None, academy_same_url=False):
-    """DL01-shaped pages keyed by URL; each states 'page n of 4' and links to the next page."""
+    """B15.01 DL01-shaped pages keyed by URL; each states 'page n of 4' and links to the next page."""
     rows = directory_rows(academy_same_url=academy_same_url)
     pages = {}
     for n in range(1, 5):
@@ -73,7 +73,7 @@ def directory_pages(drop_page=None, academy_same_url=False):
 
 
 def charters():
-    """Charter or signed-notice evidence per office; DJB's type comes from the signed NIT (DL07 shape)."""
+    """B15.02 Charter or signed-notice evidence per office; DJB's type comes from the signed NIT (DL07 shape)."""
     out = {
         "TRANSPORT": ("department", "GNCTD", "charter", "SYN-TBR-2026/TRANSPORT"),
         "DTC": ("statutory-body", "TRANSPORT", "charter", "SYN-RTC-NOTIFICATION/DTC"),
@@ -285,7 +285,7 @@ TRACKED = [{"key": "EOI-0512", "published": "2026-05-12", "ref": "SYN-ENV/EOI/20
 
 
 def board_moved():
-    """The March CEO notice leaves the current list and appears in the archive."""
+    """B15.11 The March CEO notice leaves the current list and appears in the archive."""
     current = [dict(n) for n in BOARD_CURRENT if n["ref"] != CEO_NOTICE["ref"]]
     return current, [dict(n) for n in BOARD_ARCHIVE] + [dict(CEO_NOTICE)]
 

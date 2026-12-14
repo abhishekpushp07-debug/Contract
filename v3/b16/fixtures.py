@@ -66,9 +66,8 @@ REPEATS = {(17, 1): (8, 1), (33, 2): (2, 2), (34, 0): (0, 0)}
 
 def directory_links(spaced_repeat=False):
     """MH01-like link table: 170 links under 46 headings (32 headings carry 4 links, 14 carry 3)."""
-    rows = []
-    heads = headings()
-    for i, (_code, mr, _en) in enumerate(heads):
+    rows, index = [], {}
+    for i, (_code, mr, _en) in enumerate(headings()):
         for slot in range(4 if i < 32 else 3):
             if slot in KIND_BY_SLOT:
                 kind = KIND_BY_SLOT[slot]
@@ -76,9 +75,9 @@ def directory_links(spaced_repeat=False):
                 kind = "authority" if i % 2 else "company"
             else:
                 kind = "service" if i % 2 == 0 else "social"
-            rows.append({"heading": mr, "slot": slot, "kind": kind,
-                         "url": "https://d%02d-l%d.mh-directory.invalid/" % (i, slot)})
-    index = {(heads.index(next(h for h in heads if h[1] == r["heading"])), r["slot"]): r for r in rows}
+            index[(i, slot)] = {"heading": mr, "slot": slot, "kind": kind,
+                                "url": "https://d%02d-l%d.mh-directory.invalid/" % (i, slot)}
+            rows.append(index[(i, slot)])
     for target, source in REPEATS.items():
         index[target]["url"] = index[source]["url"]
         index[target]["kind"] = index[source]["kind"]
@@ -517,6 +516,8 @@ def msedcl_extension(numbers=("T-26",)):
 def mh10_calls(mirror=False):
     rows = [
         {"site": "mahatransco", "rfx": "7000042399", "call": 8, "title": "Eighth call: supply of earthing material",
+         "cites": None},
+        {"site": "mahatransco", "rfx": "7000042399", "call": 7, "title": "Seventh call: supply of earthing material",
          "cites": None},
         {"site": "mahatransco", "rfx": "7000042400", "call": 1, "title": "Supply of insulators", "cites": None},
         {"site": "mahatransco", "rfx": "7000042400", "call": 2, "title": "Second call: supply of insulators",

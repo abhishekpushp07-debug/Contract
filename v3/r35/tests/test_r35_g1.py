@@ -57,6 +57,8 @@ class TestR35_02(unittest.TestCase):
         self.assertEqual([(r["page"], r["route"]) for r in routes], [(n, "native") for n in range(1, 6)])
         self.assertEqual(T.ocr_pages(routes), [])
         self.assertEqual(routes[2]["text"], "Closing date: 30/11/2026 15:00 IST\nBid opening: 01/12/2026 11:00 IST")
+        damaged = T.route_pages(F.garbled_pdf())  # decoding quality is tested too: unmappable glyphs are not native
+        self.assertEqual((damaged[0]["route"], damaged[0]["reasons"]), ("ocr", ["parser_warning", "corrupt_characters"]))
 
     def test_b_changed(self):
         base = self.run_original()
@@ -202,7 +204,7 @@ class TestR35_05(unittest.TestCase):
 
 
 def incomplete_scan():
-    """Notice whose cost page is an image-only scan: the bid amount cannot be read deterministically."""
+    """R35-1 Notice whose cost page is an image-only scan, so the bid amount has no deterministic reading."""
     pages = [F.text_page(lines) for lines in F.NOTICE_PAGES]
     pages[1] = F.scan_page(seed=3)
     return F.text_pdf(pages)

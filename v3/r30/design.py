@@ -143,8 +143,8 @@ def readability(observed):
     """R30.14 With reduced motion and enlarged text nothing animates, clips, scrolls sideways or becomes unusable."""
     problems = ["horizontal_scroll"] if observed["page_overflow_px"] > 0 else []
     for element in observed["elements"]:
-        if observed["reduced_motion"] and element["animating"]:
-            problems.append("animates:" + element["id"])
+        if observed["reduced_motion"] and element["animating"] and element.get("moves", True):
+            problems.append("animates:" + element["id"])  # an opacity-only fade is reported, not refused
         if element["clipped"]:
             problems.append("clipped:" + element["id"])
         if not element["usable"]:

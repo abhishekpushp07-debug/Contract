@@ -1,0 +1,499 @@
+{
+ "phase": "R30",
+ "pockets": [
+  {
+   "id": "R30.01",
+   "status": "offline-pass",
+   "control": "v3/r30/relevance.py:freeze_sample,replay_sample",
+   "test": "v3.r30.tests.test_r30_g1.TestR30_01",
+   "predict": {
+    "A": "9 queries (4 hi, 3 en, 2 zxx) replay byte for byte under one manifest digest",
+    "B": "vowel sign ा->ी in Q01 without a new digest is refused; English rows and the untouched manifest unchanged",
+    "A2": "same replay digest, 9 distinct query IDs"
+   },
+   "observed": {
+    "A": "manifest digest 9776981a…; Q04 keeps precomposed U+095C bytes e0 a5 9c; selection date 2026-12-01",
+    "B": "sample_digest_mismatch; with a recomputed digest the stored UTF-8 bytes still refuse (query_bytes_changed, Q01)",
+    "A2": "replay digest equal, no duplicate IDs"
+   },
+   "evidence_need": "The owner's representative private query selection (the fixture sample is synthetic, drawn from archive aliases).",
+   "review": ""
+  },
+  {
+   "id": "R30.02",
+   "status": "field-pending",
+   "control": "v3/r30/relevance.py:classify,rank,department_check; v3/r30/archive.py:short_names",
+   "test": "v3.r30.tests.test_r30_g1.TestR30_02",
+   "predict": {
+    "A": "BSBCCL/IITK/NLSIU retrieve their department by short name; 4489/52433/5098 by identifier",
+    "B": "another buyer's title carrying 4489 ranks second; TTDC stays first; other rows unchanged",
+    "A2": "same digest, 6 rows"
+   },
+   "observed": {
+    "A": "6/6 rows pass; tiers short_name x3, identifier x3; PWD (3 buyers) is not a short name",
+    "B": "[ttdc-vehicle-4489 identifier score 2, syn-drain-4489 text score 7]; other 5 rows identical",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Owner-verified department IDs (archive.department_id is a project slug of the printed buyer). Site (RUN_BROWSER=1, port 3130): q=BSBCCL, IITK, NLSIU return only that department; q=4489, 52433, 5098 return the expected department first. Code reading of lib/search.ts: a numeric query that is not a whole printed reference is scored as text (site 10 / headline 4 / other 1, +2 printed), so another buyer's title carrying the number could outrank the reference holder; not exercised (needs an altered archive). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R30.03",
+   "status": "offline-pass",
+   "control": "v3/r30/relevance.py:rank",
+   "test": "v3.r30.tests.test_r30_g1.TestR30_03",
+   "predict": {
+    "A": "NIT-04/2026-27 returns bsbccl-nit04-2026 alone in the exact_reference tier",
+    "B": "popular title with the same digits (popularity 500, ref NIT-40/2026-27) ranks second despite the higher score",
+    "A2": "same digest, one result"
+   },
+   "observed": {
+    "A": "[bsbccl-nit04-2026 exact_reference rank 1]",
+    "B": "rank 1 exact (score 10), rank 2 syn-popular-nit40 text (score 528); 'Saharsa museum' ranking unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: q=NIT-04/2026-27 returns only bsbccl-nit04-2026 (lib/search.ts keeps exact reference keys only). The popular-title case is synthetic; real popularity signals do not exist in the archive.",
+   "review": ""
+  },
+  {
+   "id": "R30.04",
+   "status": "field-pending",
+   "control": "v3/r30/relevance.py:rank_unique",
+   "test": "v3.r30.tests.test_r30_g1.TestR30_04",
+   "predict": {
+    "A": "two portal copies of syn-library-nit91 collapse to one result with 2 locators",
+    "B": "third copy with a different headline: still 2 results, library keeps 3 locators, sibling unchanged",
+    "A2": "same digest, no duplicate invitation"
+   },
+   "observed": {
+    "A": "[syn-hostel-nit92 rank 1 (1 locator), syn-library-nit91 rank 2 (2 locators)]",
+    "B": "copies syn-lib-copy-1..3, locators portal-a/b/c; hostel result identical; unverified []",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real cross-posted invitations with verified source links (B30 snapshot); fixtures are synthetic. The served record carries a single 'source' and the importer withholds duplicates instead of grouping their locators (data/README.md). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R30.05",
+   "status": "offline-pass",
+   "control": "v3/r30/relevance.py:review",
+   "test": "v3.r30.tests.test_r30_g1.TestR30_05",
+   "predict": {
+    "A": "IIT Kanpur top 4 = the 4 expected IITK notices, nothing missing or irrelevant",
+    "B": "iitk-dec-47 moved to rank 5: missing [iitk-dec-47 rank 5], irrelevant [nlsiu-walkway-2023 rank 4]",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "found ranks 1-4, missing [], irrelevant []",
+    "B": "missing [{iitk-dec-47, 5}], irrelevant [{nlsiu-walkway-2023, 4}]; other 3 found at ranks 1-3",
+    "A2": "digest equal; duplicate result IDs refused"
+   },
+   "evidence_need": "The real review runs on the private recorded sample (exit).",
+   "review": ""
+  },
+  {
+   "id": "R30.06",
+   "status": "offline-pass",
+   "control": "v3/r30/district.py:resolve,judge,local_matches",
+   "test": "v3.r30.tests.test_r30_g2.TestR30_06",
+   "predict": {
+    "A": "Darbhanga query: lot bsbccl-nit04-2026/01 local with its NIT page locator",
+    "B": "site replaced by 'Darbhanga House, New Delhi': excluded, resolved IN-DL-NEW-DELHI; Saharsa lot unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "local [bsbccl-nit04-2026/01], evidence [04052026130035.pdf#page=1]",
+    "B": "local []; decision excluded/outside_district/IN-DL-NEW-DELHI via the building register; the title still matches 'darbhanga' as text",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: state=Bihar&district=Darbhanga returns bsbccl-nit04-2026 with matchedLotId 01; q='Darbhanga House' returns none. The New Delhi row and building register are synthetic (absent from geo/data/directory.json); a V3-verified local Darbhanga notice comes with B30.",
+   "review": ""
+  },
+  {
+   "id": "R30.07",
+   "status": "field-pending",
+   "control": "v3/r30/district.py:airport_site,airport_local",
+   "test": "v3.r30.tests.test_r30_g2.TestR30_07",
+   "predict": {
+    "A": "Darbhanga airport lot is local: permitted document, work-location clause resolves to its indexed district",
+    "B": "clause removed, authority name kept: not local (site_clause_missing); Patna airport lot unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "local [SYN-AAI-DBR/01], reason site_clause_district_name, evidence aai/dbr.pdf#page=3",
+    "B": "local []; row {confirmed False, site_clause_missing}; Patna still local; restricted document -> document_not_permitted",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real permitted national airport document with a work-location clause (none in the archive); all airport rows are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R30.08",
+   "status": "offline-pass",
+   "control": "v3/r30/district.py:judge,local_matches",
+   "test": "v3.r30.tests.test_r30_g2.TestR30_08",
+   "predict": {
+    "A": "Saharsa query: only bsbccl-nit04-2026/02, with its own evidence",
+    "B": "Madhepura lot 03 added to the same invitation: excluded (IN-BR-MADHEPURA); lots 01/02 decisions unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "local [bsbccl-nit04-2026/02]",
+    "B": "local [bsbccl-nit04-2026/02]; lot 03 excluded/outside_district; first two decisions identical",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: state=Bihar&district=Saharsa returns bsbccl-nit04-2026 with matchedLotId 02 (Darbhanga -> 01). The neighbouring-lot case is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R30.09",
+   "status": "offline-pass",
+   "control": "v3/r30/district.py:judge",
+   "test": "v3.r30.tests.test_r30_g2.TestR30_09",
+   "predict": {
+    "A": "lot with a Saharsa worksite clause is local",
+    "B": "full issuer address, blank work location: uncertain, not local",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "local [SYN-EE-SHR/07]",
+    "B": "local [bsbccl-nit04-2026/02] only; uncertain [SYN-EE-SHR/07] issuer_only_worksite_unresolved",
+    "A2": "digest equal"
+   },
+   "evidence_need": "The served importer also does not infer a work location from an issuer address (data/README.md); fixture lot is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R30.10",
+   "status": "offline-pass",
+   "control": "v3/r30/district.py:field_tally",
+   "test": "v3.r30.tests.test_r30_g2.TestR30_10",
+   "predict": {
+    "A": "3 passed, 1 pending (F4 has no locator)",
+    "B": "F2 locator removed: 2 passed, 2 pending, checked 2",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "passed [F1,F2,F3], pending [F4 missing evidence_locator], checked 3",
+    "B": "passed [F1,F3], pending [F2,F4], checked 2; F1 unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real field examples with official evidence locators (all fixture rows use reserved hosts).",
+   "review": ""
+  },
+  {
+   "id": "R30.11",
+   "status": "offline-pass",
+   "control": "v3/r30/design.py:read_glass,background_at,label_contrast,contrast_report",
+   "test": "v3.r30.tests.test_r30_g3.TestR30_11",
+   "predict": {
+    "A": "every 13-14 px maroon (#570e24) label on the glass token stays above 4.5:1 (lowest near the darkest stop)",
+    "B": "highlight centred under the smallest label raises only that label's minimum; others unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "search 12.51, filters-toggle 12.54, more-filters 12.54, show-results 12.49 (lowest)",
+    "B": "filters-toggle 12.54 -> 13.29; siblings identical; a paler #a45f70 label under the same highlight fails at 4.46",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130): computed glass gradient equals the token at 320 and 1280 px; label boxes measured there give lowest 12.49 and 13.29 with the highlight moved.",
+   "review": ""
+  },
+  {
+   "id": "R30.12",
+   "status": "offline-pass",
+   "control": "v3/r30/design.py:overlap_report,truncation_safe",
+   "test": "v3.r30.tests.test_r30_g3.TestR30_12",
+   "predict": {
+    "A": "8 filter hit areas at 320 and 390 px, no overlap or overflow",
+    "B": "longest department label stays one line (ellipsis, height 44) with the full name in title/description; no overlap",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "problems [] at both widths",
+    "B": "trigger ok at both widths; a non-reflowing two-line trigger is refused as overlap:department/amended; hidden full name -> full_name_hidden",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees at 320 and 390 px, default and with 'Meghalaya Public Works Department, Roads, Central Road Branch': 9 controls, no overlap, none covered, no page overflow; department and More filters dialogs open inside the viewport with no covered control; the label is truncated with an ellipsis and the full name is in title and aria-describedby. Native select pop-ups were checked as enabled and focusable only.",
+   "review": ""
+  },
+  {
+   "id": "R30.13",
+   "status": "field-pending",
+   "control": "v3/r30/design.py:keyboard_trace",
+   "test": "v3.r30.tests.test_r30_g3.TestR30_13",
+   "predict": {
+    "A": "Tab reaches the selected tab with a visible ring",
+    "B": "ArrowRight then Enter: tab-1 focused and selected, ring visible",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "final selected [tab-0], problems []",
+    "B": "final focused/selected tab-1; a stale aria-selected is refused as selection_not_announced",
+    "A2": "digest equal"
+   },
+   "evidence_need": "A real screen reader (NVDA, VoiceOver or TalkBack) announcing the selected tab. Site (RUN_BROWSER=1, port 3130): Tab lands on 'Amounts' with a 3 px outline; ArrowRight and Enter select 'Dates'; the accessibility tree reads tab \"Dates\" [selected].",
+   "review": ""
+  },
+  {
+   "id": "R30.14",
+   "status": "field-pending",
+   "control": "v3/r30/design.py:readability",
+   "test": "v3.r30.tests.test_r30_g3.TestR30_14",
+   "predict": {
+    "A": "normal motion and text: no problems",
+    "B": "reduced motion and 200 % text: nothing moves, clips or scrolls sideways",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "problems []",
+    "B": "problems []; a moving animation left running under reduced motion is refused (animates:load-more)",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real-device text-size settings (Android font scale, iOS larger text). Site (RUN_BROWSER=1, port 3130) with reduced motion at 200 % zoom (640x450 CSS px): no clipped control, no horizontal scroll; the only running animation is the 200 ms opacity fade of the dialog ::backdrop (outside the reduced-motion rule; nothing moves). Text is sized in px: doubling the root font size scales 0 of 289 text elements, so a browser font-size preference alone does not enlarge text. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R30.15",
+   "status": "fail",
+   "control": "v3/r30/design.py:wrap_check",
+   "test": "v3.r30.tests.test_r30_g3.TestR30_15",
+   "predict": {
+    "A": "narrow card fields show their whole source strings",
+    "B": "Hindi title + ₹13,61,62,606 + unbroken reference wrap with nothing lost",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "problems []",
+    "B": "problems []; a clamped title is refused as characters_lost:title / clipped:title",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) at 320 px: a 50-character Hindi title, '₹13,61,62,606' and 'BSBCCL/NIT-04/2026-27/WORK-02/SAHARSA/MUSEUM/R3' wrap with no overflow and no lost characters, but a 113-character Hindi title is cut by the card's 3-line clamp (.open-card span: scrollHeight 94 > clientHeight 70), so its fourth line is not visible on the card (the detail view and, by code reading, the button's aria-label carry the full title). Recorded as observed, not fixed: Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R30.16",
+   "status": "offline-pass",
+   "control": "v3/r30/timing.py:first_card_times",
+   "test": "v3.r30.tests.test_r30_g4.TestR30_16",
+   "predict": {
+    "A": "two fresh-context runs report cold times only",
+    "B": "second run warmed in the first run's context reports a separate warm time",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "cold [R1 460 ms, R2 450 ms], warm []",
+    "B": "cold [R1 460], warm [R2 310]; a cached run labelled cold -> cold_run_used_cache",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130), navigation to /?q=museum until the card's button is hydrated: cold 212-439 ms (0/15 cached), warm 103-108 ms (14/15 cached), desktop loopback. Real phone and network runs belong to the exit.",
+   "review": ""
+  },
+  {
+   "id": "R30.17",
+   "status": "offline-pass",
+   "control": "v3/r30/timing.py:split_timing",
+   "test": "v3.r30.tests.test_r30_g4.TestR30_17",
+   "predict": {
+    "A": "wait 162.5, transfer 17.5, render 46 ms on one clock",
+    "B": "300 ms after the last byte appears only in render",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "{wait 162.5, transfer 17.5, render 46.0, total 226.0}",
+    "B": "render 346.0, total 526.0; wait/transfer unchanged; mixed clocks refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees on the page's performance clock: plain searches wait 2.7-4.4 ms, transfer 0.8-1.9 ms, render 5.9-13.0 ms; with a 300 ms delay injected after the last response byte render is 315.9-319.3 ms while wait/transfer stay under 4 ms.",
+   "review": ""
+  },
+  {
+   "id": "R30.18",
+   "status": "field-pending",
+   "control": "v3/r30/timing.py:prune_assets",
+   "test": "v3.r30.tests.test_r30_g4.TestR30_18",
+   "predict": {
+    "A": "no unused asset on the Hindi page: nothing removed",
+    "B": "unused Inter latin-ext (85,100 B) removed; Devanagari face kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "before = after = 239,700 B",
+    "B": "324,800 -> 239,700 B; hindi faces [Noto Sans Devanagari]; dropping it -> hindi_rendering_changed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Removing unexecuted script is a product change: Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision). Site (RUN_BROWSER=1, port 3130) on /?q=सहरसा with Hindi card titles (390 px, cold): 412,517 B transferred; 4 font files for 5 of 17 declared faces, each serving page characters (Manrope Latin, Manrope latin-ext for ₹, Inter Latin, Noto Sans Devanagari), so no unused font is transferred; 335,087 of 536,800 script bytes did not execute; Devanagari glyphs ready.",
+   "review": ""
+  },
+  {
+   "id": "R30.19",
+   "status": "offline-pass",
+   "control": "v3/r30/timing.py:slow_response",
+   "test": "v3.r30.tests.test_r30_g4.TestR30_19",
+   "predict": {
+    "A": "streamed response: progress at once, card before the deadline",
+    "B": "stream paused after chunk 1: timeout, indicator off and recovery",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "completed, progress at 0 ms",
+    "B": "timed_out_with_recovery at 30,000 ms; without recovery -> permanent_spinner",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130) through a local chunking stub: 'Searching…' after 40 ms and the card after 5 chunks; paused after chunk 1, 'Searching…' until 30,210 ms, then 'Search paused · Search is unavailable · Try again'; Try again shows the card. Progress is an indeterminate status only.",
+   "review": ""
+  },
+  {
+   "id": "R30.20",
+   "status": "offline-pass",
+   "control": "v3/r30/timing.py:three_g_trials",
+   "test": "v3.r30.tests.test_r30_g4.TestR30_20",
+   "predict": {
+    "A": "8 trials on 150 ms / 1.6 / 0.75 Mbit/s with warm assets: no miss",
+    "B": "T4 at 1,001 ms: misses [T4], others unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "misses []",
+    "B": "misses [T4]; row {T4, 1001 ms, miss}; a changed profile -> profile_changed",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130), Chrome network emulation of the pinned profile, warm assets, desktop CPU on loopback: 10 submit-to-card trials 350-374 ms, no miss. Real phone trials are part of the exit.",
+   "review": ""
+  },
+  {
+   "id": "R30.21",
+   "status": "offline-pass",
+   "control": "v3/r30/acceptance.py:sample_statement",
+   "test": "v3.r30.tests.test_r30_g5.TestR30_21",
+   "predict": {
+    "A": "9 queries selected on 2026-12-01, run 2026-12-14",
+    "B": "replayed 2026-12-15 with Q05 twice: still 9 selected, duplicate reported",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "'9 queries selected on 2026-12-01; run on 2026-12-14'",
+    "B": "selected 9, selected_on 2026-12-01, executed_on 2026-12-15, executions 10, duplicates [Q05]; unsampled ID refused",
+    "A2": "digest equal"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "R30.22",
+   "status": "field-pending",
+   "control": "v3/r30/acceptance.py:compare_fields",
+   "test": "v3.r30.tests.test_r30_g5.TestR30_22",
+   "predict": {
+    "A": "card and API match the dated clause (UTC and IST forms of one instant)",
+    "B": "both show obsolete 2026-06-15 15:00: both fail though they agree",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "card ok, api ok, agree True",
+    "B": "card and api deadline_differs_from_official, card_api_agree True, passed False; other lot -> not_comparable",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Permitted official copies of the dated clauses for the sampled lots (the 13 June 2026 corrigendum was not fetched; the clause is the archive's transcription). Site (RUN_BROWSER=1, port 3130): API lot 02 deadline '2026-06-22T15:00' and card '22 Jun 2026 · 15:00 IST' agree with that transcription.",
+   "review": ""
+  },
+  {
+   "id": "R30.23",
+   "status": "field-pending",
+   "control": "v3/r30/acceptance.py:start_walk,next_page,walk_report",
+   "test": "v3.r30.tests.test_r30_g5.TestR30_23",
+   "predict": {
+    "A": "4 PWD results in 2 pages equal the starting snapshot",
+    "B": "higher-ranked insert before page 2: pinned page 2 complete, insert reported as added",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "pages [diu, karaikal-roads] + [karaikal-schools, meghalaya-crif], complete",
+    "B": "page 2 unchanged, added [syn-pwd-new]; plain offset paging would repeat karaikal-roads-26 and drop meghalaya-crif-61",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Code reading of lib/search.ts: the served cursor binds the archive revision, so an index change rejects page 2 instead of finishing the starting snapshot (R27.15 observed the same); not exercised (the build serves one static archive). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
+   "review": ""
+  },
+  {
+   "id": "R30.24",
+   "status": "offline-pass",
+   "control": "v3/r30/acceptance.py:latency",
+   "test": "v3.r30.tests.test_r30_g5.TestR30_24",
+   "predict": {
+    "A": "10 trials: median 465, p95 510 ms",
+    "B": "one slow render (2,900 ms) with the same response time: p95 2,900, median 465",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "n 10, median 465.0, p95 510.0",
+    "B": "median 465.0, p95 2900.0; response-end timing alone would cap at 390 ms",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Site (RUN_BROWSER=1, port 3130), 10 emulated 3G trials, submit (query input) to usable card: median 364.8 ms, nearest-rank p95 373.9 ms.",
+   "review": ""
+  },
+  {
+   "id": "R30.25",
+   "status": "field-pending",
+   "control": "v3/r30/acceptance.py:pilot_assessment",
+   "test": "v3.r30.tests.test_r30_g5.TestR30_25",
+   "predict": {
+    "A": "no open defect, contractor trial passed, p95 under target: ready for owner decision",
+    "B": "open defect I-02 and pending trial C-02: limited preview listing both",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "ready_for_owner_decision",
+    "B": "limited_preview; defects [I-02]; contractor trials {passed [C-01], pending [C-02]}; desktop sample and latency unchanged",
+    "A2": "digest equal"
+   },
+   "evidence_need": "Real contractor trials with their status and the measured private sample; fixture trials and issues are synthetic. The private pilot summary stays in limited preview until then.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "R30-1",
+   "status": "offline-pass",
+   "test": "v3.r30.tests.test_r30_g1.TestGroupR30_1",
+   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): q=NIT-04/2026-27 returns only bsbccl-nit04-2026.",
+   "review": ""
+  },
+  {
+   "id": "R30-2",
+   "status": "offline-pass",
+   "test": "v3.r30.tests.test_r30_g2.TestGroupR30_2",
+   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): Darbhanga district returns lot 01 only; the Delhi building row is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "R30-3",
+   "status": "offline-pass",
+   "test": "v3.r30.tests.test_r30_g3.TestGroupR30_3",
+   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130) with reduced motion: selected tab weight 735 vs 550, the static lens sits under the selected tab, aria-selected set; in forced colours the weight difference remains.",
+   "review": ""
+  },
+  {
+   "id": "R30-4",
+   "status": "offline-pass",
+   "test": "v3.r30.tests.test_r30_g4.TestGroupR30_4",
+   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen.",
+   "review": ""
+  },
+  {
+   "id": "R30-5",
+   "status": "field-pending",
+   "test": "v3.r30.tests.test_r30_g5.TestGroupR30_5",
+   "evidence_need": "Real contractor trials: offline, a fully passing desktop sample keeps the pilot in limited preview and a relabelled desktop run is refused (desktop_sample_not_contractor_trial), but acceptance needs the trials themselves.",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "R30-exit",
+  "status": "field-pending",
+  "test": "v3.r30.tests.test_r30_exit.TestExitR30",
+  "evidence_need": "The recorded private sample on the B30.01-05 provisional edition with official field evidence, real phone/3G and contractor trials, and the independent V3 reviewer. Offline stand-in on the public sample (not V3-verified): 18/18 printed references return their invitation alone at rank 1; 14 district lots x 8 districts = 112 decisions with zero critical errors (the synthetic Darbhanga House lot stays in New Delhi); synthetic latency median 465 ms, p95 2,900 ms with the miss L7 disclosed. Site (RUN_BROWSER=1, port 3130): emulated 3G median 364.8 ms, p95 373.9 ms, no 1 s miss. Search stays in limited preview.",
+  "review": ""
+ }
+}

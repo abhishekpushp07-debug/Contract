@@ -1,0 +1,505 @@
+{
+ "phase": "B16",
+ "pockets": [
+  {
+   "id": "B16.01",
+   "status": "field-pending",
+   "control": "v3/b16/offices.py:read_headings",
+   "test": "v3.b16.tests.test_b16_g1.TestB16_01",
+   "predict": {
+    "A": "46 visible h3 headings with Marathi text and a separate English label; hidden template skipped",
+    "B": "commented Energy copy ignored, still 46; a visible copy would be rejected",
+    "A2": "same digest, no duplicate"
+   },
+   "observed": {
+    "A": "46 headings, Energy at position 45 labelled Energy, unlabelled [], skipped hidden 1 comments 0",
+    "B": "commented copy: count 46, comments skipped 1, heading list identical to A; visible copy rejected duplicate-heading (first 45, again 47)",
+    "A2": "untouched original replayed on fresh state: equal digest 46335b53..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH01 (private capture) to confirm the real 46 visible headings, their Marathi text and the commented Energy copy; heading text, order and English labels here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.02",
+   "status": "field-pending",
+   "control": "v3/b16/offices.py:trace_links",
+   "test": "v3.b16.tests.test_b16_g1.TestB16_02",
+   "predict": {
+    "A": "170 links, 167 distinct trimmed URLs, every excluded site with a reason",
+    "B": "trailing spaces on a repeated URL keep 167 distinct; raw form retained; exclusions unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "170 links, 167 distinct, 135 included, 32 excluded (16 citizen-service-portal, 16 social-media-profile), 3 repeated URLs with both parents, unexplained []",
+    "B": "170/167 unchanged; raw_variants records the spaced form; repeats and exclusions equal A; unknown kind gets unclassified-needs-review; orphan link rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 409a67e2..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH01 link table (private) with the real 170 links, the three repeated URLs and the real exclusion reasons per site; URLs and kinds here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.03",
+   "status": "field-pending",
+   "control": "v3/b16/offices.py:resolve_codes",
+   "test": "v3.b16.tests.test_b16_g1.TestB16_03",
+   "predict": {
+    "A": "Energy notice of 23 June resolves to code 10; 24 June notices to 52/54; undated topic needs review",
+    "B": "Energy notice moved to 24 June resolves to 53 with archived label unchanged; siblings and selector unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "GR-SYN-ENERGY code 10 (archived label = combined label), IND 52, LAB 54, OLD 10, AMB needs-review [52,53,54]",
+    "B": "GR-SYN-ENERGY code 53, current label Energy, archived label still the combined label; other notices equal A; selector digest unchanged; a gapped successor interval is rejected interval-gap",
+    "A2": "untouched original replayed on fresh state: equal digest 65e13c02..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH02 resolutions selector (private) with the real code 10 end date and the 52/53/54 successor start dates and labels; codes, labels and notices here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.04",
+   "status": "field-pending",
+   "control": "v3/b16/offices.py:join_corporations",
+   "test": "v3.b16.tests.test_b16_g1.TestB16_04",
+   "predict": {
+    "A": "28 entries joined on legal name and corporate ID; short-name link stays a hint; merges held without evidence",
+    "B": "MIDC under a second heading keeps both links and both parents; other 27 entries unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "count 28, MIDC parents [Industries], MSEB holding subsidiaries 03/04/05, MSRDC short-name link held as hint, both merge proposals held-no-evidence",
+    "B": "MIDC links 2 and parents [Industries, Urban Development]; count 28; all other entries equal A; an evidenced merge drops to 27",
+    "A2": "untouched original replayed on fresh state: equal digest b7af75d9..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH07 corporation directory (private) with the real 28 legal names and corporate IDs and MH01's real MIDC placements; the IDs here are synthetic placeholders.",
+   "review": ""
+  },
+  {
+   "id": "B16.05",
+   "status": "field-pending",
+   "control": "v3/b16/offices.py:compare_registers",
+   "test": "v3.b16.tests.test_b16_g1.TestB16_05",
+   "predict": {
+    "A": "36 districts, 34 ZP links, 29 corporations; overview 33 and 28 flagged",
+    "B": "Palghar missing from the overview shows as register-only; register counts unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "districts 36 vs 36 no flag; rural 34 vs 33 flagged; corporations 29 vs 28 flagged; Mumbai City and Suburban explained as no-ZP districts",
+    "B": "rural_names register_only [Palghar]; rural 34 vs 33 unchanged; districts and corporations equal A; undated register rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 42cb7b0d..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Dated MH03 district, MH04 rural office and MH05 corporation registers and the real overview text (private); names come from public geography but counts and dates here are synthetic replicas.",
+   "review": ""
+  },
+  {
+   "id": "B16.06",
+   "status": "field-pending",
+   "control": "v3/b16/mahatenders.py:read_org_list",
+   "test": "v3.b16.tests.test_b16_g2.TestB16_06",
+   "predict": {
+    "A": "navigation (2 pages) and export both list 37 organisations with capture time and matching totals",
+    "B": "HTTP 200 expiry text on page 2 records an unavailable list; export unaffected",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "navigation listed 37 rows over 2 pages, captured 2026-12-14T10:00; export roster identical",
+    "B": "navigation {unavailable, stale_session, status 200, page 2, roster None}; export equal A; missing capture time, wrong page total, missing page and a legacy route each refused",
+    "A2": "untouched original replayed on fresh state: equal digest bed12838..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH08 (private) with the real MahaTenders expiry wording and a real organisation table or authorised export with capture time and page totals; rows and counts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.07",
+   "status": "offline-pass",
+   "control": "v3/b16/mahatenders.py:map_chains",
+   "test": "v3.b16.tests.test_b16_g2.TestB16_07",
+   "predict": {
+    "A": "portal IDs and raw paths stored; MHADA boards mapped to units; unmatched queued on both sides",
+    "B": "a new branch with no department is queued; mapped entries unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 mapped, MT-ORG-016 path kept verbatim with units [U-MHADA, U-MHADB]; portal-only [MT-ORG-090]; units without portal [U-NHADB]; 42 departments without portal",
+    "B": "MT-ORG-099 queued no-dated-department with raw path; mapped, unit and department gaps equal A",
+    "A2": "untouched original replayed on fresh state: equal digest 2a1da3cd..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B16.08",
+   "status": "field-pending",
+   "control": "v3/b16/mahatenders.py:trace_reference",
+   "test": "v3.b16.tests.test_b16_g2.TestB16_08",
+   "predict": {
+    "A": "ICT Cell/A/E-Tender/08/2026 verified on list plus detail; files, corrigendum and MHADA copy logged apart",
+    "B": "portal detail removed: destination unverified although the MHADA copy remains",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "verified, tender 2026_MHADA_1234567_1, detail matched, files [tender_document.pdf], corrections [1], issuer copy logged separately",
+    "B": "unverified portal-detail-missing; files and corrections empty; list entry and issuer copy equal A",
+    "A2": "untouched original replayed on fresh state: equal digest 7ca30260..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A permitted MahaTenders observation of the real ICT Cell/A/E-Tender/08/2026 record (list, detail, files, corrigendum) and the MH14 MHADA scan (private); the tender ID and hashes here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.09",
+   "status": "field-pending",
+   "control": "v3/b16/mahatenders.py:compare_sample",
+   "test": "v3.b16.tests.test_b16_g2.TestB16_09",
+   "predict": {
+    "A": "frozen sample matches three reachable route/stage items; unreachable route recorded",
+    "B": "replaced file link on the amended notice is a files mismatch only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "matched 3; zp-pune route unreachable; frozen 09:30, captured 11:00",
+    "B": "amended item mismatch [files]; other items equal A; sample digest unchanged; capture before sample and untimestamped sample refused",
+    "A2": "untouched original replayed on fresh state: equal digest 9cc2214b..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "A real timestamped manual sample per reachable MahaTenders route and stage (active, closed, amended) taken in a permitted window; every sample item here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.10",
+   "status": "offline-pass",
+   "control": "v3/b16/mahatenders.py:scan",
+   "test": "v3.b16.tests.test_b16_g2.TestB16_10",
+   "predict": {
+    "A": "4 pages, 40 IDs, no duplicates",
+    "B": "expiry after page 2 is an interruption, not empty; resume dedupes the repeated page and ends with the same 40 IDs",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "listed, 40 IDs, last 2026_MH_500040_1 on page 4, no interruptions",
+    "B": "session 1 interrupted with 20 IDs and resume_after 500020/page 2; resumed run repeats page 2, skips 10 duplicates, ids and edges equal A; a cold expiry page gives interrupted with no IDs",
+    "A2": "untouched original replayed on fresh state: equal digest 28570f2a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B16.11",
+   "status": "field-pending",
+   "control": "v3/b16/civic.py:register_routes",
+   "test": "v3.b16.tests.test_b16_g3.TestB16_11",
+   "predict": {
+    "A": "four civic routes usable with latest rows; ward page without rows not usable",
+    "B": "iView error inside a 200 MyBMC page records a separate failure and drops MyBMC from usable",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "usable [MMRDA, MyBMC, NMC, PMC]; MyBMC latest BMC-SYN-2026-1101; K/East ward no-rows; failures []",
+    "B": "MyBMC iview-failure with latest_row None, failure {iview-failure, status 200}; other routes equal A",
+    "A2": "untouched original replayed on fresh state: equal digest 54d1c642..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH09 (private) with the real MyBMC iView failure and real observed tender rows for each civic office; offices, rows and error text here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.12",
+   "status": "field-pending",
+   "control": "v3/b16/civic.py:district_notices",
+   "test": "v3.b16.tests.test_b16_g3.TestB16_12",
+   "predict": {
+    "A": "Pune July 2025 stationery purchase recovered as an alert; districts paired with ZPs",
+    "B": "adjacent sand auction excluded as sale; alerts unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 purchase alerts incl. ZP-PUNE-2025-07-018 (2025-07-14, archive); 36 districts, 34 unchecked or partly checked; Mumbai City has no ZP",
+    "B": "COLL-PUNE-2025-07-019 excluded reason sale though its title says tender; alerts equal A; Nashik, Wardha, Beed equal A",
+    "A2": "untouched original replayed on fresh state: equal digest fc31a8d1..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "Pune's real July 2025 stationery tender and the MH12 transaction terms in the real district archive (private); dates, IDs and texts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.13",
+   "status": "field-pending",
+   "control": "v3/b16/civic.py:map_menu, quotation_keys",
+   "test": "v3.b16.tests.test_b16_g3.TestB16_13",
+   "predict": {
+    "A": "nine menu labels map to signing issuers; two unnumbered 8 December MHADB quotations distinct",
+    "B": "identical titles keep both quotations distinct by scope and file",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "9 verified labels (Mumbai Board MHADB, Repairs Board MBRRB); 3 quotations incl. two 8 Dec keys",
+    "B": "same keys and count 3, no possible duplicates; menu and numbered quotation equal A; identical scope and file flags a possible duplicate; unknown signer leaves the label unverified",
+    "A2": "untouched original replayed on fresh state: equal digest c05b6f8a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH13 (private) with the real nine MHADA menu labels and signed offices and the two real 8 December MHADB quotations; signers, scopes and hashes here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.14",
+   "status": "field-pending",
+   "control": "v3/b16/civic.py:utility_channels",
+   "test": "v3.b16.tests.test_b16_g3.TestB16_14",
+   "predict": {
+    "A": "Karad RFx 7000042411 ends 2026-12-19 15:00; MSEDCL bidding link checked as its own channel",
+    "B": "only the MSEDCL destination changes and is flagged for recheck; grid capture unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "grid {7000042411, Karad, end 2026-12-19T15:00}; distribution msedcl-bidding known-destination",
+    "B": "distribution destination-changed-recheck with the new host; grid equal A; unknown RFx rejected rfx-not-unique",
+    "A2": "untouched original replayed on fresh state: equal digest 87560d27..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH10 (real MAHATRANSCO RFx 7000042411 and end date) and MH11 (real MSEDCL bidding link) private captures; office text and hosts here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.15",
+   "status": "offline-pass",
+   "control": "v3/b16/civic.py:classify_requests",
+   "test": "v3.b16.tests.test_b16_g3.TestB16_15",
+   "predict": {
+    "A": "quotation, empanelment and rate enquiry classified with supporting pages",
+    "B": "rate enquiry without reply text stays unverified",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "DOC-QTN-01 sealed-by-hand p2, DOC-EMP-02 email p3, DOC-RATE-03 portal p2; all verified",
+    "B": "DOC-RATE-03 type rate-enquiry p1, reply None, unverified; the other two equal A",
+    "A2": "untouched original replayed on fresh state: equal digest 6c03e78a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B16.16",
+   "status": "field-pending",
+   "control": "v3/b16/revisions.py:review_fields",
+   "test": "v3.b16.tests.test_b16_g4.TestB16_16",
+   "predict": {
+    "A": "EMD 98176 on page 2 and download close 2026-12-04 15:00 on page 1 accepted after review",
+    "B": "OCR EMD 98,716 is held against the reviewed 98,176; download close unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "emd accepted 98176 p2; download_close accepted 2026-12-04T15:00 p1",
+    "B": "emd held ocr-differs-from-review (ocr 98716, reviewed 98176); download_close equal A; unreviewed or other-page reviews held",
+    "A2": "untouched original replayed on fresh state: equal digest 562d1c6a..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real MH14 scan of ICT Cell/A/E-Tender/08/2026 reviewed by a person for the EMD and download cutoff with page numbers (private); pages here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.17",
+   "status": "field-pending",
+   "control": "v3/b16/revisions.py:apply_corrigendum",
+   "test": "v3.b16.tests.test_b16_g4.TestB16_17",
+   "predict": {
+    "A": "Corrigendum 1 sets download and submission to 11 Dec 15:00 and opening to 14 Dec 15:00 with old values kept",
+    "B": "opening moved an hour to 16:00; download and submission unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "fields {download 2026-12-11T15:00, submission 2026-12-11T15:00, opening 2026-12-14T15:00}; three history rows with old values",
+    "B": "opening 2026-12-14T16:00 (old 2026-12-07T15:00 kept); first two history rows equal A; source fixture untouched; wrong reference and opening-before-close rejected",
+    "A2": "untouched original replayed on fresh state: equal digest e3f3c7b8..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real MH15 corrigendum 1 and MH14 original rows (private); the original 4 Dec submission and 7 Dec opening values here are synthetic placeholders.",
+   "review": ""
+  },
+  {
+   "id": "B16.18",
+   "status": "field-pending",
+   "control": "v3/b16/revisions.py:link_extension",
+   "test": "v3.b16.tests.test_b16_g4.TestB16_18",
+   "predict": {
+    "A": "extension naming T-26 links once to T-26 2026-27",
+    "B": "adding T-27 links the same single document to T-26 and T-27 2026-27 only",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "links {T-26 2026-27: [doc]}; one document",
+    "B": "links T-26 and T-27 (2026-27) to the one document; T-27 2025-26 and T-28 not linked; re-applying is idempotent; T-99 unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest f27b88ef..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The real MH11 MSEDCL extension notice and its cited references for 2026-27 (private); office and hashes here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.19",
+   "status": "field-pending",
+   "control": "v3/b16/revisions.py:index_calls",
+   "test": "v3.b16.tests.test_b16_g4.TestB16_19",
+   "predict": {
+    "A": "RFx 7000042399 call 8 indexed once; no predecessor link without a cited earlier call even though call 7 exists",
+    "B": "the eighth call repeated on another site becomes a mirror source; call count unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "5 calls; 7000042399#8 sources [mahatransco], no-cited-prior; 7000042400#2 linked to #1 by its citation",
+    "B": "7000042399#8 sources [mahatransco, state-mirror], predecessor None; other calls equal A",
+    "A2": "untouched original replayed on fresh state: equal digest a0b57e2c..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH10 (private) with the real RFx 7000042399 eighth call, its mirror and any printed prior reference; calls here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.20",
+   "status": "field-pending",
+   "control": "v3/b16/revisions.py:assign_buyer",
+   "test": "v3.b16.tests.test_b16_g4.TestB16_20",
+   "predict": {
+    "A": "Nagpur RFx 7000042403 assigned to MAHATRANSCO Nagpur from site, office, zone and series",
+    "B": "BMC in the title becomes a search hint only; buyer unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "nagpur buyer MAHATRANSCO/Nagpur, hints []; karad buyer MAHATRANSCO/Karad",
+    "B": "nagpur buyer unchanged with hint BMC -> Brihanmumbai Municipal Corporation (search-hint); karad equal A; wrong location leaves it unresolved",
+    "A2": "untouched original replayed on fresh state: equal digest af5cff15..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH10 (private) with the real Nagpur RFx 7000042403 issuing office, zone and title; titles here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.21",
+   "status": "field-pending",
+   "control": "v3/b16/omissions.py:coverage",
+   "test": "v3.b16.tests.test_b16_g5.TestB16_21",
+   "predict": {
+    "A": "all 46 headings shown with explicit unobserved, inaccessible, inactive and unresolved states",
+    "B": "removing a department's rows keeps its heading with every cell unobserved",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "46 rows; flags Marathi Language inactive, Ports unresolved, Civil Aviation inaccessible; unobserved cells explicit",
+    "B": "Tourism still listed, all 6 cells unobserved, unobserved_headings [Tourism]; other 45 rows equal A; a check for an unknown heading rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 7612992e..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH01 headings and real per-route office checks (inaccessible, unresolved, inactive) from permitted observation (private); route states here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.22",
+   "status": "field-pending",
+   "control": "v3/b16/omissions.py:reconcile_pages",
+   "test": "v3.b16.tests.test_b16_g5.TestB16_22",
+   "predict": {
+    "A": "395 rows over 8 pages reconcile with 395 distinct keys",
+    "B": "Ashti in Beed beside Ashti in Wardha: 396 rows, 396 distinct keys, both Ashti kept",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "8 pages, 395 rows, stated 395, distinct 395, reconciled",
+    "B": "8 pages, 396 rows, 396 distinct, shared name ashti [Beed, Wardha]; only the Beed row is new; a repeated row across a page edge is reported",
+    "A2": "untouched original replayed on fresh state: equal digest c55982fc..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH06 (private) with the real 395 rows across eight pages and the real Ashti entries; all other local names here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.23",
+   "status": "field-pending",
+   "control": "v3/b16/omissions.py:check_rural_links",
+   "test": "v3.b16.tests.test_b16_g5.TestB16_23",
+   "predict": {
+    "A": "34 rural links verified against destination district codes; missing lower-tier lists unresolved",
+    "B": "Yavtmal label verified as an alias by its destination code; lower tiers unchanged",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "verified 34; aliases {}; 65 lower-tier registers unresolved (Gadchiroli both, Wardha villages)",
+    "B": "verified 33 + verified-alias 1, aliases {Yavatmal: [Yavtmal]}; other links and lower tiers equal A; a label naming another district is a mismatch",
+    "A2": "untouched original replayed on fresh state: equal digest 2f580805..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "MH04 (private) with the real rural link labels, destination offices and district codes, and real Panchayat Samiti and village registers; codes here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16.24",
+   "status": "offline-pass",
+   "control": "v3/b16/omissions.py:NoticeHistory",
+   "test": "v3.b16.tests.test_b16_g5.TestB16_24",
+   "predict": {
+    "A": "first pass stores 3 permitted files with 3 alerts; second pass adds nothing",
+    "B": "replaced PDF at the same URL becomes version 2 pending review; confirmation alerts once",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "pass1 3 new, 3 alerts, mirror skipped not-permitted; pass2 3 unchanged, 0 alerts; queue []",
+    "B": "version 2 pending-review queued; no alert until confirm; confirm written then duplicate; pass3 no alert; corrigendum versions equal A",
+    "A2": "untouched original replayed on fresh state: equal digest 81391610..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B16.25",
+   "status": "field-pending",
+   "control": "v3/b16/omissions.py:exceptions, completeness_claim",
+   "test": "v3.b16.tests.test_b16_g5.TestB16_25",
+   "predict": {
+    "A": "statewide claim withheld with portal, route and local-count items owned and dated",
+    "B": "portal access resolved but rural count open: claim still withheld",
+    "A2": "same digest"
+   },
+   "observed": {
+    "A": "withheld, blocking [blocked-route, local-count, portal-register], 4 open, retest 2026-12-28, owner role set",
+    "B": "portal item closed with resolution; blocking [blocked-route, local-count]; other items equal A; only after the rural count closes is the claim allowed; unowned items and evidence-free resolutions rejected",
+    "A2": "untouched original replayed on fresh state: equal digest 9041f365..., ledger returns duplicate, one receipt"
+   },
+   "evidence_need": "The owner's assignment of named retest owners (roles here are placeholders) and the real MH08 access gap, MH09 failures and local count differences; items here are synthetic.",
+   "review": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "B16-1",
+   "status": "field-pending",
+   "test": "v3.b16.tests.test_b16_g1.TestGroupB16_1",
+   "observed": "23 June 44 headings vs 24 June 46: code 10 retired 2026-06-23, successors 52/53/54 from 2026-06-24 explain all 4 changes, 43 unchanged, unexplained []; a stray heading shows as unexplained; diff kept as a private pending-review receipt, replay duplicate (digest 44470deb...)",
+   "evidence_need": "The real dated 23 and 24 June 2026 organisation versions (MH01/MH02, private) and the mandated private review of the diff; versions here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16-2",
+   "status": "offline-pass",
+   "test": "v3.b16.tests.test_b16_g2.TestGroupB16_2",
+   "observed": "clean list verifies 37 organisations at T1; an expired page at T2 keeps the roster and verified_at T1 and logs gap stale_session page 1; a changed final page adds 2026_MH_500041_1 once, re-reading it adds nothing; replay digest 7d61f1fc...",
+   "evidence_need": "",
+   "review": ""
+  },
+  {
+   "id": "B16-3",
+   "status": "field-pending",
+   "test": "v3.b16.tests.test_b16_g3.TestGroupB16_3",
+   "observed": "notice printed 'जि. बीड' places Ashti in Beed (SYN-LB-BED-ASHTI), own route usable, purchase terms, independent True; without the district it stays ambiguous between Beed and Wardha; an iView page makes it not independent; replay digest f75ed089...",
+   "evidence_need": "A real independent Ashti (Beed) civic invitation observed on its own page in a permitted window, with the real local register entries; all values here are synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16-4",
+   "status": "field-pending",
+   "test": "v3.b16.tests.test_b16_g4.TestGroupB16_4",
+   "observed": "reviewed download close plus Corrigendum 1: submission and opening changed as separate fields; probes 10 Dec open/pending, 12 Dec closed/pending, 14 Dec 15:30 due; a later opening-only notice leaves submission at 11 Dec 15:00; replay digest fc7fc04a...",
+   "evidence_need": "The real MH14 MHADA tender and MH15 Corrigendum 1 (private) to confirm the separate submission and opening changes; the second notice here is synthetic.",
+   "review": ""
+  },
+  {
+   "id": "B16-5",
+   "status": "offline-pass",
+   "test": "v3.b16.tests.test_b16_g5.TestGroupB16_5",
+   "observed": "local count items for rural 34/33, corporations 29/28 and 65 unresolved lower-tier registers withhold municipal coverage; after portal, MyBMC and corporation items close, the statewide claim stays withheld on EX-COUNT-LOWER-TIER and EX-COUNT-RURAL; replay digest e54b9d85...",
+   "evidence_need": "",
+   "review": ""
+  }
+ ],
+ "exit": {
+  "id": "B16-exit",
+  "status": "field-pending",
+  "test": "v3.b16.tests.test_b16_exit.TestExitB16",
+  "observed": "offline_pass true on synthetic inputs (digest b00a8a60...): direct MahaTenders change on 2026_MHADA_1234567_1, MAHATRANSCO recall 1.0 on a 3-RFx sample with Karad end 2026-12-19T15:00, local comparison 396 rows over 8 pages with distinct Ashti; unexplained: portal-only MT-ORG-090, 42 departments without portal orgs, unit U-NHADB; 46 departments, 7 units, 6 portal orgs and 2 unresolved routes accounted with owned exceptions; statewide claim withheld. Missing portal detail disables only mahatenders-direct with retest 2026-12-28; a missed RFx drops recall to 0.75 and disables only the utility channel.",
+  "evidence_need": "Field: a real permitted MahaTenders direct change (MH14/MH15), a real MAHATRANSCO/MSEDCL recall sample in an audit window (MH10/MH11), real local registers and pages (MH03-MH06), the dated office map (MH01/MH02/MH07), the MH08/MH09 gaps with owner-assigned retest dates, and the mandated V3 reviewer.",
+  "review": ""
+ }
+}

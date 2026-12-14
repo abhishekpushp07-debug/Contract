@@ -16,26 +16,27 @@ class TestR30_11(unittest.TestCase):
         self.assertEqual(glass["linear"][-1], (1.0, (201, 239, 235)))  # darkest teal stop #c9efeb
         report = D.contrast_report(F.glass_labels(), glass)
         self.assertEqual([(r["id"], r["min_ratio"], r["at"]) for r in report["rows"]],
-                         [("more-filters", 12.49, (100.0, 31.0)), ("show-results", 12.49, (89.0, 31.0)),
-                          ("filters-toggle", 12.49, (44.0, 31.0))])
+                         [("search", 12.51, (10.0, 27.3)), ("filters-toggle", 12.54, (29.0, 29.3)),
+                          ("more-filters", 12.54, (79.4, 29.3)), ("show-results", 12.49, (86.0, 30.5))])
         self.assertTrue(report["passed"])
 
     def test_b_changed(self):
         labels, glass = F.glass_labels(), D.read_glass()
         before = D.contrast_report(labels, glass)
         target = D.smallest(labels)
-        self.assertEqual(target, "more-filters")
+        self.assertEqual(target, "filters-toggle")
         after = D.contrast_report(labels, glass, highlight_under=target)
-        self.assertEqual(after["rows"][0], {"id": "more-filters", "min_ratio": 13.24, "at": (100.0, 31.0),
+        self.assertEqual(after["rows"][1], {"id": "filters-toggle", "min_ratio": 13.29, "at": (29.0, 29.3),
                                             "threshold": 4.5, "ok": True})
-        self.assertEqual(after["rows"][1:], before["rows"][1:])  # other labels keep their own highlight
-        # The guard is the threshold: a pale label on the same glass is refused.
-        pale = dict(labels[0], color="#a45f70")
-        self.assertFalse(D.contrast_report([pale], glass, highlight_under=target)["passed"])
+        self.assertEqual([r for i, r in enumerate(after["rows"]) if i != 1],
+                         [r for i, r in enumerate(before["rows"]) if i != 1])  # other labels keep their highlight
+        # The guard is the threshold: a paler maroon (#a45f70) under the same highlight is refused at 4.46.
+        pale = D.contrast_report([dict(labels[1], color="#a45f70")], glass, highlight_under=target)
+        self.assertEqual((pale["lowest"], pale["passed"]), (4.46, False))
 
     def test_a_replay(self):
         first = D.contrast_report(F.glass_labels(), D.read_glass())
-        D.contrast_report(F.glass_labels(), D.read_glass(), "more-filters")
+        D.contrast_report(F.glass_labels(), D.read_glass(), "filters-toggle")
         self.assertEqual(digest(D.contrast_report(F.glass_labels(), D.read_glass())), digest(first))
 
 

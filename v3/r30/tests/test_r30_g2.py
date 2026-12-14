@@ -1,5 +1,4 @@
 """R30 group 2 (district controls): A, B and A-prime runs on archive lots and synthetic changes."""
-import copy
 import unittest
 
 from v3.r30 import district as G

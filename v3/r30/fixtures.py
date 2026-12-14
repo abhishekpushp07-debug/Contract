@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from v3.r30 import archive as A
+from v3.r30.timing import PROFILE_3G
 
 SYNTHETIC = True
 HOST = "https://records.example.invalid"
@@ -176,13 +177,14 @@ def field_rows():
 
 # ---- group 3: accessible design -----------------------------------------------------------------
 def glass_labels():
-    """R30.11 Maroon labels on the glass buttons (sizes and text boxes as measured at 320 px; synthetic copy)."""
-    return [{"id": "more-filters", "color": "#570e24", "font_px": 13, "weight": 650, "element": (260, 44),
-             "text_box": (100, 12, 76, 19)},
-            {"id": "show-results", "color": "#570e24", "font_px": 14, "weight": 650, "element": (260, 44),
-             "text_box": (89, 12, 82, 19)},
-            {"id": "filters-toggle", "color": "#570e24", "font_px": 14, "weight": 650, "element": (96, 44),
-             "text_box": (44, 12, 37, 19)}]
+    """R30.11 Maroon labels on the glass buttons; sizes and text boxes as measured at 320 px on the archive build."""
+    def label(label_id, element, text_box, font_px=13):
+        return {"id": label_id, "color": "#570e24", "font_px": font_px, "weight": 650, "element": element,
+                "text_box": text_box}
+    return [label("search", (64.4, 40), (10, 11.3, 44.4, 16)),
+            label("filters-toggle", (96.5, 44), (29, 13.3, 39.5, 16)),
+            label("more-filters", (260, 44), (79.4, 13.3, 125.2, 16)),
+            label("show-results", (260, 44), (86, 13.5, 88.1, 17), font_px=14)]
 
 
 LONG_DEPARTMENT = "Meghalaya Public Works Department, Roads, Central Road Branch"  # longest archive buyer
@@ -303,7 +305,6 @@ def g3_trials(delay_one=False):
     base = [620, 655, 640, 702, 611, 690, 648, 633]
     if delay_one:
         base[3] = 1001
-    from v3.r30.timing import PROFILE_3G
     return [{"trial": f"T{i + 1}", "profile": dict(PROFILE_3G), "cache": "warm-assets", "submit_ms": 100.0 * i,
              "action_ms": 100.0 * i + ms} for i, ms in enumerate(base)]
 

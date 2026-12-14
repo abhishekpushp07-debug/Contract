@@ -9,11 +9,12 @@ const settle = page => page.waitForTimeout(600);
 const LONG = "Meghalaya Public Works Department, Roads, Central Road Branch";
 const PROFILE_3G = { offline: false, latency: 150, downloadThroughput: 1600 * 1000 / 8, uploadThroughput: 750 * 1000 / 8 };
 
-async function context(browser, options = {}) {
+async function context(browser, options = {}, intercept = true) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await ctx.newPage();
   page.setDefaultTimeout(40000);
-  await page.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
+  // Interception disables the HTTP cache, so timing contexts skip it (the build makes no outside requests).
+  if (intercept) await page.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
   return { ctx, page };
 }
 const json = async (page, path) => (await page.request.get(base + path)).json();
@@ -32,10 +33,11 @@ const TIMER = () => {
       const cards = document.querySelector(".cards");
       const card = cards?.querySelector(`[data-tender-id="${window.__r30.want.id}"] button.open-card`);
       const hydrated = card && Object.keys(card).some(k => k.startsWith("__reactProps"));
-      if (cards && cards.getAttribute("aria-busy") === "false" && hydrated && /^\d+ tenders?$/.test(heading)) {
+      if (marks.indicator !== undefined && cards && cards.getAttribute("aria-busy") === "false" && hydrated &&
+          /^\d+ tenders?$/.test(heading)) {
         marks.card = performance.now();
         const api = performance.getEntriesByType("resource").filter(r => r.name.includes("/api/v1/tenders?") &&
-          r.name.includes("q=" + encodeURIComponent(window.__r30.want.q).replace(/%20/g, "+")) || r.name.includes("q=" + encodeURIComponent(window.__r30.want.q))).pop();
+          new URL(r.name).searchParams.get("q") === window.__r30.want.q).pop();
         if (api) marks.api = { requestStart: api.requestStart, responseStart: api.responseStart, responseEnd: api.responseEnd,
           transfer: api.transferSize };
         return;
@@ -110,8 +112,14 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
         const range = document.createRange();
         range.selectNodeContents(e);
         const rects = [...range.getClientRects()].filter(t => t.width > 1);
-        const text = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
-        const tr = text.length ? (() => { const g = document.createRange(); g.selectNodeContents(text[0]); return g.getBoundingClientRect(); })() : null;
+        const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), boxes = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent.trim() || n.parentElement.closest(".count")) continue;
+          const g = document.createRange(); g.selectNodeContents(n); boxes.push(g.getBoundingClientRect());
+        }
+        const tr = boxes.length ? { x: Math.min(...boxes.map(b => b.x)), y: Math.min(...boxes.map(b => b.y)),
+          width: Math.max(...boxes.map(b => b.right)) - Math.min(...boxes.map(b => b.x)),
+          height: Math.max(...boxes.map(b => b.bottom)) - Math.min(...boxes.map(b => b.y)) } : null;
         return { id: (e.innerText || e.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 30),
           color: s.color, backgroundImage: s.backgroundImage.slice(0, 200), fontPx: parseFloat(s.fontSize), weight: Number(s.fontWeight),
           element: [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10],
@@ -154,10 +162,16 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
           const inner = await dialog.locator("button:visible, input:visible, select:visible").evaluateAll(n => n.map(e => {
             const r = e.getBoundingClientRect();
             const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-            return { covered: r.height > 0 && r.y > 0 && r.y < innerHeight && !(hit && (e === hit || e.contains(hit))), right: r.x + r.width };
+            const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+            let shown = r.height > 0 && cy > 0 && cy < innerHeight;
+            for (let a = e.parentElement; a && shown; a = a.parentElement) {
+              const o = getComputedStyle(a).overflowY;
+              if (o === "auto" || o === "scroll" || o === "hidden") { const q = a.getBoundingClientRect(); shown = cy > q.top && cy < q.bottom; }
+            }
+            return { covered: shown && !(hit && (e === hit || e.contains(hit))), beyond: r.x + r.width > innerWidth + 0.5 };
           }));
           opened[id] = { open: true, box: dbox.map(v => Math.round(v)), coveredInside: inner.filter(i => i.covered).length,
-            beyondRight: inner.filter(i => i.right > innerWidth + 0.5).length };
+            beyondRight: inner.filter(i => i.beyond).length };
           await page.keyboard.press("Escape");
           await settle(page);
         }
@@ -240,7 +254,11 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
       const { ctx, page } = await context(browser, { reducedMotion: "reduce", viewport: { width: 640, height: 450 }, deviceScaleFactor: 2 });
       await page.goto(base + "/", { waitUntil: "networkidle" });
       await settle(page);
-      const running = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length);
+      const running = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").map(a => {
+        const props = [...new Set((a.effect?.getKeyframes() || []).flatMap(k => Object.keys(k)).filter(k => !["offset", "easing", "composite", "computedOffset"].includes(k)))];
+        return { name: a.animationName || a.transitionProperty, target: (a.effect?.target?.className || a.effect?.target?.tagName) + (a.effect?.pseudoElement || ""),
+          props, moves: props.some(k => /transform|translate|scale|rotate|^left$|^top$/.test(k)), ms: a.effect?.getTiming().duration };
+      }));
       const clipped = () => page.evaluate(() => [...document.querySelectorAll("button, a, select, label, h1, h2, h3, .reference, .buyer, dd, dt")]
         .filter(e => e.offsetParent && getComputedStyle(e).visibility !== "hidden")
         .filter(e => { const s = getComputedStyle(e); return (s.overflowX !== "visible" || s.textOverflow === "ellipsis") && e.scrollWidth > e.clientWidth + 1; })
@@ -292,8 +310,15 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
       }, fields);
       await page.evaluate(() => document.fonts.ready);
       await settle(page);
-      out.wrap = { source: fields, original, combined: await measure(),
-        overflow: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      const combined = await measure();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      // A longer Hindi title of the kind issuers print (synthetic wording) against the card's line clamp.
+      const longTitle = "बाबा कारू खिरहर संग्रहालय भवन का निर्माण कार्य, सहरसा जिला, बिहार राज्य भवन निर्माण निगम लिमिटेड द्वारा आमंत्रित निविदा";
+      await page.evaluate(t => { document.querySelector('[data-tender-id="bsbccl-nit04-2026"] button.open-card span').textContent = t; }, longTitle);
+      await settle(page);
+      const longMeasure = await measure();
+      const label = await page.locator('[data-tender-id="bsbccl-nit04-2026"] button.open-card').getAttribute("aria-label");
+      out.wrap = { source: fields, original, combined, overflow, longTitle, long: longMeasure.title, openCardLabel: label,
         fonts: await page.evaluate(() => [...document.fonts].filter(f => f.status === "loaded").map(f => f.family + " " + f.unicodeRange.slice(0, 24))) };
       await ctx.close();
     }
@@ -303,14 +328,14 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
     // Cold (fresh context) and warm (same context, caches intact) navigation to the first usable card.
     out.nav = { cold: [], warm: [] };
     for (let i = 0; i < 3; i++) {
-      const { ctx, page } = await context(browser);
+      const { ctx, page } = await context(browser, {}, false);
       out.nav.cold.push(await navToCard(page, base + "/?q=museum", "bsbccl-nit04-2026"));
       out.nav.warm.push(await navToCard(page, base + "/?q=museum", "bsbccl-nit04-2026"));
       await ctx.close();
     }
     // Submit-to-card on one clock, then with a fixed 300 ms delay after the last response byte.
     const searchRuns = async (delay, n) => {
-      const { ctx, page } = await context(browser);
+      const { ctx, page } = await context(browser, {}, false);
       await page.addInitScript(TIMER);
       if (delay) await page.addInitScript(ms => {
         const json = Response.prototype.json;
@@ -331,7 +356,7 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
     out.search = { plain: await searchRuns(0, 4), delayed: await searchRuns(300, 2) };
     // Fixed 3G profile, warm asset cache: ten submit-to-action trials.
     {
-      const { ctx, page } = await context(browser);
+      const { ctx, page } = await context(browser, {}, false);
       await page.addInitScript(TIMER);
       await page.goto(base + "/", { waitUntil: "networkidle" });
       const cdp = await ctx.newCDPSession(page);
@@ -348,16 +373,14 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
       out.threeG = { profile: { latency_ms: 150, down_kbps: 1600, up_kbps: 750 }, cache: "warm-assets", trials };
       await ctx.close();
     }
-    // Transfer log and script coverage on a Hindi query page; then block an unused Latin font file.
-    const assets = async block => {
-      const { ctx, page } = await context(browser, { viewport: { width: 390, height: 844 } });
-      const sizes = {};
+    // Transfer log, declared versus transferred fonts and script coverage on a Hindi-heavy results page.
+    {
+      const { ctx, page } = await context(browser, { viewport: { width: 390, height: 844 } }, false);
+      const sizes = {}, urls = {};
       const cdp = await ctx.newCDPSession(page);
       await cdp.send("Network.enable");
-      const urls = {};
       cdp.on("Network.responseReceived", e => { urls[e.requestId] = [e.response.url, e.type]; });
       cdp.on("Network.loadingFinished", e => { if (urls[e.requestId]) sizes[urls[e.requestId][0]] = [urls[e.requestId][1], e.encodedDataLength]; });
-      if (block) await page.route(block, r => r.abort());
       await page.coverage.startJSCoverage();
       await page.goto(base + "/?q=" + encodeURIComponent("सहरसा"), { waitUntil: "networkidle" });
       await page.evaluate(() => {
@@ -367,24 +390,23 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
       await page.waitForTimeout(1200);
       const cov = await page.coverage.stopJSCoverage();
       const text = await page.evaluate(() => document.body.innerText);
-      const shot = await page.locator('[data-tender-id] button.open-card span').first().screenshot();
-      const fonts = await page.evaluate(() => [...document.fonts].map(f => ({ family: f.family, range: f.unicodeRange, status: f.status })));
-      const used = cov.filter(c => c.url.startsWith(origin)).map(c => {
+      const faces = await page.evaluate(() => [...document.fonts].map(f => ({ family: f.family, range: f.unicodeRange, status: f.status })));
+      const scripts = cov.filter(c => c.url.startsWith(origin + "/_next/")).map(c => {
         // V8 block coverage: inner ranges override outer ones; count bytes whose innermost range ran.
         const len = c.source ? c.source.length : 0, ran = new Uint8Array(len);
         const ranges = c.functions.flatMap(f => f.ranges).sort((a, b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
         for (const r of ranges) ran.fill(r.count > 0 ? 1 : 0, r.startOffset, Math.min(r.endOffset, len));
         return { url: c.url.replace(origin, ""), bytes: len, used: ran.reduce((a, b) => a + b, 0) };
       });
+      const devanagari = [...new Set(text)].filter(c => c >= "\u0900" && c <= "\u097f");
+      const glyphs = await page.evaluate(chars => chars.map(c => document.fonts.check("16px 'Noto Sans Devanagari Variable'", c)), devanagari);
       await ctx.close();
-      const fontsLoaded = Object.entries(sizes).filter(([u, [t]]) => t === "Font").map(([u, [, b]]) => ({ url: u.replace(origin, ""), bytes: b }));
-      return { total: Object.values(sizes).reduce((s, [, b]) => s + b, 0), fontsLoaded,
-        scripts: used, hindiChars: [...new Set(text)].filter(c => c >= "ऀ" && c <= "ॿ").length,
-        faces: fonts.filter(f => f.status === "loaded"), shot: require("crypto").createHash("sha256").update(shot).digest("hex") };
-    };
-    const baseline = await assets(null);
-    const latin = baseline.fontsLoaded.find(f => /latin-ext/.test(f.url)) || baseline.fontsLoaded.find(f => /inter.*latin/.test(f.url));
-    out.assets = { baseline, blocked: latin ? latin.url : null, after: latin ? await assets("**" + latin.url) : null };
+      const fontsLoaded = Object.entries(sizes).filter(([, [t]]) => t === "Font").map(([u, [, b]]) => ({ url: u.replace(origin, ""), bytes: b }));
+      out.assets = { total: Object.values(sizes).reduce((t, [, b]) => t + b, 0), fontsLoaded,
+        facesDeclared: faces.length, facesLoaded: faces.filter(f => f.status === "loaded").map(f => f.family + " " + f.range.slice(0, 20)),
+        scripts, scriptBytes: scripts.reduce((t, x) => t + x.bytes, 0), scriptUsed: scripts.reduce((t, x) => t + x.used, 0),
+        devanagariChars: devanagari.length, devanagariReady: glyphs.every(Boolean) };
+    }
   }
 
   if (sections.includes("slow")) {
@@ -416,10 +438,12 @@ function box(e) { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width
         const h = document.querySelector(".toolbar h2")?.textContent || "";
         const add = k => { if (!seen.has(k)) { seen.add(k); ev.push({ t, kind: k, heading: h }); } };
         if (h.startsWith("Searching")) add("indicator_on");
-        if (seen.has("indicator_on") && !h.startsWith("Searching")) add("indicator_off");
-        if (h === "Search paused") add("timeout");
-        if ([...document.querySelectorAll(".results button")].some(b => b.innerText.trim() === "Try again")) add("recovery");
-        if (document.querySelector('.cards[aria-busy=false] [data-tender-id="bsbccl-nit04-2026"]') && /^\d+ tenders?$/.test(h)) add("card");
+        if (seen.has("indicator_on")) {
+          if (!h.startsWith("Searching")) add("indicator_off");
+          if (h === "Search paused") add("timeout");
+          if ([...document.querySelectorAll(".results button")].some(b => b.innerText.trim() === "Try again")) add("recovery");
+          if (document.querySelector('.cards[aria-busy=false] [data-tender-id="bsbccl-nit04-2026"]') && /^\d+ tenders?$/.test(h)) add("card");
+        }
         if (seen.has("card") || seen.has("recovery") || t > 45000) return resolve(ev);
         requestAnimationFrame(tick);
       };

@@ -75,7 +75,7 @@ def at(text):
 
 
 class Rejected(ValueError):
-    """A control refused its input; `reason` is a stable code and `detail` names the affected IDs."""
+    """B15 A control refused its input; `reason` is a stable code and `detail` names the affected IDs."""
 
     def __init__(self, reason, **detail):
         super().__init__(reason)
@@ -84,7 +84,7 @@ class Rejected(ValueError):
 
 
 class Ledger:
-    """Append-only JSON-lines receipts keyed by ID; an identical replay writes nothing."""
+    """B15 Append-only JSON-lines receipts keyed by ID; an identical replay writes nothing."""
 
     def __init__(self, path):
         self.path = Path(path)

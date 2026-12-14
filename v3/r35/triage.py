@@ -232,10 +232,8 @@ def _current(record, at):
 
 
 def paid_gate(excerpt, approval, grant, at, config=None):
-    """R35.05 Paid use needs routing on, an explicit current approval and current processing rights for this excerpt.
-
-    Scan difficulty, page count or OCR confidence are deliberately not inputs: none of them can authorise a call.
-    """
+    """R35.05 Paid use needs routing on, a current explicit approval and current processing rights for this excerpt."""
+    # Scan difficulty, page count and OCR confidence are deliberately not inputs: none can authorise a call.
     config = config or {}
     excerpt_id = digest(excerpt)
     reasons = []
