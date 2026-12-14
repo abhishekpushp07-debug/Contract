@@ -1,5 +1,8 @@
-"""Synthetic publishers and a socket tripwire. No live hosts or real addresses are used."""
+"""Synthetic publishers, an in-memory network and a socket tripwire. No live hosts."""
+import asyncio
 from copy import deepcopy
+from datetime import datetime, timedelta
+import socket
 from unittest.mock import patch
 
 
@@ -82,3 +85,140 @@ def without(spec, action, origin=PORTAL):
     found = rules(spec, origin)
     found[:] = [r for r in found if r["action"] != action]
     return spec
+
+
+# Public-looking addresses as in network/tests. Data for the fakes only, never contacted.
+ADDRESSES = {"bids.example": "93.184.216.34", "cdn.example": "93.184.216.35",
+             "mirror.example": "93.184.216.36", "unlisted.example": "93.184.216.37",
+             "other.example": "93.184.216.38"}
+IDENTITY = dict(buyer="district", source_id="portal", tenant="north", selector="all")
+AGENT = "ContractV3/1 (ops@contract.example)"
+
+
+def grant(key, origin, path):
+    return dict(id=key, origin=origin, path=path, addresses=[ADDRESSES[host(origin)]])
+
+
+def profile():
+    listing = RESOURCES["latest"]
+    citation = dict(kind="official", source="District directory", observed_at=START)
+    routes = dict(latest=("latest", "listing"), corrigenda=("corrigenda", "correction"),
+                  notice=("notice", "detail"), boq=("boq", "document"),
+                  external=("external", "document"), foreign=("foreign", "document"),
+                  mirror=("mirror", "listing"), other=("portal-other", "document"))
+    return dict(
+        onboarding=dict(candidates=[dict(IDENTITY, display_name="District tenders", url=listing)],
+                        links=[dict(IDENTITY, url=listing, evidence=citation)]),
+        revision="r1", agent=AGENT,
+        allowlist=[grant("portal", PORTAL, "/tenders/"), grant("files", PORTAL, "/files/"),
+                   grant("cdn", CDN, "/files/"), grant("mirror", MIRROR, "/district/")],
+        panel=panel(),
+        routes={key: dict(resource=resource, kind=kind, interval_minutes=60)
+                for key, (resource, kind) in routes.items()})
+
+
+class Clock:
+    def __init__(self, at=AT):
+        self.moment = datetime.fromisoformat(at)
+
+    def __call__(self):
+        return self.moment
+
+    def advance(self, minutes):
+        self.moment += timedelta(minutes=minutes)
+
+
+def ok(body=BODY):
+    return b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(body) + body
+
+
+def moved(location):
+    return f"HTTP/1.1 302 Found\r\nLocation: {location}\r\n\r\n".encode()
+
+
+def status(code):
+    return f"HTTP/1.1 {code} Synthetic\r\nContent-Length: 0\r\n\r\n".encode()
+
+
+STALL = "stall"   # headers promise a body that never arrives
+HANG = "hang"     # the peer accepts the request and never answers
+
+
+class _Reader(asyncio.StreamReader):
+    def __init__(self, net):
+        super().__init__(limit=8192)
+        self.net = net
+
+    async def readline(self):
+        line = await super().readline()
+        self.net.consumed += len(line)
+        return line
+
+    async def read(self, n=-1):
+        data = await super().read(n)
+        self.net.consumed += len(data)
+        return data
+
+
+class _Writer:
+    def __init__(self, net, reader, peer):
+        self.net, self.reader, self.peer = net, reader, peer
+        self.transport = self
+
+    def get_extra_info(self, key):
+        return {"peername": self.peer, "ssl_object": "synthetic-tls"}.get(key)
+
+    def write(self, data):
+        head, *lines = data.decode("ascii").split("\r\n")
+        method, target, _ = head.split(" ")
+        headers = dict(line.split(": ", 1) for line in lines if line)
+        url = "https://" + headers["Host"] + target
+        self.net.wire.append(dict(method=method, url=url, headers=sorted(headers),
+                                  agent=headers["User-Agent"]))
+        self.net.serve(url, self.reader)
+
+    async def drain(self):
+        pass
+
+    def abort(self):
+        self.net.closed += 1
+
+    close = abort
+
+
+class FakeNet:
+    """In-memory resolver and connector. Every lookup, connection and request is recorded."""
+
+    def __init__(self, pages=None, dns=None):
+        self.pages = dict(pages or {})
+        self.dns = {name: [ip] for name, ip in ADDRESSES.items()} if dns is None else dns
+        self.lookups, self.connections, self.wire = [], [], []
+        self.closed = self.consumed = 0
+        self.stalled = asyncio.Event()
+
+    async def resolve(self, name, port):
+        self.lookups.append(name)
+        if name not in self.dns:
+            raise socket.gaierror("synthetic")
+        return list(self.dns[name])
+
+    async def connect(self, address, port, **options):
+        self.connections.append(dict(address=address, port=port,
+                                     host=options.get("server_hostname"),
+                                     tls=options.get("ssl") is not None))
+        reader = _Reader(self)
+        return reader, _Writer(self, reader, (address, port))
+
+    def serve(self, url, reader):
+        response = self.pages.get(url, status(404))
+        if response == HANG:
+            self.stalled.set()
+        elif response == STALL:
+            reader.feed_data(b"HTTP/1.1 200 OK\r\nContent-Length: 4096\r\n\r\n")
+            self.stalled.set()
+        else:
+            reader.feed_data(response)
+            reader.feed_eof()
+
+    def hosts(self):
+        return [entry["url"].split("/")[2] for entry in self.wire]

@@ -1,0 +1,57 @@
+"""In-memory route state for one worker.
+
+A stopped route or host stays stopped until an operator reviews it. Nothing
+here resumes a route or retries a request. Reading state changes nothing.
+"""
+from copy import deepcopy
+from datetime import datetime, timedelta
+
+
+def _instant(value):
+    return datetime.fromisoformat(value)
+
+
+class RouteBook:
+    def __init__(self, routes):
+        self.state = {key: dict(status="active", last_attempt=None, last_success=None,
+                                last_sha256=None, stopped=None) for key in routes}
+        self.hosts = {}
+        self.events = []
+
+    def _record(self, route, at, event, **detail):
+        self.events.append(dict(route=route, at=at, event=event, **detail))
+
+    def refusal(self, route, hosts, at, interval):
+        """Return why a new attempt may not start, or None."""
+        state = self.state[route]
+        if state["status"] == "stopped":
+            return "route_stopped"
+        if any(host in self.hosts for host in hosts):
+            return "host_stopped"
+        last = state["last_attempt"]
+        if last and _instant(at) < _instant(last) + timedelta(minutes=interval):
+            return "interval"
+        return None
+
+    def start(self, route, at):
+        self.state[route]["last_attempt"] = at
+        self._record(route, at, "started")
+
+    def succeed(self, route, at, digest):
+        self.state[route].update(last_success=at, last_sha256=digest)
+        self._record(route, at, "succeeded")
+
+    def fail(self, route, at, reason, status):
+        # A failure never moves the success clock.
+        self._record(route, at, "failed", reason=reason, http_status=status)
+
+    def stop(self, route, at, reason, status, host=None):
+        """Stop a route. An access challenge also stops every route to its host."""
+        record = dict(at=at, reason=reason, http_status=status)
+        self.state[route].update(status="stopped", stopped=record)
+        if host is not None:
+            self.hosts.setdefault(host, dict(record, route=route))
+        self._record(route, at, "stopped", reason=reason, http_status=status, host=host)
+
+    def snapshot(self):
+        return deepcopy(dict(routes=self.state, hosts=self.hosts, events=self.events))

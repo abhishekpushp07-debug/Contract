@@ -1,0 +1,112 @@
+"""Isolated, read-only retrieval worker for one reviewed source.
+
+A job names a route from the reviewed profile, never a URL. The worker checks
+the publisher policy gate, then the route's destination against the source's
+exact HTTPS allowlist. During retrieval it checks every hop again at the
+resolver and connector seams, independently of the network client. It sends
+GET requests only, never a credential or cookie, writes no files and keeps an
+in-memory journal. The caller injects the resolver, connector and clock. There
+are no defaults, so nothing here can reach a network by accident.
+"""
+from copy import deepcopy
+from datetime import datetime, timezone
+
+from network.client import retrieve
+from network.policy import Blocked, parse, select
+from network.rules import identifier
+from policy.model import fields, require
+
+from .gate import decide, hold
+from .outcomes import classify
+from .profile import load
+from .routes import RouteBook
+
+
+class _Seams:
+    """Recheck each hop at the resolver and connector, before any traffic."""
+
+    def __init__(self, grants, resolver, connect):
+        self.pins = {}
+        for grant in grants:
+            self.pins.setdefault(grant["origin"].split("/")[2], set()).update(grant["addresses"])
+        self._resolver, self._connect = resolver, connect
+
+    async def resolve(self, host, port):
+        if port != 443 or host not in self.pins:
+            raise Blocked("destination_review", host)
+        return await self._resolver(host, port)
+
+    async def connect(self, address, port, **options):
+        host = options.get("server_hostname")
+        if (port != 443 or host not in self.pins or address not in self.pins[host]
+                or options.get("ssl") is None):
+            raise Blocked("destination_review")
+        return await self._connect(address, port, **options)
+
+
+class Worker:
+    """One reviewed source. Construct again for each new profile revision."""
+
+    def __init__(self, profile, *, resolver, connect, clock):
+        require(callable(resolver) and callable(connect) and callable(clock),
+                "Inject a resolver, connector and clock")
+        self.profile = load(profile)
+        self._resolver, self._connect, self._clock = resolver, connect, clock
+        self.routes = RouteBook(self.profile["routes"])
+        self.journal = {}
+
+    def _now(self):
+        moment = self._clock()
+        require(isinstance(moment, datetime) and moment.utcoffset() is not None,
+                "Expected an aware clock")
+        return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    async def run(self, job):
+        """Return (outcome, body). A journaled job replays without a new request."""
+        fields(job, "key route")
+        identifier(job["key"])
+        require(job["route"] in self.profile["routes"], "Unknown route")
+        entry = self.journal.get(job["key"])
+        if entry is not None:
+            require(entry["route"] == job["route"], "Conflicting job replay")
+            return deepcopy(entry), None
+        outcome, body = await self._attempt(job["key"], job["route"])
+        if outcome["status"] not in ("refused", "deferred"):
+            self.journal[job["key"]] = deepcopy(outcome)
+        return outcome, body
+
+    async def _attempt(self, key, name):
+        route = self.profile["routes"][name]
+        at = self._now()
+        outcome = dict(job=key, route=name, kind=route["kind"], at=at, status="refused",
+                       reason=None, http_status=None, gate=None, requests=[], material=None)
+        reason = self.routes.refusal(name, [route["host"]], at, route["interval_minutes"])
+        if reason:
+            return dict(outcome, reason=reason), None
+        decision = decide(self.profile["panel"], route["resource"], route["kind"], at,
+                          route["interval_minutes"])
+        outcome["gate"] = {k: v["status"] for k, v in decision["decisions"].items()}
+        if not decision["retrieval"]:
+            return dict(outcome, reason=decision["refusal"]), None
+        policy = self.profile["policy"]
+        try:
+            select(policy["grants"], parse(route["url"], policy["limits"]["url_bytes"]))
+        except Blocked as exc:
+            return dict(outcome, reason=exc.reason), None
+        seams = _Seams(policy["grants"], self._resolver, self._connect)
+        self.routes.start(name, at)
+        audit, body = await retrieve(route["url"], policy, self.profile["panel"], credential=None,
+                                     resolver=seams.resolve, connect=seams.connect)
+        status, reason, code, host = classify(audit, route["kind"], body)
+        outcome.update(status=status, reason=reason, http_status=code,
+                       requests=[dict(url=r["url"], grant=r["grant"], status=r.get("status"))
+                                 for r in audit["requests"]])
+        if status == "received":
+            outcome["material"] = hold(decision, body)
+            self.routes.succeed(name, at, outcome["material"]["sha256"])
+            return outcome, body
+        if status == "blocked":
+            self.routes.stop(name, at, reason, code, host if reason == "access_challenge" else None)
+        else:
+            self.routes.fail(name, at, reason, code)
+        return outcome, None
