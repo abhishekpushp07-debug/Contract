@@ -32,7 +32,7 @@ class ResponseLimits(unittest.IsolatedAsyncioTestCase):
         net = FakeNet(pages)
         self.addCleanup(lambda: [task.cancel() for task in net.tasks])
         return net, Worker(spec or bounded(), resolver=net.resolve, connect=net.connect,
-                           clock=self.clock)
+                           clock=self.clock, system_clock=self.clock)
 
     async def test_fixed_document_at_the_byte_limit_is_received(self):
         net, worker = self.build({RESOURCES["boq"]: ok(b"x" * BYTES)})

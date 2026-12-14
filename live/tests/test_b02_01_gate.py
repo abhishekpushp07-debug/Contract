@@ -179,7 +179,8 @@ class RedirectedRights(unittest.IsolatedAsyncioTestCase):
     async def fetch(self, spec):
         net = FakeNet(CHAIN)
         clock = Clock()
-        worker = Worker(spec, resolver=net.resolve, connect=net.connect, clock=clock)
+        worker = Worker(spec, resolver=net.resolve, connect=net.connect, clock=clock,
+                        system_clock=clock)
         return await worker.run(dict(key="doc-1", route="boq"))
 
     async def test_redirected_bytes_inherit_missing_rights_of_the_serving_host(self):

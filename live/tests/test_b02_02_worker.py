@@ -22,7 +22,8 @@ class IsolatedWorker(unittest.IsolatedAsyncioTestCase):
         self.worker = self.build(self.net)
 
     def build(self, net, spec=None):
-        return Worker(spec or profile(), resolver=net.resolve, connect=net.connect, clock=self.clock)
+        return Worker(spec or profile(), resolver=net.resolve, connect=net.connect,
+                      clock=self.clock, system_clock=self.clock)
 
     async def test_fixed_listing_job_sends_one_plain_get_to_the_pinned_peer(self):
         outcome, body = await self.worker.run(dict(key="job-1", route="latest"))
@@ -96,7 +97,8 @@ class IsolatedWorker(unittest.IsolatedAsyncioTestCase):
             with self.subTest(label), self.assertRaises(ValueError):
                 self.build(self.net, spec)
         with self.assertRaises(ValueError):
-            Worker(profile(), resolver=None, connect=self.net.connect, clock=self.clock)
+            Worker(profile(), resolver=None, connect=self.net.connect, clock=self.clock,
+                   system_clock=self.clock)
         self.assertEqual(self.worker.routes.snapshot(), before)
         self.assertEqual(self.worker.journal, {})
         self.assertEqual((self.net.lookups, self.net.connections, self.net.wire), ([], [], []))
@@ -117,6 +119,47 @@ class IsolatedWorker(unittest.IsolatedAsyncioTestCase):
         fresh, fresh_body = await self.build(net).run(dict(key="job-1", route="latest"))
         self.assertEqual(json.dumps(fresh, sort_keys=True), json.dumps(first, sort_keys=True))
         self.assertEqual((fresh_body, net.wire), (body, self.net.wire))
+
+    async def test_clock_skew_refuses_before_any_request_or_state_change(self):
+        system = Clock()
+        worker = Worker(profile(), resolver=self.net.resolve, connect=self.net.connect,
+                        clock=self.clock, system_clock=system)
+        before = worker.routes.snapshot()
+        for seconds in (121, -242):
+            system.advance(seconds=seconds)
+            outcome, body = await worker.run(dict(key="job-1", route="latest"))
+            self.assertEqual((outcome["status"], outcome["reason"], body),
+                             ("refused", "clock_skew", None))
+        self.assertEqual((self.net.lookups, self.net.wire), ([], []))
+        self.assertEqual((worker.routes.snapshot(), worker.journal), (before, {}))
+        system.advance(seconds=1)  # Exactly 120 seconds behind is still accepted.
+        outcome, _ = await worker.run(dict(key="job-1", route="latest"))
+        self.assertEqual((outcome["status"], len(self.net.wire)), ("received", 1))
+        # The default system clock is real UTC time, far from this fixed test clock.
+        default = Worker(profile(), resolver=self.net.resolve, connect=self.net.connect,
+                         clock=self.clock)
+        outcome, _ = await default.run(dict(key="job-2", route="latest"))
+        self.assertEqual((outcome["reason"], len(self.net.wire)), ("clock_skew", 1))
+
+    async def test_resolver_or_connector_errors_are_journaled_by_type_only(self):
+        async def broken(*args, **kwargs):
+            raise RuntimeError("synthetic private detail")
+
+        for seam in ("resolver", "connect"):
+            with self.subTest(seam):
+                net = FakeNet({RESOURCES["latest"]: ok()})
+                adapters = dict(dict(resolver=net.resolve, connect=net.connect), **{seam: broken})
+                worker = Worker(profile(), clock=self.clock, system_clock=self.clock, **adapters)
+                outcome, body = await worker.run(dict(key="job-1", route="latest"))
+                self.assertEqual((outcome["status"], outcome["reason"], outcome["error"], body),
+                                 ("blocked", "error", "RuntimeError", None))
+                self.assertNotIn("private detail", json.dumps(outcome))
+                self.assertEqual(set(worker.capacity.busy.values()), {0})
+                self.assertEqual(list(worker.journal), ["job-1"])
+                again, repeat = await worker.run(dict(key="job-1", route="latest"))
+                self.assertEqual((again, repeat), (outcome, None))
+                self.assertEqual(worker.routes.snapshot()["routes"]["latest"]["status"], "stopped")
+                self.assertEqual(net.wire, [])
 
     async def test_access_challenge_stops_the_route_and_host_without_retry(self):
         pages = [status(code) for code in (401, 403, 407, 429, 451)]

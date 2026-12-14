@@ -128,8 +128,8 @@ class Clock:
     def __call__(self):
         return self.moment
 
-    def advance(self, minutes):
-        self.moment += timedelta(minutes=minutes)
+    def advance(self, minutes=0, seconds=0):
+        self.moment += timedelta(minutes=minutes, seconds=seconds)
 
 
 def ok(body=BODY):

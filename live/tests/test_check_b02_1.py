@@ -40,7 +40,7 @@ class GroupCheck(unittest.IsolatedAsyncioTestCase):
     def build(self, spec=None, pages=PAGES):
         net = FakeNet(pages)
         return net, Worker(spec or profile(), resolver=net.resolve, connect=net.connect,
-                           clock=self.clock)
+                           clock=self.clock, system_clock=self.clock)
 
     async def test_control_retrieves_listing_and_declared_chain(self):
         net, worker = self.build()

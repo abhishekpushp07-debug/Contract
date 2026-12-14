@@ -41,7 +41,7 @@ class RedirectPolicy(unittest.IsolatedAsyncioTestCase):
     def build(self, pages, spec=None):
         net = FakeNet(pages)
         return net, Worker(spec or profile(), resolver=net.resolve, connect=net.connect,
-                           clock=self.clock)
+                           clock=self.clock, system_clock=self.clock)
 
     async def test_fixed_declared_chain_is_rechecked_at_every_hop(self):
         net, worker = self.build(CHAIN)

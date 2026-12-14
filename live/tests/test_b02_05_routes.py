@@ -32,7 +32,7 @@ class BlockedRoutes(unittest.IsolatedAsyncioTestCase):
     def build(self, pages, spec=None):
         net = FakeNet(pages)
         return net, Worker(spec or with_alternatives("mirror"), resolver=net.resolve,
-                           connect=net.connect, clock=self.clock)
+                           connect=net.connect, clock=self.clock, system_clock=self.clock)
 
     async def block(self, page, spec=None, mirror=ok(MIRRORED)):
         """Succeed once, then meet `page` on the next permitted check an hour later."""

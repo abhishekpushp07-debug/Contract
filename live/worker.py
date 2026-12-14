@@ -6,7 +6,16 @@ exact HTTPS allowlist. During retrieval it checks every hop again at the
 resolver and connector seams, independently of the network client. It sends
 GET requests only, never a credential or cookie, writes no files and keeps an
 in-memory journal. The caller injects the resolver, connector and clock. There
-are no defaults, so nothing here can reach a network by accident.
+are no defaults for them, so nothing here can reach a network by accident.
+
+Two clocks: the network client rechecks publisher permission for each hop at
+the system clock and cannot take an injected one. `system_clock` (real UTC by
+default, the only default here) is therefore compared with `clock` before each
+attempt. A difference above 120 seconds refuses the attempt as `clock_skew`,
+with no request and no state change.
+
+Any exception from the injected resolver or connector ends the attempt as
+blocked with reason "error". Only the exception type name is recorded.
 """
 import asyncio
 from copy import deepcopy
@@ -47,23 +56,32 @@ class _Seams:
         return await self._connect(address, port, **options)
 
 
+SKEW_SECONDS = 120
+
+
+def _system_now():
+    return datetime.now(timezone.utc)
+
+
+def _aware(clock):
+    moment = clock()
+    require(isinstance(moment, datetime) and moment.utcoffset() is not None,
+            "Expected an aware clock")
+    return moment.astimezone(timezone.utc)
+
+
 class Worker:
     """One reviewed source. Construct again for each new profile revision."""
 
-    def __init__(self, profile, *, resolver, connect, clock):
-        require(callable(resolver) and callable(connect) and callable(clock),
-                "Inject a resolver, connector and clock")
+    def __init__(self, profile, *, resolver, connect, clock, system_clock=_system_now):
+        require(callable(resolver) and callable(connect) and callable(clock)
+                and callable(system_clock), "Inject a resolver, connector and clock")
         self.profile = load(profile)
         self._resolver, self._connect, self._clock = resolver, connect, clock
+        self._system_clock = system_clock
         self.routes = RouteBook(self.profile["routes"])
         self.capacity = HostCapacity(self.profile["hosts"], self.profile["capacity"])
         self.journal = {}
-
-    def _now(self):
-        moment = self._clock()
-        require(isinstance(moment, datetime) and moment.utcoffset() is not None,
-                "Expected an aware clock")
-        return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     async def run(self, job):
         """Return (outcome, body). A journaled job replays without a new request.
@@ -107,10 +125,13 @@ class Worker:
 
     async def _attempt(self, key, name):
         route = self.profile["routes"][name]
-        at = self._now()
+        now = _aware(self._clock)
+        at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         outcome = dict(job=key, route=name, kind=route["kind"], at=at, status="refused",
-                       reason=None, http_status=None, network=None, gate=None, requests=[],
-                       material=None, alternative=None, skipped=[])
+                       reason=None, http_status=None, network=None, error=None, gate=None,
+                       requests=[], material=None, alternative=None, skipped=[])
+        if abs((now - _aware(self._system_clock)).total_seconds()) > SKEW_SECONDS:
+            return dict(outcome, reason="clock_skew"), None
         reason = self.routes.refusal(name, route["hosts"], at, route["interval_minutes"])
         if reason:
             return dict(outcome, reason=reason), None
@@ -126,11 +147,13 @@ class Worker:
                            self.profile["panel"], route["urls"])
         except Blocked as exc:
             return dict(outcome, reason=exc.reason), None
-        if not self.capacity.acquire(route["hosts"], route["kind"]):
-            return dict(outcome, status="deferred", reason="capacity"), None
-        seams = _Seams(scoped["policy"]["grants"], self._resolver, self._connect)
-        self.routes.start(name, at)
+        acquired = False
         try:
+            if not self.capacity.acquire(route["hosts"], route["kind"]):
+                return dict(outcome, status="deferred", reason="capacity"), None
+            acquired = True
+            seams = _Seams(scoped["policy"]["grants"], self._resolver, self._connect)
+            self.routes.start(name, at)
             async with asyncio.timeout(deadline(limits)):
                 audit, body = await retrieve(route["url"], scoped["policy"], scoped["panel"],
                                              credential=None, resolver=seams.resolve,
@@ -138,8 +161,13 @@ class Worker:
         except TimeoutError:
             # Backstop only. The network client normally stops first.
             audit, body = dict(complete=False, reason="stalled", requests=[]), None
+        except Exception as exc:
+            # Never record the message: it may carry caller or resolver data.
+            audit, body = dict(complete=False, reason="error", requests=[]), None
+            outcome["error"] = type(exc).__name__
         finally:
-            self.capacity.release(route["hosts"])
+            if acquired:
+                self.capacity.release(route["hosts"])
         status, reason, code, host = classify(audit, route["kind"], body)
         if status == "received" and not follows(audit, scoped["urls"]):
             status, reason, body = "blocked", "unexpected_redirect", None

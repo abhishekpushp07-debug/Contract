@@ -1,7 +1,10 @@
 """Classify one network audit. An access challenge stops the route and is never retried.
 
 This module only reads the audit and the received bytes. It never solves,
-bypasses or works around a challenge.
+bypasses or works around a challenge. The markers fail closed: a listing that
+merely mentions one stops its route and host. An operator allow-marker per
+route is deferred. A 429 stops the whole host on purpose, so the worker never
+retries around a publisher's signal.
 """
 
 CHALLENGES = frozenset({401, 403, 407, 429, 451})
@@ -32,6 +35,8 @@ def classify(audit, kind, body):
     last = audit["requests"][-1] if audit["requests"] else {}
     code = last.get("status")
     host = last["url"].split("/")[2] if last else None
+    if audit["reason"] == "error":
+        return "blocked", "error", None, None
     if audit["complete"]:
         if _challenge_page(kind, body):
             return "blocked", "access_challenge", code, host
