@@ -61,3 +61,19 @@ class Verdict:
 
     def __repr__(self):
         return f"Verdict{self.shape}"
+
+
+HEADERS = ("Tender ID", "Title")
+
+
+def empty_table(headers=HEADERS, marker="No Results"):
+    """The listing template with the official marker inside it, after the header row."""
+    head = "".join(f"<th>{h}</th>" for h in headers)
+    return f"<table><tr>{head}</tr><tr><td colspan='{len(headers)}'>{marker}</td></tr></table>"
+
+
+def empty_page(before="", after="", headers=HEADERS, marker="No Results"):
+    return f"<html><body>{before}{empty_table(headers, marker)}{after}</body></html>"
+
+
+KNOWN = table(HEADERS, [["T-9", "Known record"]])

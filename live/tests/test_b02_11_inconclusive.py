@@ -7,7 +7,7 @@ from adapter import Page
 
 from live.listing import (BUDGET_NS, CHUNK, MAX_BODY, Capture, _access_prompt, _scan, confirm_empty,
                           read_listing)
-from _b02_3_support import Verdict, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
+from _b02_3_support import Verdict, empty_page, empty_table, arm_tripwire, disarm_tripwire, page, table, tripwire_is_armed
 
 
 def setUpModule():
@@ -157,7 +157,7 @@ class InconclusiveTests(unittest.TestCase):
                          Verdict("unknown", ("timeout",)))
 
     def test_confirm_empty_shares_one_deadline_across_both_parses(self):
-        marker = "<html><body><p>No Results</p></body></html>"
+        marker = empty_page()
         rows = "".join(f"<tr><td>T-{i}</td><td>Known {i}</td></tr>" for i in range(5))
         known = ("<html><body><table><tr><th>Tender ID</th><th>Title</th></tr>" + rows
                  + "</table><!--" + "x" * 300_000 + "--></body></html>")
@@ -182,19 +182,21 @@ class InconclusiveTests(unittest.TestCase):
     NAV = "<div class='nav'><a href='/login'>Bidder Login</a> <a href='/signin'>Sign in</a></div>"
 
     def test_a_login_link_in_site_chrome_is_not_a_prompt(self):
-        marker = "<html><body>" + self.NAV + "<p>No Results</p></body></html>"
         known = table(["Tender ID", "Title"], [["T-9", "Known"]])
-        self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "empty_confirmed")
-        form = marker.replace("</body>", "<form action='/auth'><input name=user><input type=password></form></body>")
+        page_ok = empty_page(before=self.NAV)
+        self.assertEqual(confirm_empty(capture(page_ok), capture(known), "T-9").coverage, "empty_confirmed")
+        form = empty_page(before=self.NAV, after="<form action='/auth'><input name=user><input type=password></form>")
         self.assertEqual(confirm_empty(capture(form), capture(known), "T-9").coverage, "unknown")
-        long_label = marker.replace("Bidder Login</a> <a", "Bidder Login " + "x " * 50 + "</a> <a")
-        self.assertEqual(read_listing(capture(long_label)).reasons, ("access_prompt",))
+        long_label = page_ok.replace("Bidder Login</a> <a", "Bidder Login " + "x " * 50 + "</a> <a")
+        self.assertEqual(confirm_empty(capture(long_label), capture(known), "T-9").reasons, ("access_prompt",))
+        in_script = empty_page(before=self.NAV, after="<script>var m='Bidder Login'</script>")
+        self.assertEqual(confirm_empty(capture(in_script), capture(known), "T-9").reasons, ("access_prompt",))
+        in_attr = page_ok.replace("class='nav'", "class='nav' title='Please sign in'")
+        self.assertEqual(confirm_empty(capture(in_attr), capture(known), "T-9").reasons, ("access_prompt",))
+        marker = "<html><body>" + self.NAV + "<p>No Results</p></body></html>"
         unclosed = "<html><body><a href='/x'>Your session has expired<p>No Results</p></body></html>"
         self.assertEqual(read_listing(capture(unclosed)).coverage, "unknown")
-        in_script = marker.replace("</body>", "<script>var m='Bidder Login'</script></body>")
-        self.assertEqual(read_listing(capture(in_script)).reasons, ("access_prompt",))
-        in_attr = marker.replace("class='nav'", "class='nav' title='Please sign in'")
-        self.assertEqual(read_listing(capture(in_attr)).reasons, ("access_prompt",))
+        self.assertEqual(read_listing(capture(marker)).reasons, ("empty_unproven",))
 
     def test_only_exact_chrome_labels_are_skipped(self):
         repros = (
@@ -208,7 +210,7 @@ class InconclusiveTests(unittest.TestCase):
         )
         known = table(["Tender ID", "Title"], [["T-9", "Known"]])
         for link in repros:
-            marker = "<html><body><p>No Results</p>" + link + "</body></html>"
+            marker = empty_page(after=link)
             with self.subTest(link):
                 outcome = confirm_empty(capture(marker), capture(known), "T-9")
                 self.assertEqual(outcome.coverage, "unknown")
@@ -223,7 +225,7 @@ class InconclusiveTests(unittest.TestCase):
                     "<ul><li>{}</li></ul>", "<p>{} | </p>")  # the rest of the block is only separators
         for link in labels:
             for wrapper in wrappers:
-                marker = "<html><body>" + wrapper.format(link) + "<p>No Results</p></body></html>"
+                marker = empty_page(before=wrapper.format(link))
                 with self.subTest(link=link, wrapper=wrapper):
                     self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage,
                                      "empty_confirmed")
@@ -231,7 +233,7 @@ class InconclusiveTests(unittest.TestCase):
         for html in ("<p>Please <a href='/l'>Login</a> again.</p>", "<p>Kindly <a>Bidder Login</a> to proceed</p>",
                      "<a>Bidder Login</a>", "<div>Please <span>x</span> <a>Login</a></div>",
                      "<p><a>Login</a> to participate in tenders</p>"):
-            marker = "<html><body>" + html + "<p>No Results</p></body></html>"
+            marker = empty_page(before=html)
             with self.subTest(html=html):
                 self.assertEqual(confirm_empty(capture(marker), capture(known), "T-9").coverage, "unknown")
 
@@ -254,8 +256,9 @@ class InconclusiveTests(unittest.TestCase):
                     self.assertTrue(prompt(markup), (phrase, head, split))
         pager = "Page 1 of 5"
         for split in range(1, len(pager)):
-            prefix = "<html><body><p>No Results</p><div hidden>"
-            markup = prefix + "z" * (CHUNK - split - len(prefix) - 1) + " " + pager + "</div></body></html>"
+            prefix = "<html><body><div hidden>"
+            markup = (prefix + "z" * (CHUNK - split - len(prefix) - 1) + " " + pager + "</div>"
+                      + empty_table() + "</body></html>")
             self.assertEqual(markup.index(pager), CHUNK - split)
             self.assertEqual(confirm_empty(capture(markup), capture(known), "T-9").reasons,
                              ("pagination_incomplete",), split)
@@ -270,7 +273,7 @@ class InconclusiveTests(unittest.TestCase):
             "Please sign-in", "Enter Kaptcha", "reCAPTCHA", "Enter the characters shown in the image",
             "An error has occurred", "Bad Request", "404 Page Not Found", "Page not found",
             "Too many requests", "java.lang.NullPointerException", "javax.servlet.ServletException",
-            "500 Internal Server Error", "Your account has been locked", "expired session",
+            "500 Internal Server Error", "Site under maintenance", "Temporarily unavailable", "Please try again later", "Your account has been locked", "expired session",
             "\u0906\u092a\u0915\u093e \u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u092f\u093e",
             "\u0906\u092a\u0915\u0947 \u0938\u0924\u094d\u0930 \u0915\u0940 \u0905\u0935\u0927\u093f "
             "\u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u0917\u0908",
