@@ -1,12 +1,21 @@
 """B02.01: publisher policy gate for access, fields, retention, attachments, processing,
 redistribution and cadence."""
 from copy import deepcopy
+from hashlib import sha256
 import json
 import unittest
 from unittest.mock import Mock
 
-from live.gate import DIMENSIONS, USES, decide, hold, process
-from live.tests.support import AT, BODY, LATER, panel, rule, rules, tripwire, without
+from live.gate import DIMENSIONS, USES, combine, decide, hold, process
+from live.worker import Worker
+from live.tests.support import (AT, BODY, CDN, LATER, RESOURCES, Clock, FakeNet, moved, ok, panel,
+                                profile, rule, rules, tripwire, without)
+
+
+PDF = b"%PDF-1.7 synthetic bill of quantities"
+CHAIN = {RESOURCES["boq"]: moved(RESOURCES["cdn-boq"]),
+         RESOURCES["cdn-boq"]: moved(RESOURCES["cdn-final"]),
+         RESOURCES["cdn-final"]: ok(PDF)}
 
 
 ALLOW = dict(status="allow", reason="granted")
@@ -49,17 +58,17 @@ class PublisherPolicyGate(unittest.TestCase):
                 self.assertEqual(gate["decisions"]["processing"]["reason"], reason)
                 material = hold(gate, BODY)
                 self.assertEqual((material["state"], material["held"]),
-                                 ("unprocessed", "processing_unknown"))
+                                 ("unprocessed", ["processing"]))
                 processor = Mock(return_value="rows")
                 after, result = process(spec, material, BODY, AT, processor)
                 processor.assert_not_called()
                 self.assertIsNone(result)
-                self.assertEqual(after["state"], "unprocessed")
+                self.assertEqual((after["state"], after["held"]), ("unprocessed", ["processing"]))
         # A grant that later comes into force is honoured, exactly once.
         material = hold(decide(future, "boq", "document", AT, 60), BODY)
         processor = Mock(return_value="rows")
         after, result = process(future, material, BODY, LATER, processor)
-        self.assertEqual((after["state"], after["held"], result), ("processed", None, "rows"))
+        self.assertEqual((after["state"], after["held"], result), ("processed", [], "rows"))
         processor.assert_called_once_with(BODY)
 
     def test_each_dimension_is_decided_without_implying_another(self):
@@ -118,6 +127,80 @@ class PublisherPolicyGate(unittest.TestCase):
         self.assertEqual(spec, frozen)
         with self.assertRaises(ValueError):
             process(spec, material, BODY + b"x", AT, processor)
+
+    def test_processed_material_replays_without_calling_the_processor(self):
+        material, _ = process(panel(), hold(decide(panel(), "boq", "document", AT, 60), BODY),
+                              BODY, AT, Mock(return_value="rows"))
+        replay = Mock(return_value="rows")
+        for spec in (panel(), without(panel(), "extract")):
+            again, result = process(spec, material, BODY, LATER, replay)
+            self.assertEqual((again, result), (material, None))
+        replay.assert_not_called()
+
+    def test_retention_or_fields_not_allowed_means_bytes_are_not_kept(self):
+        kept = hold(decide(panel(), "boq", "document", AT, 60), BODY)
+        self.assertEqual((kept["retain"], kept["held"], kept["retain_until"]),
+                         (True, [], "2026-12-31T09:00:00Z"))
+        for action, name in (("retain", "retention"), ("metadata", "fields")):
+            with self.subTest(name):
+                gate = decide(without(panel(), action), "boq", "document", AT, 60)
+                self.assertTrue(gate["retrieval"])
+                material = hold(gate, BODY)
+                self.assertEqual((material["retain"], material["held"], material["retain_until"]),
+                                 (False, [name], None))
+
+    def test_combined_rights_take_the_strictest_decision_of_every_resource(self):
+        spec = panel()
+        rule(spec, "retain", CDN)["days"] = 7
+        rule(spec, "derivative", CDN)["effect"] = "deny"
+        spec = without(spec, "derivative")
+        gates = [decide(spec, key, "document", AT, 60) for key in ("boq", "cdn-boq", "cdn-final")]
+        merged = combine(gates)
+        self.assertEqual(merged["resources"], ["boq", "cdn-boq", "cdn-final"])
+        self.assertEqual(merged["decisions"]["redistribution"]["status"], "deny")
+        self.assertEqual(merged["retain_until"], "2026-12-08T09:00:00Z")
+        uncatalogued = combine([gates[0], None])
+        statuses = {k: v["status"] for k, v in uncatalogued["decisions"].items()}
+        self.assertEqual(statuses, dict(access="allow", fields="unknown", retention="unknown",
+                                        attachments="unknown", processing="unknown",
+                                        redistribution="unknown", cadence="not_applicable"))
+        material = hold(uncatalogued, PDF)
+        self.assertEqual((material["resources"], material["retain"], material["held"]),
+                         (["boq", None], False, sorted(USES)))
+        processor = Mock()
+        self.assertEqual(process(panel(), material, PDF, LATER, processor)[0]["state"], "unprocessed")
+        processor.assert_not_called()
+
+
+class RedirectedRights(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        tripwire(self)
+
+    async def fetch(self, spec):
+        net = FakeNet(CHAIN)
+        clock = Clock()
+        worker = Worker(spec, resolver=net.resolve, connect=net.connect, clock=clock)
+        return await worker.run(dict(key="doc-1", route="boq"))
+
+    async def test_redirected_bytes_inherit_missing_rights_of_the_serving_host(self):
+        # Reviewer probe: the cdn.example terms lack extract and retain rules.
+        spec = profile()
+        spec["panel"] = without(without(spec["panel"], "extract", CDN), "retain", CDN)
+        outcome, body = await self.fetch(spec)
+        self.assertEqual((outcome["status"], body), ("received", PDF))
+        self.assertEqual(outcome["material"], dict(
+            resources=["boq", "cdn-boq", "cdn-final"], kind="document", received_at=AT,
+            sha256=sha256(PDF).hexdigest(), size=len(PDF),
+            uses=dict(fields="allow", retention="unknown", attachments="allow",
+                      processing="unknown", redistribution="allow"),
+            retain=False, retain_until=None, state="unprocessed",
+            held=["processing", "retention"]))
+        processor = Mock()
+        after, _ = process(spec["panel"], outcome["material"], body, LATER, processor)
+        self.assertEqual((after["state"], after["held"]), ("unprocessed", ["processing", "retention"]))
+        processor.assert_not_called()
+        replay, _ = await self.fetch(spec)
+        self.assertEqual(json.dumps(replay, sort_keys=True), json.dumps(outcome, sort_keys=True))
 
 
 if __name__ == "__main__":

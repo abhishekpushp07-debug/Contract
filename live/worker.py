@@ -17,7 +17,7 @@ from network.policy import Blocked
 from network.rules import identifier
 from policy.model import fields, require
 
-from .gate import decide, hold
+from .gate import admissible, combine, decide, hold
 from .limits import HostCapacity, deadline, response_limits
 from .outcomes import classify
 from .profile import load
@@ -98,6 +98,13 @@ class Worker:
             skipped.append(dict(route=other, reason=result["reason"]))
         return None, None
 
+    def _decide(self, url, route, at):
+        """Decide a redirect hop. A URL outside the catalogue yields None."""
+        resource = self.profile["locations"].get(url)
+        if resource is None:
+            return None
+        return decide(self.profile["panel"], resource, route["kind"], at, route["interval_minutes"])
+
     async def _attempt(self, key, name):
         route = self.profile["routes"][name]
         at = self._now()
@@ -136,12 +143,18 @@ class Worker:
         status, reason, code, host = classify(audit, route["kind"], body)
         if status == "received" and not follows(audit, scoped["urls"]):
             status, reason, body = "blocked", "unexpected_redirect", None
+        if status == "received":
+            # The bytes carry the strictest rights of every resource that served them.
+            hops = [self._decide(r["url"], route, at) for r in audit["requests"][1:]]
+            combined = combine([decision, *hops])
+            if not admissible(combined):
+                status, reason, body = "blocked", combined["refusal"], None
         outcome.update(status=status, reason=reason, http_status=code,
                        network=None if audit["complete"] else audit["reason"],
                        requests=[dict(url=r["url"], grant=scoped["entries"][r["grant"]],
                                       status=r.get("status")) for r in audit["requests"]])
         if status == "received":
-            outcome["material"] = hold(decision, body)
+            outcome["material"] = hold(combined, body)
             self.routes.succeed(name, at, outcome["material"]["sha256"])
             return outcome, body
         if status == "blocked":

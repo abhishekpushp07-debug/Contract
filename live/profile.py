@@ -7,6 +7,7 @@ the existing network rules. Routes name catalogue resources and never carry a UR
 from copy import deepcopy
 
 import rights
+from network.policy import parse
 from network.rules import identifier, review
 from policy.model import fields, require
 from sources.onboarding import evaluate as onboard
@@ -65,8 +66,13 @@ def load(profile):
     fields(panel, "snapshots resources")
     rights.evaluate(dict(panel, requests=[]))
     catalogue = {item["id"]: item["url"] for item in panel["resources"]}
+    # Requested URLs as the network audit spells them, back to catalogue resources.
+    locations = {}
+    for key, url in catalogue.items():
+        target = parse(url, 8192)
+        locations[target.origin + target.path] = key
     hosts = sorted({grant["origin"].split("/")[2] for grant in policy["grants"]})
     return dict(source=policy["source"], policy=policy, panel=panel,
-                routes=_routes(profile["routes"], catalogue), hosts=hosts,
+                routes=_routes(profile["routes"], catalogue), locations=locations, hosts=hosts,
                 capacity=check_hosts(profile.get("hosts", {}), hosts),
                 limits=check_limits(profile.get("limits", {})))
