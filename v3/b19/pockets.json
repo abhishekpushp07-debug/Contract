@@ -455,11 +455,11 @@
  "checks": [
   {
    "id": "B19-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b19.tests.test_b19_g1.TestGroupB19_1",
    "observed": "scenario passes; digest 00f21483..., replay duplicate",
-   "evidence_need": "None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the separate independent V3 review of the kept diff is a later gate outside this offline status.",
-   "review": "claude-review ok; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B19.01, B19.02, B19.03, B19.04, B19.05 are not decided offline. The offline group scenario test passes. None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the separate independent V3 review of the kept diff is a later gate outside this offline status.",
+   "review": "claude-review ok; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B19-2",
@@ -479,19 +479,19 @@
   },
   {
    "id": "B19-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b19.tests.test_b19_g4.TestGroupB19_4",
    "observed": "scenario passes; digest 5a830d7c..., replay duplicate",
-   "evidence_need": "None for the offline check. Not claimed: the real training NITs and same-day corrigenda for 2026_WBSMB_1033580_1 and 2026_WBSMB_1034792_1 (WB, private).",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B19.16, B19.17, B19.19 are not decided offline. The offline group scenario test passes. None for the offline check. Not claimed: the real training NITs and same-day corrigenda for 2026_WBSMB_1033580_1 and 2026_WBSMB_1034792_1 (WB, private).",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B19-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b19.tests.test_b19_g5.TestGroupB19_5",
    "observed": "scenario passes; digest ade99e98..., replay duplicate",
-   "evidence_need": "None for the offline check (a key missing from the filter join is held and the claim withheld). Not claimed: the real 54-key reconciliation (WB01-11, private).",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B19.21, B19.23, B19.25 are not decided offline. The offline group scenario test passes. None for the offline check (a key missing from the filter join is held and the claim withheld). Not claimed: the real 54-key reconciliation (WB01-11, private).",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

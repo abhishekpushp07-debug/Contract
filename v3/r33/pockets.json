@@ -455,10 +455,10 @@
  "checks": [
   {
    "id": "R33-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r33.tests.test_r33_g1.TestGroupR33_1",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R33.03 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat); gated: members open",
    "observed": "packet with one scanned pricing page: only page 3 queued and dispatched; text pages never in the ledger; replay diff 0",
    "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   },

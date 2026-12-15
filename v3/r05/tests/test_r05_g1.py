@@ -169,6 +169,20 @@ class TestR05_05(unittest.TestCase):
         self.assertEqual(result, {"ok": False, "reason": "wrong_record", "returned": "syn-civil38"})
         self.assertTrue(self.probe(swap={"syn-nit04": "syn-civil38"}, requested="syn-civil38")["ok"])
         self.assertEqual(digest(F.archive_records()), before)
+        # The requested ID with a different reference, or a dropped lot, is not the source record either.
+        records = F.archive_records()
+        served = F.archive_records()
+        served[0]["reference"] = "NIT-09/2025-26"
+        health, status, body = F.service(served)("syn-nit04")
+        self.assertEqual(P.verify_detail(health, "syn-nit04", status, body, records),
+                         {"ok": False, "reason": "record_differs"})
+        served = F.archive_records()
+        served[0]["lots"] = served[0]["lots"][:1]
+        health, status, body = F.service(served)("syn-nit04")
+        self.assertEqual(P.verify_detail(health, "syn-nit04", status, body, records),
+                         {"ok": False, "reason": "record_differs"})
+        health, status, body = F.service(served)("syn-civil38")       # sibling record still verifies
+        self.assertTrue(P.verify_detail(health, "syn-civil38", status, body, records)["ok"])
 
     def test_a_replay(self):
         first = self.probe()

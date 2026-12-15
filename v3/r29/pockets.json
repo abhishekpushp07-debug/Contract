@@ -455,24 +455,24 @@
  "checks": [
   {
    "id": "R29-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r29.tests.test_r29_g1.TestGroupR29_1",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): the first view reads 'Archived sample · 11 Dec 2026 UTC · No live listings'; no unqualified live badge.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R29.01, R29.02, R29.03, R29.05 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): the first view reads 'Archived sample · 11 Dec 2026 UTC · No live listings'; no unqualified live badge.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R29-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r29.tests.test_r29_g2.TestGroupR29_2",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): none of the 18 sample cards shows ₹0; unknown estimates and deposits read 'Unconfirmed'.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R29.07, R29.08, R29.09, R29.10 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): none of the 18 sample cards shows ₹0; unknown estimates and deposits read 'Unconfirmed'.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R29-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r29.tests.test_r29_g3.TestGroupR29_3",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): /?tender=no-such-tender shows 'This tender is unavailable · Try again'; lot 99 shows 'This lot is unavailable' with an explicit 'Show the first listed lot' button; the API answers 404 to both.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R29.12, R29.14 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): /?tender=no-such-tender shows 'This tender is unavailable · Try again'; lot 99 shows 'This lot is unavailable' with an explicit 'Show the first listed lot' button; the API answers 404 to both.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R29-4",
@@ -483,10 +483,10 @@
   },
   {
    "id": "R29-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r29.tests.test_r29_g5.TestGroupR29_5",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): a failed search reads 'Search paused / Search is unavailable / Try again' and a zero-match search '0 tenders / No matches in this archive'; the failure panel has no role=alert. Offline: the failed state offers Retry only while the bounded Retry view allows it; after the cap it offers edit_search and keeps the query (the site's unlimited 'Try again' remains a recorded shortfall).",
-   "review": "claude-review fixed: Retry action only while can_retry; stopped offers edit_search"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R29.21, R29.22, R29.23, R29.24, R29.25 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): a failed search reads 'Search paused / Search is unavailable / Try again' and a zero-match search '0 tenders / No matches in this archive'; the failure panel has no role=alert. Offline: the failed state offers Retry only while the bounded Retry view allows it; after the cap it offers edit_search and keeps the query (the site's unlimited 'Try again' remains a recorded shortfall).",
+   "review": "claude-review fixed: Retry action only while can_retry; stopped offers edit_search; gated: members open"
   }
  ],
  "exit": {

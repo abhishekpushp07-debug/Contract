@@ -156,9 +156,9 @@ class TestB02_25(B02Case):
 
 def run_g5(variant=None):
     listing, invitation = F.display_pairs(extend=True)["D-045"]
-    if variant == "no-clause":
+    if variant in ("no-clause", "no-clause-listing-cutoff"):
         invitation = {"clauses": []}
-    if variant == "listing-cutoff":
+    if variant in ("listing-cutoff", "no-clause-listing-cutoff"):
         listing = {"fields": listing["fields"] + [{"label": "Bid submission end date", "value": "2026-12-25T17:00"}]}
     return V.bind_display(listing, invitation)
 
@@ -175,4 +175,8 @@ class TestGroupB02_5(B02Case):
                          (None, "2026-12-25", ["no-submission-clause"]))
         shown = run_g5("listing-cutoff")
         self.assertEqual(shown["deadline"], "2026-12-18T15:00+05:30")
+        # With no invitation clause, a listing-side cutoff still cannot stand in for the bid deadline.
+        borrowed = run_g5("no-clause-listing-cutoff")
+        self.assertEqual((borrowed["deadline"], borrowed["flags"], borrowed["countdown"]),
+                         (None, ["no-submission-clause"], False))
         self.assert_replay("group-b02-5", run_g5, DG5)

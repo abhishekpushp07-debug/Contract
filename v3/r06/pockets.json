@@ -104,12 +104,12 @@
     "A2": "desktop decision identical"
    },
    "observed": {
-    "A": "live 1280 px and 390 px: 3 cards x open/save/source all inside, hit-tested, problems []",
-    "B": "live 320 px: synthetic Hindi title grown to exactly 3 lines; open 252x70.2, save x=256 w=37, source 139.4x31.5, all hit; problems []; synthetic negatives: offscreen:...:save, covered:bsbccl-nit04-2026:open, small-target:bsbccl-nit04-2026:save",
+    "A": "synthetic 1280 px: pass, problems [], 3 cards. One opt-in live run (v3.r06.tests.test_r06_g2.TestR06WebsiteLive, RUN_BROWSER=1; asserts problems [] only) at 1280 px and 390 px: 3 cards x open/save/source all inside, hit-tested, problems []",
+    "B": "synthetic 320 px with a 3-line Hindi title: pass, title_lines 3; negatives offscreen:bsbccl-nit04-2026:save, covered:bsbccl-nit04-2026:open, small-target:bsbccl-nit04-2026:save. Live run (asserts problems [] and title_lines 3 only; the sizes are read from that run's probe output, not asserted): 320 px, synthetic Hindi title grown to 3 lines; open 252x70.2, save x=256 w=37, source 139.4x31.5, all hit",
     "A2": "synthetic desktop decision identical after B"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: covered and small-target negatives added"
+   "review": "claude-review fixed: covered and small-target negatives added; claude-audit fixed: observed now states the synthetic result first and names the opt-in live test; live figures marked as not asserted"
   },
   {
    "id": "R06.07",
@@ -122,12 +122,12 @@
     "A2": "identical"
    },
    "observed": {
-    "A": "live: 22 Tab presses to bsbccl-nit04-2026, dialog opened, focus restored to open-card",
-    "B": "live: 33 Tab presses to iitk-boundary-38, Enter opened 'Tender details' with tender=iitk-boundary-38, Escape closed, focus on its open-card, query cleared; synthetic negatives: focus-not-restored, opened-wrong-notice, mouse-used",
+    "A": "synthetic first card: pass, bsbccl-nit04-2026. One opt-in live run (v3.r06.tests.test_r06_g2.TestR06WebsiteLive, RUN_BROWSER=1; asserts decision pass only, Tab count not asserted): 22 Tab presses to bsbccl-nit04-2026, dialog opened, focus restored to open-card",
+    "B": "synthetic third card: pass, start_index 3, iitk-boundary-38; negatives focus-not-restored, opened-wrong-notice, mouse-used. Live run (decision pass asserted only): 33 Tab presses to iitk-boundary-38, Enter opened 'Tender details' with tender=iitk-boundary-38, Escape closed, focus on its open-card, query cleared",
     "A2": "synthetic replay identical"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: wrong-notice and mouse-used negatives added"
+   "review": "claude-review fixed: wrong-notice and mouse-used negatives added; claude-audit fixed: observed now states the synthetic result first and names the opt-in live test; live figures marked as not asserted"
   },
   {
    "id": "R06.08",
@@ -140,12 +140,12 @@
     "A2": "identical"
    },
    "observed": {
-    "A": "live 3G (562.5 ms, 1.44 Mbit/s) + 4x CPU: first-card 642 ms, first-card-response 2800 ms",
-    "B": "live with chunks held 2.5 s: first-card 688 ms, response 5243 ms; end mark first-card-response; card not blank",
+    "A": "synthetic: sampled, end mark first-card-response at 2800, hydration gap 2160. One opt-in live run (v3.r06.tests.test_r06_g2.TestR06WebsiteLive, RUN_BROWSER=1; asserts the end mark only, timings not asserted) on 3G emulation (562.5 ms, 1.44 Mbit/s) + 4x CPU: first-card 642 ms, first-card-response 2800 ms",
+    "B": "synthetic hydration delayed 2500 ms: end mark first-card-response at 5243, first card 688, gap >= 2500; no response mark gives incomplete. Live run with chunks held 2.5 s (asserts end mark and a larger hydration gap only): first-card 688 ms, response 5243 ms; card not blank",
     "A2": "synthetic replay identical"
    },
    "evidence_need": "",
-   "review": "claude-review ok",
+   "review": "claude-review ok; claude-audit fixed: observed now states the synthetic result first and names the opt-in live test; live figures marked as not asserted",
    "note": "Local emulation only; no field device timing is claimed."
   },
   {
@@ -159,12 +159,12 @@
     "A2": "identical"
    },
    "observed": {
-    "A": "live q=building: held past the 30 s client timeout (fake clock); recovery shown; retry same query, 14 tenders",
-    "B": "live q=भवन&district=Darbhanga: chip kept, input kept, retry params equal, 1 tender bsbccl-nit04-2026; a dropped district would block; synthetic negatives: query-changed:district, no-recovery-option, address-changed",
+    "A": "synthetic q=building: pass, retry query {q: [building]}. One opt-in live run (v3.r06.tests.test_r06_g2.TestR06WebsiteLive, RUN_BROWSER=1; asserts decision pass only, result count not asserted): q=building held past the 30 s client timeout (fake clock); recovery shown; retry same query, 14 tenders",
+    "B": "synthetic Hindi query with district: pass, query {district: [Darbhanga], q: [भवन]}; negatives query-changed:district, no-recovery-option, address-changed. Live run (asserts decision pass and the same query only): q=भवन&district=Darbhanga: chip kept, input kept, retry params equal, 1 tender bsbccl-nit04-2026",
     "A2": "synthetic replay identical"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: recovery and address negatives added"
+   "review": "claude-review fixed: recovery and address negatives added; claude-audit fixed: observed now states the synthetic result first and names the opt-in live test; live figures marked as not asserted"
   },
   {
    "id": "R06.10",
@@ -481,26 +481,26 @@
   },
   {
    "id": "R06-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r06.tests.test_r06_g3.TestGroupR06_3",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R06.14 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "note": "Disposable candidate: a late edit after freeze gives post-review-edit and an unlisted staged path; reset restores match."
   },
   {
    "id": "R06-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r06.tests.test_r06_g4.TestGroupR06_4",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R06.19, R06.20 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "note": "Disposable upstream: remote advanced after review blocks publication; ancestry divergent; no refs forced or rebased."
   },
   {
    "id": "R06-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r06.tests.test_r06_g5.TestGroupR06_5",
-   "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded, uses clone decision",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R06.21, R06.22, R06.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: docstring reworded, uses clone decision; gated: members open",
    "note": "Fresh public clone rebuild plan is labelled public-only without a restricted receipt; single-location risk stays visible."
   }
  ],
@@ -508,7 +508,7 @@
   "id": "R06-exit",
   "status": "field-pending",
   "test": "v3.r06.tests.test_r06_exit.TestExitR06",
-  "evidence_need": "R04-exit is field-pending and R05-exit has no record, so the R06 prerequisite is not met. Also missing: release rights, an independent reviewer fetching the authorised GitHub revision into a second checkout, and restricted restore receipts for private-only components. Offline: disposable second checkout reproduced the synthetic tree; the gate stays field-pending.",
-  "review": "claude-review ok"
+  "evidence_need": "R04-exit is field-pending and R05-exit is field-pending, so the R06 prerequisite is not met. Also missing: release rights, an independent reviewer fetching the authorised GitHub revision into a second checkout, and restricted restore receipts for private-only components. Offline: disposable second checkout reproduced the synthetic tree; the gate stays field-pending.",
+  "review": "claude-review ok; claude-audit fixed: stale prerequisite text updated (R05-exit now has a field-pending record)"
  }
 }

@@ -194,11 +194,11 @@
    },
    "observed": {
     "A": "offline survived. browser run (RUN_BROWSER=1, v3.r04.tests.test_r04_main_browser) on this revision's local archive at port 3104, no private overlays applied: 'construction' 9 matches, opened 2nd, URL q, box and IDs equal after Back",
-    "B": "offline: precomposed-nukta URL decodes equal after NFC; lost/mangled/open rejected. Browser: 'सड़क निर्माण' has 1 match at this revision (meghalaya-crif-61), so its only match was opened; 'निर्माण' 6 matches, 2nd (bsbccl-nit43-2026) opened; both survived Back",
+    "B": "offline: precomposed-nukta URL decodes equal after NFC; lost/mangled URL, emptied or mangled search box, replaced or empty result IDs and still-open detail each rejected with its own reason. Browser: 'सड़क निर्माण' has 1 match at this revision (meghalaya-crif-61), so its only match was opened; 'निर्माण' 6 matches, 2nd (bsbccl-nit43-2026) opened; both survived Back",
     "A2": "offline identical; browser replay after-state equal to A"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now asserts query-lost-in-box for an emptied or mangled box and results-changed for a different or empty ID list"
   },
   {
    "id": "R04.17",
@@ -383,7 +383,7 @@
    "status": "field-pending",
    "test": "v3.r04.tests.test_r04_main_g5.TestGroupR04_5",
    "evidence_need": "Needs the private reviewed version list and the complete candidate's build record; the forced re-review must be done by the mandated V3 reviewer. Offline and scratch runs showed the changed manifest stopping npm ci and the old build rejected under a new lockfile.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: main_build.rehearse (hand-run) now states that it uses the home npm cache with --prefer-offline and may reach the npm registry; tests keep a temporary cache with --offline"
   }
  ],
  "exit": {

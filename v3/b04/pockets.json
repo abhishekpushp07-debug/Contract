@@ -455,17 +455,17 @@
  "checks": [
   {
    "id": "B04-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b04.tests.test_b04_g1.TestGroupB04_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B04.01, B04.05 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B04-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b04.tests.test_b04_g2.TestGroupB04_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B04.08 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B04-3",
@@ -476,10 +476,10 @@
   },
   {
    "id": "B04-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b04.tests.test_b04_g4.TestGroupB04_4",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: scenario now also runs with the challenge page served as 429 and 503 and must give the same review outcome"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B04.16 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: scenario now also runs with the challenge page served as 429 and 503 and must give the same review outcome; gated: members open"
   },
   {
    "id": "B04-5",

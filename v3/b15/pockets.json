@@ -455,38 +455,38 @@
  "checks": [
   {
    "id": "B15-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b15.tests.test_b15_g1.TestGroupB15_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B15.01, B15.02, B15.04 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B15-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b15.tests.test_b15_g2.TestGroupB15_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B15.07, B15.08 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B15-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b15.tests.test_b15_g3.TestGroupB15_3",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B15.11, B15.12 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B15-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b15.tests.test_b15_g4.TestGroupB15_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B15.16, B15.17, B15.18 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B15-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b15.tests.test_b15_g5.TestGroupB15_5",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B15.21, B15.22, B15.23, B15.24 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

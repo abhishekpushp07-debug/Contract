@@ -455,10 +455,10 @@
  "checks": [
   {
    "id": "B06-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b06.tests.test_b06_g1.TestGroupB06_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B06.01, B06.02, B06.04, B06.05 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B06-2",
@@ -476,17 +476,17 @@
   },
   {
    "id": "B06-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b06.tests.test_b06_g4.TestGroupB06_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B06.19 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B06-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b06.tests.test_b06_g5.TestGroupB06_5",
-   "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: refusal property decided offline by TestGroupB06_5 (borrowed and control evidence refused not-primary-verification, both disputes stay open); real NPL captures and primary verification stay on B06.21, B06.24 and B06-exit"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B06.21, B06.22, B06.23, B06.24, B06.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: refusal property decided offline by TestGroupB06_5 (borrowed and control evidence refused not-primary-verification, both disputes stay open); real NPL captures and primary verification stay on B06.21, B06.24 and B06-exit; gated: members open"
   }
  ],
  "exit": {

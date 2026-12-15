@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 BUCKETS = (
+    ("gated", "Group checks gated by undecided member pockets",
+     r"gated by the guide's rule"),
     ("wave14", "Recover Wave 14 originals",
      r"wave 14"),
     ("field", "Field observation in an audit window (official records, live portals, timing)",

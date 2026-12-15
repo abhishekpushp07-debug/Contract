@@ -455,26 +455,26 @@
  "checks": [
   {
    "id": "B14-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b14.tests.test_b14_g1.TestGroupB14_1",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B14.01, B14.02, B14.03, B14.04, B14.05 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "observed": "roster 60 (47 department links + agencies + energy parents by CIN + local entries); tab S4 renamed to the energy department's label leaves the roster identical, count 60, review [energy]; replay digest 1579f51e..."
   },
   {
    "id": "B14-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b14.tests.test_b14_g2.TestGroupB14_2",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B14.06 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "observed": "clean view verifies the roster at T1; a later HTTP 200 expiry page keeps verified_at T1 and organisations, logs gap stale-session 200, and the next period's join returns stale-roster; replay digest 2d0eed1f..."
   },
   {
    "id": "B14-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b14.tests.test_b14_g3.TestGroupB14_3",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B14.11, B14.12, B14.14, B14.15 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "observed": "one or two MP05 captures both give health 3 (T-957..T-959), total 8; rows seen 5 vs 13 and provenance grows; replay digest 0915f2d8..."
   },
   {
@@ -487,10 +487,10 @@
   },
   {
    "id": "B14-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b14.tests.test_b14_g5.TestGroupB14_5",
-   "evidence_need": "",
-   "review": "claude-review ok",
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B14.21, B14.24, B14.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open",
    "observed": "energy /Errors 200 yields route-gap 'ऊर्जा विभाग: error-destination', owner mp-route-owner, open, retest 2026-12-28; fixing energy leaves only aviation; replay digest a4ea7a3c..."
   }
  ],

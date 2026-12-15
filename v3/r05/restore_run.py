@@ -1,5 +1,8 @@
 """R05 driver for one real clean-room restore of the public tree (run by hand, never by tests).
 
+Needs network: `restore` runs npm ci with an empty cache and the shell's proxy settings, so every package is
+downloaded from the npm registry. Keep it out of any automated path; `compare` is offline.
+
 Usage (paths are arguments, never stored in the output):
   python3 -B -m v3.r05.restore_run restore --source SRC --commit C --workspace WS --port 3105 --out A.json
   python3 -B -m v3.r05.restore_run compare A.json B.json

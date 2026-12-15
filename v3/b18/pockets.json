@@ -463,11 +463,11 @@
   },
   {
    "id": "B18-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b18.tests.test_b18_g2.TestGroupB18_2",
    "observed": "shell search with zero windows: claim unverified (search-not-proven:shell-only), still unverified with zero windows and no live legacy join; rendered empty search contradicted by legacy links joining current rows; empty-register-proven only with rendered empty search, reconciled zero windows and no live joins; not-empty when windows list notices; replay duplicate (digest 98f7a9e1...)",
-   "evidence_need": "None for the offline check (a shell never proves an empty register; only a rendered empty search with reconciled zero windows and no live legacy join does). Not claimed: a real KPPP rendered empty-result observation or authorised export (KA03/KA04; pockets B18.06-10); pages here are synthetic. The separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review ok; claude-audit fixed: offline-pass; the shell guard is decided offline (shell alone, zero windows, no live join still unverified), one rule for the review line across B14-B21"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B18.06, B18.07, B18.08, B18.09, B18.10 are not decided offline. The offline group scenario test passes. None for the offline check (a shell never proves an empty register; only a rendered empty search with reconciled zero windows and no live legacy join does). Not claimed: a real KPPP rendered empty-result observation or authorised export (KA03/KA04; pockets B18.06-10); pages here are synthetic. The separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review ok; claude-audit fixed: offline-pass; the shell guard is decided offline (shell alone, zero windows, no live join still unverified), one rule for the review line across B14-B21; gated: members open"
   },
   {
    "id": "B18-3",
@@ -487,11 +487,11 @@
   },
   {
    "id": "B18-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b18.tests.test_b18_g5.TestGroupB18_5",
    "observed": "roster incomplete, blocked only by the Kannada-only unit; English-only Smart City is a non-blocking translation gap; a dated English identity (synthetic order) completes it; a missing heading blocks; replay duplicate (digest dfd1aa1c...)",
-   "evidence_need": "None for the offline check (an unresolved Kannada-only unit blocks a complete roster; a dated English identity clears it). Not claimed: real Kannada-only units or an owner-approved resolution with a dated order (KA10); units here are synthetic. The separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review ok; claude-audit fixed: offline-pass; the blocking guard is decided offline, one rule for the review line across B14-B21"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B18.21, B18.22, B18.23, B18.24, B18.25 are not decided offline. The offline group scenario test passes. None for the offline check (an unresolved Kannada-only unit blocks a complete roster; a dated English identity clears it). Not claimed: real Kannada-only units or an owner-approved resolution with a dated order (KA10); units here are synthetic. The separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review ok; claude-audit fixed: offline-pass; the blocking guard is decided offline, one rule for the review line across B14-B21; gated: members open"
   }
  ],
  "exit": {

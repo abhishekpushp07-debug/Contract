@@ -487,11 +487,11 @@
   },
   {
    "id": "B28-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b28.tests.test_b28_g5.TestGroupB28_5",
    "observed": "Offline: the 36-row master list with Puducherry twice in Ladakh's place still has 36 rows but UTs fail with gaps [missing-UT:LA, duplicate-UT:PY], measured 35 and the India statement withheld; states unaffected; replay digest f3f3bf93... duplicate. Real reference editions remain pending under B28.21/B28.22 and the exit.",
-   "evidence_need": "",
-   "review": "claude-review fixed: group docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B28.21, B28.22 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: group docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); gated: members open"
   }
  ],
  "exit": {

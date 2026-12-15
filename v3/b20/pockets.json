@@ -455,11 +455,11 @@
  "checks": [
   {
    "id": "B20-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b20.tests.test_b20_g1.TestGroupB20_1",
    "observed": "list-only eProc2 probes plus a BSPTCL buyer-site extension leave eProc2 change coverage unproven; removing the extension changes nothing; full eProc2 amendment probes are what move it to verified, and even then no complete claim without all six operations; replay diff empty, review record kept for the separate V3 review (digest 210dc439...)",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B20.01, B20.02, B20.03, B20.04, B20.05 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B20-2",
@@ -471,27 +471,27 @@
   },
   {
    "id": "B20-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b20.tests.test_b20_g3.TestGroupB20_3",
    "observed": "two districts sharing department name and serial 05/2026-27 stay two records; a Sehore opening amendment leaves Raisen's schedule unchanged; stray amendment rejected; replay diff empty, review record kept for the separate V3 review (digest 1e91d7f4...)",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B20.11, B20.12, B20.13, B20.14, B20.15 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B20-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b20.tests.test_b20_g4.TestGroupB20_4",
    "observed": "central operator tender with a Chhattisgarh worksite stays level central and off the state roster; district repost keeps the central issuer as buyer; replay diff empty, review record kept for the separate V3 review (digest 4538e486...)",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B20.16, B20.17, B20.18, B20.19, B20.20 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B20-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b20.tests.test_b20_g5.TestGroupB20_5",
    "observed": "Hindi amounts 1.25 lakh, 4,50,000 and 12.34567 lakh keep 125000, 450000 and 1234567 exactly; 2.5 crore = 25000000; serial ००७ and ७ stay two records (007, 7); replay diff empty, review record kept for the separate V3 review (digest 5e2d01d4...)",
-   "evidence_need": "",
-   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B20.23, B20.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; claude-audit fixed: observed no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   }
  ],
  "exit": {

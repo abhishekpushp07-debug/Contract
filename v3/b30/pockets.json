@@ -463,11 +463,11 @@
   },
   {
    "id": "B30-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b30.tests.test_b30_g2.TestGroupB30_2",
    "observed": "Three failures (timeout, http-error, login-shell) after the 10:00 success leave every class clock at g1/g2/g3; notices and changes stale by 11:05, badge removed, verified time 04:30Z with failed_since [g4, g5, g6]; missed windows W2-W4 keep their reasons; private diff vs no-failure run = [verified, windows]; replay digest d420120a... duplicate.",
-   "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B30.07, B30.09 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared; gated: members open"
   },
   {
    "id": "B30-3",
@@ -487,11 +487,11 @@
   },
   {
    "id": "B30-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b30.tests.test_b30_g5.TestGroupB30_5",
    "observed": "Frozen UP sample recall 4/5; after comparison and a fallback recover 0005 (added after freeze) recall stays 4/5 with missed [0005] and recovered_after_freeze [0005]; only a pre-freeze row would change it (diff = [missed, recall_after_recovery, recovered_after_freeze]); rotation 36 scheduled; trial snapshot not approval; replay digest 479f4a3f... duplicate.",
-   "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B30.21, B30.22, B30.23, B30.24, B30.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared; gated: members open"
   }
  ],
  "exit": {

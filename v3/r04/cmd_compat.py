@@ -11,6 +11,13 @@ from v3.r04 import cmd_probe
 SYNTHETIC = True
 LEGACY = Path(__file__).with_name("cmd_legacy.json")
 VOLATILE = frozenset({"generated_at", "written_at", "timestamp"})
+# Recorded with cmd_probe.probe_pair on a clean export of 33ad4877 (occupied second destination): these commands
+# exited 0 and overwrote the different prior receipt there; the other 75 already exited 1 and kept it.
+OCCUPIED_BASE = {"exit": 0, "marker_intact": False}
+OCCUPIED_BASE_OVERWRITE = ("adapter replay", "audit baseline", "budget admit", "buyers lookup", "coverage evaluate",
+                           "coverage publish", "evidence explain", "frontier claim", "geo resolve", "history import",
+                           "http revalidate", "network decide", "ops triage", "render inspect", "rights evaluate",
+                           "sources discover", "sources onboard")
 
 
 class _Stop(Exception):

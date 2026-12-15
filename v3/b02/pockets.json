@@ -489,8 +489,8 @@
    "id": "B02-5",
    "status": "field-pending",
    "test": "v3.b02.tests.test_b02_g5.TestGroupB02_5",
-   "evidence_need": "Group 5 is evidence only: the check needs a real dated invitation and district display pair. Offline: deadline stays 2026-12-18T15:00+05:30 while the listing ends 2026-12-25; with no submission clause the deadline is null, never the listing end; a listing-side 'Bid submission end date' does not override the invitation.",
-   "review": "claude-review fixed: group test docstring reworded"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B02.21, B02.22, B02.23, B02.24, B02.25 are not decided offline. The offline group scenario test passes. None for the offline check, which TestGroupB02_5 decides on synthetic inputs: deadline stays 2026-12-18T15:00+05:30 while the listing ends 2026-12-25; with no submission clause the deadline is null, never the listing end, even when the listing shows its own 'Bid submission end date'; a listing-side cutoff does not override the invitation. The real dated invitation and district display pair stays under B02.24 (field-pending).",
+   "review": "claude-review fixed: group test docstring reworded; claude-audit fixed: raised to offline-pass: the check line (tagged No recorded decision, not Evidence only) is decided offline, as B05.14; group test now also covers a listing-side cutoff with no invitation clause; gated: members open"
   }
  ],
  "exit": {

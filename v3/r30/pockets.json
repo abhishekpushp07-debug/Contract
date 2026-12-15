@@ -455,31 +455,31 @@
  "checks": [
   {
    "id": "R30-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r30.tests.test_r30_g1.TestGroupR30_1",
-   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): q=NIT-04/2026-27 returns only bsbccl-nit04-2026.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R30.02, R30.04 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): q=NIT-04/2026-27 returns only bsbccl-nit04-2026.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R30-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r30.tests.test_r30_g2.TestGroupR30_2",
-   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): Darbhanga district returns lot 01 only; the Delhi building row is synthetic.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R30.07 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): Darbhanga district returns lot 01 only; the Delhi building row is synthetic.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R30-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r30.tests.test_r30_g3.TestGroupR30_3",
-   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130) with reduced motion: selected tab weight 735 vs 550, the static lens sits under the selected tab, aria-selected set; in forced colours the weight difference remains.",
-   "review": "claude-review fixed: colour-only and animated-only tabs now refused"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R30.13, R30.14, R30.15 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130) with reduced motion: selected tab weight 735 vs 550, the static lens sits under the selected tab, aria-selected set; in forced colours the weight difference remains.",
+   "review": "claude-review fixed: colour-only and animated-only tabs now refused; gated: members open"
   },
   {
    "id": "R30-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r30.tests.test_r30_g4.TestGroupR30_4",
-   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen. Offline, an indicator still on at the deadline with no recovery is a permanent spinner even when a later API retry succeeds and draws a card at 45 s, or an API retry succeeds within the deadline without a card.",
-   "review": "claude-review fixed: late card and early API retry now fail as permanent_spinner"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R30.18 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen. Offline, an indicator still on at the deadline with no recovery is a permanent spinner even when a later API retry succeeds and draws a card at 45 s, or an API retry succeeds within the deadline without a card.",
+   "review": "claude-review fixed: late card and early API retry now fail as permanent_spinner; gated: members open"
   },
   {
    "id": "R30-5",

@@ -40,6 +40,13 @@ class TestR04_16(unittest.TestCase):
         self.assertEqual(S.history_check(HINDI, before, mangled)["reasons"], ["query-lost-in-url"])
         still_open = dict(after, url=after["url"] + "&tender=synthetic-road-62")
         self.assertEqual(S.history_check(HINDI, before, still_open)["reasons"], ["detail-still-open"])
+        emptied = dict(after, input="")
+        self.assertEqual(S.history_check(HINDI, before, emptied)["reasons"], ["query-lost-in-box"])
+        box_mangled = dict(after, input=HINDI.encode().decode("latin-1"))
+        self.assertEqual(S.history_check(HINDI, before, box_mangled)["reasons"], ["query-lost-in-box"])
+        replaced = dict(after, ids=["synthetic-road-61", "synthetic-road-99"])
+        self.assertEqual(S.history_check(HINDI, before, replaced)["reasons"], ["results-changed"])
+        self.assertEqual(S.history_check(HINDI, before, dict(after, ids=[]))["reasons"], ["results-changed"])
         self.assertEqual(S.history_check("construction", _view("construction", ["synthetic-1"]),
                                          _view("construction", ["synthetic-1"])), english)
 

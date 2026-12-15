@@ -6,18 +6,205 @@ real official records, observation windows, trials, private material or the owne
 Collect evidence only through routes whose rights are recorded (guide F20), and keep
 it out of this public repository.
 
-Field-pending: 512 pockets, 50 group checks,
+Field-pending: 523 pockets, 170 group checks,
 48 exits.
 
 | Need | IDs |
 |---|---|
+| Group checks gated by undecided member pockets | 109 |
 | Recover Wave 14 originals | 5 |
-| Field observation in an audit window (official records, live portals, timing) | 543 |
-| Private overlays, patches, packages or restricted receipts | 26 |
+| Field observation in an audit window (official records, live portals, timing) | 556 |
+| Private overlays, patches, packages or restricted receipts | 32 |
 | Real users, devices or trials | 1 |
-| Owner decisions and approvals | 28 |
+| Owner decisions and approvals | 29 |
 | Independent V3 review only | 4 |
-| Other | 3 |
+| Other | 5 |
+
+## Group checks gated by undecided member pockets
+
+### R05
+- **R05-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R05.25 is not decided offline. The offline group scenario test passes.
+
+### R06
+- **R06-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R06.14 is not decided offline. The offline group scenario test passes.
+- **R06-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R06.19, R06.20 are not decided offline. The offline group scenario test passes.
+- **R06-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R06.21, R06.22, R06.25 are not decided offline. The offline group scenario test passes.
+
+### B02
+- **B02-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B02.21, B02.22, B02.23, B02.24, B02.25 are not decided offline. The offline group scenario test passes. None for the offline check, which T…
+
+### B03
+- **B03-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B03.21, B03.22 are not decided offline. The offline group scenario test passes.
+
+### B04
+- **B04-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B04.01, B04.05 are not decided offline. The offline group scenario test passes.
+- **B04-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B04.08 is not decided offline. The offline group scenario test passes.
+- **B04-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B04.16 is not decided offline. The offline group scenario test passes.
+
+### B05
+- **B05-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B05.06, B05.07 are not decided offline. The offline group scenario test passes.
+- **B05-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B05.17, B05.18, B05.20 are not decided offline. The offline group scenario test passes.
+- **B05-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B05.23, B05.25 are not decided offline. The offline group scenario test passes.
+
+### B06
+- **B06-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B06.01, B06.02, B06.04, B06.05 are not decided offline. The offline group scenario test passes.
+- **B06-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B06.19 is not decided offline. The offline group scenario test passes.
+- **B06-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B06.21, B06.22, B06.23, B06.24, B06.25 are not decided offline. The offline group scenario test passes.
+
+### B07
+- **B07-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B07.02, B07.05 are not decided offline. The offline group scenario test passes.
+- **B07-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B07.06, B07.07, B07.10 are not decided offline. The offline group scenario test passes.
+- **B07-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B07.11 is not decided offline. The offline group scenario test passes.
+- **B07-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B07.22, B07.24, B07.25 are not decided offline. The offline group scenario test passes.
+
+### B08
+- **B08-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B08.06, B08.08, B08.10 are not decided offline. The offline group scenario test passes.
+- **B08-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B08.14, B08.15 are not decided offline. The offline group scenario test passes.
+- **B08-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B08.16, B08.17 are not decided offline. The offline group scenario test passes.
+- **B08-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B08.23, B08.24 are not decided offline. The offline group scenario test passes.
+
+### B09
+- **B09-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B09.01 is not decided offline. The offline group scenario test passes.
+- **B09-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B09.06, B09.07, B09.08 are not decided offline. The offline group scenario test passes.
+- **B09-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B09.11, B09.13 are not decided offline. The offline group scenario test passes.
+- **B09-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B09.16, B09.18 are not decided offline. The offline group scenario test passes.
+- **B09-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B09.21 is not decided offline. The offline group scenario test passes.
+
+### B10
+- **B10-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B10.01 is not decided offline. The offline group scenario test passes.
+- **B10-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B10.09 is not decided offline. The offline group scenario test passes.
+- **B10-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B10.15 is not decided offline. The offline group scenario test passes.
+- **B10-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B10.20 is not decided offline. The offline group scenario test passes.
+- **B10-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B10.21, B10.23, B10.24, B10.25 are not decided offline. The offline group scenario test passes.
+
+### B11
+- **B11-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B11.01, B11.02 are not decided offline. The offline group scenario test passes.
+- **B11-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B11.06, B11.07, B11.10 are not decided offline. The offline group scenario test passes.
+- **B11-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B11.11 is not decided offline. The offline group scenario test passes.
+
+### B12
+- **B12-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B12.01, B12.02 are not decided offline. The offline group scenario test passes.
+- **B12-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B12.06, B12.07, B12.09 are not decided offline. The offline group scenario test passes.
+- **B12-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B12.13, B12.15 are not decided offline. The offline group scenario test passes.
+- **B12-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B12.16 is not decided offline. The offline group scenario test passes.
+
+### B13
+- **B13-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B13.01, B13.02, B13.04 are not decided offline. The offline group scenario test passes.
+- **B13-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B13.08 is not decided offline. The offline group scenario test passes.
+- **B13-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B13.12, B13.13, B13.14, B13.15 are not decided offline. The offline group scenario test passes.
+- **B13-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B13.19 is not decided offline. The offline group scenario test passes.
+- **B13-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B13.23 is not decided offline. The offline group scenario test passes.
+
+### B14
+- **B14-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B14.01, B14.02, B14.03, B14.04, B14.05 are not decided offline. The offline group scenario test passes.
+- **B14-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B14.06 is not decided offline. The offline group scenario test passes.
+- **B14-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B14.11, B14.12, B14.14, B14.15 are not decided offline. The offline group scenario test passes.
+- **B14-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B14.21, B14.24, B14.25 are not decided offline. The offline group scenario test passes.
+
+### B15
+- **B15-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B15.01, B15.02, B15.04 are not decided offline. The offline group scenario test passes.
+- **B15-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B15.07, B15.08 are not decided offline. The offline group scenario test passes.
+- **B15-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B15.11, B15.12 are not decided offline. The offline group scenario test passes.
+- **B15-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B15.16, B15.17, B15.18 are not decided offline. The offline group scenario test passes.
+- **B15-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B15.21, B15.22, B15.23, B15.24 are not decided offline. The offline group scenario test passes.
+
+### B16
+- **B16-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B16.06, B16.08, B16.09 are not decided offline. The offline group scenario test passes.
+- **B16-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B16.21, B16.22, B16.23, B16.25 are not decided offline. The offline group scenario test passes.
+
+### B17
+- **B17-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B17.01, B17.02, B17.03, B17.04, B17.05 are not decided offline. The offline group scenario test passes.
+- **B17-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B17.06, B17.07, B17.08, B17.09, B17.10 are not decided offline. The offline group scenario test passes.
+- **B17-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B17.18, B17.19 are not decided offline. The offline group scenario test passes.
+- **B17-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B17.21, B17.24, B17.25 are not decided offline. The offline group scenario test passes.
+
+### B18
+- **B18-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B18.06, B18.07, B18.08, B18.09, B18.10 are not decided offline. The offline group scenario test passes. None for the offline check (a shell…
+- **B18-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B18.21, B18.22, B18.23, B18.24, B18.25 are not decided offline. The offline group scenario test passes. None for the offline check (an unre…
+
+### B19
+- **B19-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B19.01, B19.02, B19.03, B19.04, B19.05 are not decided offline. The offline group scenario test passes. None for the offline check (54 keys…
+- **B19-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B19.16, B19.17, B19.19 are not decided offline. The offline group scenario test passes. None for the offline check. Not claimed: the real t…
+- **B19-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B19.21, B19.23, B19.25 are not decided offline. The offline group scenario test passes. None for the offline check (a key missing from the…
+
+### B20
+- **B20-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B20.01, B20.02, B20.03, B20.04, B20.05 are not decided offline. The offline group scenario test passes.
+- **B20-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B20.11, B20.12, B20.13, B20.14, B20.15 are not decided offline. The offline group scenario test passes.
+- **B20-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B20.16, B20.17, B20.18, B20.19, B20.20 are not decided offline. The offline group scenario test passes.
+- **B20-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B20.23, B20.25 are not decided offline. The offline group scenario test passes.
+
+### B21
+- **B21-1**: Gated by the guide's rule that a group check follows its five pocket decisions: B21.01, B21.02, B21.03, B21.04, B21.05 are not decided offline. The offline group scenario test passes. Offline: SYN-PB-MB-0031 stays PB-MA…
+- **B21-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B21.06, B21.07, B21.08, B21.09, B21.10 are not decided offline. The offline group scenario test passes. Offline: Gurugram/Gurgaon notices r…
+- **B21-3**: Gated by the guide's rule that a group check follows its five pocket decisions: B21.11, B21.12, B21.13, B21.14, B21.15 are not decided offline. The offline group scenario test passes. Offline: a section at km 19.500-27.…
+- **B21-4**: Gated by the guide's rule that a group check follows its five pocket decisions: B21.16, B21.17, B21.18, B21.19, B21.20 are not decided offline. The offline group scenario test passes. Offline: a common bridge name and a…
+- **B21-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B21.23, B21.24, B21.25 are not decided offline. The offline group scenario test passes. Offline: a paused-notice after a verified scan yiel…
+
+### B28
+- **B28-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B28.21, B28.22 are not decided offline. The offline group scenario test passes.
+
+### B30
+- **B30-2**: Gated by the guide's rule that a group check follows its five pocket decisions: B30.07, B30.09 are not decided offline. The offline group scenario test passes.
+- **B30-5**: Gated by the guide's rule that a group check follows its five pocket decisions: B30.21, B30.22, B30.23, B30.24, B30.25 are not decided offline. The offline group scenario test passes.
+
+### R26
+- **R26-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R26.02 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.
+- **R26-2**: Gated by the guide's rule that a group check follows its five pocket decisions: R26.06 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.
+- **R26-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R26.14, R26.15 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Si…
+- **R26-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R26.23 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.
+
+### R27
+- **R27-2**: Gated by the guide's rule that a group check follows its five pocket decisions: R27.06, R27.07, R27.08, R27.10 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/r…
+- **R27-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R27.13, R27.14, R27.15 are not decided offline. The offline group scenario test passes.
+- **R27-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R27.17, R27.18, R27.19, R27.20 are not decided offline. The offline group scenario test passes.
+
+### R28
+- **R28-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R28.01, R28.02, R28.03 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review re…
+- **R28-2**: Gated by the guide's rule that a group check follows its five pocket decisions: R28.10 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.
+- **R28-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R28.14 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.
+- **R28-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R28.21, R28.22, R28.25 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review re…
+
+### R29
+- **R29-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R29.01, R29.02, R29.03, R29.05 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/r…
+- **R29-2**: Gated by the guide's rule that a group check follows its five pocket decisions: R29.07, R29.08, R29.09, R29.10 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/r…
+- **R29-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R29.12, R29.14 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Si…
+- **R29-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R29.21, R29.22, R29.23, R29.24, R29.25 are not decided offline. The offline group scenario test passes. Independent V3 review of the privat…
+
+### R30
+- **R30-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R30.02, R30.04 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record…
+- **R30-2**: Gated by the guide's rule that a group check follows its five pocket decisions: R30.07 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (R…
+- **R30-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R30.13, R30.14, R30.15 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and revie…
+- **R30-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R30.18 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff and review record. Site (R…
+
+### R33
+- **R33-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R33.03 is not decided offline. The offline group scenario test passes.
+
+### R34
+- **R34-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R34.23 is not decided offline. The offline group scenario test passes.
+
+### R35
+- **R35-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R35.19 is not decided offline. The offline group scenario test passes.
+- **R35-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R35.21 is not decided offline. The offline group scenario test passes.
+
+### R36
+- **R36-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R36.24 is not decided offline. The offline group scenario test passes.
+
+### R37
+- **R37-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R37.05 is not decided offline. The offline group scenario test passes.
+- **R37-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R37.25 is not decided offline. The offline group scenario test passes.
+
+### R38
+- **R38-1**: Gated by the guide's rule that a group check follows its five pocket decisions: R38.01 is not decided offline. The offline group scenario test passes.
+- **R38-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R38.15 is not decided offline. The offline group scenario test passes.
+- **R38-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R38.19 is not decided offline. The offline group scenario test passes.
+
+### R39
+- **R39-3**: Gated by the guide's rule that a group check follows its five pocket decisions: R39.14 is not decided offline. The offline group scenario test passes.
+
+### R40
+- **R40-4**: Gated by the guide's rule that a group check follows its five pocket decisions: R40.17 is not decided offline. The offline group scenario test passes.
+- **R40-5**: Gated by the guide's rule that a group check follows its five pocket decisions: R40.21, R40.24, R40.25 are not decided offline. The offline group scenario test passes.
+
 
 ## Recover Wave 14 originals
 
@@ -64,7 +251,6 @@ Field-pending: 512 pockets, 50 group checks,
 - **B02.23**: Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs the real issuer…
 - **B02.24**: Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real invitatio…
 - **B02.25**: Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs dated real evide…
-- **B02-5**: Group 5 is evidence only: the check needs a real dated invitation and district display pair. Offline: deadline stays 2026-12-18T15:00+05:30 while the listing ends 2026-12-25; with no submission clause the deadline is nu…
 - **B02-exit**: Trace a real national and a real state notice along a permitted route (issuer site to bidding portal) and build the 13 target files from real dated evidence; live observation is a separate later step. Offline: synthetic…
 
 ### B03
@@ -107,7 +293,6 @@ Field-pending: 512 pockets, 50 group checks,
 - **B06.23**: A real permitted GeM bid with consignee lines in districts other than the buyer office, and a dated official PIN-to-district edition. The three-entry PIN map here is synthetic.
 - **B06.24**: The real NPL list and PDF readings for 8267508 and 8106306 (private captures). The spec says only that each pair matches; the dates and times here are invented placeholders.
 - **B06.25**: The expected GeM category list and real permitted, dated checks of each category on the bid and RA routes. Categories, checks and dates here are synthetic.
-- **B06-5**: Offline: with PDF-first ingestion and a 12-hour control time, 8267508 and 8106306 agree, 8360694 and 8362372 stay disputed and all four borrowed or control resolutions are refused (not-primary-verification). Field: the…
 - **B06-exit**: Offline on synthetic inputs (digest 598cd0c5...): bid copy comparison (closes_at disputed, CPPP inherited) and buyer comparison (IREL OSCOM pair, local register SYN-ULB-0412) run separately; both NPL disputes stay open…
 
 ### B07
@@ -191,10 +376,12 @@ Field-pending: 512 pockets, 50 group checks,
 - **B13.01**: UP01 (private capture) with the current dated UP business-allocation and portfolio orders for cabinet, independent-charge and state ministers, with working links. Portfolio rows, order IDs SYN-ALLOC-2026-03/07 and their…
 - **B13.02**: UP02 (private) capture of the Information Department advertising filter to reproduce the real 141 nonblank options, 137 labels and four duplicate pairs. The option IDs and labels here are synthetic and were built to the…
 - **B13.04**: UP04 (private) six real logo links with their legal mastheads and a dated official directory citing each authority's parent department. Hosts, legal names and the directory edition are synthetic.
+- **B13.08**: UP08 (private) Davos page 1 showing GEM/2026/B/8355364 and the issuing office, and a permitted observation of the real GeM bid record to confirm the join. The offline join (TestB13_08) passes on a synthetic replica docu…
 - **B13.12**: A permitted real observation of the six UP04 authority homepages, archive links and one permitted notice each with its submission instructions (the later live-observation step, after a rights check). All statuses and de…
 - **B13.13**: UP07 (private) Invest UP listing for the 2026 trade show with its cited solicitation number and RFP, pre-bid response and notice attachments. Listing, files and number are synthetic and built to the spec's description.
 - **B13.14**: UP12 (private) Lucknow archive attachments with their real signature blocks and the dated municipal, district and block register entries. Signer designations and the register are synthetic.
 - **B13.15**: A dated official UP local-body register and real signed notices for a municipal corporation, town body, block and district panchayat (a sample of real notices). Bodies and notices are synthetic.
+- **B13.19**: UP08 (private) published versions of GEM/2026/B/8355364 confirming the 14 Dec 21:00 bid close, the 15 Dec 21:00 opening and their year. The offline per-label history (TestB13_19) passes on synthetic versions where the y…
 - **B13.23**: The real UP08 office on the industrial department's GeM and Invest UP buyer variants, and a dated official department record listing that office under the industrial department. The offline linking logic passes on synth…
 - **B13-exit**: Offline on synthetic inputs: direct UP eTender tender 2026_SYN_UPPWD_88001_1 with a dated corrigendum on both lots; an ad-first audit from AD-SYN-0101 to NOIDA (parent IIDD) and eTender record 2026_SYN_NOIDA_700077_1 wi…
 
@@ -225,6 +412,7 @@ Field-pending: 512 pockets, 50 group checks,
 - **B15.08**: A permitted live lookup of 2026_DJB_298986_1 and 2025_DE_281261_1 on the Delhi eProcurement portal, and the DL07/DL06 issuer texts. The lookup results here are synthetic replicas of the spec's IDs.
 - **B15.11**: A real DL03 board snapshot (current and archive lists) observed through a permitted route, to recover the 12 May EOI and 16 March CEO notice or record their migration. Items here are synthetic.
 - **B15.12**: A permitted observation of DL03's low-value link (final URL, access status, latest dated notice) and the current threshold order. Hops, notices and orders here are synthetic.
+- **B15.17**: The real DL07 schedule rows (private) confirming the DJB 30 Oct 2026 15:00 receipt and 15:30 technical opening. Offline the label parser keeps them separate and rejects a 15:30 deadline; rows here are synthetic with the…
 - **B15.21**: A real dated tender sample for Guru Teg Bahadur Hospital and both DL01 DSCI labels from their own publications, plus the observed health board link. Evidence rows here are synthetic.
 - **B15.22**: Real dated own-publication notices for DIET Keshav Puram, ITI Pusa, Directorate of Higher Education and sampled schools. Sample rows here are synthetic.
 - **B15.23**: Real dated office-specific notices for PWD, Irrigation and Flood Control, DJB, Transport Department and DTC. Check rows here are synthetic.
@@ -304,10 +492,8 @@ Field-pending: 512 pockets, 50 group checks,
 - **B18.24**: A real Vijayanagara archive capture containing a known record and real district result pages (KA07/KA08); pages here are synthetic.
 - **B18.25**: Real successive bilingual directory snapshots over refreshes (KA01/KA02/KA10); snapshots here are synthetic.
 - **B18-1**: Real bilingual department menus and children (KA01/KA02) and the mandated private review of the diff; menus here are synthetic.
-- **B18-2**: A real KPPP rendered empty-result observation or authorised export and the private review record (KA03/KA04); pages here are synthetic.
 - **B18-3**: Real Vijayanagara board and Ballari directory observations (KA07) and the mandated review; routes here are synthetic.
 - **B18-4**: The real KPTCL corrigenda documents (KA06) and the private review record; documents here are synthetic replicas.
-- **B18-5**: Real Kannada-only units and an owner-approved resolution with a dated order (KA10) plus the mandated review; units here are synthetic.
 - **B18-exit**: Field: a real permitted KPPP direct chain (KA03/KA04), the real KPTCL amendments 3 and 4 (KA06), real VTU and Vijayanagara observations (KA07-KA09), the dated office map and Kannada-only units with owner-assigned retest…
 
 ### B19
@@ -407,6 +593,10 @@ Field-pending: 512 pockets, 50 group checks,
 - **B22.18**: Real Leh and Kargil district board notices observed inside the independent audit window (B22-W1 here is a synthetic window), including a genuine cross-posting of one signed invitation. Inputs here are synthetic replicas.
 - **B22.19**: Real LAHDC Leh and Kargil purchases with signing clauses and their district hosting observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
 - **B22.20**: Real Ladakh seasonal extension notices observed inside the independent audit window (B22-W1 here is a synthetic window), including one that extends the work season without bid wording. Inputs here are synthetic replicas.
+- **B22-1**: Field: real Delhi notices and the central ministry notice with a Delhi address (B22.01-05), observed in the independent audit window as each member pocket's evidence_need says (all five are field-pending), and the indep…
+- **B22-2**: Field: real Chandigarh search results, the dated UT office register and the Punjab result (B22.06-10), observed in the independent audit window as each member pocket's evidence_need says (all five are field-pending), an…
+- **B22-3**: Field: real current J&K department notices and listings (B22.11-15), observed in the independent audit window as each member pocket's evidence_need says (all five are field-pending), and the independent V3 reviewer's pr…
+- **B22-4**: Field: real current Ladakh department notices, council purchases and the older regional links (B22.16-20), observed in the independent audit window as each member pocket's evidence_need says (all five are field-pending)…
 - **B22-exit**: Field: the private per-area register, local sample and gap log for Delhi, Chandigarh, Jammu and Kashmir and Ladakh observed in the independent audit window; real national offices in the same cities; a real pair of simil…
 
 ### B23
@@ -432,6 +622,10 @@ Field-pending: 512 pockets, 50 group checks,
 - **B23.20**: Real legacy correction references and each UT works office's official dated alias set, observed in the independent audit window.
 - **B23.23**: Real dated local-body samples for Rajasthan, Gujarat, Maharashtra and DNHDD, or coded gap evidence (private per-area register, local sample and gap log).
 - **B23.25**: Real dated rosters for each jurisdiction, documented past names from official sources and the verified-ID list from the field audit.
+- **B23-1**: Field: the real observations still missing for member pockets B23.01-05 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B23-2**: Field: the real observations still missing for member pockets B23.06-10 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B23-3**: Field: the real observations still missing for member pockets B23.11-15 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B23-4**: Field: the real observations still missing for member pockets B23.16-20 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
 - **B23-exit**: Offline on synthetic inputs: four jurisdictions sampled (DNHDD counted once), legacy spellings keep divisions inside DNHDD, missing authorities reconcile across old names, JDA/2026-27/35 confirmed absent from a complete…
 
 ### B24
@@ -483,6 +677,10 @@ Field-pending: 512 pockets, 50 group checks,
 - **B25.19**: Dated real observations of the North Goa and South Goa district channels with a sampled notice each observed through a permitted route in the independent audit window (route rights per B04).
 - **B25.20**: A real linked Goa corrigendum and its parent invitation observed through a permitted route in the independent audit window (route rights per B04).
 - **B25.25**: Each state's real frozen buyer sample weights and buyer results from the private per-area register and local sample; offline proves only the left join and that missing buyers keep their weight.
+- **B25-1**: Field: the real observations still missing for member pockets B25.01-05 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B25-2**: Field: the real observations still missing for member pockets B25.06-10 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B25-3**: Field: the real observations still missing for member pockets B25.11-15 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
+- **B25-4**: Field: the real observations still missing for member pockets B25.16-20 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review rec…
 - **B25-exit**: Offline on synthetic inputs: KA, AP, TS and GA each credit a distinct current host only from a dated invitation (a Goa shell fails the check), union bodies stay outside each state total, PRJ-118/2 stays separate in KA a…
 
 ### B26
@@ -593,6 +791,7 @@ Field-pending: 512 pockets, 50 group checks,
 - **R28.02**: A verified railway-zone register (zone IDs and official long names); the archive and lib/national.ts list no zones, so the zone case is synthetic. Site observed at 390 px (filter panel opened first; it is hidden until t…
 - **R28.03**: Owner-verified authority IDs and alias register for CPWD and Indian Railways, and real indexed invitations under both. The archive has none: site buyers API maps 'CPWD' -> 'Central Public Works Department (CPWD)' and 'I…
 - **R28.14**: A real browser run with two device time zones against a closing-soon preset in the product. The held site has no such preset (none found at 390 px, RUN_BROWSER=1 port 3128); the offline control computes issuer-time boun…
+- **R28.22**: A recently-amended filter in the product keyed to the latest verified amendment, independent of the invitation date. Site API (RUN_BROWSER=1, port 3128) answers amendedSince=2026-06-01 with HTTP 400 and offers only an '…
 - **R28-exit**: A V3-verified Bihar work by a reviewed national issuer (B30.01-05 provisional edition or approved sample). The public sample has none: national+Bihar returns 0 offline and on the site, so the offline exit finds a labell…
 
 ### R29
@@ -607,6 +806,7 @@ Field-pending: 512 pockets, 50 group checks,
 - **R29.17**: Real access classifications (public vs login-only) for snapshot documents. Site (RUN_BROWSER=1, port 3129): every document reads 'Source only'; there is no access classification or sign-in label. Adopting the control in…
 - **R29.18**: Real link-only and unavailable documents in the snapshot. Site (RUN_BROWSER=1, port 3129): all documents render as 'Source only' links; only an unverified BOQ note exists for BSBCCL, no unavailable-file label. Adopting…
 - **R29.19**: A real unbroken portal reference and a tender-specific official bid link (the sample's route has no transaction URL). Site (RUN_BROWSER=1, port 3129) at 320 px: the longest sample reference 'F.TTDC/MISC/7(41)/89/P-1/448…
+- **R29.20**: A permitted live check that the issuer's official notice page (the canonical URL kept apart from the attachment) still answers once the attachment link has expired, or a verified source register entry for it (B30.01-05…
 - **R29.25**: A real sampled query on the B30 private edition with permitted official evidence; the offline exit traces public-sample stand-ins only (not V3-verified).
 - **R29-4**: Offline control proves an expired or failed file falls back to the notice's canonical official page (https, no signature parameters), not that the page is a verified source: no source-verification register exists here.…
 - **R29-exit**: The B30.01-05 provisional private edition with V3-verified national, Bihar and other-state notices, checked on real phone and desktop devices, and the independent V3 reviewer. Offline stand-ins from the public sample (n…
@@ -681,6 +881,7 @@ Field-pending: 512 pockets, 50 group checks,
 - **R04.06**: Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The recovered journey and capacity checks are private.
 - **R04.07**: Run the control against the matching private offline package and its fixtures (the eight offline packages are not in this repository). The rehearsal package and the active configuration are private.
 - **R04.13**: Not decided offline: (1) both sets here are legacy commands; the 'later' set only stands in for the eight additional routes of R04.12, which are private and not in this repository, so run the same at-limit and over-limi…
+- **R04.15**: The owner or the independent V3 reviewer must accept the intentional differences before the Pass line (identical inputs, equivalent exit codes) can hold: with a different prior receipt at the second destination, 17 comm…
 - **R04.19**: The Bihar preview origin is part of the private overlay and is not in this checkout; /worksites/in-br stood in for it. Repeat against the assembled Bihar preview.
 - **R04.20**: This checkout has no report store or report route; repeat with the private assembled candidate's report store returning a read-only filesystem error.
 - **R04.21**: The reviewed version list is private; the recorded set used here is synthetic.
@@ -700,6 +901,10 @@ Field-pending: 512 pockets, 50 group checks,
 ### B07
 - **B07.06**: The applicable CRIS terms and any CRIS decision on facts, links, document redistribution and a feed are a rights grant not in this repository (private rights evidence); every clause, date and path here is synthetic.
 
+### B15
+- **B15.16**: DL07 (private) signed NIT confirming that NIT 05 (2026-27), DJB/IT-RFP/2026-27/03 and 2026_DJB_298986_1 are one opportunity. Offline the join links whatever the signed NIT row states; that row here is a synthetic replic…
+- **B15.18**: The DL06 Abacus extension and cancellation files (private) confirming the extension to 18 April 2023 and the cancellation citing PEC/686. Offline the event rebuild links them and a replayed extension cannot reopen; file…
+
 ### B17
 - **B17.02**: The current dated Gujarat allocation-of-business orders with paragraph numbers and the current General Administration directory (GJ, private). Orders, paragraphs, dates and successor IDs here are synthetic.
 
@@ -707,8 +912,17 @@ Field-pending: 512 pockets, 50 group checks,
 - **R27.04**: Code reading: app/api/v1/tenders/[id]/route.ts replies with the stored tender object, so a private path in a record would pass; not exercised on the build (needs an altered archive file outside v3/r27). Needs the owner-…
 - **R27-1**: Offline: every list, detail and error response conforms and injected storage_key, path and diagnostic fields are rejected; replay digests equal. Served list and detail routes serialize stored objects without a response…
 
+### B23
+- **B23-5**: Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: 4 language posts -> 2 tenders, 4 package rows -> 3 procu…
+
+### B25
+- **B25-5**: Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: PRJ-118 lot 2 in KA and TS stays two keys (KA keeps one…
+
+### R38
+- **R38-5**: Member R38.21 is field-pending: the archive website's default search still lists withdrawn and cancelled lots and has no open-only view, and the group test's site step relies on the explicit lotStatus=unmarked filter. T…
+
 ### R06
-- **R06-exit**: R04-exit is field-pending and R05-exit has no record, so the R06 prerequisite is not met. Also missing: release rights, an independent reviewer fetching the authorised GitHub revision into a second checkout, and restric…
+- **R06-exit**: R04-exit is field-pending and R05-exit is field-pending, so the R06 prerequisite is not met. Also missing: release rights, an independent reviewer fetching the authorised GitHub revision into a second checkout, and rest…
 
 ### R26
 - **R26-exit**: B04 has no recorded decision and no V3-verified sample exists here. The offline exit uses the public historical sample as a stand-in: 38/Civil/D3/2026-27 (national, IIT Kanpur), NIT-04/2026-27 (Bihar) and PW/CE/CRF/23/2…
@@ -762,6 +976,9 @@ Field-pending: 512 pockets, 50 group checks,
 - **R30.02**: Owner-verified department IDs (archive.department_id is a project slug of the printed buyer). Site (RUN_BROWSER=1, port 3130): q=BSBCCL, IITK, NLSIU return only that department; q=4489, 52433, 5098 return the expected d…
 - **R30.18**: Removing unexecuted script is a product change: Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision). Site (RUN_BROWSER=1, port 3130) on /?q=सहरसा with Hindi card titles (390 px, col…
 
+### R38
+- **R38.21**: The archive website at this revision does not meet the Pass line: its default search lists withdrawn and cancelled lots (labelled) and only the explicit lotStatus=unmarked filter excludes them (lib/filters.ts matchesLot…
+
 ### R39
 - **R39.01**: Site (RUN_BROWSER=1, port 3139): q='Saharsa' shows '1 tender' and q='zzqx no such department' shows '0 tenders' / 'No matches in this archive' with only 'Clear search and filters' and 'Check coverage'; neither state sho…
 
@@ -789,4 +1006,6 @@ Field-pending: 512 pockets, 50 group checks,
 - **R26.23**: Pinned triples from the verified test edition (B04 + verified sample); offline pins are synthetic and the exit uses the public sample only as a stand-in.
 
 ### R28
+- **R28.10**: The product's category and district facets must show result counts that follow the other facet's selection. Site API (RUN_BROWSER=1, port 3128) returns categories and districts as plain name lists without counts, and th…
+- **R28.21**: An active/closed/cancelled status filter in the product that keeps expired and cancelled tenders out of active results after Department is cleared. Site API (RUN_BROWSER=1, port 3128) answers lotStatus=active with HTTP…
 - **R28.25**: The product's shared-link parser must accept repeated district keys: site API returns HTTP 400 for two district parameters and the page keeps only the first ('Saharsa') of a two-district link (RUN_BROWSER=1, port 3128).…

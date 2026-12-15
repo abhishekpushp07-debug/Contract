@@ -483,10 +483,10 @@
   },
   {
    "id": "B03-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b03.tests.test_b03_g5.TestGroupB03_5",
-   "evidence_need": "",
-   "review": "claude-review fixed: frame sealed in frozen set; run_g5 uses freeze_set and audit"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B03.21, B03.22 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: frame sealed in frozen set; run_g5 uses freeze_set and audit; gated: members open"
   }
  ],
  "exit": {

@@ -455,38 +455,38 @@
  "checks": [
   {
    "id": "B21-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b21.tests.test_b21_g1.TestGroupB21_1",
-   "evidence_need": "Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B21.01, B21.02, B21.03, B21.04, B21.05 are not decided offline. The offline group scenario test passes. Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B21-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b21.tests.test_b21_g2.TestGroupB21_2",
-   "evidence_need": "Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B21.06, B21.07, B21.08, B21.09, B21.10 are not decided offline. The offline group scenario test passes. Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B21-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b21.tests.test_b21_g3.TestGroupB21_3",
-   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while Kotlu, the town named in the title, lies off the section (km 8.200) in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review fixed: docstring reworded, evidence_need town off-section corrected; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B21.11, B21.12, B21.13, B21.14, B21.15 are not decided offline. The offline group scenario test passes. Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while Kotlu, the town named in the title, lies off the section (km 8.200) in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded, evidence_need town off-section corrected; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B21-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b21.tests.test_b21_g4.TestGroupB21_4",
-   "evidence_need": "Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B21.16, B21.17, B21.18, B21.19, B21.20 are not decided offline. The offline group scenario test passes. Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   },
   {
    "id": "B21-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b21.tests.test_b21_g5.TestGroupB21_5",
-   "evidence_need": "Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B21.23, B21.24, B21.25 are not decided offline. The offline group scenario test passes. Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate; gated: members open"
   }
  ],
  "exit": {

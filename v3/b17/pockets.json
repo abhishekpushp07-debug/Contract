@@ -455,17 +455,17 @@
  "checks": [
   {
    "id": "B17-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b17.tests.test_b17_g1.TestGroupB17_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B17.01, B17.02, B17.03, B17.04, B17.05 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B17-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b17.tests.test_b17_g2.TestGroupB17_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B17.06, B17.07, B17.08, B17.09, B17.10 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B17-3",
@@ -476,17 +476,17 @@
   },
   {
    "id": "B17-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b17.tests.test_b17_g4.TestGroupB17_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B17.18, B17.19 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B17-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b17.tests.test_b17_g5.TestGroupB17_5",
-   "evidence_need": "",
-   "review": "claude-review fixed: positive control no longer over-claims; pending departments, buyers, local body and channel withhold"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B17.21, B17.24, B17.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review fixed: positive control no longer over-claims; pending departments, buyers, local body and channel withhold; gated: members open"
   }
  ],
  "exit": {

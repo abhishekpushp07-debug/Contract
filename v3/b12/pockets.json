@@ -455,31 +455,31 @@
  "checks": [
   {
    "id": "B12-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b12.tests.test_b12_g1.TestGroupB12_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B12.01, B12.02 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B12-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b12.tests.test_b12_g2.TestGroupB12_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B12.06, B12.07, B12.09 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B12-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b12.tests.test_b12_g3.TestGroupB12_3",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B12.13, B12.15 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B12-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b12.tests.test_b12_g4.TestGroupB12_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B12.16 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B12-5",

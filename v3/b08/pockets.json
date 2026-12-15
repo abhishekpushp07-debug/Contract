@@ -462,31 +462,31 @@
   },
   {
    "id": "B08-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b08.tests.test_b08_g2.TestGroupB08_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B08.06, B08.08, B08.10 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B08-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b08.tests.test_b08_g3.TestGroupB08_3",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B08.14, B08.15 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B08-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b08.tests.test_b08_g4.TestGroupB08_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B08.16, B08.17 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B08-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b08.tests.test_b08_g5.TestGroupB08_5",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B08.23, B08.24 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

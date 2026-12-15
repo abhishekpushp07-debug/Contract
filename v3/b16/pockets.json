@@ -463,11 +463,11 @@
   },
   {
    "id": "B16-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b16.tests.test_b16_g2.TestGroupB16_2",
    "observed": "clean list verifies 37 organisations at T1; an expired page at T2 keeps the roster and verified_at T1 and logs gap stale_session page 1; a changed final page adds 2026_MH_500041_1 once, re-reading it adds nothing; replay digest 7d61f1fc...",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B16.06, B16.08, B16.09 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B16-3",
@@ -487,11 +487,11 @@
   },
   {
    "id": "B16-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b16.tests.test_b16_g5.TestGroupB16_5",
    "observed": "local count items for rural 34/33, corporations 29/28 and 65 unresolved lower-tier registers withhold municipal coverage; after portal, MyBMC and corporation items close, the statewide claim stays withheld on EX-COUNT-LOWER-TIER and EX-COUNT-RURAL; replay digest e54b9d85...",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B16.21, B16.22, B16.23, B16.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

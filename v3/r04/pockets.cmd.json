@@ -82,7 +82,7 @@
     },
     {
       "id": "R04.15",
-      "status": "offline-pass",
+      "status": "field-pending",
       "control": "v3/r04/cmd_compat.py:compare",
       "test": "v3.r04.tests.test_r04_cmd_g3.TestR04_15",
       "predict": {
@@ -92,11 +92,11 @@
       },
       "observed": {
         "A": "8/8 commands (coverage evaluate, budget, adapter, identity, gazetteer, trail, rollout, attachments): no differences",
-        "B": "92/92 rejection outcomes equal (86 commands exit 2 and 6 exit 1 for an unknown selector; all exit 1 for the invalid panel), no reports; C001 case_01 equal",
+        "B": "92/92 rejection outcomes equal (86 commands exit 2 and 6 exit 1 for an unknown selector; all exit 1 for the invalid panel), no reports; C001 case_01 equal. Not equal: occupied second destination for coverage evaluate now exits 1 with the prior receipt kept, where the base exited 0 and overwrote it (one of 17 such commands recorded from a clean export of 33ad4877)",
         "A2": "outcome equal to first run and snapshot; 2 reports"
       },
-      "evidence_need": "Full clean coverage comes from scripts/check_replays.py (all 2,392 base cases byte-identical after the change). Intentional differences: a different prior receipt at the destination now exits 1 for the 17 commands that used to overwrite it; error text is now a stable code for the 10 commands that printed exception text.",
-      "review": "claude-review ok"
+      "evidence_need": "The owner or the independent V3 reviewer must accept the intentional differences before the Pass line (identical inputs, equivalent exit codes) can hold: with a different prior receipt at the second destination, 17 commands (adapter replay, audit baseline, budget admit, buyers lookup, coverage evaluate, coverage publish, evidence explain, frontier claim, geo resolve, history import, http revalidate, network decide, ops triage, render inspect, rights evaluate, sources discover, sources onboard) went from exit 0 overwriting it to exit 1 keeping it; error text is now a stable code for the 10 commands that printed exception text. This change depends on receipt replacement (R04.14, blocked). Full clean coverage comes from scripts/check_replays.py (all 2,392 base cases byte-identical after the change).",
+      "review": "claude-review ok; claude-audit fixed: status lowered to field-pending: 17 commands change exit code on the occupied-destination input and only the builder accepted it; test_b_changed now shows that difference"
     }
   ],
   "checks": [

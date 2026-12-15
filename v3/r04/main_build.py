@@ -170,12 +170,15 @@ export default function Page() {
 
 
 def rehearse(src, scratch, out):
-    """R04-5 Group 5 rehearsal on a scratch copy of the checkout; observations carry no absolute paths."""
+    """R04-5 Hand-run rehearsal on a scratch copy; touches the home npm cache and may use the network."""
     scratch = Path(scratch)
     scratch.mkdir(parents=True, exist_ok=False)
     tree = scratch_copy(src, scratch / "candidate")
     obs = {"copy": {"excluded": list(EXCLUDE), "prior_outputs": prior_outputs(tree)}}
     obs["runtime"] = capture_runtime(scratch)
+    # Not offline: npm ci --prefer-offline against the user's own ~/.npm cache, so a cache miss is fetched from the
+    # npm registry and new entries are written under ~/.npm. Tests never call this; they use a temporary cache with
+    # --offline. Observations still carry no absolute paths.
     cache = Path.home() / ".npm"
     obs["install_a"] = frozen_install(tree, cache, offline=False)
     manifest = tree / "package.json"

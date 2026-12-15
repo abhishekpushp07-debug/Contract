@@ -455,24 +455,24 @@
  "checks": [
   {
    "id": "R26-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r26.tests.test_r26_g1.TestGroupR26_1",
-   "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R26.02 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R26-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r26.tests.test_r26_g2.TestGroupR26_2",
-   "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R26.06 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R26-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r26.tests.test_r26_g3.TestGroupR26_3",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R26.14, R26.15 are not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "R26-4",
@@ -483,10 +483,10 @@
   },
   {
    "id": "R26-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r26.tests.test_r26_g5.TestGroupR26_5",
-   "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: R26.23 is not decided offline. The offline group scenario test passes. Independent V3 review of the private diff/review record.",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

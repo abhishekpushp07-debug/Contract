@@ -455,38 +455,38 @@
  "checks": [
   {
    "id": "B10-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b10.tests.test_b10_g1.TestGroupB10_1",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B10.01 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B10-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b10.tests.test_b10_g2.TestGroupB10_2",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B10.09 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B10-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b10.tests.test_b10_g3.TestGroupB10_3",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B10.15 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B10-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b10.tests.test_b10_g4.TestGroupB10_4",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B10.20 is not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   },
   {
    "id": "B10-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b10.tests.test_b10_g5.TestGroupB10_5",
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "Gated by the guide's rule that a group check follows its five pocket decisions: B10.21, B10.23, B10.24, B10.25 are not decided offline. The offline group scenario test passes.",
+   "review": "claude-review ok; gated: members open"
   }
  ],
  "exit": {

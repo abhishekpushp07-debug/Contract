@@ -204,6 +204,14 @@ class TestR04_15(unittest.TestCase):
         self.assertEqual((old["exit"], old["reports"]), (1, {}))
         # Unaffected sibling: a clean case of the same command still matches its base report.
         self.assertEqual(cmd_compat.compare("C001", "coverage evaluate", 10, self.legacy, ["case_01"]), [])
+        # Not equivalent: with a different prior receipt at the second destination, the 17 commands recorded as
+        # overwriting it at the base now exit 1 and keep it. This exit-code change still awaits acceptance.
+        self.assertEqual(len(cmd_compat.OCCUPIED_BASE_OVERWRITE), 17)
+        self.assertIn("coverage evaluate", cmd_compat.OCCUPIED_BASE_OVERWRITE)
+        with tempfile.TemporaryDirectory(prefix="r04occ-") as temp:
+            now = cmd_probe.probe_pair("C001", "coverage evaluate", 10, temp)["attempts"][0]
+        self.assertEqual(cmd_compat.OCCUPIED_BASE, {"exit": 0, "marker_intact": False})
+        self.assertEqual({"exit": now["exit"], "marker_intact": now["marker_intact"]}, {"exit": 1, "marker_intact": True})
 
     def test_a_replay(self):
         first = cmd_compat.outcome("C001", "coverage evaluate", ["--case", "C001.10", "--out", "{out}"])
