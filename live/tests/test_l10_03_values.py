@@ -411,7 +411,7 @@ class Backfill(s.Offline):
             5: dict(closing="2027-01-15T07:59:59Z"), 6: dict(closing="2027-01-15T09:00:00Z"), 7: {}})
         r, fabric = self.go(10, budget=100)
         self.assertEqual(sorted(self.numbers(fabric)[:3]), [1, 6, 7])
-        self.assertEqual(r.report["demo"]["backfilled"], 3)
+        self.assertEqual(r.report["demo"]["backfilled"], 3)  # L10.12 row 2 is read again only by --backfill-more
 
     def test_a_row_is_open_only_while_its_closing_is_after_now(self):
         class Stub:

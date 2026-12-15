@@ -395,6 +395,9 @@ class Row:
     emd_exempt: bool | None = None
     fee: int | None = None
     processing: int | None = None
+    pincode: str | None = None  # L10.12, detail only: the work item's PIN code, six digits as text
+    location: str | None = None  # L10.12, detail only: the work item's location as printed
+    worksite_read: bool | None = None  # L10.12, detail only: True once a detail was read for the two above
     unknown: tuple = ()
     source_key: str = ""
     tenant: str = ""
@@ -530,6 +533,46 @@ def _values(row, info):
     return replace(row, **found, unknown=row.unknown + tuple(unknown))
 
 
+# L10.12 The work item's worksite as the portal printed it.
+
+LOCATION_LIMIT = 200  # characters; a longer location is not believed
+_PIN = re.compile(r"[1-9][0-9]{5}")
+_NONE = ("", "NA", "N/A", "-")  # the portal's ways of printing nothing
+
+
+def _worksite(row, info):
+    """The row with its L10.12 fields read from tenderOtherInfo.tenderWorkItemDetails: pincode (six digits,
+    the first not 0; an int is read as its digits), location (text, its whitespace collapsed, at most
+    LOCATION_LIMIT characters) and worksite_read=True whatever they were. A blank or NA value is None and
+    not unknown; anything else that does not fit is None and named in `unknown`."""
+    work = _dig(info, "tenderWorkItemDetails")
+    work = work if isinstance(work, dict) else {}
+    found, unknown = {"worksite_read": True}, []
+    pin = work.get("pincode")
+    if type(pin) is int:
+        pin = str(pin)
+    if isinstance(pin, str) and pin.strip() not in _NONE:
+        if _PIN.fullmatch(pin.strip()):
+            found["pincode"] = pin.strip()
+        else:
+            unknown.append(("pincode", "malformed"))
+    elif pin is not None and not isinstance(pin, str):
+        unknown.append(("pincode", "not-text"))
+    place = work.get("location")
+    if place is not None:
+        text, reason = _text(place)
+        text = " ".join(text.split()) if text else text
+        if reason == "empty" or text in _NONE:
+            pass
+        elif reason:
+            unknown.append(("location", reason))
+        elif len(text) > LOCATION_LIMIT:
+            unknown.append(("location", "too-long"))
+        else:
+            found["location"] = text
+    return replace(row, **found, unknown=row.unknown + tuple(unknown))
+
+
 def read_detail(request, status, body, *, source_key, tenant):
     """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
     tenderId is kept verbatim and orgChain becomes a trimmed chain.
@@ -540,7 +583,9 @@ def read_detail(request, status, body, *, source_key, tenant):
     (processingFee), whole rupees. An amount is digits with Indian or international comma
     grouping or none, optionally followed by .0 or .00; anything else, a value over 10**13
     included, is None and named in `unknown`. An absent key is None and not unknown. Nothing is
-    computed: totalTenderFee is never read."""
+    computed: totalTenderFee is never read.
+
+    L10.12 adds the work item's pincode and location (see _worksite) and worksite_read=True."""
     base = _start(request, "detail", body, source_key, tenant)
     try:
         doc = _parse(status, body)
@@ -549,7 +594,8 @@ def read_detail(request, status, body, *, source_key, tenant):
         _need(info.get("id") == dict(request.params)["workItemId"], "id-mismatch")
         item = {k: v for k, v in info.items() if k not in _DATES} | {
             k: dates[k] for k in _DATES if k in dates}
-        rows = tuple(_values(row, _dig(doc, "tenderOtherInfo")) for row in _rows([item], _DETAIL, base))
+        other = _dig(doc, "tenderOtherInfo")
+        rows = tuple(_worksite(_values(row, other), other) for row in _rows([item], _DETAIL, base))
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)

@@ -6,7 +6,8 @@ from live import gepnic as g
 
 SERVICE = g.Service(s.ORIGIN, s.SERVICE)
 ROUTE = "https://etenders.demo.example/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise"
-NEW = dict(estimate=None, emd=None, emd_exempt=None, fee=None, processing=None)  # L10.03: absent outside a detail
+NEW = dict(estimate=None, emd=None, emd_exempt=None, fee=None, processing=None,  # L10.03: absent outside a detail
+           pincode=None, location=None, worksite_read=None)  # L10.12: the same
 TENDERS = [s.org_row(n) for n in range(1, 26)]
 
 
