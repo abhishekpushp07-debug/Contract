@@ -160,10 +160,12 @@ OTHER = "Other procurement"
 # terms that win before LABELS ("drain" beats a "road" or "school" in the same title); LIVE_AFTER is tried only
 # when LABELS gives OTHER. Both are first match wins and tried in order; every pattern is word-bounded.
 LIVE_MIN_WORDS = 4  # a shorter title ("Annual maintenance", "Desilting of drain") says too little for a live rule
+# A supply or a service inside a building work is the building work: "Construction of canteen block" is not catering.
+NOT_A_BUILD = r"(?s)^(?!.*\b(?:construction|constructing|c/o|nirman|building|renovation)\b).*?"
 LIVE_FIRST = (
     ("Auction and fee collection", r"\b(?:e-?auctions?|auction of|allotment of (?:shops?|stalls?|kiosks?)|settlement of sand ghat|"
-                                   r"user fee|fee plazas?|toll (?:plazas?|collection)|outdoor advertise?ment)\b"),
-    ("Goods supply", r"\b(?:medicines?|drugs|reagents?|surgical|analy[sz]ers?|x-?ray|consumables|vaccines?|blankets?|uniforms?|"
+                                   r"user fee|toll collection|collection of toll|outdoor advertise?ment)\b"),  # never a toll plaza to be built
+    ("Goods supply", NOT_A_BUILD + r"\b(?:medicines?|drugs|reagents?|surgical|analy[sz]ers?|x-?ray|consumables|vaccines?|blankets?|uniforms?|"
                      r"stationery|bearings?|spare parts|spares|firewood|fire wood|library books?|book acquisition)\b"),
     ("Road works", r"\b(?:nh[- ]?[0-9]+[a-z]?|national highway|carriageway|hard shoulders?|bituminous|pavements?|footpaths?|"
                    r"interlock\w*|paver blocks?|khadanja|kharanja|culverts?|(?<!weigh )bridges?(?! cranes?)|flyovers?|"
@@ -175,7 +177,7 @@ LIVE_FIRST = (
                       r"public wells?|kuwa|wtp|wss|cwss|chlorinators?)\b|\bindia mark[a-z]*|"
                       r"\bh\.\s?p\.\s*(?:no\b|nos?\.?\s*[0-9]|[0-9]|installation|repair|boring|re-?bor))"),
     ("Electrical works", r"\b(?:street ?lights?|street lighting|lighting arrangement|electricity lines?|bus bar)\b"),
-    ("Facility services", r"\b(?:security guards?|housekeeping|catering|mess management|canteen|refreshments?|caretaking)\b"),
+    ("Facility services", NOT_A_BUILD + r"\b(?:security guards?|housekeeping|catering|mess management|canteen|refreshments?|caretaking)\b"),
 )
 LIVE_AFTER = (
     ("Road works", r"\b(?:roads|highways?)\b"),

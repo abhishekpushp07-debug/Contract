@@ -16,6 +16,13 @@ CASES = (
     ("E-Auction for settlement of Sand Ghat Rohtas Block-02 (Rohtas block 02)", "Auction and fee collection"),
     ("Allotment of Shop No 12 Reserved for ST Category at Ward No 15 New Bus Stand", "Auction and fee collection"),
     ("Engagement of user fee agency through EQ for Belgada Fee Plaza in the state of Uttar Pradesh", "Auction and fee collection"),
+    ("Appointment of toll collection agency for Shambhu plaza on NH-44", "Auction and fee collection"),
+    # (review) a toll plaza to be built is a road work, and a supply or service word inside a building work stays the building work
+    ("Construction of Toll Plaza at Km 45.200 on NH-27 section near Darbhanga", "Road works"),
+    ("Construction of canteen building at district hospital campus Sitamarhi", "Building works"),
+    ("Construction of medicine store room at PHC Sonpur", "Building works"),
+    ("Renovation of security guard room at the collectorate", "Building works"),
+    ("Hiring of security guards for district hospital Patna", "Facility services"),
     # Goods supply
     ("Supply of firewood for lighting a bonfire", "Goods supply"),
     ("Supply of Bearings (Super Critical category A2) under source standardization to thermal power stations", "Goods supply"),
