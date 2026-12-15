@@ -39,7 +39,11 @@ def check(seeds):
     return MappingProxyType(dict(seeds))
 
 
-SEEDS = check({"eps": ("National Highways Authority of India", "IRCON International Limited")})
+SEEDS = check({  # L10.04: CPWD on both central portals, DDA and RVNL; each joins only once a detail confirms it
+    "eps": ("National Highways Authority of India", "IRCON International Limited", "Central Public Works Department",
+            "Rail Vikas Nigam Limited"),
+    "epr": ("Central Public Works Department", "Delhi Development Authority"),
+})
 
 
 def _epoch(stamp):

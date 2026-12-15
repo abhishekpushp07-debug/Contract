@@ -324,8 +324,9 @@ class State(Seeded):
     def test_the_pinned_list_is_exact_and_checked(self):
         pinned = {c: list(n) for c, n in sd.SEEDS.items()}
         self.assertEqual(sha256(st.canon(pinned)).hexdigest(),
-                         "f3db35c9666df9711166985d0cc9ce5e5dd7d7b3eaa264728ccdf64dd9038936")
-        self.assertEqual((list(pinned), [len(n) for n in pinned.values()]), (["eps"], [2]))
+                         "f0954271efb1a7c81977047b521133f6fb237df43a5fdc32ee0385045290e04e")
+        self.assertEqual((list(pinned), [len(n) for n in pinned.values()]), (["eps", "epr"], [4, 2]))
+        self.assertEqual(pinned["epr"], ["Central Public Works Department", "Delhi Development Authority"])
         with self.assertRaises(TypeError):
             sd.SEEDS["demo"] = (t.SEED,)  # read-only
         for bad in ({"EPS": (t.SEED,)}, {"demo": [t.SEED]}, {"demo": ("A|B",)}, {"demo": (" " + t.SEED,)},
