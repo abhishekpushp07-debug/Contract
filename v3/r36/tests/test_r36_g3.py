@@ -15,7 +15,7 @@ def correction(**over):
 
 
 class TestR36_11(unittest.TestCase):
-    """R36.11 Matching tender numbers from different authorities cannot establish a correction link."""
+    """R36.11 An AUTH-WR correction that reuses the RD/NIT-46 number links to nothing."""
 
     def test_a_original(self):
         reg = S.Registry(F.tenders())
@@ -74,7 +74,7 @@ class TestR36_12(unittest.TestCase):
 
 
 class TestR36_13(unittest.TestCase):
-    """R36.13 A correction naming package three attaches only to that package's record."""
+    """R36.13 A Package 3 scope changes P3 security only."""
 
     def run_change(self, scope):
         tender = copy.deepcopy(F.tenders()[0])
@@ -143,7 +143,7 @@ def second_division():
 
 
 class TestR36_15(unittest.TestCase):
-    """R36.15 Two plausible matches leave both candidate tenders unchanged pending independent review."""
+    """R36.15 Two AUTH-RD NIT-46 tenders pause the correction for review; the registry is untouched."""
 
     COR = {"id": "COR-RD-5", "authority": "AUTH-RD", "authority_verified": True, "short": "NIT-46", "year": "2026-27"}
 

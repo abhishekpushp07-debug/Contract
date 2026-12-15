@@ -71,7 +71,7 @@ def latest(orders, rules, queue=None):
 
 
 def effective_chain(records):
-    """R36.20 Topologically order verified supersession links and fold clause patches in issuer order."""
+    """R36.20 Walk verified supersedes links by issuer sequence and apply each clause patch in turn."""
     verified = {r["id"]: r for r in records if r["verified"] is True}
     indegree = {rid: 0 for rid in verified}
     children = {rid: [] for rid in verified}

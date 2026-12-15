@@ -9,7 +9,7 @@ from v3.r36.core import PrivateRecord, Rejected, digest, sha
 
 
 class TestR36_06(unittest.TestCase):
-    """R36.06 A rotating banner changes neither the tender record nor its alert history."""
+    """R36.06 A banner swap and a new render time stay out of the version hash: no new version, no alert."""
 
     def run_two(self, second):
         records = D.TenderRecords()
@@ -72,7 +72,7 @@ class TestR36_07(unittest.TestCase):
 
 
 class TestR36_08(unittest.TestCase):
-    """R36.08 A revised schedule at an unchanged address produces a distinct content digest."""
+    """R36.08 With the URL unchanged and one quantity edited, SCH-1 gains a second sha256."""
 
     URL = F.BASE + "files/schedule.csv"
 
@@ -139,7 +139,7 @@ def _fail(path, data):
 
 
 class TestR36_10(unittest.TestCase):
-    """R36.10 A proposed revision lacking supporting evidence leaves the previous verified version intact."""
+    """R36.10 A failed evidence write rolls back staging and leaves TND-1 at verified v1."""
 
     DIFF = {"field": "closing", "before": "2026-12-15T09:30:00Z", "after": "2026-12-21T09:30:00Z"}
 

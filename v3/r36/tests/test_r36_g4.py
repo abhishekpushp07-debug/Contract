@@ -48,7 +48,7 @@ class TestR36_16(unittest.TestCase):
 
 
 class TestR36_17(unittest.TestCase):
-    """R36.17 The publisher's second amendment follows the first despite arriving in reverse order."""
+    """R36.17 AM-2 is held until AM-1 arrives, so the applied order stays 1, 2."""
 
     def run_arrivals(self, order):
         seq = O.Sequencer()
@@ -117,7 +117,7 @@ class TestR36_18(unittest.TestCase):
 
 
 class TestR36_19(unittest.TestCase):
-    """R36.19 Contradictory official numbering and dates prevent automatic selection of the latest revision."""
+    """R36.19 Seq 2 dated before seq 1 means no latest pick; the pair is queued for manual review."""
 
     def run_orders(self, second_date):
         queue = Queue()
@@ -146,7 +146,7 @@ class TestR36_19(unittest.TestCase):
 
 
 class TestR36_20(unittest.TestCase):
-    """R36.20 Replaying retained issuer evidence reconstructs the same sequence of effective clauses."""
+    """R36.20 A seeded shuffle of the amendment evidence still folds to the same effective chain."""
 
     def test_a_original(self):
         chain = O.effective_chain(F.amendments())
@@ -182,7 +182,7 @@ class TestR36_20(unittest.TestCase):
 
 
 class TestGroupR36_4(unittest.TestCase):
-    """R36-4 A late-arriving first amendment cannot undo a later revision."""
+    """R36-4 AM-1 arriving after AM-2 cannot roll back the 21 December closing."""
 
     def scenario(self, root, seq):
         records = F.amendments()[:2]

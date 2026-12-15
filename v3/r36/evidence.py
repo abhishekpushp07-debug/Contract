@@ -8,7 +8,7 @@ LAYOUT = {"font", "page_order", "header", "logo", "spacing", "footer"}
 
 
 class DiffLog:
-    """R36.21 One diff per lot and field with both values and an independent locator for each side."""
+    """R36.21 Diff rows keyed by lot and field; old and new values each carry a separate source locator."""
 
     def __init__(self):
         self.rows = {}
@@ -40,7 +40,7 @@ def link_order(extension, orders):
 
 
 def classify(revision, rules, alerts=None):
-    """R36.23 Classify a typed field diff and compute deadline direction from old and new closing instants."""
+    """R36.23 Label a revision administrative or material and say whether the closing moved earlier or later."""
     alerts = alerts if alerts is not None else Queue()
     changed = sorted(revision["changes"])
     material = [name for name in changed if name not in LAYOUT]

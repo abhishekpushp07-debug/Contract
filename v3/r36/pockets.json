@@ -17,7 +17,7 @@
     "A2": "digest equal, 3 change types"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal, queue empty"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal, queue empty"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal, 3 items"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.05",
@@ -89,7 +89,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal, SCH-1 contents length 1"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal; second propose new False; versions [v1, v2]"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal; corrections [COR-RD-1] after repeat"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.12",
@@ -215,7 +215,7 @@
     "A2": "TND-1, index digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test and lot_targets docstrings reworded"
   },
   {
    "id": "R36.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal; 2 correction rows after re-record"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal; replayed AM-1 -> []"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal; graph length 2 after repeat"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal, 3 entries"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test and effective_chain docstrings reworded"
   },
   {
    "id": "R36.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal, 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test and DiffLog docstrings reworded"
   },
   {
    "id": "R36.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R36.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal, alerts []"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test and classify docstrings reworded"
   },
   {
    "id": "R36.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Needs the real signed BSPTCL notice 46 extension order (private evidence) pinned by digest from its official channel, plus the reconstructed extension from real observations; this repository has only a labelled synthetic replica, so the 21 December comparison proves the code, not the source.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal; repeat (False, False); counts equal to A"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g1.TestGroupR36_1",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36-2",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g2.TestGroupR36_2",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36-3",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g3.TestGroupR36_3",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R36-4",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g4.TestGroupR36_4",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: group docstring reworded"
   },
   {
    "id": "R36-5",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g5.TestGroupR36_5",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: group docstring reworded"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r36.tests.test_r36_exit.TestExitR36",
   "evidence_need": "Needs a permitted real corrigendum observed on its official designated channel and traced to the correct tender and lot (private evidence: change receipt and correct lot mapping), and a real cosmetic page change observed without an alert; B04 and R31 prerequisites have no recorded phase decision and no live collection is authorised here. Offline stand-in on synthetic replica Corrigendum-2 of RD/NIT-46/2026-27: designated route R-EPROC checked, alert queued once, ScopedIndex resolves TND-1 (TND-3 shares NIT-46 and stays unchanged), only package P3 closing moves to 2026-12-21T09:30:00Z, one change with two observations, deadline_extended alert once, banner rotation plus reformatted date gives no version or alert, unknown-issuer correction paused for review, earlier revision v1 kept; replay adds nothing and fresh-state digest is equal. Also needs the independent V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

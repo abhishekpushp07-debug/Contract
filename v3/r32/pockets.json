@@ -17,7 +17,7 @@
     "A2": "digest equal, confirmed"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal; 1 observation, 1 write"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal; writes 1, 2 refs"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal; 2 writes, 0 removals"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "as predicted",
     "B": "integrity_mismatch with actual = digest of damaged bytes; 1 incident; annex bytes returned",
-    "A2": "digest equal"
+    "A2": "after B on its own store (integrity_mismatch), fresh replay: digest equal, 2 writes, 0 incidents"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: replay now applies B first"
   },
   {
    "id": "R32.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R32.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.09",
@@ -158,10 +158,10 @@
    "observed": {
     "A": "as predicted",
     "B": "log reasons [None, pages_limit, None, memory_limit, time_limit, None]; busy 0 throughout",
-    "A2": "digest equal"
+    "A2": "after B on a separate worker (pages_limit), fresh replay: digest equal, 1 log entry"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: replay now applies B first"
   },
   {
    "id": "R32.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal, writes 2"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal, 2 extractions"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal; 2 links, 1 extraction"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r32.tests.test_r32_g1.TestGroupR32_1",
    "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic. Cross-checked with objects.reconcile (one object, audit allowed [True, False]).",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R32-2",
    "status": "offline-pass",
    "test": "v3.r32.tests.test_r32_g2.TestGroupR32_2",
    "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R32-3",
    "status": "offline-pass",
    "test": "v3.r32.tests.test_r32_g3.TestGroupR32_3",
    "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32-4",
    "status": "offline-pass",
    "test": "v3.r32.tests.test_r32_g4.TestGroupR32_4",
    "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic. The PDF reader handles only uncompressed standard-font text; other real files go to review.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R32-5",
    "status": "offline-pass",
    "test": "v3.r32.tests.test_r32_g5.TestGroupR32_5",
    "evidence_need": "Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r32.tests.test_r32_exit.TestExitR32",
   "evidence_need": "Offline exit passes on a synthetic queue: the permitted PDF is extracted once in the bounded worker, the repeat starts no parser (0 extractions, same digest), and a broken page tree, a truncated PDF and an executable named .dwg are quarantined while boq.xlsx is still extracted. Still needed: a real permitted digital file from an authorised packet (rights grant), the private byte-integrity and parser-isolation results named by the phase, and the independent V3 reviewer. First run reported 'extraction_aborted:None' because the worker's parser reason was not carried through; fixed in reuse.measured_run.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

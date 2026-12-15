@@ -599,81 +599,81 @@ pocket,B19.22,B19,No recorded decision,offline-pass,v3.b19.tests.test_b19_g5.Tes
 pocket,B19.23,B19,No recorded decision,field-pending,v3.b19.tests.test_b19_g5.TestB19_23,,"A frozen independent sample of real official WB records per publication type, amended bids included, drawn in an audit window (WB, private); sample items here are synthetic."
 pocket,B19.24,B19,No recorded decision,offline-pass,v3.b19.tests.test_b19_g5.TestB19_24,,None for the offline Pass. Not claimed: the real UD&MA rename dates and links; the former name and dates here are synthetic.
 pocket,B19.25,B19,No recorded decision,field-pending,v3.b19.tests.test_b19_g5.TestB19_25,,"The owner's named owners and review dates for each WB exception, and real blocked and successful checks with dates (owner decision; WB private); roles, routes and attempts here are synthetic."
-pocket,B20.01,B20,No recorded decision,not-started,,,
-pocket,B20.02,B20,No recorded decision,not-started,,,
-pocket,B20.03,B20,No recorded decision,not-started,,,
-pocket,B20.04,B20,No recorded decision,not-started,,,
-pocket,B20.05,B20,No recorded decision,not-started,,,
-pocket,B20.06,B20,No recorded decision,not-started,,,
-pocket,B20.07,B20,No recorded decision,not-started,,,
-pocket,B20.08,B20,No recorded decision,not-started,,,
-pocket,B20.09,B20,No recorded decision,not-started,,,
-pocket,B20.10,B20,No recorded decision,not-started,,,
-pocket,B20.11,B20,No recorded decision,not-started,,,
-pocket,B20.12,B20,No recorded decision,not-started,,,
-pocket,B20.13,B20,No recorded decision,not-started,,,
-pocket,B20.14,B20,No recorded decision,not-started,,,
-pocket,B20.15,B20,No recorded decision,not-started,,,
-pocket,B20.16,B20,No recorded decision,not-started,,,
-pocket,B20.17,B20,No recorded decision,not-started,,,
-pocket,B20.18,B20,No recorded decision,not-started,,,
-pocket,B20.19,B20,No recorded decision,not-started,,,
-pocket,B20.20,B20,No recorded decision,not-started,,,
-pocket,B20.21,B20,No recorded decision,not-started,,,
-pocket,B20.22,B20,No recorded decision,not-started,,,
-pocket,B20.23,B20,No recorded decision,not-started,,,
-pocket,B20.24,B20,No recorded decision,not-started,,,
-pocket,B20.25,B20,No recorded decision,not-started,,,
-pocket,B21.01,B21,No recorded decision,not-started,,,
-pocket,B21.02,B21,No recorded decision,not-started,,,
-pocket,B21.03,B21,No recorded decision,not-started,,,
-pocket,B21.04,B21,No recorded decision,not-started,,,
-pocket,B21.05,B21,No recorded decision,not-started,,,
-pocket,B21.06,B21,No recorded decision,not-started,,,
-pocket,B21.07,B21,No recorded decision,not-started,,,
-pocket,B21.08,B21,No recorded decision,not-started,,,
-pocket,B21.09,B21,No recorded decision,not-started,,,
-pocket,B21.10,B21,No recorded decision,not-started,,,
-pocket,B21.11,B21,No recorded decision,not-started,,,
-pocket,B21.12,B21,No recorded decision,not-started,,,
-pocket,B21.13,B21,No recorded decision,not-started,,,
-pocket,B21.14,B21,No recorded decision,not-started,,,
-pocket,B21.15,B21,No recorded decision,not-started,,,
-pocket,B21.16,B21,No recorded decision,not-started,,,
-pocket,B21.17,B21,No recorded decision,not-started,,,
-pocket,B21.18,B21,No recorded decision,not-started,,,
-pocket,B21.19,B21,No recorded decision,not-started,,,
-pocket,B21.20,B21,No recorded decision,not-started,,,
-pocket,B21.21,B21,No recorded decision,not-started,,,
-pocket,B21.22,B21,No recorded decision,not-started,,,
-pocket,B21.23,B21,No recorded decision,not-started,,,
-pocket,B21.24,B21,No recorded decision,not-started,,,
-pocket,B21.25,B21,No recorded decision,not-started,,,
-pocket,B22.01,B22,No recorded decision,not-started,,,
-pocket,B22.02,B22,No recorded decision,not-started,,,
-pocket,B22.03,B22,No recorded decision,not-started,,,
-pocket,B22.04,B22,No recorded decision,not-started,,,
-pocket,B22.05,B22,No recorded decision,not-started,,,
-pocket,B22.06,B22,No recorded decision,not-started,,,
-pocket,B22.07,B22,No recorded decision,not-started,,,
-pocket,B22.08,B22,No recorded decision,not-started,,,
-pocket,B22.09,B22,No recorded decision,not-started,,,
-pocket,B22.10,B22,No recorded decision,not-started,,,
-pocket,B22.11,B22,No recorded decision,not-started,,,
-pocket,B22.12,B22,No recorded decision,not-started,,,
-pocket,B22.13,B22,No recorded decision,not-started,,,
-pocket,B22.14,B22,No recorded decision,not-started,,,
-pocket,B22.15,B22,No recorded decision,not-started,,,
-pocket,B22.16,B22,No recorded decision,not-started,,,
-pocket,B22.17,B22,No recorded decision,not-started,,,
-pocket,B22.18,B22,No recorded decision,not-started,,,
-pocket,B22.19,B22,No recorded decision,not-started,,,
-pocket,B22.20,B22,No recorded decision,not-started,,,
-pocket,B22.21,B22,No recorded decision,not-started,,,
-pocket,B22.22,B22,No recorded decision,not-started,,,
-pocket,B22.23,B22,No recorded decision,not-started,,,
-pocket,B22.24,B22,No recorded decision,not-started,,,
-pocket,B22.25,B22,No recorded decision,not-started,,,
+pocket,B20.01,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g1.TestB20_01,,"Real dated eProc2 probes for each of the six operations inside the independent audit window, each tied to its own capture (private Bihar route report). Inputs here are synthetic replicas."
+pocket,B20.02,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g1.TestB20_02,,"The real signed BSPTCL NIT 46 extension and NIT 35 cancellation orders, BSPTCL's GeM cancellation for GEM/2026/B/7987573 and a real unseen utility-event sample (historical C-series references); the fiscal year and times here are assumed. Inputs here are synthetic replicas."
+pocket,B20.03,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g1.TestB20_03,,"Dated current and archive observations with final URLs for all 38 Bihar district boards in the independent audit window, including Muzaffarpur, Madhubani and Samastipur, and a dated official district list. Inputs here are synthetic replicas."
+pocket,B20.04,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g1.TestB20_04,,"Real BSBCCL invitations and orders and the power, water, road, rural and health agency registers for the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.05,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g1.TestB20_05,,"Real PR identifiers with both language editions, GeM, municipal and BRLPS sealed bids and a dated eProc2 listing for the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.06,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestB20_06,,"A real dated UP e-tender ID with its organisation chain, the signed department notice and the state division register in the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.07,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestB20_07,,"A permitted real UP PWD signed notice with signature block, road limits and estimate captured in the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.08,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestB20_08,,Real UP Jal Nigam and municipal water notices with signature and bid-recipient clauses from the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.09,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestB20_09,,Real dated UP development authority and municipal registers for the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.10,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestB20_10,,"A real official UP corrigendum with issuing division, year and original reference, and the tenders it could match. Inputs here are synthetic replicas."
+pocket,B20.11,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g3.TestB20_11,,The real frozen MP department sample and dated window queries or access failures against the audit window ID. Inputs here are synthetic replicas.
+pocket,B20.12,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g3.TestB20_12,,A permitted real MP road or building package schedule with chainage captured in the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.13,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g3.TestB20_13,,Real MP rural water notices with signing clauses and village committee wording from the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.14,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g3.TestB20_14,,"Real MP district and urban local-body postings that share a department serial, from the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.15,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g3.TestB20_15,,"A real MP deadline amendment and the source schedule records it revises, from the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.16,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g4.TestB20_16,,"Real Chhattisgarh host redirect, listing and downloaded-file observations in the independent audit window. Inputs here are synthetic replicas."
+pocket,B20.17,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g4.TestB20_17,,An authorised real Chhattisgarh public works schedule and its portal summary from the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.18,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g4.TestB20_18,,Dated ownership evidence for Chhattisgarh mineral and electricity bodies and a real central operator with a local worksite. Inputs here are synthetic replicas.
+pocket,B20.19,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g4.TestB20_19,,A real Chhattisgarh municipal notice and its district repost with posting dates from the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.20,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g4.TestB20_20,,The real buyer-board amendment list and state change list for the same dates in the independent audit window. Inputs here are synthetic replicas.
+pocket,B20.21,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g5.TestB20_21,,
+pocket,B20.22,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g5.TestB20_22,,
+pocket,B20.23,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g5.TestB20_23,,"A real independently selected, dated local district sample drawn before the product feed is read. Inputs here are synthetic replicas."
+pocket,B20.24,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g5.TestB20_24,,
+pocket,B20.25,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g5.TestB20_25,,The real four-state miss list with original sample weights and disclosed denominators (private four-state gaps evidence). Inputs here are synthetic replicas.
+pocket,B21.01,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g1.TestB21_01,,"An irrigation reference frozen from a real issuing office and the real dated Punjab procurement service result, both observed through a permitted route (B04 route rights) in the independent audit window. Offline proves only the frozen-first order and the dated window rule on synthetic rows."
+pocket,B21.02,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g1.TestB21_02,,"A real authorised Punjab irrigation invitation (work schedule with canal and reach, signed division block) captured in the independent audit window under route rights. Canal reach bands here are synthetic."
+pocket,B21.03,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g1.TestB21_03,,"A real signed mandi board notice and its real agriculture department republication observed in the independent audit window, with the board and department identities from official records. Names here are synthetic."
+pocket,B21.04,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g1.TestB21_04,,"A real Punjab district-level civic register and the municipal originals it copies, sampled in the independent audit window (private per-area register). Postings here are synthetic."
+pocket,B21.05,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g1.TestB21_05,,A real Punjab corrigendum and its original competition observed through the permitted corrigendum route in the independent audit window. Bodies and filenames here are synthetic.
+pocket,B21.06,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g2.TestB21_06,,"Real Haryana e-tender register query logs (bounds, total, last page, empty indicator) from a permitted run in the independent audit window. Logs here are synthetic."
+pocket,B21.07,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g2.TestB21_07,,"A real permitted Haryana urban development notice with the inviting officer's title, read in the independent audit window under route rights. Officer titles here are synthetic."
+pocket,B21.08,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g2.TestB21_08,,"Real Haryana mandate records (orders or notifications) for a city engineer and a water board and the official ward/area links, observed in the independent audit window. Mandates here are synthetic."
+pocket,B21.09,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g2.TestB21_09,,"A real municipal invitation and its real Haryana state list row, both dated, observed in the independent audit window. URLs here are .invalid replicas."
+pocket,B21.10,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g2.TestB21_10,,"A real Haryana deadline correction for one lot of a multi-lot invitation, read from the official source in the independent audit window. Tender IDs here are synthetic replicas."
+pocket,B21.11,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g3.TestB21_11,,"Real frozen Himachal PWD and state portal extracts for the same dates and the official office reconciliation, taken in the independent audit window. Extracts here are synthetic."
+pocket,B21.12,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g3.TestB21_12,,"A real Himachal hill-road package engineering schedule (road ID, chainage, landmarks) and official chainage-to-district evidence, captured in the independent audit window. Road and towns here are synthetic."
+pocket,B21.13,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g3.TestB21_13,,"Real Himachal hydropower and water agency notices naming their contracting entities, observed in the independent audit window. Entities and rivers here are synthetic."
+pocket,B21.14,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g3.TestB21_14,,"A real rural board notice hosted on a Himachal district site with its signed attachment, captured in the independent audit window. Pages here are synthetic."
+pocket,B21.15,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g3.TestB21_15,,Real successive official Himachal revisions of one notice from the official revision channel in the independent audit window. Revisions and digests here are synthetic.
+pocket,B21.16,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g4.TestB21_16,,"A real Uttarakhand department roster from independent official sources and the real verified e-procurement office directory, observed in the independent audit window. Office IDs here are synthetic."
+pocket,B21.17,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g4.TestB21_17,,"A real permitted Uttarakhand bridge or water project with its schedule and cited page, captured in the independent audit window. Bridge names and sites here are synthetic."
+pocket,B21.18,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g4.TestB21_18,,"Real Uttarakhand drinking-water and energy board notices at one reservoir, observed in the independent audit window. Numbers here are synthetic."
+pocket,B21.19,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g4.TestB21_19,,"Real Uttarakhand district postings of municipal invitations with their enclosures, captured in the independent audit window. References here are synthetic."
+pocket,B21.20,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g4.TestB21_20,,A real Uttarakhand amendment and its candidate tenders from the state source in the independent audit window. IDs here are synthetic replicas.
+pocket,B21.21,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g5.TestB21_21,,None for the offline Pass. Not claimed: real Punjabi/Hindi/English buyer names and office codes; records here are synthetic.
+pocket,B21.22,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g5.TestB21_22,,None for the offline Pass. Not claimed: real multi-district road package schedules; segments and citations here are synthetic.
+pocket,B21.23,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g5.TestB21_23,,"Real dated expected office lists and observed official directories for Punjab, Haryana, Himachal Pradesh and Uttarakhand (private per-area register). Offline proves only the within-state ID-first matching on synthetic directories."
+pocket,B21.24,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g5.TestB21_24,,A real sample of one supply or service invitation per available state (private local sample) with each scope read from the official invitation. Invitations here are synthetic.
+pocket,B21.25,B21,No recorded decision,field-pending,v3.b21.tests.test_b21_g5.TestB21_25,,A real dated scan log from an authorised runner for a hill utility (a verified scan followed by a failed or paused attempt) and the private gap log. Offline proves only the status rule on synthetic attempts.
+pocket,B22.01,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g1.TestB22_01,,"Real Delhi notices observed inside the independent audit window (B22-W1 here is a synthetic window), each issuer resolved against the real GNCTD offices directory (DL evidence), plus a real central ministry notice carrying a Delhi address. Inputs here are synthetic replicas."
+pocket,B22.02,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g1.TestB22_02,,"Real MCD, NDMC and DDA board observations observed inside the independent audit window (B22-W1 here is a synthetic window), and the dated legal names that separate the two NDMC meanings (DL evidence); the from/to dates here are assumptions. Inputs here are synthetic replicas."
+pocket,B22.03,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g1.TestB22_03,,"A real authorised Delhi civic invitation (signature block, ward schedule, delivery instructions) observed inside the independent audit window (B22-W1 here is a synthetic window) under a confirmed rights grant, and a dated official ward list. Inputs here are synthetic replicas."
+pocket,B22.04,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g1.TestB22_04,,"A real Delhi transit electricity purchase hosted on a utility site observed inside the independent audit window (B22-W1 here is a synthetic window), with its attached notice and verified domain owners. Inputs here are synthetic replicas."
+pocket,B22.05,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g1.TestB22_05,,"A real Delhi correction and its original observed inside the independent audit window (B22-W1 here is a synthetic window), with the full department, division and branch path from the official organisation chain. Inputs here are synthetic replicas."
+pocket,B22.06,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g2.TestB22_06,,"Real Chandigarh search results with dated UT office matches observed inside the independent audit window (B22-W1 here is a synthetic window), a dated UT office register, and a real Punjab result surfacing in the UT search. Inputs here are synthetic replicas."
+pocket,B22.07,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g2.TestB22_07,,A real signed Chandigarh administration invitation observed inside the independent audit window (B22-W1 here is a synthetic window) and the official UT contracting office register. Inputs here are synthetic replicas.
+pocket,B22.08,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g2.TestB22_08,,Real Municipal Corporation Chandigarh invitations and their UT-portal link copies observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.09,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g2.TestB22_09,,"A real Chandigarh hospital project contracted by an engineering unit observed inside the independent audit window (B22-W1 here is a synthetic window), with page evidence for the beneficiary. Inputs here are synthetic replicas."
+pocket,B22.10,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g2.TestB22_10,,A real Chandigarh administration tender and a real Punjab extension with a similar number observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.11,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g3.TestB22_11,,A permitted live observation of a dated current J&K department notice and its matching detail URL observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.12,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g3.TestB22_12,,"A real J&K public works listing with its site schedule and division address observed inside the independent audit window (B22-W1 here is a synthetic window), and a dated official J&K district list (the 20-name list here is a fixture). Inputs here are synthetic replicas."
+pocket,B22.13,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g3.TestB22_13,,Real J&K district and local civic registers with separately signed notices under a shared district heading observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.14,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g3.TestB22_14,,Real J&K power and water division procurement histories with division codes and site data observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.15,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g3.TestB22_15,,A real J&K scope-specific correction and the original bill of quantities it amends observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.16,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g4.TestB22_16,,"A permitted live observation of a current Ladakh department notice and its matching dated bid observed inside the independent audit window (B22-W1 here is a synthetic window), and of the older regional links. Inputs here are synthetic replicas."
+pocket,B22.17,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g4.TestB22_17,,"A real signed Ladakh works invitation observed inside the independent audit window (B22-W1 here is a synthetic window), ideally one carrying an older regional reference prefix. Inputs here are synthetic replicas."
+pocket,B22.18,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g4.TestB22_18,,"Real Leh and Kargil district board notices observed inside the independent audit window (B22-W1 here is a synthetic window), including a genuine cross-posting of one signed invitation. Inputs here are synthetic replicas."
+pocket,B22.19,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g4.TestB22_19,,Real LAHDC Leh and Kargil purchases with signing clauses and their district hosting observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.
+pocket,B22.20,B22,No recorded decision,field-pending,v3.b22.tests.test_b22_g4.TestB22_20,,"Real Ladakh seasonal extension notices observed inside the independent audit window (B22-W1 here is a synthetic window), including one that extends the work season without bid wording. Inputs here are synthetic replicas."
+pocket,B22.21,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestB22_21,,
+pocket,B22.22,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestB22_22,,
+pocket,B22.23,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestB22_23,,
+pocket,B22.24,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestB22_24,,
+pocket,B22.25,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestB22_25,,
 pocket,B23.01,B23,No recorded decision,field-pending,v3.b23.tests.test_b23_g1.TestB23_01,,"Real dated Rajasthan SPPP publication rows and the matching eProcurement search and detail pages, observed through a permitted route in the independent audit window (route rights per B04). Offline proves only the left join and the unconfirmed flag on synthetic rows."
 pocket,B23.02,B23,No recorded decision,field-pending,v3.b23.tests.test_b23_g1.TestB23_02,,"A real authorised Rajasthan water or road invitation with its scheme schedule captured in the independent audit window, and the official district code list."
 pocket,B23.03,B23,No recorded decision,field-pending,v3.b23.tests.test_b23_g1.TestB23_03,,"Real Rajasthan housing and mineral agency tenders with their contracting-party clauses observed in the independent audit window, and the official agency roster behind the buyer IDs."
@@ -874,56 +874,56 @@ pocket,B30.22,B30,No recorded decision,field-pending,v3.b30.tests.test_b30_g5.Te
 pocket,B30.23,B30,No recorded decision,field-pending,v3.b30.tests.test_b30_g5.TestB30_23,,Authorised official and vendor list samples and permitted vendor detail checks (vendor terms and rights grant); the fixture lists and the paywall are synthetic.
 pocket,B30.24,B30,No recorded decision,field-pending,v3.b30.tests.test_b30_g5.TestB30_24,,"Real fallback runs and their actual costs per recovered ID from the authorised audit window, verified against the primary set; costs and IDs here are synthetic."
 pocket,B30.25,B30,No recorded decision,field-pending,v3.b30.tests.test_b30_g5.TestB30_25,,"Separate real rights, monitoring and quality decisions for all 13 priorities with direct invitation and amendment evidence, and the separate B30.25 review by the mandated V3 reviewer. No deployment is recorded or permitted here."
-pocket,R26.01,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_01,,
-pocket,R26.02,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g1.TestR26_02,,Owner-approved list of supported source type codes and one verified known example per type from the B04 verified sample; fixture codes and examples are synthetic.
-pocket,R26.03,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_03,,
-pocket,R26.04,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_04,,
-pocket,R26.05,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_05,,
-pocket,R26.06,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g2.TestR26_06,,"Official state and district identifiers (for example LGD codes): the bundled geo directory keys are project IDs, not government codes, and the Maharashtra Aurangabad record is synthetic."
-pocket,R26.07,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_07,,
-pocket,R26.08,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_08,,
-pocket,R26.09,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_09,,
-pocket,R26.10,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_10,,
-pocket,R26.11,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_11,,
-pocket,R26.12,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_12,,
-pocket,R26.13,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_13,,
-pocket,R26.14,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g3.TestR26_14,,"A verified department abbreviation register (abbreviation, department, scope, evidence) for real issuers; all fixture records are synthetic."
-pocket,R26.15,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g3.TestR26_15,,Owner-approved category synonym table pinned to a real index edition; the fixture table and edition E7 are synthetic.
-pocket,R26.16,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_16,,
-pocket,R26.17,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_17,,
-pocket,R26.18,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_18,,
-pocket,R26.19,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_19,,
-pocket,R26.20,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_20,,
-pocket,R26.21,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_21,,
-pocket,R26.22,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_22,,
-pocket,R26.23,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g5.TestR26_23,,Pinned triples from the verified test edition (B04 + verified sample); offline pins are synthetic and the exit uses the public sample only as a stand-in.
-pocket,R26.24,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_24,,
-pocket,R26.25,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_25,,
-pocket,R27.01,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_01,,"Served API answers an unregistered version with an HTML 404, not a documented JSON error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards."
-pocket,R27.02,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g1.TestR27_02,,
-pocket,R27.03,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_03,,Served API omits unknown amounts instead of returning null and has no precision flag. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.04,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_04,,"Code reading: app/api/v1/tenders/[id]/route.ts replies with the stored tender object, so a private path in a record would pass; not exercised on the build (needs an altered archive file outside v3/r27). Needs the owner-approved publisher host list. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards."
-pocket,R27.05,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g1.TestR27_05,,
-pocket,R27.06,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_06,,Served API rejects tab-wrapped text before normalizing it. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.07,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_07,,Served API has no page-size field and no field-specific range error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.08,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_08,,Served API stops at the first error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.09,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g2.TestR27_09,,
-pocket,R27.10,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_10,,Served API and website do not support repeated districts and the API rejects unknown keys instead of dropping them. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.11,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestR27_11,,
-pocket,R27.12,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestR27_12,,
-pocket,R27.13,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestR27_13,,
-pocket,R27.14,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g3.TestR27_14,,Served cursors never expire and offer no restart link. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.15,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g3.TestR27_15,,Served pagination cannot finish a walk across a new edition. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.16,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g4.TestR27_16,,
-pocket,R27.17,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_17,,Served text-search pages never revalidate. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.18,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_18,,Served API has no response size or time budget. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
-pocket,R27.19,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_19,,"Retained request and error logs in production belong to the hosting platform, whose settings are not in this repo; needs the deployment owner's log configuration and a field check with a test phrase."
-pocket,R27.20,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_20,,Overload handling for the served API depends on the hosting layer and the held product change; needs the deployment owner's limits and a field check.
-pocket,R27.21,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_21,,
-pocket,R27.22,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_22,,
-pocket,R27.23,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_23,,
-pocket,R27.24,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_24,,
-pocket,R27.25,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_25,,
+pocket,R26.01,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_01,claude-review fixed: verified-draft case added to B,
+pocket,R26.02,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g1.TestR26_02,claude-review ok,Owner-approved list of supported source type codes and one verified known example per type from the B04 verified sample; fixture codes and examples are synthetic.
+pocket,R26.03,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_03,claude-review ok,
+pocket,R26.04,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_04,claude-review ok,
+pocket,R26.05,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestR26_05,claude-review fixed: B now runs between replays,
+pocket,R26.06,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g2.TestR26_06,claude-review ok,"Official state and district identifiers (for example LGD codes): the bundled geo directory keys are project IDs, not government codes, and the Maharashtra Aurangabad record is synthetic."
+pocket,R26.07,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_07,claude-review ok,
+pocket,R26.08,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_08,claude-review ok,
+pocket,R26.09,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_09,claude-review ok,
+pocket,R26.10,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestR26_10,claude-review ok,
+pocket,R26.11,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_11,claude-review ok,
+pocket,R26.12,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_12,claude-review ok,
+pocket,R26.13,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestR26_13,claude-review ok,
+pocket,R26.14,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g3.TestR26_14,claude-review ok,"A verified department abbreviation register (abbreviation, department, scope, evidence) for real issuers; all fixture records are synthetic."
+pocket,R26.15,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g3.TestR26_15,claude-review ok,Owner-approved category synonym table pinned to a real index edition; the fixture table and edition E7 are synthetic.
+pocket,R26.16,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_16,claude-review fixed: B now runs between replays,
+pocket,R26.17,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_17,claude-review fixed: B now runs between replays,
+pocket,R26.18,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_18,claude-review fixed: B now runs between replays,
+pocket,R26.19,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_19,claude-review fixed: gapped B stream between replays,
+pocket,R26.20,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestR26_20,claude-review fixed: B now runs between replays,
+pocket,R26.21,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_21,claude-review fixed: interrupted build between replays,
+pocket,R26.22,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_22,claude-review ok,
+pocket,R26.23,R26,No recorded decision,field-pending,v3.r26.tests.test_r26_g5.TestR26_23,claude-review ok,Pinned triples from the verified test edition (B04 + verified sample); offline pins are synthetic and the exit uses the public sample only as a stand-in.
+pocket,R26.24,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_24,claude-review fixed: switching search between replays,
+pocket,R26.25,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestR26_25,claude-review fixed: B now runs between replays,
+pocket,R27.01,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_01,claude-review ok,"Served API answers an unregistered version with an HTML 404, not a documented JSON error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards."
+pocket,R27.02,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g1.TestR27_02,claude-review fixed: docstring reworded,
+pocket,R27.03,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_03,claude-review ok,Served API omits unknown amounts instead of returning null and has no precision flag. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.04,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestR27_04,claude-review ok,"Code reading: app/api/v1/tenders/[id]/route.ts replies with the stored tender object, so a private path in a record would pass; not exercised on the build (needs an altered archive file outside v3/r27). Needs the owner-approved publisher host list. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards."
+pocket,R27.05,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g1.TestR27_05,claude-review ok,
+pocket,R27.06,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_06,claude-review ok,Served API rejects tab-wrapped text before normalizing it. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.07,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_07,claude-review ok,Served API has no page-size field and no field-specific range error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.08,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_08,claude-review ok,Served API stops at the first error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.09,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g2.TestR27_09,claude-review fixed: docstring reworded,
+pocket,R27.10,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g2.TestR27_10,claude-review ok,Served API and website do not support repeated districts and the API rejects unknown keys instead of dropping them. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.11,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestR27_11,claude-review ok,
+pocket,R27.12,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestR27_12,claude-review ok,
+pocket,R27.13,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g3.TestR27_13,"claude-review fixed: field-pending, served cursor unsigned",Served cursors are offset.fingerprint with no signature over the offset (lib/search.ts page()); a one-character offset change (12->72) is accepted on a >72-row catalogue and returns records. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.14,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g3.TestR27_14,claude-review fixed: docstring reworded,Served cursors never expire and offer no restart link. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.15,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g3.TestR27_15,claude-review ok,Served pagination cannot finish a walk across a new edition. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.16,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g4.TestR27_16,claude-review ok,
+pocket,R27.17,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_17,claude-review ok,Served text-search pages never revalidate. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.18,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_18,claude-review ok,Served API has no response size or time budget. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.
+pocket,R27.19,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_19,claude-review fixed: docstring reworded,"Retained request and error logs in production belong to the hosting platform, whose settings are not in this repo; needs the deployment owner's log configuration and a field check with a test phrase."
+pocket,R27.20,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g4.TestR27_20,claude-review ok,Overload handling for the served API depends on the hosting layer and the held product change; needs the deployment owner's limits and a field check.
+pocket,R27.21,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_21,claude-review ok,
+pocket,R27.22,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_22,claude-review ok,
+pocket,R27.23,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_23,claude-review ok,
+pocket,R27.24,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_24,claude-review ok,
+pocket,R27.25,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestR27_25,claude-review fixed: docstring reworded,
 pocket,R28.01,R28,No recorded decision,field-pending,v3.r28.tests.test_r28_g1.TestR28_01,,"Phone-width observation of a National-then-State authority list in the product. Site (RUN_BROWSER=1, port 3128, 390 px) has only the 'Issuing authority' radio 'All' / 'National' and no State group heading; adding it is a product change held until after R06."
 pocket,R28.02,R28,No recorded decision,field-pending,v3.r28.tests.test_r28_g1.TestR28_02,,"A verified railway-zone register (zone IDs and official long names); the archive and lib/national.ts list no zones, so the zone case is synthetic. Site observed at 390 px (filter panel opened first; it is hidden until then): with buyer 'Indian Railways' selected the trigger's accessible name is 'Department' and the value element reads 'Indian Railways'."
 pocket,R28.03,R28,No recorded decision,field-pending,v3.r28.tests.test_r28_g1.TestR28_03,,"Owner-verified authority IDs and alias register for CPWD and Indian Railways, and real indexed invitations under both. The archive has none: site buyers API maps 'CPWD' -> 'Central Public Works Department (CPWD)' and 'IREPS' -> 'Indian Railways' but each has 0 archived tenders. Fixture aliases are synthetic."
@@ -999,31 +999,31 @@ pocket,R30.22,R30,No recorded decision,field-pending,v3.r30.tests.test_r30_g5.Te
 pocket,R30.23,R30,No recorded decision,field-pending,v3.r30.tests.test_r30_g5.TestR30_23,,"Code reading of lib/search.ts: the served cursor binds the archive revision, so an index change rejects page 2 instead of finishing the starting snapshot (R27.15 observed the same); not exercised (the build serves one static archive). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision)."
 pocket,R30.24,R30,No recorded decision,offline-pass,v3.r30.tests.test_r30_g5.TestR30_24,,"Site (RUN_BROWSER=1, port 3130), 10 emulated 3G trials, submit (query input) to usable card: median 364.8 ms, nearest-rank p95 373.9 ms."
 pocket,R30.25,R30,No recorded decision,field-pending,v3.r30.tests.test_r30_g5.TestR30_25,,Real contractor trials with their status and the measured private sample; fixture trials and issues are synthetic. The private pilot summary stays in limited preview until then.
-pocket,R31.01,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_01,,
-pocket,R31.02,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_02,,
-pocket,R31.03,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_03,,
-pocket,R31.04,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_04,,
-pocket,R31.05,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_05,,
-pocket,R31.06,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_06,,
-pocket,R31.07,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_07,,
-pocket,R31.08,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_08,,
-pocket,R31.09,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_09,,
-pocket,R31.10,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_10,,
-pocket,R31.11,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_11,,
-pocket,R31.12,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_12,,
-pocket,R31.13,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_13,,
-pocket,R31.14,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_14,,
-pocket,R31.15,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_15,,
-pocket,R31.16,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_16,,
-pocket,R31.17,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_17,,
-pocket,R31.18,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_18,,
-pocket,R31.19,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_19,,
-pocket,R31.20,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_20,,
-pocket,R31.21,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_21,,
-pocket,R31.22,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_22,,
-pocket,R31.23,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_23,,
-pocket,R31.24,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_24,,
-pocket,R31.25,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_25,,
+pocket,R31.01,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_01,claude-review ok,
+pocket,R31.02,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_02,claude-review ok,
+pocket,R31.03,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_03,claude-review ok,
+pocket,R31.04,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_04,claude-review ok,
+pocket,R31.05,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestR31_05,claude-review fixed: test asserts captured_at and tamper detection,
+pocket,R31.06,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_06,claude-review ok,
+pocket,R31.07,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_07,claude-review ok,
+pocket,R31.08,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_08,claude-review ok,
+pocket,R31.09,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_09,claude-review ok,
+pocket,R31.10,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestR31_10,claude-review ok,
+pocket,R31.11,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_11,claude-review ok,
+pocket,R31.12,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_12,claude-review ok,
+pocket,R31.13,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_13,claude-review ok,
+pocket,R31.14,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_14,claude-review ok,
+pocket,R31.15,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestR31_15,claude-review ok,
+pocket,R31.16,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_16,claude-review ok,
+pocket,R31.17,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_17,claude-review ok,
+pocket,R31.18,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_18,claude-review ok,
+pocket,R31.19,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_19,claude-review ok,
+pocket,R31.20,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestR31_20,claude-review ok,
+pocket,R31.21,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_21,claude-review fixed: reworded reconcile docstring,
+pocket,R31.22,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_22,claude-review ok,
+pocket,R31.23,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_23,claude-review ok,
+pocket,R31.24,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_24,claude-review ok,
+pocket,R31.25,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestR31_25,claude-review ok,
 pocket,R32.01,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g1.TestR32_01,,
 pocket,R32.02,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g1.TestR32_02,,
 pocket,R32.03,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g1.TestR32_03,,
@@ -1224,31 +1224,31 @@ pocket,R39.22,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g5.Tes
 pocket,R39.23,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g5.TestR39_23,,
 pocket,R39.24,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g5.TestR39_24,,
 pocket,R39.25,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g5.TestR39_25,,
-pocket,R40.01,R40,No recorded decision,not-started,,,
-pocket,R40.02,R40,No recorded decision,not-started,,,
-pocket,R40.03,R40,No recorded decision,not-started,,,
-pocket,R40.04,R40,No recorded decision,not-started,,,
-pocket,R40.05,R40,No recorded decision,not-started,,,
-pocket,R40.06,R40,No recorded decision,not-started,,,
-pocket,R40.07,R40,No recorded decision,not-started,,,
-pocket,R40.08,R40,No recorded decision,not-started,,,
-pocket,R40.09,R40,No recorded decision,not-started,,,
-pocket,R40.10,R40,No recorded decision,not-started,,,
-pocket,R40.11,R40,No recorded decision,not-started,,,
-pocket,R40.12,R40,No recorded decision,not-started,,,
-pocket,R40.13,R40,No recorded decision,not-started,,,
-pocket,R40.14,R40,No recorded decision,not-started,,,
-pocket,R40.15,R40,No recorded decision,not-started,,,
-pocket,R40.16,R40,No recorded decision,not-started,,,
-pocket,R40.17,R40,No recorded decision,not-started,,,
-pocket,R40.18,R40,No recorded decision,not-started,,,
-pocket,R40.19,R40,No recorded decision,not-started,,,
-pocket,R40.20,R40,No recorded decision,not-started,,,
-pocket,R40.21,R40,No recorded decision,not-started,,,
-pocket,R40.22,R40,No recorded decision,not-started,,,
-pocket,R40.23,R40,No recorded decision,not-started,,,
-pocket,R40.24,R40,No recorded decision,not-started,,,
-pocket,R40.25,R40,No recorded decision,not-started,,,
+pocket,R40.01,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestR40_01,,
+pocket,R40.02,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestR40_02,,
+pocket,R40.03,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestR40_03,,
+pocket,R40.04,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestR40_04,,
+pocket,R40.05,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestR40_05,,
+pocket,R40.06,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestR40_06,,
+pocket,R40.07,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestR40_07,,
+pocket,R40.08,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestR40_08,,
+pocket,R40.09,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestR40_09,,
+pocket,R40.10,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestR40_10,,
+pocket,R40.11,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestR40_11,,
+pocket,R40.12,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestR40_12,,
+pocket,R40.13,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestR40_13,,
+pocket,R40.14,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestR40_14,,
+pocket,R40.15,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestR40_15,,
+pocket,R40.16,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g4.TestR40_16,,
+pocket,R40.17,R40,No recorded decision,field-pending,v3.r40.tests.test_r40_g4.TestR40_17,,"The served website and API (port 3140 observation) both read one built edition and expose no edition, snapshot or revision identifier, so there is no shared read-edition pointer to restore. Needs adoption in app/ or lib/ (pre-R06 product hold, owner decision) and a real restore of the deployed website and API by an authorised runner; no deployment is authorised by this phase."
+pocket,R40.18,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g4.TestR40_18,,
+pocket,R40.19,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g4.TestR40_19,,
+pocket,R40.20,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g4.TestR40_20,,
+pocket,R40.21,R40,No recorded decision,field-pending,v3.r40.tests.test_r40_g5.TestR40_21,,"The 14-day initial audit and at least seven consecutive real operating days with real update checks have not happened; no real check or gap record exists in this repo (fixture rows only exercise the join). Needs the real audit, the operating days run by an authorised runner, and the independent V3 reviewer."
+pocket,R40.22,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g5.TestR40_22,,The real final scorecard depends on the 14-day audit and operating days (carried by R40-exit).
+pocket,R40.23,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g5.TestR40_23,,The real cutoff metrics depend on the 14-day audit (carried by R40-exit).
+pocket,R40.24,R40,No recorded decision,field-pending,v3.r40.tests.test_r40_g5.TestR40_24,,"The gate passes offline, but the full regressions, type check and clean website build were not re-run on the final revision: this builder must not rebuild the shared .next build, and the final revision is set by the coordinator. Needs an authorised clean build and type check on the final revision fed into the gate, plus the independent V3 reviewer."
+pocket,R40.25,R40,No recorded decision,field-pending,v3.r40.tests.test_r40_g5.TestR40_25,,"The report is a draft only: it has not been submitted and no outbound message is allowed. Needs real live citations for each verified scope, the owner's review, the R40 phase decision and the independent V3 reviewer."
 check,R02-1,R02,Passed privately,verified-prior,,,
 check,R02-2,R02,Passed privately,verified-prior,,,
 check,R02-3,R02,Passed privately,verified-prior,,,
@@ -1369,21 +1369,21 @@ check,B19-2,B19,No recorded decision,field-pending,v3.b19.tests.test_b19_g2.Test
 check,B19-3,B19,No recorded decision,field-pending,v3.b19.tests.test_b19_g3.TestGroupB19_3,,"Offline: three archive pages walked against 'Page n of 3', five events beyond the state register, a missing page leaves the walk unverified. Field: real Birbhum and other district archive pagination observed in a permitted window (WB, private)."
 check,B19-4,B19,No recorded decision,offline-pass,v3.b19.tests.test_b19_g4.TestGroupB19_4,,"None for the offline check. Not claimed: the real training NITs and same-day corrigenda for 2026_WBSMB_1033580_1 and 2026_WBSMB_1034792_1 (WB, private)."
 check,B19-5,B19,No recorded decision,offline-pass,v3.b19.tests.test_b19_g5.TestGroupB19_5,,"None for the offline check (a key missing from the filter join is held and the claim withheld). Not claimed: the real 54-key reconciliation (WB01-11, private)."
-check,B20-1,B20,No recorded decision,not-started,,,
-check,B20-2,B20,No recorded decision,not-started,,,
-check,B20-3,B20,No recorded decision,not-started,,,
-check,B20-4,B20,No recorded decision,not-started,,,
-check,B20-5,B20,No recorded decision,not-started,,,
-check,B21-1,B21,No recorded decision,not-started,,,
-check,B21-2,B21,No recorded decision,not-started,,,
-check,B21-3,B21,No recorded decision,not-started,,,
-check,B21-4,B21,No recorded decision,not-started,,,
-check,B21-5,B21,No recorded decision,not-started,,,
-check,B22-1,B22,No recorded decision,not-started,,,
-check,B22-2,B22,No recorded decision,not-started,,,
-check,B22-3,B22,No recorded decision,not-started,,,
-check,B22-4,B22,No recorded decision,not-started,,,
-check,B22-5,B22,No recorded decision,not-started,,,
+check,B20-1,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g1.TestGroupB20_1,,
+check,B20-2,B20,No recorded decision,field-pending,v3.b20.tests.test_b20_g2.TestGroupB20_2,,"Real dated UP state, development authority and municipal registers showing an authority bid outside the state register, and the mandated private review of the diff. Inputs here are synthetic replicas."
+check,B20-3,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g3.TestGroupB20_3,,
+check,B20-4,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g4.TestGroupB20_4,,
+check,B20-5,B20,No recorded decision,offline-pass,v3.b20.tests.test_b20_g5.TestGroupB20_5,,
+check,B21-1,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g1.TestGroupB21_1,,"Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder."
+check,B21-2,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g2.TestGroupB21_2,,"Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder."
+check,B21-3,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g3.TestGroupB21_3,,Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while the town it passes lies in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.
+check,B21-4,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g4.TestGroupB21_4,,Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.
+check,B21-5,B21,No recorded decision,offline-pass,v3.b21.tests.test_b21_g5.TestGroupB21_5,,"Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder."
+check,B22-1,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g1.TestGroupB22_1,,
+check,B22-2,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g2.TestGroupB22_2,,
+check,B22-3,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g3.TestGroupB22_3,,
+check,B22-4,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g4.TestGroupB22_4,,
+check,B22-5,B22,No recorded decision,offline-pass,v3.b22.tests.test_b22_g5.TestGroupB22_5,,
 check,B23-1,B23,No recorded decision,offline-pass,v3.b23.tests.test_b23_g1.TestGroupB23_1,,"Offline: PHED/JDR/2026-27/14 spans RJ-D-BMR/JDR/PAL as one invitation, one buyer RJ-PHED, one extension; in-district in all three indexes. Rajasthan pockets B23.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder."
 check,B23-2,B23,No recorded decision,offline-pass,v3.b23.tests.test_b23_g2.TestGroupB23_2,,"Offline: buyers GJ-GIDC/GJ-NWR/GJ-RNB/GJ-SMC, platform nProcure only, nProcure-as-department refused. Gujarat pockets B23.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder."
 check,B23-3,B23,No recorded decision,offline-pass,v3.b23.tests.test_b23_g3.TestGroupB23_3,,Offline: PMRDA and PMC both numbered ENG/12/2026-27 stay two bids with own portal IDs; contracts separate. Maharashtra pockets B23.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.
@@ -1424,16 +1424,16 @@ check,B30-2,B30,No recorded decision,offline-pass,v3.b30.tests.test_b30_g2.TestG
 check,B30-3,B30,No recorded decision,offline-pass,v3.b30.tests.test_b30_g3.TestGroupB30_3,,Private review record by the mandated V3 reviewer is not available to the builder.
 check,B30-4,B30,No recorded decision,offline-pass,v3.b30.tests.test_b30_g4.TestGroupB30_4,,Private review record by the mandated V3 reviewer is not available to the builder.
 check,B30-5,B30,No recorded decision,offline-pass,v3.b30.tests.test_b30_g5.TestGroupB30_5,,Private review record by the mandated V3 reviewer is not available to the builder.
-check,R26-1,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestGroupR26_1,,Independent V3 review of the private diff/review record.
-check,R26-2,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestGroupR26_2,,Independent V3 review of the private diff/review record.
-check,R26-3,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestGroupR26_3,,"Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'."
-check,R26-4,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestGroupR26_4,,Independent V3 review of the private diff/review record.
-check,R26-5,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestGroupR26_5,,Independent V3 review of the private diff/review record.
-check,R27-1,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestGroupR27_1,,"Offline: every list, detail and error response conforms and injected storage_key, path and diagnostic fields are rejected; replay digests equal. Served list and detail routes serialize stored objects without a response allowlist (code reading), so an unexpected private field would pass. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards. Private diff and review record by the V3 reviewer."
-check,R27-2,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g2.TestGroupR27_2,,
-check,R27-3,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestGroupR27_3,,
-check,R27-4,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g4.TestGroupR27_4,,
-check,R27-5,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestGroupR27_5,,
+check,R26-1,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g1.TestGroupR26_1,claude-review ok,Independent V3 review of the private diff/review record.
+check,R26-2,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g2.TestGroupR26_2,claude-review ok,Independent V3 review of the private diff/review record.
+check,R26-3,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g3.TestGroupR26_3,claude-review ok,"Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'."
+check,R26-4,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g4.TestGroupR26_4,claude-review ok,Independent V3 review of the private diff/review record.
+check,R26-5,R26,No recorded decision,offline-pass,v3.r26.tests.test_r26_g5.TestGroupR26_5,claude-review ok,Independent V3 review of the private diff/review record.
+check,R27-1,R27,No recorded decision,field-pending,v3.r27.tests.test_r27_g1.TestGroupR27_1,claude-review fixed: docstring reworded,"Offline: every list, detail and error response conforms and injected storage_key, path and diagnostic fields are rejected; replay digests equal. Served list and detail routes serialize stored objects without a response allowlist (code reading), so an unexpected private field would pass. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards. Private diff and review record by the V3 reviewer."
+check,R27-2,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g2.TestGroupR27_2,"claude-review fixed: docstring reworded, review note",Independent V3 review of the private diff/review record.
+check,R27-3,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g3.TestGroupR27_3,claude-review ok,
+check,R27-4,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g4.TestGroupR27_4,"claude-review fixed: q, range and cursor pairs added",
+check,R27-5,R27,No recorded decision,offline-pass,v3.r27.tests.test_r27_g5.TestGroupR27_5,claude-review fixed: docstring reworded,
 check,R28-1,R28,No recorded decision,offline-pass,v3.r28.tests.test_r28_g1.TestGroupR28_1,,Independent V3 review of the private diff/review record. The railway tender is synthetic; the public sample has no national-issuer Bihar work (site: scope=national&state=Bihar returns 0).
 check,R28-2,R28,No recorded decision,offline-pass,v3.r28.tests.test_r28_g2.TestGroupR28_2,,Independent V3 review of the private diff/review record.
 check,R28-3,R28,No recorded decision,offline-pass,v3.r28.tests.test_r28_g3.TestGroupR28_3,,Independent V3 review of the private diff/review record.
@@ -1449,11 +1449,11 @@ check,R30-2,R30,No recorded decision,offline-pass,v3.r30.tests.test_r30_g2.TestG
 check,R30-3,R30,No recorded decision,offline-pass,v3.r30.tests.test_r30_g3.TestGroupR30_3,,"Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130) with reduced motion: selected tab weight 735 vs 550, the static lens sits under the selected tab, aria-selected set; in forced colours the weight difference remains."
 check,R30-4,R30,No recorded decision,offline-pass,v3.r30.tests.test_r30_g4.TestGroupR30_4,,"Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen."
 check,R30-5,R30,No recorded decision,field-pending,v3.r30.tests.test_r30_g5.TestGroupR30_5,,"Real contractor trials: offline, a fully passing desktop sample keeps the pilot in limited preview and a relabelled desktop run is refused (desktop_sample_not_contractor_trial), but acceptance needs the trials themselves."
-check,R31-1,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestGroupR31_1,,Private diff/review record by the independent V3 reviewer is not available to the builder.
-check,R31-2,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestGroupR31_2,,Private diff/review record by the independent V3 reviewer is not available to the builder.
-check,R31-3,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestGroupR31_3,,Private diff/review record by the independent V3 reviewer is not available to the builder.
-check,R31-4,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestGroupR31_4,,Private diff/review record by the independent V3 reviewer is not available to the builder.
-check,R31-5,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestGroupR31_5,,Private diff/review record by the independent V3 reviewer is not available to the builder.
+check,R31-1,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g1.TestGroupR31_1,claude-review ok,Private diff/review record by the independent V3 reviewer is not available to the builder.
+check,R31-2,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g2.TestGroupR31_2,claude-review fixed: reworded group docstring,Private diff/review record by the independent V3 reviewer is not available to the builder.
+check,R31-3,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g3.TestGroupR31_3,claude-review ok,Private diff/review record by the independent V3 reviewer is not available to the builder.
+check,R31-4,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g4.TestGroupR31_4,claude-review ok,Private diff/review record by the independent V3 reviewer is not available to the builder.
+check,R31-5,R31,No recorded decision,offline-pass,v3.r31.tests.test_r31_g5.TestGroupR31_5,claude-review ok,Private diff/review record by the independent V3 reviewer is not available to the builder.
 check,R32-1,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g1.TestGroupR32_1,,"Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic. Cross-checked with objects.reconcile (one object, audit allowed [True, False])."
 check,R32-2,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g2.TestGroupR32_2,,Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.
 check,R32-3,R32,No recorded decision,offline-pass,v3.r32.tests.test_r32_g3.TestGroupR32_3,,Independent V3 review of the private diff and review record; this branch has only a Claude builder and a separate Claude reviewer. Fixtures are synthetic.
@@ -1494,11 +1494,11 @@ check,R39-2,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g2.TestG
 check,R39-3,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g3.TestGroupR39_3,,Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.
 check,R39-4,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g4.TestGroupR39_4,,Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.
 check,R39-5,R39,No recorded decision,offline-pass,v3.r39.tests.test_r39_g5.TestGroupR39_5,,Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.
-check,R40-1,R40,No recorded decision,not-started,,,
-check,R40-2,R40,No recorded decision,not-started,,,
-check,R40-3,R40,No recorded decision,not-started,,,
-check,R40-4,R40,No recorded decision,not-started,,,
-check,R40-5,R40,No recorded decision,not-started,,,
+check,R40-1,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g1.TestGroupR40_1,,"Offline: a revision moving lot 01 to Madhubani and extending lot 02, delivered then replayed twice, creates updates [Q-BIH, Q-DBG, Q-MDB, Q-SAH] once each (replays create none), one current alert per query, the email preference suppressed, zero outbound calls; existing auditflow replay of a duplicated event: duplicates 1, 4 distinct intents, external_sends 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
+check,R40-2,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g2.TestGroupR40_2,,"Offline: with brpnnl and upsidc healthy, bsbccl stays on the board as stale (2 missed correction windows, open outage from 10:05) and is listed first; all_healthy False. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
+check,R40-3,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g3.TestGroupR40_3,,"Offline: with the OCR quota spent and the model allowance exhausted, all OCR is paused and the next assisted attempt refused, while notice and amendment checks are admitted and collected (1000 + 400 bytes, 1 request each); spend 0 of ceiling 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
+check,R40-4,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g4.TestGroupR40_4,,"Offline: an injected stop after observation commit and a restart after reading a queue batch give the same history and 7 distinct updates as the uninterrupted run, with no lost observation and no duplicate; verified edition restored and index rebuild matches; existing recovery rehearsal: 0 duplicate deliveries, 0 production sends. A drill on the real runner is part of R40-exit. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
+check,R40-5,R40,No recorded decision,offline-pass,v3.r40.tests.test_r40_g5.TestGroupR40_5,,"Offline: simulated records (including ones labelled real but flagged simulated) qualify nothing: day 4 stays simulated_only, a simulated outcome leaves the blocked family unresolved, simulated backfills are refused (N2 still missing), a simulated clean build counts as missing, and a simulated citation leaves the scope pending. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
 exit,R02-exit,R02,Verified privately,verified-prior,,,
 exit,R03-exit,R03,Verified privately,verified-prior,,,
 exit,R04-exit,R04,,field-pending,v3.r04.tests.test_r04_main_exit.TestExitR04,claude-review ok,"Private combined build and command comparison on the real assembled candidate: private Bihar overlay and preview, retry patches, eight offline packages and review manifests are not in this repository. Offline: one synthetic candidate served the site and API with a failing report store, ran eight isolated tools that all named the same candidate digest, and kept the command table and Bihar preview."
@@ -1523,9 +1523,9 @@ exit,B16-exit,B16,,field-pending,v3.b16.tests.test_b16_exit.TestExitB16,,"Field:
 exit,B17-exit,B17,,field-pending,v3.b17.tests.test_b17_exit.TestExitB17,,"Offline on synthetic inputs: the direct GMDC chain (gmdctender trace bound to GMDC/CO/IT/FMS/01/2026-27 with files and amendments I-III, company manifest resolved, schedule 12 Jan 2027 18:00 / opening 13 Jan); state (tender) and municipal (smctender) tenant checks qualified on their own hosts; Wind XII 17/19/21 Dec 2026 with the 2028 list end excluded and GMDC online price / physical technical rows; 28 current department rows, the GUVNL group of six, SMIMER and 9 forest circles, and 32 unresolved items each listed once; the all-departments claim is withheld. A Surat 503 or a merged GMDC envelope turns the verdict limited. Field: a real direct Gujarat invitation and change observed through a permitted route, real state and Surat tenant checks, the dated office map, local comparison and gaps with retest dates (GJ01-15), and the mandated V3 reviewer."
 exit,B18-exit,B18,,field-pending,v3.b18.tests.test_b18_exit.TestExitB18,,"Field: a real permitted KPPP direct chain (KA03/KA04), the real KPTCL amendments 3 and 4 (KA06), real VTU and Vijayanagara observations (KA07-KA09), the dated office map and Kannada-only units with owner-assigned retest dates (KA01/KA02/KA10), and the mandated V3 reviewer."
 exit,B19-exit,B19,,field-pending,v3.b19.tests.test_b19_exit.TestExitB19,,"Offline on synthetic inputs: the direct Kakdwip chain (WBSEDCL PDF, memo /1780, NIT /14, GePNIC full ID, corrigendum by full ID with the original kept), both training IDs kept apart under one schedule, separate departmental (54 rows), district (23 districts) and utility (/643 and /644 files and cancellations) checks, transition scope limited to the notice-named authority, and 15 unresolved items each listed once. Field: a real direct WB invitation and change observed through a permitted route, real departmental, district and utility checks, the dated office map, local comparison and gaps with retest dates (WB01-11), the real transition scope, and the mandated V3 reviewer."
-exit,B20-exit,B20,,not-started,,,
-exit,B21-exit,B21,,not-started,,,
-exit,B22-exit,B22,,not-started,,,
+exit,B20-exit,B20,,field-pending,v3.b20.tests.test_b20_exit.TestExitB20,,"Field: real dated observations of all 38 Bihar district starting points, a real direct eProc2 notice and change in the independent audit window, the real BSPTCL and Muzaffarpur cases, real state and local registers for UP, MP and Chhattisgarh, the private Bihar route report and four-state gaps, and the mandated V3 reviewer. Inputs here are synthetic replicas."
+exit,B21-exit,B21,,field-pending,v3.b21.tests.test_b21_exit.TestExitB21,,"Offline on synthetic inputs: eight procurement/local routes for PB, HR, HP and UK verify only with a dated metadata grant (rights.evaluate) and a readable observation; a hill section, an urban work (HR-HSVP, HR-C-GGN) and a supply invitation match synthetic evidence; town- or name-based site assignments are removed and their sources held. Field: real route rights for each state's procurement and local routes (B04 + route rights), real official evidence for a hill worksite, an urban work and a public supply invitation, the private per-area register, local sample and gap log, the historical references C002/C024/C026/C072 (private), and the independent V3 reviewer."
+exit,B22-exit,B22,,field-pending,v3.b22.tests.test_b22_exit.TestExitB22,,"Field: the private per-area register, local sample and gap log for Delhi, Chandigarh, Jammu and Kashmir and Ladakh observed in the independent audit window; real national offices in the same cities; a real pair of similar titles from different issuers; and the mandated V3 reviewer. Inputs here are synthetic replicas."
 exit,B23-exit,B23,,field-pending,v3.b23.tests.test_b23_exit.TestExitB23,,"Offline on synthetic inputs: four jurisdictions sampled (DNHDD counted once), legacy spellings keep divisions inside DNHDD, missing authorities reconcile across old names, JDA/2026-27/35 confirmed absent from a complete dated state index only with a signed capture (else held), and an uncertain 'Damao' row is held with its original registry row digest intact. Field: real verification of Rajasthan, Gujarat, Maharashtra and DNHDD (private per-area register, local sample and gap log), a real district tender and a real dated state index observed through permitted routes, and the independent V3 reviewer."
 exit,B24-exit,B24,,field-pending,v3.b24.tests.test_b24_exit.TestExitB24,,"Field: a permitted government and a local route per jurisdiction (Jharkhand, Odisha, West Bengal, Andaman and Nicobar) observed in the independent audit window with dated route rights, a real island delivery example, the private per-area register, local sample and gap log (historical C024, C026, C038, C072 re-checked under current V3 rules), and the mandated V3 reviewer."
 exit,B25-exit,B25,,field-pending,v3.b25.tests.test_b25_exit.TestExitB25,,"Offline on synthetic inputs: KA, AP, TS and GA each credit a distinct current host only from a dated invitation (a Goa shell fails the check), union bodies stay outside each state total, PRJ-118/2 stays separate in KA and TS, every package buyer matches its signatory in that state's roster (a cross-state signatory is held with its row digest), and a fingerprint change on the AP adapter pauses only that adapter while TS on the same platform keeps running. Field: the private per-area register, local sample and gap log for Karnataka, Andhra Pradesh, Telangana and Goa; real dated observations of each state system and institution roster through permitted routes; historical references C021, C024, C026, C033; and the independent V3 reviewer."
@@ -1534,12 +1534,12 @@ exit,B27-exit,B27,,field-pending,v3.b27.tests.test_b27_exit.TestExitB27,,"Offlin
 exit,B28-exit,B28,,field-pending,v3.b28.tests.test_b28_exit.TestExitB28,,"Field: the four real state directories and local channels for Manipur, Mizoram, Nagaland and Tripura observed in the independent audit window with dated route rights (B04 + route rights); the real dated official 28-state and eight-UT master list with the merger order; the private per-area register, local sample and gap log (historical C024, C026, C039, C091 re-checked under current V3 rules); and the mandated V3 reviewer."
 exit,B29-exit,B29,,field-pending,v3.b29.tests.test_b29_exit.TestExitB29,,"Field: the dated national roster and union of real buyer registers (central, 28 states, 8 UTs), independently selected comparison samples outside monitored exports, the unrepaired scores and real misses measured in regional audit windows (B11-B28 outputs), repaired-source revalidation on fresh independent windows, historical IN01-03 and E25-E28 re-checked under current V3 rules, and the mandated V3 reviewer."
 exit,B30-exit,B30,,field-pending,v3.b30.tests.test_b30_exit.TestExitB30,,"Field: all 13 real direct invitation and event chains with their independent comparisons (B05-B19 evidence, BR01, E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11), 36 real jurisdiction audits in the audit window, the named buyer gaps reconciled against dated official records, R27-R29 comparisons, rights grants, historical C030, C084, C088, C091-C095 re-checked under current V3 rules, and the mandated V3 reviewer. No deployment."
-exit,R26-exit,R26,,field-pending,v3.r26.tests.test_r26_exit.TestExitR26,,"B04 has no recorded decision and no V3-verified sample exists here. The offline exit uses the public historical sample as a stand-in: 38/Civil/D3/2026-27 (national, IIT Kanpur), NIT-04/2026-27 (Bihar) and PW/CE/CRF/23/2026/9 (Meghalaya) found by reference, identical rebuild digest, no draft/unverified leakage, sample bytes unchanged, rollback to e1 disclosing 2026-12-11T21:07:55.992549+00:00. Site API on port 3126 returned the same three IDs (opt-in RUN_BROWSER=1). Still needed: the private index replay and reference comparison on the verified sample, and the independent V3 reviewer."
-exit,R27-exit,R27,,field-pending,v3.r27.tests.test_r27_exit.TestExitR27,,"Private page-by-page API and website comparison for one real query on the approved private edition, recorded by the V3 reviewer. Offline evidence only: the archive sample walked as 12+6 through the R27 API and both layouts with equal IDs, fields, order and checked timestamps; opt-in TestBrowserR27 on the local archive build (q=building, 12+2) showed equal IDs, reference, title, buyer, deadline and checked on desktop and phone."
+exit,R26-exit,R26,,field-pending,v3.r26.tests.test_r26_exit.TestExitR26,claude-review ok,"B04 has no recorded decision and no V3-verified sample exists here. The offline exit uses the public historical sample as a stand-in: 38/Civil/D3/2026-27 (national, IIT Kanpur), NIT-04/2026-27 (Bihar) and PW/CE/CRF/23/2026/9 (Meghalaya) found by reference, identical rebuild digest, no draft/unverified leakage, sample bytes unchanged, rollback to e1 disclosing 2026-12-11T21:07:55.992549+00:00. Site API on port 3126 returned the same three IDs (opt-in RUN_BROWSER=1). Still needed: the private index replay and reference comparison on the verified sample, and the independent V3 reviewer."
+exit,R27-exit,R27,,field-pending,v3.r27.tests.test_r27_exit.TestExitR27,claude-review ok,"Private page-by-page API and website comparison for one real query on the approved private edition, recorded by the V3 reviewer. Offline evidence only: the archive sample walked as 12+6 through the R27 API and both layouts with equal IDs, fields, order and checked timestamps; opt-in TestBrowserR27 on the local archive build (q=building, 12+2) showed equal IDs, reference, title, buyer, deadline and checked on desktop and phone."
 exit,R28-exit,R28,,field-pending,v3.r28.tests.test_r28_exit.TestExitR28,,"A V3-verified Bihar work by a reviewed national issuer (B30.01-05 provisional edition or approved sample). The public sample has none: national+Bihar returns 0 offline and on the site, so the offline exit finds a labelled synthetic railway stand-in. Same-lot inclusive date, value and deposit ranges were confirmed on the real sample (bsbccl-nit04-2026 lot 02, matching search.query and the site API), and the site kept scope, state, amount, date and sort selections and results across a reload at 390 px (RUN_BROWSER=1, port 3128). Still needed: the verified record, repeated-district support in the product's shared links (site keeps only the first district), and the independent V3 reviewer."
 exit,R29-exit,R29,,field-pending,v3.r29.tests.test_r29_exit.TestExitR29,,"The B30.01-05 provisional private edition with V3-verified national, Bihar and other-state notices, checked on real phone and desktop devices, and the independent V3 reviewer. Offline stand-ins from the public sample (not V3-verified, one edition digest): iitk-boundary-38 (reviewed national label), bsbccl-nit04-2026 lot 02 (Bihar) and karaikal-roads-26 lot 26-01 (Puducherry); search hit, card and detail name the same lot, the file and notice page are separate and an expired file falls back to the notice page. Site (RUN_BROWSER=1, port 3129) at 320 px and 1280 px: each opens with its lot in the URL (Lot 02 / Lot 26-01 pressed), 'Official source' inside the viewport, no horizontal scroll, asOf 2026-12-11."
 exit,R30-exit,R30,,field-pending,v3.r30.tests.test_r30_exit.TestExitR30,,"The recorded private sample on the B30.01-05 provisional edition with official field evidence, real phone/3G and contractor trials, and the independent V3 reviewer. Offline stand-in on the public sample (not V3-verified): 18/18 printed references return their invitation alone at rank 1; 14 district lots x 8 districts = 112 decisions with zero critical errors (the synthetic Darbhanga House lot stays in New Delhi); synthetic latency median 465 ms, p95 2,900 ms with the miss L7 disclosed. Site (RUN_BROWSER=1, port 3130): emulated 3G median 364.8 ms, p95 373.9 ms, no 1 s miss. Search stays in limited preview."
-exit,R31-exit,R31,,field-pending,v3.r31.tests.test_r31_exit.TestExitR31,,"Needs a real notice: B02 has no recorded phase decision and no file-rights grant exists here, so no official attachment listing, per-file access decisions from the publisher's terms or real retrieval receipts are available (private evidence: file inventory and individual access decisions). Offline stand-in on synthetic replica SYN-R31/2026/0001: 5 listed files with printed versions, DRG-21 restricted at policy and never contacted, DRG-22 listed without link, referenced ANX-4 missing, label incomplete; replay digest equal with no new stored file or ledger record; rollback removed DRG-01 bytes and kept its listing reference. Also needs the independent V3 reviewer."
+exit,R31-exit,R31,,field-pending,v3.r31.tests.test_r31_exit.TestExitR31,claude-review ok,"Needs a real notice: B02 has no recorded phase decision and no file-rights grant exists here, so no official attachment listing, per-file access decisions from the publisher's terms or real retrieval receipts are available (private evidence: file inventory and individual access decisions). Offline stand-in on synthetic replica SYN-R31/2026/0001: 5 listed files with printed versions, DRG-21 restricted at policy and never contacted, DRG-22 listed without link, referenced ANX-4 missing, label incomplete; replay digest equal with no new stored file or ledger record; rollback removed DRG-01 bytes and kept its listing reference. Also needs the independent V3 reviewer."
 exit,R32-exit,R32,,field-pending,v3.r32.tests.test_r32_exit.TestExitR32,,"Offline exit passes on a synthetic queue: the permitted PDF is extracted once in the bounded worker, the repeat starts no parser (0 extractions, same digest), and a broken page tree, a truncated PDF and an executable named .dwg are quarantined while boq.xlsx is still extracted. Still needed: a real permitted digital file from an authorised packet (rights grant), the private byte-integrity and parser-isolation results named by the phase, and the independent V3 reviewer. First run reported 'extraction_aborted:None' because the worker's parser reason was not carried through; fixed in reuse.measured_run."
 exit,R33-exit,R33,,field-pending,v3.r33.tests.test_r33_exit.TestExitR33,,"Needs the private evidence named by the phase: a checked OCR page from a permitted real scan and checked spreadsheet cells from a real BOQ workbook, plus the R32 prerequisite and a recorded phase decision (tracker: none) and the independent V3 reviewer. Offline stand-in on synthetic replica SYN-R33/2026/0001: EMD 25000 and closing date 2026-11-30 reopen to their exact OCR crops (page 1), lot 1 estimate 1250000.00 reopens at Summary!C2; a doubtful digit and a field without a reference are suppressed and only page 1 goes to local review; a tampered value fails cell_mismatch; replay digest equal with no duplicate review record."
 exit,R34-exit,R34,,field-pending,v3.r34.tests.test_r34_exit.TestExitR34,,"Needs a real permitted tender: the private requirement text and clause references named by the phase, a permitted copy of its documents (rights grant), R33 prerequisite (tracker: no recorded phase decision) and the independent V3 reviewer. No live document was read here."
@@ -1548,4 +1548,4 @@ exit,R36-exit,R36,,field-pending,v3.r36.tests.test_r36_exit.TestExitR36,,"Needs 
 exit,R37-exit,R37,,field-pending,v3.r37.tests.test_r37_exit.TestExitR37,,"Needs an actual published deadline change verified from issuer evidence (private evidence: version comparison on all surfaces of a deployed edition), R27 + R35 + R36 prerequisites with a recorded phase decision (none recorded), and the independent V3 reviewer. Offline stand-in on the archive's NIT-04/2026-27 lot 02 trace: four pinned revisions committed with outbox events, search card upserted, detail cache expired (15 Jun -> 22 Jun), labelled pair shown, API/card/detail agree for lots 02 and 01, only lot 02 dates and experience terms recomputed (lot 01 digest unchanged), existing indexing store and milestones projector agree, rollback reverts lot 02 to 15 Jun flagged needs_confirmation, replay equal. Opt-in browser run on the local build (port 3137) matched API, card and detail with the archive pins for both lots."
 exit,R38-exit,R38,,field-pending,v3.r38.tests.test_r38_exit.TestExitR38,,"Needs the real BSPTCL notice 35 cancellation order and a real partial withdrawal and replacement tender with official orders, scope citations and issuer detail addresses (private 'Cancellation and replacement evidence'), R36 + R37 recorded phase decisions (none recorded), and the independent V3 reviewer. Offline stand-in on a labelled synthetic replica: package B withdrawn, 10 of 30 units of A withdrawn (20 visible), package C cancelled and re-invited as NIT 52 round 2 with its own identity, lot edge C->52/1 and bound link; A stays open and searchable; cache evicts B and C; historical address shows the closure and successor; rollback suppresses stale open B/C and restores the replayed history; replay equal. Existing cancellations, awards and retenders modules and the site search library agree on their own synthetic cases. Opt-in browser run on the local archive build (port 3138) showed the withdrawn NIT-82 and cancelled RFP-14 records with their governing order documents and 'No active deadline'; the site has no multi-lot withdrawal or replacement example."
 exit,R39-exit,R39,,field-pending,v3.r39.tests.test_r39_exit.TestExitR39,,"Private case history and repair decision named by the phase are not in this repo: needs an authorised report submitted on the website (the served site has no report action, R39.01; pre-R06 product hold), real official directory and route-terms evidence, an owner-approved recovery window run by an authorised runner, the independent V3 reviewer, and prerequisites R29 + R38 with a recorded phase decision (none recorded). Real end-user trials are left for later as the phase says. Offline stand-in (not V3-verified): from the empty-search shell, three reports end as (1) a verified correction (lot 01 indexing lag re-indexed, projection and citation chain verified), (2) a bounded backfill (capture gap bounded 12-01 04:00Z..12-02 04:00Z, pages 12-01..12-04 within the approved window with 12-05..12-08 clipped, 4 requests, lot 02 r1-r3 recovered, chain to the 13 June citation verified) and (3) a documented exclusion (UP route, prohibited since 2026-11-30); coverage recovered 2, excluded 1, open gaps 1; 0 network calls; replay digest equal."
-exit,R40-exit,R40,,not-started,,,
+exit,R40-exit,R40,,field-pending,v3.r40.tests.test_r40_exit.TestExitR40,,"Not available here: the initial 14-day comparison, at least seven consecutive days of real update checks after it, the private pre-repair misses and recovery report, a rollback rehearsal on the authorised runner, live examples for each verified scope, prerequisites B30 + R30 + R35 + R39 with a recorded phase decision (none recorded), the owner's review and the independent V3 reviewer. This phase does not authorise deployment. Offline stand-in (not V3-verified): audit gate -> audit_incomplete; seven simulated drill days -> not qualified; a revision replayed three times -> updates [2, 0, 0]; a date-only publication stays unknown while search delay is 360 s; rollback pauses updates (2 held, 0 created, no outbound path), refuses the unverified newer edition, restores the verified edition (website and API on lot 02 r2), rebuilds the index (cancelled lot excluded), replays 4 retained observations after a restart (cursor 4) and flushes the held updates once (no duplicates); blocked, sparse and inaccessible families [F-roads, F-up, F-water] carried forward as open; owner report draft with no verified scope; 0 outbound calls; replay digest equal."

@@ -51,7 +51,7 @@ class ScopedIndex:
 
 
 def lot_targets(scope, tender):
-    """R36.13 Parse explicit package references into lot IDs of this tender only."""
+    """R36.13 Map package names in a scope to this tender's lot IDs; unknown packages are refused."""
     text = " ".join(scope.casefold().split())
     if text in ALL:
         return sorted(tender["lots"])

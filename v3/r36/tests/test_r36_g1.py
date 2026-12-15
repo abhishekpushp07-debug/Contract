@@ -117,7 +117,7 @@ class TestR36_03(unittest.TestCase):
 
 
 class TestR36_04(unittest.TestCase):
-    """R36.04 A material change recorded only in meeting minutes enters the amendment review queue."""
+    """R36.04 A revised condition that appears only in PB-1 minutes is queued for amendment review."""
 
     def test_a_original(self):
         queue = C.channel_queue(F.channel_events())

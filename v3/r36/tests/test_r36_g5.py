@@ -13,7 +13,7 @@ SIBLING = ("TND-1", "P1", "closing", {"value": "2026-12-15", "locator": F.BASE +
 
 
 class TestR36_21(unittest.TestCase):
-    """R36.21 A revised security amount shows both values with their respective document references."""
+    """R36.21 The security diff keeps the prior and proposed values, each with its own locator."""
 
     def run_log(self, prior):
         log = E.DiffLog()
@@ -54,7 +54,7 @@ def extension(**over):
 
 
 class TestR36_22(unittest.TestCase):
-    """R36.22 Each extension points to the issuing authority's order for the exact tender."""
+    """R36.22 An extension links only to the AUTH-RD order issued for its own tender."""
 
     def test_a_original(self):
         self.assertEqual(E.link_order(extension(), F.orders()),
@@ -82,7 +82,7 @@ OTHER = {"id": "REV-W1", "tender": "TND-2", "changes": {"header": ["v1", "v2"]}}
 
 
 class TestR36_23(unittest.TestCase):
-    """R36.23 A layout correction produces no deadline alert, while a shortened cutoff does."""
+    """R36.23 A font and page-order revision is administrative; an earlier closing raises one shortened alert."""
 
     def run_rev(self, revision):
         alerts = Queue()
@@ -146,7 +146,7 @@ OTHER_CORR = {"issuer": "AUTH-WR", "tender": "TND-2", "official_id": "Corrigendu
 
 
 class TestR36_25(unittest.TestCase):
-    """R36.25 Repeated observations of one official corrigendum generate a single recorded change."""
+    """R36.25 A second listing URL adds an observation, not a second change."""
 
     def run_log(self, extra_url=None):
         log = E.CorrectionLog()
@@ -197,7 +197,7 @@ def proposals():
 
 
 class TestGroupR36_5(unittest.TestCase):
-    """R36-5 An unsupported field difference cannot trigger a public claim."""
+    """R36-5 Diffs with no locator or no exact-tender order are held, never claimed."""
 
     def scenario(self, root, log, claims, held):
         E.public_claims(proposals(), F.orders(), log, claims, held)
