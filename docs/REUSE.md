@@ -1,0 +1,65 @@
+# Reusing these tenders from another website
+
+This is for sites that keep their own records (projects, towers, flats) and want to point at a tender here instead of copying it. Use whatever host this site runs on. Never write the domain into your data: keep it in one setting, because it may change.
+
+## Stable ids
+
+Every tender has an `id`. It is the only thing you need to store.
+
+- GePNIC portals: `gepnic-<portal code>-<tenderId>`, for example `gepnic-demo-2026_DEMO_100002_1`. The portal code and the portal's own tender id are both part of it.
+- Bihar: `bihar-<current tender id>`.
+- Reviewed sample tenders: the printed slug, for example `bsbccl-nit04-2026`.
+- An id uses only letters, digits, `.`, `_` and `-`, at most 128 characters.
+
+An id does not change while the tender is listed. The `aliases` of a tender (the portal's own id, the printed reference) are only extra search words. You cannot read a tender by alias, so store the `id`, never an alias.
+
+A tender has one or more lots. A lot id is unique inside its tender only, so a lot is named by the pair (tender id, lot id). A notice-level tender has one lot, usually `notice`. Read one lot with `GET /api/v1/tenders/{id}?lot=<lot id>`.
+
+## Attach by reference
+
+Store the reference, not the record: the tender id, the lot id if you mean one lot, and the date you attached it. One tender can be attached to as many of your own projects, towers or flats as you like. Each attachment is your own row.
+
+```json
+{
+  "projects": [
+    {
+      "name": "Tower A",
+      "tenders": [
+        {"tender": "gepnic-demo-2026_DEMO_100002_1", "lot": "notice", "attached": "2026-12-15"},
+        {"tender": "bsbccl-nit04-2026", "lot": "02", "attached": "2026-12-15"}
+      ]
+    }
+  ],
+  "flats": [
+    {"name": "A-101", "tenders": [{"tender": "bsbccl-nit04-2026", "lot": "02", "attached": "2026-12-16"}]}
+  ]
+}
+```
+
+Never treat a copy of the tender as the truth. Deadlines, amendments and values change. Show what you last read, say when you read it, and re-read by id when it matters.
+
+## Refresh
+
+Read one tender: `GET /api/v1/tenders/{id}`. Send the `ETag` you got last time as `If-None-Match`; an unchanged tender answers `304` with no body. This read is public and has CORS, so a web page may call it directly.
+
+Read many at once: `GET /api/v1/tenders?ids=a,b,c`. The parameter is `ids`, a comma-separated list of tender ids. At most 100 ids, each matching the id rules above, and the whole value at most 13000 characters; otherwise the answer is `400`. Answers come 12 tenders per page with a `total` and a `next` cursor; send `next` back as `cursor` with the same `ids` to read on. Each item is the whole tender, with `matchedLotId` set to the lot that matched. Because it names saved selections, this read is private: it is sent `Cache-Control: private, no-store`, carries no CORS headers and never answers `304`. Call it from your server, not from a web page.
+
+When a tender is no longer listed, it has closed or was withdrawn. The API says so by absence, with no reason attached:
+
+- `GET /api/v1/tenders/{id}` answers `404` (`Unknown tender in this archive`). A `404` for `?lot=` with a known tender (`Unknown lot in this invitation`) means that lot is gone.
+- In `?ids=` the id is left out of `items` and `total`. Compare what you asked for with what came back.
+
+In live mode a lot is served only until its deadline, and a withdrawn or cancelled lot has no deadline, so a closed tender disappears at once. In the reviewed sample, closed and withdrawn tenders stay readable and show `status` on the lot. Treat a `404` or a missing id as "closed or withdrawn": keep your own attachment, mark it closed with the date you noticed, and stop refreshing it. The API cannot tell you which of the two it was, or exactly when.
+
+## Bulk
+
+`GET /api/v1/export?format=csv` or `format=ndjson` downloads the open tenders that match the same filters as the search (`state`, `district`, `buyer` and others), one row per lot. `q`, `ids` and paging are refused. See the README for the columns.
+
+## Schema and manifest
+
+- `/schema/tender-v1.json` is a JSON Schema (draft 2020-12) of one tender as `GET /api/v1/tenders/{id}` returns it. It is closed: an unknown property is a change of version, and the file name carries the version.
+- `GET /api/v1/manifest` says what the current data is: the schema location, `schemaVersion`, `asOf`, the `edition` (digest, source, `generatedAt` when known, and `refresh`: `ok`, `stale` or `failed`; `null` for the pinned archive), the counts of tenders, lots and states, the endpoints, the id rules and the attribution. It takes no parameters and supports `ETag`, so poll it cheaply and refresh your attachments when `edition.digest` changes.
+
+## Attribution and licence
+
+Where a district was worked out from a PIN code, the area names come from [GeoNames](https://www.geonames.org/) postal codes, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit them wherever you show or pass on such a district: "District areas from PIN codes: GeoNames (CC BY 4.0)". The tender's `notes` say when a state or district has this basis. Exports repeat the credit in `X-Attribution`, and the manifest lists it under `attribution`. Tender text and documents belong to their issuers; follow the links to the source for the documents themselves.
