@@ -229,14 +229,14 @@ test('sample mode keeps one pinned catalogue and unchanged responses', async () 
   assert.equal(current().search, search);
   assert.equal(current().findTender, findTender);
   const response = GET(new Request('http://localhost/api/v1/tenders?state=Bihar'));
-  assert.deepEqual([...response.headers.keys()], ['cache-control', 'content-type', 'etag']);
+  assert.deepEqual([...response.headers.keys()], ['access-control-allow-origin', 'access-control-expose-headers', 'cache-control', 'content-type', 'etag']);
   assert.deepEqual(await response.json(), JSON.parse(JSON.stringify(search({state: 'Bihar'}))));
   const failed = GET(new Request('http://localhost/api/v1/tenders?cursor=12.stale'));
   assert.equal(failed.status, 400);
-  assert.deepEqual([...failed.headers.keys()], ['cache-control', 'content-type']);
+  assert.deepEqual([...failed.headers.keys()], ['access-control-allow-origin', 'cache-control', 'content-type']);
   const request = new Request('http://localhost/api/v1/tenders');
-  assert.deepEqual([...reply(request, {}).headers.keys()], ['cache-control', 'content-type', 'etag']);
-  assert.deepEqual([...problem(404, 'x').headers.keys()], ['cache-control', 'content-type']);
+  assert.deepEqual([...reply(request, {}).headers.keys()], ['access-control-allow-origin', 'access-control-expose-headers', 'cache-control', 'content-type', 'etag']);
+  assert.deepEqual([...problem(404, 'x').headers.keys()], ['access-control-allow-origin', 'cache-control', 'content-type']);
 });
 
 test('the bundled archive stays pinned to its build in sample and live modes', () => {

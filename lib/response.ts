@@ -8,6 +8,12 @@ const labels = (edition?: Edition): Record<string, string> => edition ? {
   'X-Edition-Refresh': edition.stale ? 'stale' : edition.refreshFailed ? 'failed' : 'ok',
 } : {};
 
+// Public reads may be used from any web page. Personal replies and credentials never are.
+const open = (personal: boolean): Record<string, string> => personal ? {} : {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Expose-Headers': 'ETag, X-Edition, X-Edition-Source, X-Edition-Refresh',
+};
+
 export function reply(request: Request, data: unknown, personal = false, edition?: Edition) {
   const body = JSON.stringify(data);
   const tag = '"' + createHash('sha256').update(body).digest('base64url') + '"';
@@ -15,6 +21,7 @@ export function reply(request: Request, data: unknown, personal = false, edition
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': personal ? 'private, no-store' : 'public, max-age=0, must-revalidate',
     ETag: tag,
+    ...open(personal),
     ...labels(edition),
   });
   if (!personal && request.headers.get('If-None-Match')?.split(',').some(t => t.trim() === tag)) {
@@ -23,6 +30,7 @@ export function reply(request: Request, data: unknown, personal = false, edition
   return new Response(body, { headers });
 }
 
-export function problem(status: number, error: string, edition?: Edition) {
-  return Response.json({ error }, {status, headers: {'Cache-Control': 'no-store', ...labels(edition)}});
+// Every caller reads public data, so errors are readable cross-origin unless a caller says otherwise.
+export function problem(status: number, error: string, edition?: Edition, personal = false) {
+  return Response.json({ error }, {status, headers: {'Cache-Control': 'no-store', ...(personal ? {} : {'Access-Control-Allow-Origin': '*'}), ...labels(edition)}});
 }
