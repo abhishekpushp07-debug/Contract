@@ -21,7 +21,8 @@ class Misses(s.Offline):
     def entry(self, k, closing=CLOSE, detail=False, absent=None):
         page = f.fields(100000 + k, work_item_id=l2.work_id(k), published=f"2027-01-1{3 - k}T05:30:00Z", closing=closing,
                         org_chain=[s.ORG, "North Circle", "Works Division"])
-        return f.entry(page, f.detail(100000 + k, work_item_id=l2.work_id(k), closing=closing) if detail else None,
+        read = {"worksite_read": True} if detail == "read" else {}  # L10.12 "read": a detail stored since L10.12
+        return f.entry(page, f.detail(100000 + k, work_item_id=l2.work_id(k), closing=closing, **read) if detail else None,
                        seen="2027-01-14T08:00:00Z", absent=absent)
 
     def setup_store(self, rows=None, directory=None):
@@ -117,7 +118,7 @@ class Hold(Misses):
         self.assertEqual((self.dir / "misses.json").read_bytes(), st._seal("misses", {}))
 
     def test_pruning_drops_rows_that_got_a_detail_closed_unlisted_or_gone(self):
-        self.setup_store({1: dict(detail=True), 2: dict(closing="2027-01-15T07:00:00Z"), 3: dict(absent="2027-01-14T08:00:00Z"),
+        self.setup_store({1: dict(detail="read"), 2: dict(closing="2027-01-15T07:00:00Z"), 3: dict(absent="2027-01-14T08:00:00Z"),
                           4: {}})
         self.put_misses({"demo": {T1: self.stamp(0), T2: self.stamp(0), T3: self.stamp(0), l2.tender_id(4): self.stamp(0),
                                   l2.tender_id(5): self.stamp(0)}})
