@@ -324,9 +324,10 @@ class State(Seeded):
     def test_the_pinned_list_is_exact_and_checked(self):
         pinned = {c: list(n) for c, n in sd.SEEDS.items()}
         self.assertEqual(sha256(st.canon(pinned)).hexdigest(),
-                         "f0954271efb1a7c81977047b521133f6fb237df43a5fdc32ee0385045290e04e")
-        self.assertEqual((list(pinned), [len(n) for n in pinned.values()]), (["eps", "epr"], [4, 2]))
-        self.assertEqual(pinned["epr"], ["Central Public Works Department", "Delhi Development Authority"])
+                         "664ea2f8b8b7f7e13b7ae643c3426601043bae06bd5026ebc120aadece4b1dbc")
+        self.assertEqual((list(pinned), [len(n) for n in pinned.values()]), (["eps", "epr", "mah", "mph", "uph", "wbl"], [4, 3, 1, 2, 2, 2]))
+        self.assertEqual(pinned["epr"], ["Central Public Works Department", "Delhi Development Authority", "DG,BSF,MHA"])
+        self.assertEqual(pinned["uph"][0], "Varanasi Nagar Nigam  Varanasi")  # two spaces, as the portal prints it
         with self.assertRaises(TypeError):
             sd.SEEDS["demo"] = (t.SEED,)  # read-only
         for bad in ({"EPS": (t.SEED,)}, {"demo": [t.SEED]}, {"demo": ("A|B",)}, {"demo": (" " + t.SEED,)},

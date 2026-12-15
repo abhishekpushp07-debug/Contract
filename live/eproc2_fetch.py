@@ -70,6 +70,7 @@ from hashlib import sha256
 import http.client
 import http.cookiejar
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -99,6 +100,7 @@ MAX_DELAY = 120  # a Crawl-delay above this many seconds stops the round
 MIN_INTERVAL = timedelta(minutes=10)  # between two rounds
 MAX_DETAILS = 20  # previews read in one round, at most
 DETAIL_WALL = 120.0  # seconds from the start of the detail phase after which no preview is started
+MAX_DETAIL_WALL = 900.0  # L10.06: the largest --detail-wall (the runner stops any job after 900 s)
 MISS_LIMIT = 3  # refusals of one tender's preview after which it is not asked for again
 ENDING_MISSES = MISS_LIMIT - 1  # the most misses that outcomes ending the phase can add up to
 DETAIL_CAP = 8 * 1024 * 1024  # bytes of one preview
@@ -623,8 +625,13 @@ def main(argv=None, **injected):
     ap.add_argument("--state-dir", required=True, help="where bihar.json is kept")
     ap.add_argument("--use-proxy", action="store_true", help="honour the proxy environment variables (ignored otherwise)")
     ap.add_argument("--max-details", type=int, default=MAX_DETAILS, help="tender previews to read per round (0: none)")
+    ap.add_argument("--detail-wall", type=float, default=DETAIL_WALL,
+                    help=f"seconds after which no preview is started (default {DETAIL_WALL:g}, at most {MAX_DETAIL_WALL:g})")
     args = ap.parse_args(argv)
+    if not (math.isfinite(args.detail_wall) and 0 < args.detail_wall <= MAX_DETAIL_WALL):
+        ap.error(f"--detail-wall must be above 0 and at most {MAX_DETAIL_WALL:g} seconds")
     injected.setdefault("max_details", max(0, args.max_details))
+    injected.setdefault("detail_wall", args.detail_wall)  # L10.06: the parallel live job gives Bihar the whole job
     if "opener" not in injected:
         injected["opener"] = make_opener(args.use_proxy)
     code, summary = fetch(args.state_dir, **injected)
