@@ -10,8 +10,12 @@ the site reads with CONTRACT_ARCHIVE=live (data/README.md, "Live editions").
 
 Map: id "gepnic-<portal code>-<tenderId>"; buyer and division are the first and last parts of the
 organisation chain; source is the portal origin + "/", because GePNIC has no stable public link
-to one tender; one lot "notice" has the closing time in IST as its deadline. State, district and
-city are never set: an issuer's office is not a worksite.
+to one tender; one lot "notice" has the closing time in IST as its deadline. A city is never set, and the issuer's office
+is not a worksite.
+L10.13 PIN: the state is the issuing state (L10.01), else the state of the stored detail's work item PIN code (never
+the page's; live/pin_areas.py, PIN areas (c) GeoNames, CC BY 4.0), each with a note. The district is the PIN's
+when it lies in one district and in the lot's state. A PIN that lies in two states, in none known or in another
+state than the issuing one adds nothing. Notes: state, district, then the L10.03 ones.
 L10.03 Values: when the stored detail (never the page) has them, the lot carries estimate and emd (0 is kept; a
 value the site would refuse is left out) and the notes follow the state note: "Estimated value as published on
 the portal.", then one fees note ("Tender fee ₹4,712 + processing fee ₹500, as published on the portal.", or
@@ -70,6 +74,7 @@ import time
 from urllib.parse import urlsplit
 
 from live import gepnic_store as st
+from live import pin_areas
 
 IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
 LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
@@ -91,7 +96,17 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
                  "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand",
                  "tntenders.gov.in": "Tamil Nadu", "govtprocurement.delhi.gov.in": "Delhi"}
 ORG_STATES = {"Delhi Development Authority": "Delhi", "Municipal Corporation of Delhi": "Delhi"}  # names as the portals print them
-STATES = frozenset(PORTAL_STATES.values()) | frozenset(ORG_STATES.values()) | {"Bihar"}
+# L10.13 The 36 states and union territories, as the labels of geo/data/directory.json (a test keeps them in step).
+STATES = frozenset((
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
+    "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha",
+    "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+    "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir",
+    "Ladakh", "Lakshadweep", "Puducherry"))
+DISTRICT_LIMIT = 100  # characters; the site's filter reads at most 100
+PIN_STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}. The exact worksite is not confirmed."
+PIN_DISTRICT_NOTE = ("District {0}: the work item's PIN code {1} is in {0} district (PIN areas \u00a9 GeoNames, CC BY 4.0). "
+                     "The exact worksite is not confirmed.")
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
 ESTIMATE_NOTE = "Estimated value as published on the portal."
 FEES_NOTE = "{}, as published on the portal."
@@ -109,7 +124,7 @@ STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
-_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd", "state"}
+_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd", "state", "district"}
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -176,6 +191,35 @@ def issuing_state(origin, buyer):
     return (state, ORG_STATE_NOTE.format(state, buyer)) if state is not None else (None, None)
 
 
+def pin_area(f):
+    """(pincode, state, district or None, location or None) from the stored detail's fields `f` (never the page's),
+    or None when it has no PIN that lies in one state."""
+    pin = f.get("pincode")
+    area = pin_areas.area(pin) if isinstance(pin, str) else None
+    if area is None:
+        return None
+    place = f.get("location")
+    place = " ".join(place.split()) if isinstance(place, str) and place.strip() else None
+    return pin, area[0], area[1], place
+
+
+def worksite(lot, state, note, f):
+    """L10.13: set the lot's state and its note (state, note from issuing_state, or None, None), then the PIN's district.
+    A state the portal or buyer names is kept; the work item's PIN gives the state only when none is named,
+    and a district only when its state is the lot's. Nothing is added for no PIN, an unknown PIN or a PIN in
+    another state."""
+    found = pin_area(f)
+    if state is None and found is not None:
+        pin, state, _, place = found
+        note = PIN_STATE_NOTE.format(state, pin, f' (location "{place}")' if place else "", state)
+    if state is not None:
+        lot["state"] = state
+        lot["notes"].append(note)
+        if found is not None and found[1] == state and found[2] is not None:
+            lot["district"] = found[2]
+            lot["notes"].append(PIN_DISTRICT_NOTE.format(found[2], found[0]))
+
+
 def values(lot, f):
     """L10.03: from the stored detail's fields `f` (never the page's), the estimate, the EMD and the fees a stored detail carries, as lot fields and notes after
     the existing ones, in the order estimate, fees, exemption. An amount the site would refuse is left
@@ -197,8 +241,9 @@ def values(lot, f):
 
 
 def to_tender(code, origin, tender_id, entry):
-    """One stored row as a Tender record (lib/catalogue.ts). It never carries a district or city; the
-    state is the issuing state (L10.01), with a note that the worksite is not confirmed."""
+    """One stored row as a Tender record (lib/catalogue.ts). It never carries a city; the state is the
+    issuing state (L10.01), else the state of the detail's PIN code, and the district is the PIN's (L10.13),
+    each with a note that the worksite is not confirmed."""
     f = merged(entry)
     title, chain, reference = f["title"], f["org_chain"], f.get("reference") or tender_id
     deadline = _instant(f["closing"]).astimezone(IST).strftime("%Y-%m-%dT%H:%M")
@@ -210,11 +255,9 @@ def to_tender(code, origin, tender_id, entry):
               "checked": _instant(entry["last_seen"]).isoformat(), "lots": [lot]}
     if len(chain) > 1:
         record["division"] = chain[-1]
-    state, note = issuing_state(origin, chain[0])
-    if state is not None:
-        lot["state"] = state
-        lot["notes"].append(note)
-    values(lot, entry["fields"].get("detail", {}))
+    detail = entry["fields"].get("detail", {})
+    worksite(lot, *issuing_state(origin, chain[0]), detail)
+    values(lot, detail)
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
     return record
@@ -314,6 +357,16 @@ def _estimate_valid(value):
     return type(value) is int and 0 <= value <= 10 ** 12
 
 
+def _district_valid(lot):
+    """No district, or a trimmed, non-empty one of at most DISTRICT_LIMIT characters without control characters, with a state."""
+    if "district" not in lot:
+        return True
+    value = lot["district"]
+    return (isinstance(value, str) and value != "" and value == value.strip(_JS_SPACE) == value.strip()
+            and len(value) <= DISTRICT_LIMIT and not _CONTROL.search(value)
+            and isinstance(lot.get("state"), str) and lot["state"] in STATES)
+
+
 def _lot_valid(lot):
     evidence, changes, deadline = lot.get("evidence"), lot.get("changes"), lot.get("deadline")
     if not (set(lot) <= _LOT_KEYS and isinstance(evidence, list) and isinstance(changes, list)
@@ -322,6 +375,7 @@ def _lot_valid(lot):
     links = evidence + [change.get("evidence") for change in changes]
     return (isinstance(lot.get("id"), str) and lot["id"] != "" and isinstance(lot.get("title"), str)
             and lot.get("timeZone", "IST") == "IST" and ("state" not in lot or (isinstance(lot["state"], str) and lot["state"] in STATES))
+            and _district_valid(lot)
             and _estimate_valid(lot.get("estimate", 0)) and _estimate_valid(lot.get("emd", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
             and ("deadline" not in lot or (isinstance(deadline, str) and _day(deadline[:10])
                                            and _LOCAL.fullmatch(deadline) is not None)))

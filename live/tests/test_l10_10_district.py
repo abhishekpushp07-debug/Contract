@@ -126,7 +126,8 @@ class Refused(f.Offline):
         record = self.record(district="Gaya")
         del record["lots"][0]["state"]
         self.assertFalse(ee.valid(record))
-        self.assertFalse(ex.valid(self.record(district="Gaya")))  # the GePNIC checks still know no district
+        self.assertTrue(ex.valid(self.record(district="Gaya")))  # L10.13: the general check knows districts, any of the 36 states
+        self.assertTrue(ex.valid(self.record(state="Delhi", district="Gaya")))  # and only eproc2_export insists on Bihar's 38
         self.assertFalse(ee.valid(None))
 
     def test_render_refuses_a_bad_district(self):
@@ -154,8 +155,10 @@ class Refused(f.Offline):
 
     def test_the_merge_accepts_a_bihar_district_and_the_site_refuses_none_of_them(self):
         from live import editions
-        self.assertIs(editions.valid, ee.valid)
-        self.assertIs(editions.render, ee.render)
+        # L10.13: the merge uses the general check, which GePNIC districts need; eproc2_export keeps its Bihar check
+        self.assertIs(editions.ex.valid, ex.valid)
+        self.assertIs(editions.ex.render, ex.render)
+        self.assertFalse(hasattr(editions, "valid"))
 
 
 class Replay(f.Offline):
