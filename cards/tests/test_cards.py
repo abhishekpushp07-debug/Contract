@@ -96,6 +96,17 @@ class Cards(unittest.TestCase):
         unit.pop("status", None)
         self.assertEqual(render_card(req)["documents"], "No file attached")
 
+    def test_a_state_only_lot_names_just_the_state(self):  # L10.20
+        req = project()
+        unit = req["tender"]["lots"][0]
+        for key in ("city", "district", "workDistricts"):
+            unit.pop(key, None)
+        unit["state"] = "Bihar"
+        view = render_card(req)
+        self.assertEqual(view["worksite"], "Bihar")
+        unit.pop("state")
+        self.assertEqual(render_card(req)["worksite"], "Location not published")
+
     def test_locations_and_lot_isolation(self):
         req = project()
         unit = req["tender"]["lots"][0]

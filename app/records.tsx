@@ -58,7 +58,7 @@ function Location({ lot, paths }: { lot: Lot; paths: StatePaths }) {
   return <>
     {city && link("city", city)}
     {districts.map(d => link("district", d))}
-    <a href={paths[state]}>{state}{!(city || districts.length) && " (state or UT only)"}</a>
+    <a href={paths[state]}>{state}</a>
   </>;
 }
 
