@@ -62,7 +62,7 @@ In live mode a lot is served only until its deadline, and a withdrawn or cancell
 ## Schema and manifest
 
 - `/schema/tender-v1.json` is a JSON Schema (draft 2020-12) of one tender as `GET /api/v1/tenders/{id}` returns it. It is closed: an unknown property is a change of version, and the file name carries the version.
-- `GET /api/v1/manifest` says what the current data is: the schema location, `schemaVersion`, `asOf`, the `edition` (digest, source, `generatedAt` when known, and `refresh`: `ok`, `stale` or `failed`; `null` for the pinned archive), the counts of tenders, lots and states, the endpoints, the id rules and the attribution. It takes no parameters and supports `ETag`, so poll it cheaply and refresh your attachments when `edition.digest` changes.
+- `GET /api/v1/manifest` says what the current data is: the schema location, `schemaVersion`, `site` (`{ name, url }`: the site's name and its canonical URL, `null` when none is configured), `asOf`, the `edition` (digest, source, `generatedAt` when known, and `refresh`: `ok`, `stale` or `failed`; `null` for the pinned archive), the counts of tenders, lots and states, the endpoints, the id rules and the attribution. It takes no parameters and supports `ETag`, so poll it cheaply and refresh your attachments when `edition.digest` changes. The manifest names the site and its canonical URL; never store the host, store the id: the address may change, tender and lot ids do not.
 
 ## Attribution and licence
 

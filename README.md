@@ -144,6 +144,18 @@ After an approved import, use `CONTRACT_ARCHIVE=local npm run build` and `CONTRA
 
 To replay a labelled set of known searches with expected official file URLs, run `CONTRACT_ARCHIVE=local node --experimental-strip-types scripts/check-search.mjs /path/to/references.json`. An expected parent and its linked files must occur within the first five results. The checker does not fetch issuer documents.
 
+## Running on another address
+
+The same code and data run under another name or address. Three settings, read on the live server for every request (a sample or local build reads them at build):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `CONTRACT_SITE_NAME` | `contract` | Name in the page title, 1 to 40 characters, no control characters. An invalid value falls back to the default. |
+| `CONTRACT_SITE_URL` | unset | Canonical origin, `https://host[:port]` (`http://` only for localhost or another loopback host), with no path, query, fragment or credentials. When set, it is the base for permalinks, `metadataBase`, the sitemap and the manifest. An invalid value is treated as unset. |
+| `CONTRACT_INDEXABLE` | off | Exactly `1` lets search engines index the site. |
+
+By default the site is noindex: pages say `noindex`, `/robots.txt` disallows everything and `/sitemap.xml` is empty. With `CONTRACT_INDEXABLE=1`, `/robots.txt` allows `/` and disallows `/api/`, and names the sitemap when `CONTRACT_SITE_URL` is set. The sitemap lists the home page, state pages and district pages, not individual tenders. Every response also carries `X-Robots-Tag: noindex, nofollow` unless `CONTRACT_INDEXABLE=1`; response headers are fixed when the site is built, so set it for the build as well as for the server (the deploy job builds with the server's settings).
+
 ## Replay reviewed examples
 
 With Node 24 and Python 3.11 or later, run the following commands in a clean checkout. Neither command needs a package install or a private archive.

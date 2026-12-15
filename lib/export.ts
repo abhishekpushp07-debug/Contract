@@ -1,5 +1,6 @@
 import { QueryError, parseQuery } from './search.ts';
 import { lotPath } from './cards.ts';
+import { site } from './site.ts';
 import type { Query, Results } from './catalogue.ts';
 
 // Downloads for spreadsheets and programs: one row per lot of every tender the ordinary search matches.
@@ -120,6 +121,8 @@ const HOST = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
  * header, else the request URL. A loopback or malformed host gives '' (relative permalinks), never a link that only
  * works on the server itself. No domain is hard-coded: the site may move. */
 export function publicOrigin(request: Request) {
+  const configured = site().url;  // a configured canonical host is the truth: it beats forwarded headers
+  if (configured) return configured;
   const url = new URL(request.url);
   const first = (name: string) => request.headers.get(name)?.split(',')[0].trim() || '';
   const proto = first('x-forwarded-proto').toLowerCase();

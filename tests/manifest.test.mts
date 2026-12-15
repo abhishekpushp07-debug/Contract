@@ -23,7 +23,7 @@ test('the manifest has the documented shape and counts equal the ordinary reads'
   const res = await call();
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.deepEqual(Object.keys(body), ['schema', 'schemaVersion', 'asOf', 'edition', 'counts', 'endpoints', 'ids', 'attribution']);
+  assert.deepEqual(Object.keys(body), ['schema', 'schemaVersion', 'site', 'asOf', 'edition', 'counts', 'endpoints', 'ids', 'attribution']);
   assert.equal(body.schema, '/schema/tender-v1.json');
   assert.equal(body.schemaVersion, 1);
   assert.equal(body.asOf, archive(parseQuery(new URLSearchParams())).asOf);

@@ -1,5 +1,6 @@
 import { parseQuery } from './search.ts';
 import { stateCounts } from './reuse.ts';
+import { site } from './site.ts';
 import type { Edition } from './search.ts';
 import type { Query, Results } from './catalogue.ts';
 
@@ -46,6 +47,7 @@ export function manifest(search: Search, edition?: Edition) {
   return {
     schema: schemaPath,
     schemaVersion: 1,
+    site: { name: site().name, url: site().url ?? null },
     asOf,
     edition: edition ? {
       digest: edition.digest, source: edition.source, ...(edition.generatedAt && { generatedAt: edition.generatedAt }),
