@@ -11,7 +11,7 @@
 | Scope | Offline controls and tests for R04–R06, B01–B30, R26–R40 under `v3/`, plus the R04 command-safety fixes |
 | Authorisation | The owner later widened it in chat (14 Dec 2026): do whatever is right for the project, including spending up to $500 and deploying on AWS. Nothing has been spent. Nothing is deployed: the AWS kit in `deploy/aws/` waits for the owner to create the server. |
 | Still not done, by the guide's own rules | Live collection without a recorded per-source rights decision (F20), schedules, external messages, tracker edits, evidence transfer, pushes to `main`, product edits in `app/` and `lib/` (R06 hold) |
-| Other writers checked | Outgoing coordinator released; no V3 process found in this container |
+| Other writers checked | Outgoing coordinator released; no V3 process in this container. Later found: another Claude writer pushed three product commits to `main` (be9b5db, 419e11a, b2ca7be; live editions, 18:46–19:11Z on 14 Dec) touching `app/` and `lib/`. This branch merged them at 5a5ed9f with no conflicts and re-ran every check. |
 | Wave 14 | Not recovered. B01.05, B01.08, B01.11, B01.13 originals remain inaccessible |
 | Next handoff | `v3/LEDGER.md`, `v3/ledger.csv`, `v3/REPORT.md` and `v3/FIELD-PACK.md` at the last commit on this branch |
 
@@ -37,7 +37,9 @@ before its members.
 None of this replaces the V3 Rules' mandated reviewer roles, which have not
 reviewed this work. Every `offline-pass` is therefore private pending work.
 
-Final checks on this branch: `python3 -B v3/run.py`, `npm test`,
-`npm run typecheck`, `TENDER_TEST_JOBS=1 scripts/check_replays.py` (2,392 cases)
-and `npm run build` all exited 0. `app/` and `lib/` are byte-identical to the
-base commit.
+Final checks on this branch after merging `main` at b2ca7be: `python3 -B v3/run.py`
+(also with `RUN_BROWSER=1` for the 11 phases that have website tests), `npm test`
+(109 Node tests and every Python suite), `npm run typecheck`,
+`TENDER_TEST_JOBS=1 scripts/check_replays.py` (2,392 cases) and `npm run build` all
+exited 0. This branch makes no change to `app/` or `lib/`: they are identical to
+`main` at b2ca7be.
