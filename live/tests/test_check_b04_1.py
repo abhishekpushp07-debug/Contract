@@ -13,17 +13,20 @@ from live.runner import Runner, make_token  # noqa: E402  (imported after the tr
 
 T0, SOURCE = s.T0, s.SOURCE
 KEY = f"{SOURCE}/changes"
-EARLY, EXPIRY, TAKEN = "2026-12-15T09:16:59Z", "2026-12-15T09:17:00Z", "2026-12-15T09:18:00Z"
+FLUSHED = "2026-12-15T09:07:30Z"  # the cron clock reads 30 s later after each check: the first batch commits
+EARLY, EXPIRY, TAKEN = "2026-12-15T09:17:29Z", "2026-12-15T09:17:30Z", "2026-12-15T09:18:00Z"
 WINDOWS = dict(notices=s.wid(SOURCE, "notices", 900, "IST", "2026-12-15T09:00:00Z"),
                changes=s.wid(SOURCE, "changes", 3600, "IST", "2026-12-15T08:30:00Z"),
                files=s.wid(SOURCE, "files", 10800, "IST", "2026-12-15T06:30:00Z"),
                archives=s.wid(SOURCE, "archives", 86400, "IST", "2026-12-14T18:30:00Z"),
                awards=s.wid(SOURCE, "awards", 43200, "IST", "2026-12-15T06:30:00Z"))
-# Cron, in a new session with no terminal: the notices check succeeds; the changes check dies mid-run.
-CRON = ("def notices(source, lease):\n    return dict(found=3)\n"
+# Cron, in a new session with no terminal, on a clock that moves 30 s per reading: the notices check succeeds and
+# its batch commits (renewing the waiting changes lease); then the changes check dies mid-run.
+CRON = ("import itertools\nticks = itertools.count(int(sys.argv[5]), 30)\n"
+        "def notices(source, lease):\n    return dict(found=3)\n"
         "def changes(source, lease):\n    os.kill(os.getpid(), signal.SIGKILL)\n"
         "main(['tick', '--state-dir', sys.argv[3], '--token', sys.argv[4], '--worker', 'cron'],\n"
-        "     clock=lambda: float(sys.argv[5]), checks=dict(notices=notices, changes=changes))\n")
+        "     clock=lambda: float(next(ticks)), checks=dict(notices=notices, changes=changes))\n")
 
 
 def never(source, lease):
@@ -44,7 +47,8 @@ class GroupCheck(s.Store):
     def test_routes_run_on_their_own_windows_and_one_replacement_takes_the_abandoned_one(self):
         self.assertEqual(self.dead, dict(key=KEY, window=WINDOWS["changes"], worker="cron", epoch=2, granted=T0,
                                          expires=EXPIRY))
-        self.assertEqual(self.state()["checkpoints"][f"{SOURCE}/notices"]["outcome"], dict(found=3))
+        notices = self.state()["checkpoints"][f"{SOURCE}/notices"]
+        self.assertEqual((notices["epoch"], notices["at"], notices["outcome"]), (1, FLUSHED, dict(found=3)))
         states = dict(notices="done", changes="leased", files="overdue", archives="overdue", awards="overdue")
         self.assertEqual([(r["key"], r["state"], r["window"]) for r in self.runner.status(T0)],
                          [(f"{SOURCE}/{route}", states[route], WINDOWS[route]) for route in states] +
@@ -96,7 +100,7 @@ class GroupCheck(s.Store):
         checkpoint = replacement.commit(lease, dict(found=5), TAKEN)
         self.assertEqual(self.assert_no_write(lambda: replacement.commit(lease, dict(found=5), TAKEN)), checkpoint)
         self.assertIsNone(self.assert_no_write(lambda: replacement.claim(SOURCE, "changes", TAKEN)))
-        self.assertEqual(self.state()["rev"], 8)
+        self.assertEqual(self.state()["rev"], 7)
 
 
 if __name__ == "__main__":
