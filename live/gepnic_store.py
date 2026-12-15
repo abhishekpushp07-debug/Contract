@@ -82,6 +82,9 @@ def _validate(kind, data):
             elif kind == "seeds":  # L07.01 {portal code: {seed: last try}}; a try is parsed, so it must be a real date
                 _need(g._org(key) and _stamp(item))
                 datetime.strptime(item, "%Y-%m-%dT%H:%M:%SZ")  # ValueError (so Corrupt) for 0000-00-00 or 31 Feb
+            elif kind == "misses":  # L10.05 {portal code: {tender id: last missed detail}}; parsed like a seed try
+                _need(g._is(key, g._TENDER_ID) and _stamp(item))
+                datetime.strptime(item, "%Y-%m-%dT%H:%M:%SZ")
 
 
 def _kind(key, value):
