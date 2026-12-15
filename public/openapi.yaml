@@ -4,10 +4,10 @@ info:
   version: 0.4.0
   description: >-
     Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
-    Public reads (every response except those with ids or q, which are private) send
-    Access-Control-Allow-Origin: * and expose ETag, X-Edition, X-Edition-Source and X-Edition-Refresh,
-    so any web page may read them with a plain GET, including the 304 for If-None-Match and error text.
-    Private replies carry no CORS headers. No credentials are accepted and no OPTIONS preflight is served.
+    Every response sends Access-Control-Allow-Origin: * and exposes ETag, X-Edition, X-Edition-Source and
+    X-Edition-Refresh, so any web page may read it with a plain GET, including the 304 for If-None-Match and
+    error text. Replies to ids or q stay private (no-store). No credentials are accepted and no OPTIONS
+    preflight is served.
 servers:
   - url: /api/v1
 paths:

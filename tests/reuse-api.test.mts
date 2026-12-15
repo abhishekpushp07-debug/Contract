@@ -24,13 +24,15 @@ test('public replies and their 304s carry CORS', async () => {
   }
 });
 
-test('personal queries carry no CORS header', async () => {
+test('a batch by ids or a text search is readable cross-origin and stays private, no-store (L11.03)', async () => {
   const id = (await (await call(tenders, 'tenders')).json()).items[0].id;
   for (const [route, path] of [[tenders, 'tenders?ids=' + id], [tenders, 'tenders?q=road'], [buyers, 'buyers?q=public']] as const) {
     const r = await call(route, path);
     assert.equal(r.status, 200, path);
     assert.equal(r.headers.get('Cache-Control'), 'private, no-store', path);
-    assert.deepEqual(cors(r), [], path);
+    assert.equal(r.headers.get('Access-Control-Allow-Origin'), '*', path);
+    assert.equal(r.headers.get('Access-Control-Allow-Credentials'), null, path);
+    assert.equal(r.headers.get('ETag') !== null, true, path);
   }
 });
 
