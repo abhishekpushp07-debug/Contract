@@ -547,10 +547,13 @@ def _feed(run, rep, service, key, code, prefix):
 
 
 def _backfill_rows(run, rep, service, key, code, limit):
-    """Read the details of up to `limit` rows of a fresh _backfill list; L10.05 a miss is recorded only when a request went out."""
+    """Read the details of up to `limit` rows of a fresh _backfill list; L10.05 a miss is recorded only when a request went out.
+    L10.12 A read counts only when this row's own entry now holds a detail marked worksite_read: an answer stored
+    under another tender id, or with none, leaves the row a candidate, so it is held as a miss like a refusal."""
     for tender_id, work_item_id in (_backfill(run, code)[:limit] if limit else ()):
         sent = run.ex.count
-        if _read_detail(run, rep, service, key, code, work_item_id, "backfilled"):
+        if (_read_detail(run, rep, service, key, code, work_item_id, "backfilled")
+                and run.store.get(code, {}).get(tender_id, {}).get("fields", {}).get("detail", {}).get("worksite_read")):
             run.misses.get(code, {}).pop(tender_id, None)
         elif run.ex.count > sent:  # L10.05 only a request that went out can miss
             run.misses.setdefault(code, {})[tender_id] = run.now()

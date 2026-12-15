@@ -216,6 +216,17 @@ FIELDS = ("work_item_id", "tender_id", "reference", "title", "published", "closi
 RUPEES = ("estimate", "emd", "fee", "processing")  # L10.03: whole rupees, detail scope only
 
 
+WORKSITE = ("pincode", "location", "worksite_read")  # L10.12
+
+
+def _worksite_only(old, new):
+    """L10.12 A detail stored before L10.12, read again: it gains only the worksite fields. That is the first sight
+    of those fields, not a change of the tender, so `previous` and `last_changed` stay as they were."""
+    if old is None or "worksite_read" in old or not new.get("worksite_read"):
+        return False
+    return {k: v for k, v in old.items() if k not in WORKSITE} == {k: v for k, v in new.items() if k not in WORKSITE}
+
+
 def put(store, outcome, now):
     """Fold a detail or page outcome in. A row whose provenance does not match its outcome
     refuses the whole outcome. Unknown, empty and slice outcomes write nothing."""
@@ -234,8 +245,9 @@ def put(store, outcome, now):
             "first_seen": now, "last_seen": now, "last_changed": now, "digest": {}, "fields": {},
             "previous": [], "not_listed_since": None}
         entries[row.tender_id] = entry
-        if entry["fields"].get(scope) != fields:
-            if scope in entry["digest"]:  # a first sight of a scope is not a change
+        old = entry["fields"].get(scope)
+        if old != fields:
+            if scope in entry["digest"] and not _worksite_only(old, fields):  # a first sight of a scope is not a change
                 entry["previous"] = (entry["previous"] + [entry["digest"][scope]])[-KEEP:]
                 entry["last_changed"] = max(entry["last_changed"], now)
             entry["fields"][scope], entry["digest"][scope] = fields, outcome.body_sha256

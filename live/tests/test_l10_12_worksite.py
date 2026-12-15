@@ -159,8 +159,8 @@ class Store(s.Offline):
         self.assertEqual(st.load(self.dir / "old.json", "store"), old)
 
 
-class SecondRead(s.Offline):
-    """Rows whose stored detail predates L10.12 are read again after every row without a detail."""
+class Harness(s.Offline):
+    """Helpers only: a stored portal, one run of it, and what it asked."""
     CLOSE = "2027-02-01T05:30:00Z"  # after the fake clock (2027-01-15T08:00Z)
 
     def entry(self, k, published="2027-01-10T05:30:00Z", detail=None, absent=None):
@@ -199,6 +199,11 @@ class SecondRead(s.Offline):
 
     def stored(self):
         return st.load(self.dir / "store.json", "store")["demo"]
+
+
+
+class SecondRead(Harness):
+    """Rows whose stored detail predates L10.12 are read again after every row without a detail."""
 
     def test_rows_without_a_detail_first_then_old_details_each_newest_first(self):
         self.setup_store({
@@ -257,3 +262,81 @@ class SecondRead(s.Offline):
             now = lambda self: "2027-01-15T08:00:00Z"  # noqa: E731
             misses = {}
         self.assertEqual(run._backfill(Stub(), "demo"), [(l2.tender_id(3), l2.work_id(3)), (l2.tender_id(2), l2.work_id(2))])
+
+
+class FirstSight(s.Offline):
+    """L10.12 review: gaining the worksite fields is not a change of the tender."""
+    T1 = "2026-12-01T10:00:00Z"
+    T2 = "2026-12-15T10:00:00Z"
+
+    def old_store(self, raw):
+        store = st.put({}, read(raw), self.T1)
+        entry = store[l2.TENANT][l2.tender_id(1)]
+        for key in WORKSITE:
+            entry["fields"]["detail"].pop(key, None)
+        return store
+
+    def test_a_second_read_that_only_adds_the_fields_keeps_previous_and_last_changed(self):
+        old = self.old_store(body(pincode="110063"))
+        raw = body(pincode="110063", location="Horticulture Division")
+        new = st.put(old, read(raw), self.T2)
+        before, after = old[l2.TENANT][l2.tender_id(1)], new[l2.TENANT][l2.tender_id(1)]
+        self.assertEqual((after["previous"], after["last_changed"], after["first_seen"]),
+                         (before["previous"], before["last_changed"], before["first_seen"]))
+        self.assertEqual(after["last_seen"], self.T2)
+        self.assertEqual(after["digest"]["detail"], read(raw).body_sha256)
+        self.assertEqual({k: after["fields"]["detail"].get(k) for k in WORKSITE},
+                         {"pincode": "110063", "location": "Horticulture Division", "worksite_read": True})
+
+    def test_a_second_read_with_a_real_change_is_still_a_change(self):
+        old = self.old_store(body(pincode="110063"))
+        doc = json.loads(body(pincode="110063"))
+        doc["tenderDetails"]["tenderTitle"] = "Resurfacing of Lakeview Link Road Section 1, revised"
+        new = st.put(old, read(l2.encode(doc)), self.T2)
+        before, after = old[l2.TENANT][l2.tender_id(1)], new[l2.TENANT][l2.tender_id(1)]
+        self.assertEqual(after["previous"], before["previous"] + [before["digest"]["detail"]])
+        self.assertEqual(after["last_changed"], self.T2)
+
+    def test_a_later_change_of_the_fields_themselves_is_a_change(self):
+        first = st.put({}, read(body(pincode="110063")), self.T1)
+        second = st.put(first, read(body(pincode="110064")), self.T2)
+        self.assertEqual(second[l2.TENANT][l2.tender_id(1)]["last_changed"], self.T2)
+        self.assertEqual(len(second[l2.TENANT][l2.tender_id(1)]["previous"]), 1)
+
+
+class Misdirected(Harness):
+    """L10.12 review: a detail stored under another tender id (or none) does not count as this row's read."""
+
+    def run_with(self, change):
+        class Odd(s.Fabric):
+            def __call__(self, method, url, headers, body_, timeout=None):
+                if url.endswith("tender-details"):
+                    self.log.append((method, url, body_))
+                    n = int(json.loads(body_)["workItemId"][-10:])
+                    return 200, l2.detail(n, details=change(n)), {}
+                return super().__call__(method, url, headers, body_, timeout)
+        clock = s.Clock()
+        fabric = Odd({s.ORIGIN: s.portal(orgs={s.ORG: list(range(1, 13))}, feed=[1])}, clock)
+        r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock), budget=5, wall=3600.0, details=0, backfill=1)
+        try:
+            run.run_portal(r, "demo", s.ORIGIN, "/")
+        except run.Stop:
+            pass
+        finally:
+            r.save()
+        return fabric
+
+    def test_an_answer_for_another_tender_id_is_held_as_a_miss(self):
+        self.setup_store({1: dict(detail="old")})
+        fabric = self.run_with(lambda n: {"tenderId": l2.tender_id(n + 40)})
+        self.assertEqual(self.numbers(fabric), [1])
+        self.assertIn(l2.tender_id(1), st.load(self.dir / "misses.json", "misses")["demo"])
+        self.assertNotIn("worksite_read", self.stored()[l2.tender_id(1)]["fields"]["detail"])
+        r, fabric = self.go(1, budget=5)  # held: not asked again in this run
+        self.assertEqual(self.numbers(fabric), [])
+
+    def test_an_answer_without_a_tender_id_is_held_as_a_miss(self):
+        self.setup_store({1: {}})
+        fabric = self.run_with(lambda n: {"tenderId": l2.DROP})
+        self.assertEqual(self.numbers(fabric), [1])
+        self.assertIn(l2.tender_id(1), st.load(self.dir / "misses.json", "misses")["demo"])
