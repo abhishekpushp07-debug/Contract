@@ -8,11 +8,13 @@ const labels = (edition?: Edition): Record<string, string> => edition ? {
   'X-Edition-Refresh': edition.stale ? 'stale' : edition.refreshFailed ? 'failed' : 'ok',
 } : {};
 
-// Public reads may be used from any web page. Personal replies and credentials never are.
-const open = (personal: boolean): Record<string, string> => personal ? {} : {
+// Every read may be used from any web page (L11.03): the site sets no cookie and reads no credential, so a
+// cross-origin page learns nothing it could not fetch itself. A batch by ids or a text search stays private,
+// no-store: it is not cached or revalidated anywhere. Credentials are never allowed.
+const open = (): Record<string, string> => ({
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Expose-Headers': 'ETag, X-Edition, X-Edition-Source, X-Edition-Refresh',
-};
+});
 
 /** One public answer: ETag from the body, 304 on a match, CORS and edition labels. Used by JSON and by downloads. */
 export function send(request: Request, body: string, type: string, personal: boolean, edition?: Edition, extra: Record<string, string> = {}) {
@@ -21,7 +23,7 @@ export function send(request: Request, body: string, type: string, personal: boo
     'Content-Type': type,
     'Cache-Control': personal ? 'private, no-store' : 'public, max-age=0, must-revalidate',
     ETag: tag,
-    ...open(personal),
+    ...open(),
     ...labels(edition),
     ...extra,
   });
@@ -34,7 +36,7 @@ export function send(request: Request, body: string, type: string, personal: boo
 export const reply = (request: Request, data: unknown, personal = false, edition?: Edition) =>
   send(request, JSON.stringify(data), 'application/json; charset=utf-8', personal, edition);
 
-// Every caller reads public data, so errors are readable cross-origin unless a caller says otherwise.
-export function problem(status: number, error: string, edition?: Edition, personal = false) {
-  return Response.json({ error }, {status, headers: {'Cache-Control': 'no-store', ...(personal ? {} : {'Access-Control-Allow-Origin': '*'}), ...labels(edition)}});
+// Errors are readable cross-origin, like every read.
+export function problem(status: number, error: string, edition?: Edition) {
+  return Response.json({ error }, {status, headers: {'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', ...labels(edition)}});
 }
