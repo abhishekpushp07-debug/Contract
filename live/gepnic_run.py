@@ -8,7 +8,8 @@ L10.03 --backfill N: after the feed's new details and before the seeds and organ
 the details of up to N of its stored rows that are open, still listed and have no stored detail, newest
 published first (ties by tender id, rows without published last), through the same budget, spacing, wall
 and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more.
-L10.08 --backfill-more N: after the organisations' lists, up to N more stored open tenders without a detail, while budget and wall last."""
+L10.08 --backfill-more N: after the organisations' lists, up to N more stored open tenders without a detail, while budget and wall last.
+L10.09 --feed-again: after the organisation lists, read the feed once more and detail its new rows, so new organisations are found twice as often."""
 import argparse
 from collections import namedtuple
 from datetime import datetime, timezone
@@ -296,10 +297,11 @@ class Stop(Exception):
 
 
 class Run:
-    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, backfill_more=0, seeds=None):
+    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, backfill_more=0, feed_again=False, seeds=None):
         self.dir, self.ex, self.budget, self.wall, self.details = Path(state_dir), executor, budget, wall, details
         self.backfill = backfill  # L10.03
         self.backfill_more = backfill_more  # L10.08
+        self.feed_again = feed_again  # L10.09
         self.t0 = executor.mono()
         self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
         for name in ("registry", "cursor", "store", "portals", "hosts", "seeds", "misses"):  # L07.01 last tries; L10.05 misses
@@ -518,19 +520,26 @@ def _portal(run, rep, name, origin, path):
     key, rep["status"], rep["code"] = f"gepnic:{code}", "ok", code
     cur = run.cursor.setdefault(code, {"idx": 0, "listing": None})
 
+    _feed(run, rep, service, key, code, "feed")
+    _backfill_rows(run, rep, service, key, code, run.backfill)
+    _seeds(run, rep, service, key, code)
+    _orgs(run, rep, service, key, code, cur)
+    if run.feed_again:
+        _feed(run, rep, service, key, code, "feed-again")  # L10.09
+    _backfill_rows(run, rep, service, key, code, run.backfill_more)  # L10.08 the time the lists left over
+    return rep
+
+
+def _feed(run, rep, service, key, code, prefix):
+    """Read the home-page feed and the details of up to run.details of its rows that are not stored yet."""
     request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "feed", now=now))
     feed = None if reply.refusal else g.read_feed(request, reply.status, reply.body, source_key=key, tenant=code)
     if feed is None or feed.coverage == "unknown":
-        rep["reasons"] += [("feed-" + reply.refusal) if feed is None else "feed-unknown"]
+        rep["reasons"] += [(prefix + "-" + reply.refusal) if feed is None else prefix + "-unknown"]
     else:
         known = st.work_items(run.store, code)
         for row in [r for r in feed.rows if r.work_item_id not in known][:run.details]:
             _read_detail(run, rep, service, key, code, row.work_item_id, "details")
-    _backfill_rows(run, rep, service, key, code, run.backfill)
-    _seeds(run, rep, service, key, code)
-    _orgs(run, rep, service, key, code, cur)
-    _backfill_rows(run, rep, service, key, code, run.backfill_more)  # L10.08 the time the lists left over
-    return rep
 
 
 def _backfill_rows(run, rep, service, key, code, limit):
@@ -653,6 +662,9 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     ap.add_argument("--backfill-more", type=int, default=0,
                     help="after the organisations' lists, up to N more stored open tenders without a detail, "
                          "while budget and wall last")
+    ap.add_argument("--feed-again", action="store_true",
+                    help="after the organisation lists, read the feed once more and detail its new rows, "
+                         "so new organisations are found twice as often")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
@@ -692,7 +704,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
             transport = lambda *call: default_transport(*call, opener=opener, agent=agent)  # noqa: E731
         try:
             run = Run(state, Executor(transport, clock, sleep, mono), budget=args.budget, wall=args.wall,
-                      details=args.details, backfill=args.backfill, backfill_more=args.backfill_more)
+                      details=args.details, backfill=args.backfill, backfill_more=args.backfill_more, feed_again=args.feed_again)
         except OldFormat:
             _emit(dict(status="refused", reasons=["state-format-old: reset the state dir"]))
             return 3
