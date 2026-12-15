@@ -36,7 +36,7 @@ export function documents(lot: Lot) {
   const mirrored = [...files.values()].filter(v => v === 'mirrored').length;
   const linked = files.size - mirrored;
   return [mirrored && mirrored + ' mirrored', linked && linked + ' source-only'].filter(Boolean).join(' · ')
-    || 'No file confirmed';
+    || 'No file attached';
 }
 
 export function sourceFor(tender: Tender, lot: Lot) {

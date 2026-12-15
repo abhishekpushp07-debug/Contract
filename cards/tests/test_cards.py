@@ -88,6 +88,14 @@ class Cards(unittest.TestCase):
         t["checked"] = "2026-11-12T18:29:59Z"
         self.assertIn("2026-11-12 23:59 IST", render_card(req)["html"])
 
+    def test_a_lot_with_no_file_says_none_is_attached(self):  # L10.17
+        req = project()
+        unit = req["tender"]["lots"][0]
+        unit.update(evidence=[], changes=[])
+        unit.pop("submissionStartEvidence", None)
+        unit.pop("status", None)
+        self.assertEqual(render_card(req)["documents"], "No file attached")
+
     def test_locations_and_lot_isolation(self):
         req = project()
         unit = req["tender"]["lots"][0]
