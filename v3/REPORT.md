@@ -1,6 +1,6 @@
 # V3 progress report (F61 shape)
 
-Revision reported: `fa73c6b8dbb4b482ead7130aea587fe884667c1c` on branch `claude/contract-v3-pockets`.
+Revision reported: `791103562fcb9f74e15a841246a2412ca4632e7b` on branch `claude/contract-v3-pockets` (includes `main` at b2ca7be).
 
 ## 01 Ownership and scope
 
