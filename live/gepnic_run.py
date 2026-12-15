@@ -340,8 +340,10 @@ class Run:
 
     def save(self):
         for name, data in (("registry", self.registry), ("cursor", self.cursor), ("store", self.store),
-                           ("portals", self.meta), ("hosts", self.hosts), ("seeds", self.tries)):
+                           ("portals", self.meta), ("hosts", self.hosts)):
             self._write(name, data)
+        if self.tries:  # a dir that never tried a seed stays as L03 left it; tries are never dropped
+            self._write("seeds", self.tries)
 
 
 def _get(run, origin, path):

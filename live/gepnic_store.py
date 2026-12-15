@@ -72,13 +72,14 @@ def _validate(kind, data):
             _need(set(inner) == {"idx", "listing"} and type(inner["idx"]) is int and inner["idx"] >= 0
                   and (inner["listing"] is None or isinstance(inner["listing"], dict)))
         for key, item in inner.items():
-            if kind == "registry":
+            if kind == "registry":  # stamps are only compared as text here, never parsed: shape is enough
                 _need(g._org(key) and isinstance(item, dict) and set(item) == {"first_seen", "last_seen"}
                       and all(map(_stamp, item.values())))
             elif kind == "store":
                 _need(g._is(key, g._TENDER_ID) and isinstance(item, dict) and _entry(item))
-            elif kind == "seeds":  # L07.01 {portal code: {seed: last try}}
+            elif kind == "seeds":  # L07.01 {portal code: {seed: last try}}; a try is parsed, so it must be a real date
                 _need(g._org(key) and _stamp(item))
+                datetime.strptime(item, "%Y-%m-%dT%H:%M:%SZ")  # ValueError (so Corrupt) for 0000-00-00 or 31 Feb
 
 
 def _entry(item):

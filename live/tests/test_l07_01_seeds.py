@@ -91,11 +91,11 @@ class FixedInput(Seeded):
         self.assertEqual(t.load(a, "registry")["demo"].keys(), {t.ORG})  # neither SEED nor NEAR
         self.assertEqual(t.load(a, "seeds"), {"demo": {t.SEED: stamp(T + 40)}})
         # A control run with no seed, started 16 s later so its round-robin sends at the same instants:
-        # every state file but seeds.json is byte for byte the same.
+        # every state file is byte for byte the same; the seeded run only adds seeds.json.
         code, control, fabric = t.execute(b, seeds={}, clock=s.Clock(T + 16))
         self.assertEqual((code, control["requests"], fabric.times[-1]), (0, 5, T + 48))
         mine, theirs = t.files(a), t.files(b)
-        self.assertEqual(theirs.pop("seeds.json"), st._seal("seeds", {}))
+        self.assertNotIn("seeds.json", theirs)  # a dir that never tried a seed has no seed file
         self.assertEqual(mine.pop("seeds.json"), st._seal("seeds", {"demo": {t.SEED: stamp(T + 40)}}))
         self.assertEqual(mine, theirs)
         self.assertEqual(sorted(mine), ["cursor.json", "hosts.json", "portals.json", "registry.json", "store.json"])
@@ -138,7 +138,8 @@ class FixedInput(Seeded):
 class Rules(Seeded):
     def test_a_seed_for_a_portal_that_is_not_run_is_ignored(self):
         code, doc, fabric = t.execute(self.dir, seeds={"zeta": (t.SEED,)})
-        self.assertEqual((code, fabric.seed_calls(t.SEED), t.load(self.dir, "seeds")), (0, [], {}))
+        self.assertEqual((code, fabric.seed_calls(t.SEED), (self.dir / "state" / "seeds.json").exists()),
+                         (0, [], False))
         self.assertNotIn("seeds", doc["portals"]["demo"])
         code, doc, fabric = t.execute(self.dir, seeds=None, clock=s.Clock(s.NOW + t.DAY))  # the real pinned list
         self.assertEqual({org for kind, org in fabric.asked() if kind.endswith("-orgwise")}, {t.ORG})
@@ -256,6 +257,7 @@ class State(Seeded):
         damage = {"flipped byte": good.replace(b"Ports", b"Porta"), "truncated": good[:-5], "empty": b"",
                   "other kind": st._seal("registry", {})}
         forged = {"stamp not a stamp": {"demo": {t.OTHER: "yesterday"}}, "epoch number": {"demo": {t.OTHER: 1.8e9}},
+                  "short fields": {"demo": {t.OTHER: "2027-1-15T8:00:00Z"}},  # a date, but not our stamp
                   "malformed name": {"demo": {"Demo|Board": when}}, "padded name": {"demo": {" " + t.OTHER: when}},
                   "upper-case code": {"DEMO": {t.OTHER: when}}, "list": {"demo": [t.OTHER]},
                   "nested": {"demo": {t.OTHER: {"tried": when}}}}
@@ -270,9 +272,22 @@ class State(Seeded):
                 self.assertEqual(path.read_bytes(), raw)  # left exactly as found
                 self.assertEqual({k: v for k, v in t.files(self.dir).items() if k != "seeds.json"}, others)
 
+    def test_a_sealed_seed_try_that_is_no_real_date_is_refused_before_any_request(self):
+        for bad in ("0000-00-00T00:00:00Z", "2026-02-31T00:00:00Z"):  # the right shape, but no instant
+            with self.subTest(bad):
+                root = self.dir / bad[:10]
+                (root / "state").mkdir(parents=True)
+                st.save(root / "state" / "hosts.json", "hosts", {})
+                st.save(root / "state" / "seeds.json", "seeds", {"demo": {t.SEED: bad}})
+                before = t.files(root)
+                with self.assertRaises(st.Corrupt):
+                    st.load(root / "state" / "seeds.json", "seeds")
+                code, doc, fabric = t.execute(root, seeds=ONE)
+                self.assertEqual((code, doc, fabric.log), (3, {"status": "refused", "reasons": ["state-corrupt"]}, []))
+                self.assertEqual(t.files(root), before)  # left exactly as found
+
     def test_an_old_state_dir_without_the_seed_file_loads(self):
-        root = self.base()
-        (root / "state" / "seeds.json").unlink()  # what an L03 state dir holds
+        root = self.base()  # a run with no seed leaves exactly what an L03 state dir holds
         self.assertEqual(sorted(t.files(root)),
                          ["cursor.json", "hosts.json", "portals.json", "registry.json", "store.json"])
         code, doc, fabric = t.execute(root, seeds=ONE, clock=s.Clock(T))
