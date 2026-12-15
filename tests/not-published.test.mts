@@ -55,3 +55,14 @@ for (const live of [false, true]) {
     for (const page of [card, detail]) assert.doesNotMatch(page, /confirmed/i);
   });
 }
+
+// L10.20: a lot whose state is known and district is not shows the state alone, with no "(state or UT only)".
+for (const live of [false, true]) {
+  test(`a state-only lot shows just the state (live=${live})`, () => {
+    const lot = { ...full().lots[0], state: 'Uttar Pradesh', city: undefined, district: undefined, workDistricts: undefined };
+    const tender = { ...full(), lots: [lot] } as never as Tender;
+    const card = text(within(live, 'records', 'ResultCard', { ...props(tender), statePaths: { 'Uttar Pradesh': '/worksites/in-up' } }));
+    assert.match(card, /Uttar Pradesh/);
+    assert.doesNotMatch(card, /state or UT only|unconfirmed/i);
+  });
+}

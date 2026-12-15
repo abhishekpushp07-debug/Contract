@@ -86,8 +86,8 @@ def _place(unit):
             if len(value) <= 100 and value not in (".", "..") and not re.search(r"[/\\]", value):
                 routes.append(base + "/" + kind + "/" + quote(value, safe=""))
     if label:
-        names.append(label if names else label + " (state or UT only)")
-    return ", ".join(names) or "Worksite unconfirmed", routes
+        names.append(label)
+    return ", ".join(names) or "Location not published", routes
 
 
 def _status(projection, tender):
