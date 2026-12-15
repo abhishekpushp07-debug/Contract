@@ -55,6 +55,10 @@ In live mode a lot is served only until its deadline, and a withdrawn or cancell
 
 `GET /api/v1/export?format=csv` or `format=ndjson` downloads the open tenders that match the same filters as the search (`state`, `district`, `buyer` and others), one row per lot. `q`, `ids` and paging are refused. See the README for the columns.
 
+## Subscribe
+
+`GET /api/v1/feed?format=atom` (plus the export's filters, for example `state=Bihar` or `buyer=...`) is an Atom feed of the 50 newest tenders for that selection. Poll it with `If-None-Match` and the last `ETag`; a `304` means nothing changed. An entry's `<id>` is `urn:contract:tender:{id}` and equals the stable tender id: attach by that id (see above), not by the entry link. The feed's own id carries no host, so it survives a domain move.
+
 ## Schema and manifest
 
 - `/schema/tender-v1.json` is a JSON Schema (draft 2020-12) of one tender as `GET /api/v1/tenders/{id}` returns it. It is closed: an unknown property is a change of version, and the file name carries the version.

@@ -9,3 +9,9 @@ export function exportHref(params: Record<string, string | undefined>, total: nu
   for (const key of keys) if (params[key]) wanted.set(key, params[key]!);
   return '/api/v1/export?' + wanted.toString();
 }
+
+// The Atom feed link beside it: the same selection, under the same rules.
+export function feedHref(params: Record<string, string | undefined>, total: number, saved: boolean) {
+  const href = exportHref(params, total, saved);
+  return href && href.replace('/api/v1/export?format=csv', '/api/v1/feed?format=atom');
+}

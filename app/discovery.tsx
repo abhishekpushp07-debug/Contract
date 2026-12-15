@@ -15,7 +15,7 @@ import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
-import { exportHref as exportLink } from "../lib/export-link";
+import { exportHref as exportLink, feedHref as feedLink } from "../lib/export-link";
 import { buyerQuery } from "../lib/buyer-query";
 
 const endpoint = "/api/v1/tenders";
@@ -215,6 +215,7 @@ export default function Discovery({ initial, statePaths, landing, live: served }
   // Once stale, no cached page (first page, landing page or earlier search) shows listings or a count.
   const results = visible(data.results, unavailable);
   const exportHref = !loading && failed?.key !== key && !unavailable ? exportLink(params, results.total, inSaved) : undefined;
+  const feedHref = !loading && failed?.key !== key && !unavailable ? feedLink(params, results.total, inSaved) : undefined;
   useEffect(() => { if (data.results.stale) setLapsed(true); }, [data.results.stale]);
   useEffect(() => {
     const check = () => { if (lapseDelay(served) === 0) setLapsed(true); };
@@ -515,6 +516,8 @@ export default function Discovery({ initial, statePaths, landing, live: served }
             <WatchButton onOpen={() => setWatching(true)}/>
             {exportHref && <a className="text-link" download href={exportHref}
               aria-label="Download CSV of these tenders" title="Download CSV of these tenders"><Download size={15}/> Download CSV</a>}
+            {feedHref && <a className="text-link" href={feedHref}
+              aria-label="Atom feed of these tenders" title="Atom feed of these tenders">Atom feed</a>}
             <div className="sort">
               <span>Sort by</span>
               <label>

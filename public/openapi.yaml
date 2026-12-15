@@ -296,6 +296,36 @@ paths:
         '304': {description: Unchanged download.}
         '400': {$ref: '#/components/responses/Problem'}
         '413': {$ref: '#/components/responses/Problem'}
+  /feed:
+    get:
+      operationId: feedTenders
+      description: >-
+        Atom 1.0 feed (UTF-8) of the 50 newest tenders matching the filters, one entry per tender, newest issued
+        first (ties by checked, then id; undated tenders last). Entry id is urn:contract:tender:{id}. The feed id
+        is urn:contract:feed: plus the canonical query, with no host. Same filters and refusals as /export:
+        q, ids, cursor and unknown or repeated parameters are refused with 400. Public, with CORS.
+      parameters:
+        - {in: query, name: format, required: true, schema: {type: string, enum: [atom]}, description: Send it once.}
+        - {in: query, name: state, schema: {type: string, maxLength: 100}}
+        - {in: query, name: district, schema: {type: string, maxLength: 100}}
+        - {in: query, name: city, schema: {type: string, maxLength: 100}}
+        - {in: query, name: category, schema: {type: string, maxLength: 100}}
+        - {in: query, name: buyer, schema: {type: string}, description: Department name.}
+        - {in: query, name: scope, schema: {type: string, enum: [national]}}
+        - {in: query, name: amended, schema: {type: string, enum: ['0', '1']}}
+        - {in: query, name: estimateMin, schema: {type: number}, description: 'The other /tenders filters (amounts, dates, choices) are accepted with the same names.'}
+      responses:
+        '200':
+          description: The feed.
+          headers:
+            ETag: {schema: {type: string}}
+            X-Edition: {schema: {type: string}, description: Live mode only.}
+            X-Attribution: {schema: {type: string}, description: 'District areas from PIN codes: GeoNames (CC BY 4.0)'}
+          content:
+            application/atom+xml:
+              schema: {type: string}
+        '304': {description: Unchanged feed.}
+        '400': {$ref: '#/components/responses/Problem'}
   /tenders:
     get:
       operationId: searchTenders

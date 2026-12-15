@@ -69,6 +69,8 @@ Public reads send `Access-Control-Allow-Origin: *` and expose `ETag`, `X-Edition
 curl -OJ 'https://example.org/api/v1/export?format=csv&state=Bihar&district=Patna'
 ```
 
+`GET /api/v1/feed?format=atom` is an Atom 1.0 feed of the 50 newest tenders (one entry per tender, newest `issued` first) for the same filters as the export, for example `?format=atom&state=Bihar`. Same refusals as the export (`q`, `ids`, paging, unknown or repeated parameters; 400). Entry ids are `urn:contract:tender:{id}`; the feed id carries no host. ETag and 304 apply; the GeoNames credit is in `<rights>` and `X-Attribution`.
+
 Stable ids, attach-by-reference, refresh and the tender JSON Schema (`/schema/tender-v1.json`, `GET /api/v1/manifest`) are written up in [docs/REUSE.md](docs/REUSE.md).
 
 ### Collection and reuse
