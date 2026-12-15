@@ -398,6 +398,9 @@ class Row:
     pincode: str | None = None  # L10.12, detail only: the work item's PIN code, six digits as text
     location: str | None = None  # L10.12, detail only: the work item's location as printed
     worksite_read: bool | None = None  # L10.12, detail only: True once a detail was read for the two above
+    documents: tuple | None = None  # L10.23, detail only: (kind, description, name, size_kb or None) per published document
+    documents_blocked: bool | None = None  # L10.23, detail only: True when the portal says it restricts the downloads
+    detail_version: int | None = None  # L10.23, detail only: DETAIL_VERSION of the reader that wrote this detail
     unknown: tuple = ()
     source_key: str = ""
     tenant: str = ""
@@ -573,6 +576,52 @@ def _worksite(row, info):
     return replace(row, **found, unknown=row.unknown + tuple(unknown))
 
 
+# L10.23 The documents a tender lists (names, kinds and sizes only; never a file, a signer or an id).
+
+DETAIL_VERSION = 2  # 1: L10.12 (worksite_read); 2: L10.23 documents. A stored detail below it is read once more.
+DOC_LIMIT = 20  # documents kept per tender: nitDocuments first, then workItemDocuments, in published order
+DOC_TEXT = 120  # characters of a description, a name or a kind
+_DOC_SPACE = re.compile(r"[\t\n\r\x0b\x0c]")
+_DOC_SIZE = re.compile(r"[0-9]{1,15}(?:\.[0-9]{1,6})?")
+
+
+def _doc_text(value):
+    """Text with control characters removed, its whitespace collapsed, cut to DOC_TEXT characters; "" for a non-text."""
+    if not isinstance(value, str):
+        return ""
+    return " ".join(_BAD.sub("", _DOC_SPACE.sub(" ", value)).split())[:DOC_TEXT].rstrip()
+
+
+def _doc_size(value):
+    """A size in KB: a finite number >= 0 (a decimal string, an int or a float; never a bool), else None."""
+    if isinstance(value, str) and _DOC_SIZE.fullmatch(value.strip()):
+        value = float(value.strip())
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        return None
+    return value
+
+
+def _documents(row, info):
+    """The row with its L10.23 fields: documents (nitDocuments as "NIT", then workItemDocuments as their documentType
+    or "Document"; at most DOC_LIMIT; an entry that is no object or has no name is skipped; only description,
+    name, kind and size are read), documents_blocked (only for docDownBlock exactly True) and detail_version."""
+    found, docs = {"detail_version": DETAIL_VERSION}, []
+    for key in ("nitDocuments", "workItemDocuments"):
+        items = _dig(info, key)
+        for item in items if isinstance(items, list) else ():
+            if len(docs) >= DOC_LIMIT:
+                break
+            name = _doc_text(item.get("documentName")) if isinstance(item, dict) else ""
+            if name:
+                kind = "NIT" if key == "nitDocuments" else _doc_text(item.get("documentType")) or "Document"
+                docs.append((kind, _doc_text(item.get("description")), name, _doc_size(item.get("docSize"))))
+    if docs:
+        found["documents"] = tuple(docs)
+    if _dig(info, "docDownBlock") is True:
+        found["documents_blocked"] = True
+    return replace(row, **found)
+
+
 def read_detail(request, status, body, *, source_key, tenant):
     """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
     tenderId is kept verbatim and orgChain becomes a trimmed chain.
@@ -585,7 +634,8 @@ def read_detail(request, status, body, *, source_key, tenant):
     included, is None and named in `unknown`. An absent key is None and not unknown. Nothing is
     computed: totalTenderFee is never read.
 
-    L10.12 adds the work item's pincode and location (see _worksite) and worksite_read=True."""
+    L10.12 adds the work item's pincode and location (see _worksite) and worksite_read=True.
+    L10.23 adds the published documents, documents_blocked and detail_version=DETAIL_VERSION (see _documents)."""
     base = _start(request, "detail", body, source_key, tenant)
     try:
         doc = _parse(status, body)
@@ -595,7 +645,7 @@ def read_detail(request, status, body, *, source_key, tenant):
         item = {k: v for k, v in info.items() if k not in _DATES} | {
             k: dates[k] for k in _DATES if k in dates}
         other = _dig(doc, "tenderOtherInfo")
-        rows = tuple(_worksite(_values(row, other), other) for row in _rows([item], _DETAIL, base))
+        rows = tuple(_documents(_worksite(_values(row, other), other), other) for row in _rows([item], _DETAIL, base))
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)

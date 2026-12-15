@@ -30,6 +30,7 @@ class Detail(s.Offline):
                       "published": "2026-12-14T13:25:00Z", "closing": "2026-12-22T03:30:00Z",
                       "opening": None, "estimate": None, "emd": None, "emd_exempt": None, "fee": None,
                       "processing": None, "pincode": "400001", "location": None, "worksite_read": True,  # L10.12
+                      "documents": None, "documents_blocked": None, "detail_version": 2,  # L10.23
                       "unknown": {}, "source_key": "gepnic:demo", "tenant": "demo",
                       "route": ROUTE, "body_sha256": digest}]})
 

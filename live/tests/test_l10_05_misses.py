@@ -21,7 +21,7 @@ class Misses(s.Offline):
     def entry(self, k, closing=CLOSE, detail=False, absent=None):
         page = f.fields(100000 + k, work_item_id=l2.work_id(k), published=f"2027-01-1{3 - k}T05:30:00Z", closing=closing,
                         org_chain=[s.ORG, "North Circle", "Works Division"])
-        read = {"worksite_read": True} if detail == "read" else {}  # L10.12 "read": a detail stored since L10.12
+        read = {"worksite_read": True, "detail_version": 2} if detail == "read" else {}  # L10.12 "read": a detail stored since L10.12
         return f.entry(page, f.detail(100000 + k, work_item_id=l2.work_id(k), closing=closing, **read) if detail else None,
                        seen="2027-01-14T08:00:00Z", absent=absent)
 
