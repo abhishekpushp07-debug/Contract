@@ -155,14 +155,55 @@ LABELS = (
 )
 OTHER = "Other procurement"
 
+# Live tenders only (the archive stays as import_archive left it). Portal titles are English with Hindi
+# transliterations and abbreviations, so most fall through LABELS to OTHER. LIVE_FIRST holds strong, specific
+# terms that win before LABELS ("drain" beats a "road" or "school" in the same title); LIVE_AFTER is tried only
+# when LABELS gives OTHER. Both are first match wins and tried in order; every pattern is word-bounded.
+LIVE_MIN_WORDS = 4  # a shorter title ("Annual maintenance", "Desilting of drain") says too little for a live rule
+LIVE_FIRST = (
+    ("Auction and fee collection", r"\b(?:e-?auctions?|auction of|allotment of (?:shops?|stalls?|kiosks?)|settlement of sand ghat|"
+                                   r"user fee|fee plazas?|toll (?:plazas?|collection)|outdoor advertise?ment)\b"),
+    ("Goods supply", r"\b(?:medicines?|drugs|reagents?|surgical|analy[sz]ers?|x-?ray|consumables|vaccines?|blankets?|uniforms?|"
+                     r"stationery|bearings?|spare parts|spares|firewood|fire wood|library books?|book acquisition)\b"),
+    ("Road works", r"\b(?:nh[- ]?[0-9]+[a-z]?|national highway|carriageway|hard shoulders?|bituminous|pavements?|footpaths?|"
+                   r"interlock\w*|paver blocks?|khadanja|kharanja|culverts?|(?<!weigh )bridges?(?! cranes?)|flyovers?|"
+                   r"(?:s\.?h|m\.?d\.?r|o\.?d\.?r)\.?\s?-?[0-9]+|(?:cement concrete|c\.?c\.?)\s+(?:work|karya|road|lane|pavement))\b"),
+    ("Road works", r"\b(?:pul|puliya|pulia)\b"),  # a bridge in Hindi; never "pulse", "popular" or "Kallapuliyur"
+    # A drain on a titled road stays a road work (LABELS), as in the archive.
+    ("Water systems", r"(?s)^(?!.*\broads?\b).*?(?:\b(?:drains?|drainage|nalas?|nalis?|naalis?|naaliyo|naliyo|nallah|nullah|"
+                      r"tube ?wells?|bore ?wells?|re-?bor\w*|hand ?pumps?|bandhara|weirs?|canal gates?|canals?|ponds?|talab|pokhar|"
+                      r"public wells?|kuwa|wtp|wss|cwss|chlorinators?)\b|\bindia mark[a-z]*|"
+                      r"\bh\.\s?p\.\s*(?:no\b|nos?\.?\s*[0-9]|[0-9]|installation|repair|boring|re-?bor))"),
+    ("Electrical works", r"\b(?:street ?lights?|street lighting|lighting arrangement|electricity lines?|bus bar)\b"),
+    ("Facility services", r"\b(?:security guards?|housekeeping|catering|mess management|canteen|refreshments?|caretaking)\b"),
+)
+LIVE_AFTER = (
+    ("Road works", r"\b(?:roads|highways?)\b"),
+    ("Transport services", r"\bhir(?:e|ing)\b[^,;]{0,40}\b(?:cars?|buses|bus|taxi|cab|jeep|tractors?|trucks?)\b"),
+    ("Staffing", r"\bhir(?:e|ing)\b[^,;]{0,20}\b(?:labou?rs?|workers|staff)\b"),
+    ("Electrical works", r"\b(?:lighting|lights?|electric\w*|kva?|dg sets?|switchgear|cables?|moei)\b"),
+    ("Repair and maintenance", r"\b(?:special repairs?|sr to|repairs?|repairing|maintenance|amc|servicing|overhaul\w*|restoration|"
+                               r"rewinding|marammat|roof treatment)\b"),
+    ("Waste management services", r"\b(?:sanitation|sweeping|resource recovery)\b"),
+    ("Technology", r"\b(?:cctv|server|network|biometric)\b"),
+    ("Goods supply", r"\b(?:supply of (?:plants|valves|instruments|machinery)|rate contracts?)\b"),
+    ("Building works", r"\b(?:c/o|civil works?|anganwadi|bhavan|bhawan|halls?|community hall|compound wall|brick wall|quarters?|"
+                       r"circuit house|rest house|inspection bungalow|barracks?|revamping|temple|fencing|painting|plastering|"
+                       r"flooring|nirman)\b"),
+)
 
 class Refused(Exception):
     """The export is refused with a short reason: nothing is written, the last good edition stays."""
 
 
 def categorize(title):
+    """The label of a live title: LIVE_FIRST, then the archive LABELS, then LIVE_AFTER, else OTHER."""
     material = title + " "
-    return next((label for label, pattern in LABELS if re.search(pattern, material, re.I)), OTHER)
+    for rules in (LIVE_FIRST, LABELS, LIVE_AFTER):
+        for label, pattern in rules:
+            if re.search(pattern, material, re.I) and (rules is LABELS or len(words(title)) >= LIVE_MIN_WORDS):
+                return label
+    return OTHER
 
 
 def _instant(stamp):
