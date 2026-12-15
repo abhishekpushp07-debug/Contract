@@ -7,7 +7,8 @@ blocked (at most one socket timeout).
 L10.03 --backfill N: after the feed's new details and before the seeds and organisation lists, a portal reads
 the details of up to N of its stored rows that are open, still listed and have no stored detail, newest
 published first (ties by tender id, rows without published last), through the same budget, spacing, wall
-and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more."""
+and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more.
+L10.08 --backfill-more N: after the organisations' lists, up to N more stored open tenders without a detail, while budget and wall last."""
 import argparse
 from collections import namedtuple
 from datetime import datetime, timezone
@@ -295,9 +296,10 @@ class Stop(Exception):
 
 
 class Run:
-    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, seeds=None):
+    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, backfill_more=0, seeds=None):
         self.dir, self.ex, self.budget, self.wall, self.details = Path(state_dir), executor, budget, wall, details
         self.backfill = backfill  # L10.03
+        self.backfill_more = backfill_more  # L10.08
         self.t0 = executor.mono()
         self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
         for name in ("registry", "cursor", "store", "portals", "hosts", "seeds", "misses"):  # L07.01 last tries; L10.05 misses
@@ -524,7 +526,16 @@ def _portal(run, rep, name, origin, path):
         known = st.work_items(run.store, code)
         for row in [r for r in feed.rows if r.work_item_id not in known][:run.details]:
             _read_detail(run, rep, service, key, code, row.work_item_id, "details")
-    for tender_id, work_item_id in (_backfill(run, code)[:run.backfill] if run.backfill else ()):
+    _backfill_rows(run, rep, service, key, code, run.backfill)
+    _seeds(run, rep, service, key, code)
+    _orgs(run, rep, service, key, code, cur)
+    _backfill_rows(run, rep, service, key, code, run.backfill_more)  # L10.08 the time the lists left over
+    return rep
+
+
+def _backfill_rows(run, rep, service, key, code, limit):
+    """Read the details of up to `limit` rows of a fresh _backfill list; L10.05 a miss is recorded only when a request went out."""
+    for tender_id, work_item_id in (_backfill(run, code)[:limit] if limit else ()):
         sent = run.ex.count
         if _read_detail(run, rep, service, key, code, work_item_id, "backfilled"):
             run.misses.get(code, {}).pop(tender_id, None)
@@ -532,9 +543,6 @@ def _portal(run, rep, name, origin, path):
             run.misses.setdefault(code, {})[tender_id] = run.now()
         if not run.misses.get(code, True):
             del run.misses[code]
-    _seeds(run, rep, service, key, code)
-    _orgs(run, rep, service, key, code, cur)
-    return rep
 
 
 def _seeds(run, rep, service, key, code):
@@ -642,12 +650,15 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     ap.add_argument("--backfill", type=int, default=0,
                     help="stored open tenders without a detail to read per portal, after the feed details; "
                          "a row whose detail was asked for and not stored is held back for 24 h")
+    ap.add_argument("--backfill-more", type=int, default=0,
+                    help="after the organisations' lists, up to N more stored open tenders without a detail, "
+                         "while budget and wall last")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
-    if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 or args.backfill < 0 \
+    if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 or args.backfill < 0 or args.backfill_more < 0 \
             or re.search(r"[^\x20-\x7e]", args.contact) or len(args.contact) > 200:
-        ap.error("budget and wall must be positive and finite, details and backfill not negative, contact printable")
+        ap.error("budget and wall must be positive and finite, details, backfill and backfill-more not negative, contact printable")
     state = Path(args.state_dir)
     if (state / KILL).exists():
         _emit(dict(status="stopped", stopped="kill-switch", requests=0, portals={}))
@@ -681,7 +692,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
             transport = lambda *call: default_transport(*call, opener=opener, agent=agent)  # noqa: E731
         try:
             run = Run(state, Executor(transport, clock, sleep, mono), budget=args.budget, wall=args.wall,
-                      details=args.details, backfill=args.backfill)
+                      details=args.details, backfill=args.backfill, backfill_more=args.backfill_more)
         except OldFormat:
             _emit(dict(status="refused", reasons=["state-format-old: reset the state dir"]))
             return 3
