@@ -455,38 +455,38 @@
  "checks": [
   {
    "id": "B23-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b23.tests.test_b23_g1.TestGroupB23_1",
-   "evidence_need": "Offline: PHED/JDR/2026-27/14 spans RJ-D-BMR/JDR/PAL as one invitation, one buyer RJ-PHED, one extension; in-district in all three indexes. Rajasthan pockets B23.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the real observations still missing for member pockets B23.01-05 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: PHED/JDR/2026-27/14 spans RJ-D-BMR/JDR/PAL as one invitation, one buyer RJ-PHED, one extension; in-district in all three indexes. Rajasthan pockets B23.01-05 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B23-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b23.tests.test_b23_g2.TestGroupB23_2",
-   "evidence_need": "Offline: buyers GJ-GIDC/GJ-NWR/GJ-RNB/GJ-SMC, platform nProcure only, nProcure-as-department refused. Gujarat pockets B23.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the real observations still missing for member pockets B23.06-10 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: buyers GJ-GIDC/GJ-NWR/GJ-RNB/GJ-SMC, platform nProcure only, nProcure-as-department refused. Gujarat pockets B23.06-10 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B23-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b23.tests.test_b23_g3.TestGroupB23_3",
-   "evidence_need": "Offline: PMRDA and PMC both numbered ENG/12/2026-27 stay two bids with own portal IDs; contracts separate. Maharashtra pockets B23.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the real observations still missing for member pockets B23.11-15 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: PMRDA and PMC both numbered ENG/12/2026-27 stay two bids with own portal IDs; contracts separate. Maharashtra pockets B23.11-15 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B23-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b23.tests.test_b23_g4.TestGroupB23_4",
-   "evidence_need": "Offline: five historic spellings -> territories [DNHDD], 3 districts; post-merger 'U.T. of Daman & Diu' held, not minted. DNHDD pockets B23.16-20 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the real observations still missing for member pockets B23.16-20 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: five historic spellings -> territories [DNHDD], 3 districts; post-merger 'U.T. of Daman & Diu' held, not minted. DNHDD pockets B23.16-20 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B23-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b23.tests.test_b23_g5.TestGroupB23_5",
-   "evidence_need": "Offline: 4 language posts -> 2 tenders, 4 package rows -> 3 procurements (mr-repost duplicate). B23.23 and B23.25 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: 4 language posts -> 2 tenders, 4 package rows -> 3 procurements (mr-repost duplicate). B23.23 and B23.25 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   }
  ],
  "exit": {

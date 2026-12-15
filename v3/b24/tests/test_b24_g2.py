@@ -64,7 +64,7 @@ class TestB24_06(B24Case):
         self.assertEqual((err.reason, err.detail), ("sample-changed-after-freeze", {"dept": "SYN-OD-WRD"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-06", run_06, D06)
+        again = self.assert_replay("b24-06", run_06, D06, between=lambda: run_06(replace=True))
         self.assertEqual(again["missing_total"], 0)
 
 
@@ -90,7 +90,7 @@ class TestB24_07(B24Case):
         self.assertEqual((err.reason, err.detail), ("row-locality-missing", {"ref": "SYN-RWSS-CTC/09/2026-27", "row": 2}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-07", run_07, D07)
+        again = self.assert_replay("b24-07", run_07, D07, between=lambda: run_07(town="Sambalpur"))
         self.assertEqual(again["contact"]["town"], "Cuttack")
 
 
@@ -119,7 +119,7 @@ class TestB24_08(B24Case):
                          ("issuer-signature-unresolved", {"ref": "SYN-OMC/PUR/EQ/22/2026-27", "issuers": 0}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-08", run_08, D08)
+        again = self.assert_replay("b24-08", run_08, D08, between=lambda: run_08(countersigned=True))
         self.assertEqual(again[0]["buyer"], "SYN-OD-MINCORP")
 
 
@@ -148,7 +148,7 @@ class TestB24_09(B24Case):
         self.assertEqual(out[2], original[2])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-09", run_09, D09)
+        again = self.assert_replay("b24-09", run_09, D09, between=lambda: run_09(short_title=True))
         self.assertEqual(len(again[1]["sources"]), 2)
 
 
@@ -189,7 +189,7 @@ class TestB24_10(B24Case):
         self.assertEqual((err.reason, err.detail), ("page-evidence-missing", {"annexure": "SYN-OD-ANNEX-A1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-10", run_10, D10)
+        again = self.assert_replay("b24-10", run_10, D10, between=lambda: run_10(refresh=True))
         self.assertEqual(again["current"]["effective_date"], "2026-12-15")
 
 
@@ -206,5 +206,5 @@ class TestGroupB24_2(B24Case):
         ascii_annexure = dict(F.od_annexure(), clause_date="15.12.2026", issued_on="20.11.2026")
         latin = run_g2(ascii_annexure)
         self.assertEqual(sorted(diff(out, latin)), ["annexure_glyphs"])
-        again = self.assert_replay("b24-g2", run_g2, DG2)
+        again = self.assert_replay("b24-g2", run_g2, DG2, between=lambda: run_g2(ascii_annexure))
         self.assertEqual(again["effective_date"], "2026-12-15")

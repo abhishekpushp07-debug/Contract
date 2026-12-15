@@ -457,36 +457,41 @@
    "id": "R36-1",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g1.TestGroupR36_1",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R36-2",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g2.TestGroupR36_2",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R36-3",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g3.TestGroupR36_3",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R36-4",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g4.TestGroupR36_4",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review fixed: group docstring reworded"
+   "evidence_need": "",
+   "review": "claude-review fixed: group docstring reworded; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R36-5",
    "status": "offline-pass",
    "test": "v3.r36.tests.test_r36_g5.TestGroupR36_5",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review fixed: group docstring reworded"
+   "evidence_need": "",
+   "review": "claude-review fixed: group docstring reworded; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   }
  ],
  "exit": {

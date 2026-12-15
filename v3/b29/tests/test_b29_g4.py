@@ -65,7 +65,7 @@ class TestB29_16(B29Case):
         self.assertEqual(err.reason, "upstream-cycle")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-16", run_16, D16)
+        again = self.assert_replay("b29-16", run_16, D16, between=lambda: run_16(same=True))
         self.assertEqual(again["incidents"], 4)
 
 
@@ -89,7 +89,7 @@ class TestB29_17(B29Case):
         self.assertEqual(out["DIST"], original["DIST"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-17", run_17, D17)
+        again = self.assert_replay("b29-17", run_17, D17, between=lambda: run_17(late=True))
         self.assertEqual(again["ALT"]["incremental"], ["BID-4"])
 
 
@@ -112,7 +112,7 @@ class TestB29_18(B29Case):
         self.assertEqual((out["BU-2"], out["BU-3"]), (original["BU-2"], original["BU-3"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-18", run_18, D18)
+        again = self.assert_replay("b29-18", run_18, D18, between=lambda: run_18(drop=True))
         self.assertEqual(again["BU-1"]["status"], "green")
 
 
@@ -136,7 +136,7 @@ class TestB29_19(B29Case):
                          {k: v for k, v in original[1].items() if k != "rank"})
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-19", run_19, D19)
+        again = self.assert_replay("b29-19", run_19, D19, between=lambda: run_19(cancellation=True))
         self.assertEqual(again[0]["channel"], "CH-MID")
 
 
@@ -170,7 +170,8 @@ class TestB29_20(B29Case):
         self.assertEqual((err.reason, err.detail), ("request-incomplete", {"publisher": PRINT, "missing": ["licence"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-20", run_20, D20)
+        again = self.assert_replay("b29-20", run_20, D20,
+                                   between=lambda: M.dispatch(M.mark_ready(run_20()[PRINT], {}), []))
         self.assertEqual(again[PRINT]["status"], "draft")
 
 
@@ -193,4 +194,4 @@ class TestGroupB29_4(B29Case):
                                                 PRINT: ["ready-for-review", "disabled"]})
         self.assertEqual(sorted(diff(original, stressed)), ["incidents", "increments", "independent_origins",
                                                             "relabelled_copies", "requests", "support", "top_gap"])
-        self.assert_replay("b29-g4", run_g4, DG4)
+        self.assert_replay("b29-g4", run_g4, DG4, between=lambda: run_g4(stress=True))

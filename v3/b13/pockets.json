@@ -85,11 +85,11 @@
    },
    "observed": {
     "A": "counts verified 114, generic 7, unresolved 20 (sum 141); 1011 and 1138 both PWD; 1071 generic municipal-corporation; 1115 unresolved no-roster-match",
-    "B": "1142 {generic, class hospital, parent None, office_id None}; generic count 8; every other row identical",
+    "B": "1142 {generic, class hospital, parent None, office_id None}; generic count 8; every other row identical; probe: a second verified roster entry folding to the 1001 label makes 1001 unresolved ambiguous-roster-name with parent None (verified 113, unresolved 21), every other row identical",
     "A2": "untouched original replayed on fresh state: equal digest 0e6fb007..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP02 labels joined to real dated official rosters by verified name and tier; roster and labels here are synthetic.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: B adds two verified roster entries sharing one folded name; the first-candidate mutant fails"
   },
   {
    "id": "B13.06",
@@ -129,7 +129,7 @@
   },
   {
    "id": "B13.08",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b13/etender.py:join_gem",
    "test": "v3.b13.tests.test_b13_g2.TestB13_08",
    "predict": {
@@ -142,8 +142,8 @@
     "B": "matched GEM/2026/B/8355364, checks {organisation missing-in-document, office confirmed}; UP08-annex identical",
     "A2": "untouched original replayed on fresh state: equal digest 4f7fd621..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: UP08 page 1 (private) and the real GeM record; GEM/2026/B/8355364 is the spec's reference used as a synthetic replica and the office text is synthetic.",
-   "review": "claude-review ok"
+   "evidence_need": "UP08 (private) Davos page 1 showing GEM/2026/B/8355364 and the issuing office, and a permitted observation of the real GeM bid record to confirm the join. The offline join (TestB13_08) passes on a synthetic replica document and record; GEM/2026/B/8355364 is the spec's reference used as a synthetic replica and the office text is synthetic, so the real match is not shown.",
+   "review": "claude-review ok; claude-audit fixed: downgraded to field-pending; Pass names a real UP08 document and GeM bid, the test joins synthetic replicas only"
   },
   {
    "id": "B13.09",
@@ -327,7 +327,7 @@
   },
   {
    "id": "B13.19",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b13/chains.py:milestone_history",
    "test": "v3.b13.tests.test_b13_g4.TestB13_19",
    "predict": {
@@ -340,8 +340,8 @@
     "B": "current close 2026-12-14T21:00, open 2026-12-16T21:00; changes [pre_bid v2, bid_open v3]; bid_close and pre_bid histories identical",
     "A2": "untouched original replayed on fresh state: equal digest 2b490f30..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: UP08 (private) published versions; the 14 Dec 21:00 close and 15 Dec 21:00 opening are the spec's stated values used as synthetic replicas (year 2026 assumed).",
-   "review": "claude-review ok"
+   "evidence_need": "UP08 (private) published versions of GEM/2026/B/8355364 confirming the 14 Dec 21:00 bid close, the 15 Dec 21:00 opening and their year. The offline per-label history (TestB13_19) passes on synthetic versions where the year 2026 is assumed, so the real milestone values are not shown.",
+   "review": "claude-review ok; claude-audit fixed: downgraded to field-pending; Pass asserts close and opening times from real UP08 versions, the year here is assumed"
   },
   {
    "id": "B13.20",

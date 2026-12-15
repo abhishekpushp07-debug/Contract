@@ -68,7 +68,7 @@ class TestB25_21(B25Case):
                        "candidates": ["KA-PWD-HSN", "unverified:" + claimed["spelling"]]}, held["pending_review"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-21", run_21, D21)
+        again = self.assert_replay("b25-21", run_21, D21, between=lambda: run_21(collide=True))
         self.assertEqual(again["office_count"], 3)
 
 
@@ -97,7 +97,7 @@ class TestB25_22(B25Case):
         self.assertEqual(err.reason, "malformed-feed-line")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-22", run_22, D22)
+        again = self.assert_replay("b25-22", run_22, D22, between=lambda: run_22(ap_expired=True))
         self.assertEqual(again["withheld"], {})
 
 
@@ -125,7 +125,7 @@ class TestB25_23(B25Case):
         self.assertEqual((err.reason, err.detail), ("incomplete-lot-key", {"observation": "O1", "missing": ["state"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-23", run_23, D23)
+        again = self.assert_replay("b25-23", run_23, D23, between=lambda: run_23(other_state=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -157,7 +157,7 @@ class TestB25_24(B25Case):
                          [{"ref": "SYN-KA-HSN-DH / WRK / 07", "reason": "shares-works-reference"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-24", run_24, D24)
+        again = self.assert_replay("b25-24", run_24, D24, between=lambda: run_24(cleaning=True))
         self.assertEqual(len(again["qualified"]), 2)
 
 
@@ -187,7 +187,7 @@ class TestB25_25(B25Case):
         self.assertEqual((err.reason, err.detail), ("weights-do-not-sum-to-one", {"state": "KA"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-25", run_25, D25)
+        again = self.assert_replay("b25-25", run_25, D25, between=lambda: run_25(drop_top=True))
         self.assertEqual(again["states"]["KA"]["weighted_total"], "0.8200")
 
 
@@ -204,4 +204,4 @@ class TestGroupB25_5(B25Case):
         self.assertEqual(out["state_totals"], {"KA": "0.8200", "TS": "0.7500"})
         alone = C.group5(cross_state=False)
         self.assertEqual((alone["ka_lot2_changes"], alone["packages"], alone["offices"]), (1, 2, 3))
-        self.assert_group_replay("B25-5", run_g5, DG5)
+        self.assert_group_replay("B25-5", run_g5, DG5, between=lambda: C.group5(cross_state=False))

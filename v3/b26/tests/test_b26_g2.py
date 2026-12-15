@@ -65,7 +65,7 @@ class TestB26_06(B26Case):
         self.assertEqual(out["outside_period"], original["outside_period"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-06", run_06, D06)
+        again = self.assert_replay("b26-06", run_06, D06, between=lambda: run_06(omit=True))
         self.assertEqual(again["omissions"], [])
 
 
@@ -92,7 +92,8 @@ class TestB26_07(B26Case):
         self.assertEqual((err.reason, err.detail), ("panchayat-code-unknown", {"ref": GP31, "code": "G-0999"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-07", run_07, D07)
+        other = "SYN Assistant Executive Engineer, LSGD Sub Division, Vadakara"
+        again = self.assert_replay("b26-07", run_07, D07, between=lambda: run_07(other))
         self.assertEqual(again["contracting"]["id"], "SYN-KL-GP-0712")
 
 
@@ -119,7 +120,7 @@ class TestB26_08(B26Case):
         self.assertEqual((err.reason, err.detail), ("buyer-and-supplier-identical", {"order": "ORD-KWA-1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-08", run_08, D08)
+        again = self.assert_replay("b26-08", run_08, D08, between=lambda: run_08(electricity_supplier=True))
         self.assertEqual(again[0]["buyer"], "SYN Kerala Water Authority")
 
 
@@ -150,7 +151,7 @@ class TestB26_09(B26Case):
         self.assertEqual(moved["bids"], original["bids"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-09", run_09, D09)
+        again = self.assert_replay("b26-09", run_09, D09, between=lambda: run_09(later_copy=True))
         doubled = K.add_sightings(F.kl_panchayat_bids(), F.kl_district_sightings() * 2)
         self.assertEqual(doubled, again)
 
@@ -180,7 +181,7 @@ class TestB26_10(B26Case):
         self.assertEqual((err.reason, err.detail), ("revision-predates-history", {"revision": "ML-31-CORR-0"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-10", run_10, D10)
+        again = self.assert_replay("b26-10", run_10, D10, between=lambda: run_10(moved=True))
         twice = K.submission_history(F.KL_ML_ORIGINAL, F.kl_ml_revisions(False) * 2)
         self.assertEqual(twice, again)
 
@@ -200,5 +201,5 @@ class TestGroupB26_2(B26Case):
         self.assertEqual(len(changed["tenders"][0]["sources"]), 2)
         self.assertEqual((changed["contracting"], changed["supervising"]), ("SYN-KL-GP-0712", SUPERVISOR))
         self.assertEqual(sorted(diff(out, changed)), ["channel_gaps", "tenders"])
-        again = self.assert_replay("b26-g2", run_g2, DG2)
+        again = self.assert_replay("b26-g2", run_g2, DG2, between=lambda: run_g2(omit=True))
         self.assertEqual(again["channel_gaps"], [])

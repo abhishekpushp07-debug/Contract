@@ -14,10 +14,10 @@
    "observed": {
     "A": "current [KA-BWSSB, KA-PWD, KA-RDPR]; KA-R3 legacy-only through 2024-03-31",
     "B": "KA-R1 landing page dated 2026-11-04 still gives credit none, evidence None, reason application-shell-only; an app-shell carrying tender ID 0418 and an in-window date is refused the same way; current [KA-BWSSB, KA-RDPR], legacy_only [KA-PWD]; KA-R2..R4 rows identical; out-of-window invitation not credited; legacy system marked current rejected period-system-mismatch",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real dated KPPP invitations, the legacy Karnataka archive and department-specific systems captured observed through a permitted route in the independent audit window (route rights per B04); the per-department route list from the private per-area register (KA01-10 contents are private).",
-   "review": "claude-review fixed: dated shell fixture, app-shell with tender ID, docstring"
+   "review": "claude-review fixed: dated shell fixture, app-shell with tender ID, docstring; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.02",
@@ -32,10 +32,10 @@
    "observed": {
     "A": "matched [SYN-KPPP-2026-PWD-0418, SYN-KPPP-2026-RDPR-0233]",
     "B": "0418 status mismatch [package] (PWD/HSN/2026-27/07 vs /007); buyer KA-PWD-DIV-MYS gives mismatch [buyer]; IST close 16:00 gives mismatch [closes]; RDPR row identical in every case; UTC close rejected non-local-close; unpermitted row rejected extract-not-permitted",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A permitted KPPP listing extract (rights grant for the listing action) and its matching invitation observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: buyer and close mismatch cases"
+   "review": "claude-review fixed: buyer and close mismatch cases; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.03",
@@ -50,10 +50,10 @@
    "observed": {
     "A": "buyer KA-TRANSPORT (transport), roles depot SYN-DEPOT-HSN-07, utility KA-WATER-HSN; sibling buyer KA-WATER-HSN",
     "B": "buyer KA-TRANSPORT, utility KA-WATER-KUWS, depot same; sibling identical; blank contracting party rejected no-contracting-party",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Karnataka transport depot notice and the official agency register for water and transport bodies observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.04",
@@ -68,10 +68,10 @@
    "observed": {
     "A": "counts {KA-BLR-CIVIC: 2, KA-MYS-CIVIC: 1}; 45 copies [district-tumakuru]",
     "B": "45 copies [district-mandya, district-tumakuru]; counts identical; refs 46 and MYS 09 identical; unverified copy held unverified-copy",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Bengaluru civic notices and verified district-board reposts observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "0418 deadline 2026-12-02T17:00+05:30 confirmed, applied [SYN-CORR-0418-1]",
     "B": "0418 deadline 2026-11-25T17:00+05:30 unconfirmed, pending SYN-EXT-0418 legacy-archive-only; RDPR identical; proposal for a non-current tender rejected not-current-tender",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real KPPP tender with a verified issuer revision, and the legacy archive copy, observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.06",
@@ -104,10 +104,10 @@
    "observed": {
     "A": "host ap-eproc.invalid via 993206, sample SYN-AP-1041877 + C1, listing_access unverified",
     "B": "rejected control-as-sample {id: 993206}; original run unchanged; listing evidence derived from the control stays unverified; independent dated listing observation gives observed",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "The private APGENCO 993206 signed amendment (AP01-10/E33 contents are private), a real previously unseen AP transaction and amendment, and an independent public-listing observation observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "count 2; [SYN-AP-PKG-1, SYN-AP-PKG-1-COPY] one key; no shared codes",
     "B": "count 3; AP groups identical; TS key differs; shared_codes {IRR/PKG-23/2008: [AP, TS]}; a TS package with the same division label, year and code as SYN-AP-PKG-1 gets its own key; missing division or missing state rejected unscoped-legacy-number",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Andhra irrigation or road package and a Telangana project carrying the same legacy code observed through a permitted route in the independent audit window (route rights per B04), with official division and issue-year data.",
-   "review": "claude-review fixed: same-division TS twin, missing-state rejection, docstring"
+   "review": "claude-review fixed: same-division TS twin, missing-state rejection, docstring; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.08",
@@ -140,10 +140,10 @@
    "observed": {
     "A": "buyer AP-SCHOOL-SUPPLY (education-supply), 2 recipients",
     "B": "buyer AP-SCHOOL-SUPPLY, 3 recipients, first two identical, SYN-SCH-2803 added; uncoded recipient rejected recipient-without-code",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real AP school supplies invitation with its signed order and delivery annex observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.09",
@@ -158,10 +158,10 @@
    "observed": {
     "A": "SYN-VJA-MC/ENG/2026-27/18 emd 150000; copies consistent",
     "B": "district-ntr diffs [emd] differs-held; terms emd 150000; district-krishna identical; renumbered copy rejected copy-local-id-mismatch",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A permitted real AP municipal invitation and its district copy observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.10",
@@ -176,10 +176,10 @@
    "observed": {
     "A": "latest C3, verified_through C3, complete",
     "B": "latest SYN-AP-1041877-C3, verified_through C1, complete False, break {cites C2, missing_seq [2]}; sibling chain identical; duplicate sequence rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real official Andhra amendment history with issuer sequence numbers observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.11",
@@ -194,10 +194,10 @@
    "observed": {
     "A": "host ts-eproc.invalid via ts-info.invalid 2026-11-10; reuse allow/granted [R-TS-REUSE]",
     "B": "host and basis identical; reuse pending no_grant, rules []; info-site grant on '/' present but unused; undated link rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "The real Telangana state directory link to the transaction host and a real dated listing-reuse rights grant for that host observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.12",
@@ -212,10 +212,10 @@
    "observed": {
     "A": "performance 365 days; submission opens 2026-11-12T10:00, closes 2026-11-26T17:00",
     "B": "performance 2026-12-01..2027-12-31 (396 days); submission identical; sibling contract identical; missing bid close rejected no-submission-window",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A permitted real Telangana service contract with its work schedule and submission table observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.13",
@@ -230,10 +230,10 @@
    "observed": {
     "A": "buyer TS-IIC (infrastructure), operator TS-HMWB (water)",
     "B": "buyer TS-IIC, operator TS-RWB; original re-run identical; unknown signatory rejected unregistered-signatory",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Telangana industrial water works order and the official infrastructure buyer roster observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.14",
@@ -248,10 +248,10 @@
    "observed": {
     "A": "TS-HDA, worksite [TS-D-RRD], reposts rangareddy True, hyderabad-civic False",
     "B": "authority/worksite identical; district-nalgonda in_work_district False; hyderabad-civic row identical; unknown site place rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Hyderabad authority notice, its site schedule and district-board reposts observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.15",
@@ -266,10 +266,10 @@
    "observed": {
     "A": "postal, Room 12, closes 2026-11-28T15:00+05:30 carried-forward, amended [address]",
     "B": "channel online, closes carried-forward, amended [channel]; original record untouched; sibling tender unchanged; unflagged close change rejected; explicit extension applied",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Telangana revision of submission instructions observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.16",
@@ -284,10 +284,10 @@
    "observed": {
     "A": "[GA-PWD, GA-TOUR, GA-WRD], total 3",
     "B": "total 3, outside_state [IN-PORT-MRM union]; unrostered entry held",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "The real Goa tender and department directories and the official roster of controlling authorities observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "GA-PWD-WD-VI / GA-PWD; site GA-PL-CLG",
     "B": "division identical; sites [Colva GA-PL-CLV GA-D-SOUTH]; WD-XI sibling identical; blank inviting rejected no-inviting-division",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "An authorised real Goa state works invitation observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "GA-WRD (water), beneficiary GA-CCP, tourism-infrastructure",
     "B": "GA-WRD, beneficiary GA-TOUR, purpose unchanged; missing purchaser rejected no-purchaser",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Goa water-agency order for tourism infrastructure and the official agency list observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.19",
@@ -338,10 +338,10 @@
    "observed": {
     "A": "GA-D-NORTH verified 2026-11-11, GA-D-SOUTH verified 2026-11-12",
     "B": "GA-D-SOUTH unverified, found_elsewhere [SYN-SG/COL/2026-27/07], observed_on None; North identical; undated observation rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Dated real observations of the North Goa and South Goa district channels with a sampled notice each observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "applied, terms closes 2026-12-07T15:00+05:30, emd 45000; the neighbour /34 with its own DOC-34 corrigendum applies (emd 40000)",
     "B": "applied False, mismatch [ref], target /34; parent terms equal the literal closes 2026-11-30T15:00+05:30, emd 45000; GA_DOCS and GA_PARENT unchanged after the run; the neighbour's own DOC-34 corrigendum (emd 40000) gives the same result before and after B; dangling link rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real linked Goa corrigendum and its parent invitation observed through a permitted route in the independent audit window (route rights per B04).",
-   "review": "claude-review fixed: real neighbour run, docs snapshot, literal terms, docstring"
+   "review": "claude-review fixed: real neighbour run, docs snapshot, literal terms, docstring; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "offices KA-PWD-HSN (2 spellings), KA-PWD-MYS, AP-RNB-VJA; pending [AP-RNB-VJA, unverified Telugu]",
     "B": "offices identical, count 3; pending adds [KA-PWD-HSN, KA-PWD-MYS]; earlier pending entry unchanged; an alias claiming KA-PWD-HSN with verified False stays out of the office, is listed unverified and goes to pending review",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: claimed-but-unverified office code case"
+   "review": "claude-review fixed: claimed-but-unverified office code case; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.22",
@@ -392,10 +392,10 @@
    "observed": {
     "A": "available [ap-eproc-feed, kppp-feed, ts-eproc-feed]; AP 2 rows",
     "B": "withheld {ap-eproc-feed: expired}, rows None; TS row identical with same shared-eproc-v1 format; malformed AP payload not parsed when withheld, rejected when allowed",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.23",
@@ -410,10 +410,10 @@
    "observed": {
     "A": "keys KA|..|PRJ-118|1 and |2; lot 2 change 2026-11-25 -> 2026-12-02",
     "B": "count 3; KA lots identical; TS|TS-RNB|PRJ-118|2 no changes; incomplete key rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "qualified [SRV/12, TS SRV/03], works [WRK/07]",
     "B": "qualified adds SYN-KA-HSN-DH/SRV/15; works and FAC-TS-HYD-GH identical; mixed scope held unclassified-scope; service reusing the works reference held shares-works-reference",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B25.25",
@@ -446,47 +446,47 @@
    "observed": {
     "A": "KA weighted 0.8200 covered 1.0000; TS 0.7500; unmatched [TS:TS-HMWB]",
     "B": "KA 0.3700, covered 0.5000, missing [KA-PWD] weight 0.5000, reconciles True; TS identical; weights not summing to one rejected",
-    "A2": "untouched original replayed on fresh state: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Each state's real frozen buyer sample weights and buyer results from the private per-area register and local sample; offline proves only the left join and that missing buyers keep their weight.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   }
  ],
  "checks": [
   {
    "id": "B25-1",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g1.TestGroupB25_1",
-   "evidence_need": "Offline: with a portal shell on KA-R1 and an extension only in the legacy archive, current service is [KA-BWSSB, KA-RDPR], KA-PWD legacy-only, archive never credited current, 0418 deadline 2026-11-25 unconfirmed; restoring the dated KPPP invitation restores KA-PWD. Karnataka pockets B25.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Field: the real observations still missing for member pockets B25.01-05 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: with a portal shell on KA-R1 and an extension only in the legacy archive, current service is [KA-BWSSB, KA-RDPR], KA-PWD legacy-only, archive never credited current, 0418 deadline 2026-11-25 unconfirmed; restoring the dated KPPP invitation restores KA-PWD. Karnataka pockets B25.01-05 stay field-pending.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-2",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g2.TestGroupB25_2",
-   "evidence_need": "Offline: IRR/PKG-23/2008 in AP and TS gives 3 packages; AP chain C1-C2 and TS chain C1 stay separate and complete; a TS revision with no TS package is rejected rather than attached to AP. Andhra pockets B25.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review ok"
+   "evidence_need": "Field: the real observations still missing for member pockets B25.06-10 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: IRR/PKG-23/2008 in AP and TS gives 3 packages; AP chain C1-C2 and TS chain C1 stay separate and complete; a TS revision with no TS package is rejected rather than attached to AP. Andhra pockets B25.06-10 stay field-pending.",
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-3",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g3.TestGroupB25_3",
-   "evidence_need": "Offline: AP and TS feeds share shared-eproc-v1; without a TS grant the TS feed is pending no_grant and unparsed while AP stays allowed and parsed; a TS grant enables only TS. Telangana pockets B25.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Field: the real observations still missing for member pockets B25.11-15 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: AP and TS feeds share shared-eproc-v1; without a TS grant the TS feed is pending no_grant and unparsed while AP stays allowed and parsed; a TS grant enables only TS. Telangana pockets B25.11-15 stay field-pending.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g4.TestGroupB25_4",
-   "evidence_need": "Offline: port IN-PORT-MRM (union) stays outside the Goa total of 3, is refused as a PWD division at the same Calangute site, and its correction to the same serial does not apply (mismatch [issuer]). Goa pockets B25.16-20 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded, literal terms"
+   "evidence_need": "Field: the real observations still missing for member pockets B25.16-20 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: port IN-PORT-MRM (union) stays outside the Goa total of 3, is refused as a PWD division at the same Calangute site, and its correction to the same serial does not apply (mismatch [issuer]). Goa pockets B25.16-20 stay field-pending.",
+   "review": "claude-review fixed: docstring reworded, literal terms; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g5.TestGroupB25_5",
-   "evidence_need": "Offline: PRJ-118 lot 2 in KA and TS stays two keys (KA keeps one change), IRR/PKG-23/2008 stays AP and TS packages, equal transliterations go to review not merge, KA and TS totals 0.8200/0.7500 stay separate. B25.25 stays field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: PRJ-118 lot 2 in KA and TS stays two keys (KA keeps one change), IRR/PKG-23/2008 stays AP and TS packages, equal transliterations go to review not merge, KA and TS totals 0.8200/0.7500 stay separate. B25.25 stays field-pending.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b25.tests.test_b25_exit.TestExitB25",
   "evidence_need": "Offline on synthetic inputs: KA, AP, TS and GA each credit a distinct current host only from a dated invitation (a Goa shell fails the check), union bodies stay outside each state total, PRJ-118/2 stays separate in KA and TS, every package buyer matches its signatory in that state's roster (a cross-state signatory is held with its row digest), and a fingerprint change on the AP adapter pauses only that adapter while TS on the same platform keeps running; each sub-check has a failing case (a TS route on the AP host, a body seated as a state department in two jurisdictions or a union body seated as state, a package citing another state's invitation or a padded number). Field: the private per-area register, local sample and gap log for Karnataka, Andhra Pradesh, Telangana and Goa; real dated observations of each state system and institution roster through permitted routes; historical references C021, C024, C026, C033; and the independent V3 reviewer.",
-  "review": "claude-review fixed: real institution and numbering checks, three negative cases"
+  "review": "claude-review fixed: real institution and numbering checks, three negative cases; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
  }
 }

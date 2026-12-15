@@ -445,11 +445,11 @@
    },
    "observed": {
     "A": "covered [NHAI-PIU-AGR, NHAI-PIU-KNP, NHAI-RO-JMU, NHAI-RO-LKO]; gaps [NHAI-PIU-JMU]",
-    "B": "gap NHAI-PIU-AGR (region NHAI-RO-LKO, COR-NH19-AE, Package-II/III, no-verified-route); RO-LKO covered; PIU-JMU row identical",
+    "B": "PIU Agra row kept with its verified_on date but link removed: gap NHAI-PIU-AGR (region NHAI-RO-LKO, COR-NH19-AE, Package-II/III, no-verified-route); RO-LKO covered; PIU-JMU row identical; removing the whole row gives the same gaps and coverage",
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 4f78dbc7..., ledger b08-25 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: change now keeps the dated row and drops only its link; the verified_on-only mutant fails"
   }
  ],
  "checks": [

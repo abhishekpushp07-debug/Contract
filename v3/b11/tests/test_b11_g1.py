@@ -123,6 +123,11 @@ class TestB11_03(B11Case):
                          ("order-scope-mismatch", "BSPTCL", "BSPGCL"))
         self.assertEqual(before, F.invitations())
         self.assertEqual(before[F.GEN46]["lots"]["01"]["close"], "2026-12-10T15:00")
+        shared = dict(F.invitations(), **{"BSPGCL|TX-PROC-PATNA|NIT-46/2026-27": F.invitations()[F.NIT46]})
+        same_div = dict(F.correction("BSPGCL"), division="TX-PROC-PATNA")  # only the company differs from the order
+        err = self.rejected(C.apply_correction, shared, F.UTILITY_ORDERS, same_div)
+        self.assertEqual((err.reason, err.detail["order_company"], err.detail["correction_company"]),
+                         ("order-scope-mismatch", "BSPTCL", "BSPGCL"))
         self.assertEqual(self.rejected(run_03, lots=()).reason, "lot-scope-missing")
         swapped = dict(F.UTILITY_NOTICES[0], header="BSPGCL")
         self.assertEqual(self.rejected(C.energy_register, F.COMPANIES, [swapped]).reason, "company-division-mismatch")

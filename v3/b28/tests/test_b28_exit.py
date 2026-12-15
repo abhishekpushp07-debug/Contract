@@ -43,5 +43,6 @@ class TestExitB28(B28Case):
         self.assertEqual(rollback["states"], original["states"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-exit", run_exit, DX)
+        again = self.assert_replay("b28-exit", run_exit, DX,
+                                   between=lambda: run_exit(withdraw=(("NL", "local", "link"),)))
         self.assertEqual(again["india_statement"], "permitted-offline")

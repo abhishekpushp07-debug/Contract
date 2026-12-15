@@ -3,6 +3,7 @@ from decimal import Decimal
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from v3.r33 import fixtures as F
 from v3.r33 import recovery as T
@@ -39,6 +40,10 @@ class TestR33_11(unittest.TestCase):
         self.assertEqual(texts(got, 3, 4), texts(base, 3, 4))
         self.assertEqual(got["issues"], [])
         self.assertEqual((got["bounds"][:3], texts(got, 0, 1, 2)), (base["bounds"][:3], texts(base, 0, 1, 2)))
+        with mock.patch.object(T, "GUTTER", 6.0):  # contrast: a 6 pt minimum gutter merges qty and rate
+            merged = self.run_table(57)
+        self.assertEqual((len(merged["bounds"]), merged["bounds"][3]), (4, [243.0, 348.0]))
+        self.assertEqual([i["issue"] for i in merged["issues"]], ["column_collision"] * 4)
 
     def test_a_replay(self):
         first = self.run_table()

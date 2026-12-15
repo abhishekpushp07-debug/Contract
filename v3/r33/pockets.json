@@ -53,7 +53,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Control reads supplied word-baseline geometry. A real sideways, tilted scan read from pixels by the authorised local OCR engine is needed: the bundled OCR matcher only handles 0/180 degree orientation and +/-2 degree shear, so no pixel-level 93 degree reading exists here.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: quarter-only regrouping (3 lines -> 12) now asserted in test_b_changed"
   },
   {
    "id": "R33.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: Hindi-only reading of RCC as three replacement chars now asserted in test_b_changed"
   },
   {
    "id": "R33.05",
@@ -197,7 +197,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: 6 pt gutter merge of qty+rate (4 bounds, 4 column_collision) now asserted in test_b_changed"
   },
   {
    "id": "R33.12",
@@ -457,41 +457,46 @@
    "id": "R33-1",
    "status": "offline-pass",
    "test": "v3.r33.tests.test_r33_g1.TestGroupR33_1",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
-   "review": "claude-review ok",
-   "observed": "packet with one scanned pricing page: only page 3 queued and dispatched; text pages never in the ledger; replay diff 0"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "observed": "packet with one scanned pricing page: only page 3 queued and dispatched; text pages never in the ledger; replay diff 0",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   },
   {
    "id": "R33-2",
    "status": "offline-pass",
    "test": "v3.r33.tests.test_r33_g2.TestGroupR33_2",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
-   "review": "claude-review ok",
-   "observed": "₹25,O00 routed to review digit_letter_confusion with box [72,16,170,32]; clean scan 25000 not reviewed; CER 1/11; replay diff 0"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "observed": "₹25,O00 routed to review digit_letter_confusion with box [72,16,170,32]; clean scan 25000 not reviewed; CER 1/11; replay diff 0",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   },
   {
    "id": "R33-3",
    "status": "offline-pass",
    "test": "v3.r33.tests.test_r33_g3.TestGroupR33_3",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
-   "review": "",
-   "observed": "heading repeated mid-page and on page 2: 2 headings dropped, priced items [1,2,3,4], no 'Item'/'Rate' line; replay diff 0"
+   "evidence_need": "",
+   "review": "claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "observed": "heading repeated mid-page and on page 2: 2 headings dropped, priced items [1,2,3,4], no 'Item'/'Rate' line; replay diff 0",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   },
   {
    "id": "R33-4",
    "status": "offline-pass",
    "test": "v3.r33.tests.test_r33_g4.TestGroupR33_4",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
-   "review": "claude-review ok",
-   "observed": "B4 without cache unresolved cache_absent, B5 resolved only with its verification record, nothing executed; replay diff 0"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "observed": "B4 without cache unresolved cache_absent, B5 resolved only with its verification record, nothing executed; replay diff 0",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   },
   {
    "id": "R33-5",
    "status": "offline-pass",
    "test": "v3.r33.tests.test_r33_g5.TestGroupR33_5",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only).",
-   "review": "claude-review ok",
-   "observed": "blank bidder-rate column: rates null, subtotal not_computable, schedule estimate null (no_estimate_column), notice estimates kept as notice_only; replay diff 0"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "observed": "blank bidder-rate column: rates null, subtotal not_computable, schedule estimate null (no_estimate_column), notice estimates kept as notice_only; replay diff 0",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder (builder-side diff written to a temp dir only)."
   }
  ],
  "exit": {

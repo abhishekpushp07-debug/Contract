@@ -67,7 +67,7 @@ class TestB26_16(B26Case):
         self.assertEqual((err.reason, err.detail), ("imprint-undated-or-unreadable", {"ref": "SYN-DPSA/STR/19/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-16", run_16, D16)
+        again = self.assert_replay("b26-16", run_16, D16, between=lambda: run_16(MANGALURU))
         self.assertEqual(again["publisher"]["id"], "SYN-LD-DPSA")
 
 
@@ -96,7 +96,7 @@ class TestB26_17(B26Case):
         self.assertEqual((err.reason, err.detail), ("final-consignee-island-missing", {"ref": "SYN-DHS/MED/23/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-17", run_17, D17)
+        again = self.assert_replay("b26-17", run_17, D17, between=lambda: run_17(depot_first=True))
         self.assertEqual(again["destination_island"], "Kavaratti")
 
 
@@ -122,7 +122,7 @@ class TestB26_18(B26Case):
         self.assertEqual((err.reason, err.detail), ("indenting-department-missing", {"ref": "SYN-ED/LKD/GEN/08/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-18", run_18, D18)
+        again = self.assert_replay("b26-18", run_18, D18, between=lambda: run_18("MV SYN Lagoon, SYN Port Department"))
         self.assertEqual(again["buyer"], "SYN Electricity Department, Kavaratti")
 
 
@@ -148,7 +148,7 @@ class TestB26_19(B26Case):
         self.assertEqual((err.reason, err.detail), ("island-outside-council", {"notice": "DN-2", "islands": ["Agatti"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-19", run_19, D19)
+        again = self.assert_replay("b26-19", run_19, D19, between=lambda: run_19(second=True))
         self.assertEqual(again["issuers"], ["SYN-LD-VDP-AGATTI"])
 
 
@@ -177,7 +177,7 @@ class TestB26_20(B26Case):
         self.assertEqual((err.reason, err.detail), ("unclassified-date", {"clause": "general", "field": "departs"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-20", run_20, D20)
+        again = self.assert_replay("b26-20", run_20, D20, between=lambda: run_20(F.ld_changes(3)))
         self.assertEqual(again["bid"]["submission_deadline"], "2026-12-09T15:00")
 
 
@@ -196,5 +196,5 @@ class TestGroupB26_4(B26Case):
         moved = run_g4(agent=MANGALURU)
         self.assertEqual((moved["worksite"], moved["publisher"]), ("Kavaratti", "SYN-LD-DPSA"))
         self.assertEqual(sorted(diff(out, moved)), ["agent"])
-        again = self.assert_replay("b26-g4", run_g4, DG4)
+        again = self.assert_replay("b26-g4", run_g4, DG4, between=lambda: run_g4(depot_first=False))
         self.assertEqual(again["worksite"], "Kavaratti")

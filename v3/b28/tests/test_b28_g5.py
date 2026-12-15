@@ -58,7 +58,7 @@ class TestB28_21(B28Case):
         self.assertEqual((err.reason, err.detail), ("reference-not-28", {"edition": "SYN-JUR-REF-2026-12-01", "size": 27}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-21", run_21, D21)
+        again = self.assert_replay("b28-21", run_21, D21, between=lambda: run_21(duplicate=True))
         self.assertEqual(again["status"], "reconciled")
 
 
@@ -88,7 +88,7 @@ class TestB28_22(B28Case):
         self.assertEqual((pending["unmapped"], pending["missing"], pending["status"]), (["Daman and Diu"], ["DH"], "failed"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-22", run_22, D22)
+        again = self.assert_replay("b28-22", run_22, D22, between=lambda: run_22(second_legacy=True))
         self.assertEqual(again["missing"], [])
 
 
@@ -116,7 +116,7 @@ class TestB28_23(B28Case):
         self.assertEqual((err.reason, err.detail), ("listing-state-differs", {"listing": "L-MN-1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-23", run_23, D23)
+        again = self.assert_replay("b28-23", run_23, D23, between=lambda: run_23(central_local=True))
         self.assertEqual(again["local_totals"], {"MN": 2, "TR": 1})
 
 
@@ -144,7 +144,7 @@ class TestB28_24(B28Case):
         self.assertEqual((err.reason, err.detail), ("medium-or-access-unknown", {"authority": "SYN-MN-ADC-UKHRUL"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-24", run_24, D24)
+        again = self.assert_replay("b28-24", run_24, D24, between=lambda: run_24(switch=True))
         self.assertEqual(again["counts"]["paper-only"], 2)
 
 
@@ -168,12 +168,21 @@ class TestB28_25(B28Case):
         self.assertEqual([r for r in out["rows"] if r["issuer"] != "SYN-MN-PWD"],
                          [r for r in original["rows"] if r["issuer"] != "SYN-MN-PWD"])
         self.assertEqual(out["gaps"], ["SYN-MN-PWD|cancellation"] + original["gaps"])
+        self.assertEqual(out["national_statement"], "withheld")
+        rest = [{"issuer": "SYN-MZ-PWD-AWD", "event": "cancellation", "sample": "S-MZ-C1"},
+                {"issuer": "SYN-NL-PWD", "event": "amendment", "sample": "S-NL-A1"},
+                {"issuer": "SYN-NL-PWD", "event": "cancellation", "sample": "S-NL-C1"}]
+        only_mn = I.issuer_gaps(F.GAP_ISSUERS, F.gap_evidence(True) + rest)
+        self.assertEqual((only_mn["gaps"], only_mn["national_statement"]), (["SYN-MN-PWD|cancellation"], "withheld"))
+        complete = I.issuer_gaps(F.GAP_ISSUERS, F.gap_evidence() + rest)
+        self.assertEqual((complete["gaps"], complete["unmatched_issuers"], complete["national_statement"]),
+                         ([], {}, "permitted-offline"))
         bad = F.gap_evidence() + [{"issuer": "SYN-MN-PWD", "event": "award", "sample": "S-MN-X1"}]
         err = self.rejected(I.issuer_gaps, F.GAP_ISSUERS, bad)
         self.assertEqual((err.reason, err.detail), ("event-type-unknown", {"sample": "S-MN-X1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-25", run_25, D25)
+        again = self.assert_replay("b28-25", run_25, D25, between=lambda: run_25(drop=True))
         self.assertEqual(len(again["gaps"]), 3)
 
 
@@ -191,4 +200,4 @@ class TestGroupB28_5(B28Case):
         self.assertNotIn("LA", changed["measured"])
         self.assertEqual(sorted(diff(original, changed)), ["gaps", "india_statement", "measured", "measured_count",
                                                            "status", "uts"])
-        self.assert_replay("b28-g5", run_g5, DG5)
+        self.assert_replay("b28-g5", run_g5, DG5, between=lambda: run_g5(twice=True))

@@ -199,6 +199,7 @@ class TestSiteR26_3(unittest.TestCase):
         seen = observe()
         self.assertEqual(seen["api"]["NIT-04/2026-27"], ["bsbccl-nit04-2026"])
         self.assertEqual(seen["api"]["NIT 04 / 2026-27"], ["bsbccl-nit04-2026"])
+        self.assertEqual(seen["api"]["nit04-2026-27"], ["bsbccl-nit04-2026"])
         self.assertIn("NIT-04/2026-27", seen["page"]["text"])
 
 

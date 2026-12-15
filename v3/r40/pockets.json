@@ -394,8 +394,9 @@
     "B": "F-roads {prior blocked, final unresolved, outcome_row False}; 3 rows; F-water unchanged",
     "A2": "digest equal; 3 rows"
    },
-   "evidence_need": "The real final scorecard depends on the 14-day audit and operating days (carried by R40-exit).",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; scope caveat moved to note)",
+   "note": "The real final scorecard depends on the 14-day audit and operating days (carried by R40-exit)."
   },
   {
    "id": "R40.23",
@@ -412,8 +413,9 @@
     "B": "frozen and frozen_digest equal to A; repairs [N2 at 2026-12-15T09:00:00Z]; still_missing []; N1 unchanged; before-cutoff -> repair_before_cutoff; N1 -> not_a_frozen_miss",
     "A2": "digest equal; repair False; 1 repair"
    },
-   "evidence_need": "The real cutoff metrics depend on the 14-day audit (carried by R40-exit).",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; scope caveat moved to note)",
+   "note": "The real cutoff metrics depend on the 14-day audit (carried by R40-exit)."
   },
   {
    "id": "R40.24",
@@ -457,36 +459,41 @@
    "id": "R40-1",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g1.TestGroupR40_1",
-   "evidence_need": "Offline: a revision moving lot 01 to Madhubani and extending lot 02, delivered then replayed twice, creates updates [Q-BIH, Q-DBG, Q-MDB, Q-SAH] once each (replays create none), one current alert per query, the email preference suppressed, zero outbound calls; existing auditflow replay of a duplicated event: duplicates 1, 4 distinct intents, external_sends 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Offline: a revision moving lot 01 to Madhubani and extending lot 02, delivered then replayed twice, creates updates [Q-BIH, Q-DBG, Q-MDB, Q-SAH] once each (replays create none), one current alert per query, the email preference suppressed, zero outbound calls; existing auditflow replay of a duplicated event: duplicates 1, 4 distinct intents, external_sends 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R40-2",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g2.TestGroupR40_2",
-   "evidence_need": "Offline: with brpnnl and upsidc healthy, bsbccl stays on the board as stale (2 missed correction windows, open outage from 10:05) and is listed first; all_healthy False. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Offline: with brpnnl and upsidc healthy, bsbccl stays on the board as stale (2 missed correction windows, open outage from 10:05) and is listed first; all_healthy False. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R40-3",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g3.TestGroupR40_3",
-   "evidence_need": "Offline: with the OCR quota spent and the model allowance exhausted, all OCR is paused and the next assisted attempt refused, while notice and amendment checks are admitted and collected (1000 + 400 bytes, 1 request each); spend 0 of ceiling 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Offline: with the OCR quota spent and the model allowance exhausted, all OCR is paused and the next assisted attempt refused, while notice and amendment checks are admitted and collected (1000 + 400 bytes, 1 request each); spend 0 of ceiling 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R40-4",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g4.TestGroupR40_4",
-   "evidence_need": "Offline: an injected stop after observation commit and a restart after reading a queue batch give the same history and 7 distinct updates as the uninterrupted run, with no lost observation and no duplicate; verified edition restored and index rebuild matches; existing recovery rehearsal: 0 duplicate deliveries, 0 production sends. A drill on the real runner is part of R40-exit. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review fixed: loss checked before queue replay"
+   "evidence_need": "",
+   "review": "claude-review fixed: loss checked before queue replay; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Offline: an injected stop after observation commit and a restart after reading a queue batch give the same history and 7 distinct updates as the uninterrupted run, with no lost observation and no duplicate; verified edition restored and index rebuild matches; existing recovery rehearsal: 0 duplicate deliveries, 0 production sends. A drill on the real runner is part of R40-exit. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R40-5",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g5.TestGroupR40_5",
-   "evidence_need": "Offline: simulated records (including ones labelled real but flagged simulated) qualify nothing: day 4 stays simulated_only, a simulated outcome leaves the blocked family unresolved, simulated backfills are refused (N2 still missing), a simulated clean build counts as missing, and a simulated citation leaves the scope pending. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Offline: simulated records (including ones labelled real but flagged simulated) qualify nothing: day 4 stays simulated_only, a simulated outcome leaves the blocked family unresolved, simulated backfills are refused (N2 still missing), a simulated clean build counts as missing, and a simulated citation leaves the scope pending. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   }
  ],
  "exit": {

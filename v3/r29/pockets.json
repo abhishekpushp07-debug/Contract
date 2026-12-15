@@ -345,7 +345,7 @@
   },
   {
    "id": "R29.20",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r29/handoff.py:canonical,handoff",
    "test": "v3.r29.tests.test_r29_g4.TestR29_20",
    "predict": {
@@ -358,8 +358,8 @@
     "B": "kind failed, href None, fallback True, official equal; DRG-02-A link kept; canonical_not_stable",
     "A2": "digest equal"
    },
-   "evidence_need": "Site (RUN_BROWSER=1, port 3129): 'Official source' (register page) is rendered separately from document links for all three exit notices on phone and desktop. Liveness of issuer pages was not checked (no network).",
-   "review": "claude-review ok"
+   "evidence_need": "A permitted live check that the issuer's official notice page (the canonical URL kept apart from the attachment) still answers once the attachment link has expired, or a verified source register entry for it (B30.01-05 provisional snapshot). Offline proves only that the fallback link is rendered, equal before and after expiry, https and free of signature parameters (fixture host official-bcd-401.invalid). Site (RUN_BROWSER=1, port 3129): 'Official source' (register page) is rendered separately from document links for all three exit notices on phone and desktop. Liveness of issuer pages was not checked (no network).",
+   "review": "claude-review ok; claude-audit fixed: a 'working route' needs the official page to answer, which was not checked (no network); field-pending like R29-4"
   },
   {
    "id": "R29.21",

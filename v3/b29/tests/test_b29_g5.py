@@ -62,7 +62,7 @@ class TestB29_21(B29Case):
         self.assertEqual(list(diff(original, out)), ["route_investigations"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-21", run_21, D21)
+        again = self.assert_replay("b29-21", run_21, D21, between=lambda: run_21(moved=True))
         self.assertEqual(again["buyers"], 5)
 
 
@@ -96,7 +96,7 @@ class TestB29_22(B29Case):
         self.assertEqual((err.reason, err.detail), ("first-seen-before-freeze", {"bid": "B7", "audit": "SYN-AUD-2026-11"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-22", run_22, D22)
+        again = self.assert_replay("b29-22", run_22, D22, between=lambda: run_22(after_deadline=True))
         self.assertEqual(again["incremental"], 1)
 
 
@@ -129,7 +129,7 @@ class TestB29_23(B29Case):
         self.assertEqual(out["traffic"], {"publisher_requests": 0, "copies_replayed": 2})
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-23", run_23, D23)
+        again = self.assert_replay("b29-23", run_23, D23, between=lambda: run_23(wide=True))
         self.assertEqual(again["open_gaps"], ["D1"])
 
 
@@ -159,7 +159,7 @@ class TestB29_24(B29Case):
                          "window-not-independent")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-24", run_24, D24)
+        again = self.assert_replay("b29-24", run_24, D24, between=lambda: run_24(known_only=True))
         self.assertEqual(again["DEF-9"]["status"], "closed")
 
 
@@ -195,7 +195,7 @@ class TestB29_25(B29Case):
         self.assertIn({"code": "36", "gap": "missing-register", "next_check": F.NEXT_CHECK}, gone["gap_log"]["entries"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-25", run_25, D25)
+        again = self.assert_replay("b29-25", run_25, D25, between=lambda: run_25(cleared="10"))
         self.assertEqual(again["overall"]["percentage"], "96.3")
 
 
@@ -220,4 +220,4 @@ class TestGroupB29_5(B29Case):
         self.assertEqual((stressed["percentage"], stressed["rows"]), (None, 37))
         self.assertEqual(sorted(diff(original, stressed)), ["percentage", "reasons", "recovered_late"])
         self.assertEqual(deepcopy(original), run_g5())
-        self.assert_replay("b29-g5", run_g5, DG5)
+        self.assert_replay("b29-g5", run_g5, DG5, between=lambda: run_g5(resolved=True))

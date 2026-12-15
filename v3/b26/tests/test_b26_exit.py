@@ -47,5 +47,5 @@ class TestExitB26(B26Case):
         self.assertEqual(rollback["separated_districts"], original["separated_districts"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-exit", run_exit, DX)
+        again = self.assert_replay("b26-exit", run_exit, DX, between=lambda: run_exit(withdraw=(("LD", "link"),)))
         self.assertEqual(again["status"], "offline-verified")

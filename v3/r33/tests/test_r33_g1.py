@@ -2,7 +2,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from ocr import match
 from v3.r33 import fixtures as F
 from v3.r33 import routing as R
 from v3.r33.core import Ledger, digest
@@ -112,6 +114,9 @@ class TestR33_03(unittest.TestCase):
         self.assertEqual(got["amounts"][0]["inverse"], {"rotate_degrees": 93.0, "centre": [300.0, 200.0]})
         self.assertEqual(R.orient(F.rotated_words(100), F.ROT_CENTRE)["status"], "review")
         self.assertEqual(digest(R.orient(F.rotated_words(0), F.ROT_CENTRE)), sibling)
+        turn = R._turn  # contrast: undo only the quarter turn and the residual 3 degrees split 3 lines into 12
+        with mock.patch.object(R, "_turn", lambda p, a, c: turn(p, round(a / 90) * 90, c)):
+            self.assertEqual(len(R.orient(F.rotated_words(93), F.ROT_CENTRE)["lines"]), 12)
 
     def test_a_replay(self):
         first = R.orient(F.rotated_words(90), F.ROT_CENTRE)
@@ -137,6 +142,9 @@ class TestR33_04(unittest.TestCase):
         self.assertEqual(got["lines"][0]["text"], F.HINDI_WITH_TERM)
         self.assertEqual((got["hindi"], got["english"], got["unreadable"]), (base["hindi"], ["RCC"], 0))
         self.assertEqual(digest(R.read_clause([F.glyphs(F.SIBLING_CLAUSE)], "hi-IN")), sibling)
+        hi_only = [match.transcribe(w, ["Devanagari"], "V1")["raw"] for w in F.glyphs(F.HINDI_WITH_TERM)]
+        self.assertEqual(hi_only[2], "\ufffd" * 3)  # contrast: a Hindi-only model reads RCC as replacement chars
+        self.assertEqual(hi_only[:2] + hi_only[3:], base["hindi"])
 
     def test_a_replay(self):
         first = R.read_clause([F.glyphs(F.HINDI_CONDITION)], "hi-IN")

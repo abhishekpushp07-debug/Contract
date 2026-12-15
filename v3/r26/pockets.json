@@ -212,10 +212,10 @@
    "observed": {
     "A": "4 variants -> [R1]; NIT-4 -> []",
     "B": "[R1]; suffix -> [R3]; NIT-04/2026 -> []",
-    "A2": "digest equal. Site API: 'NIT 04 / 2026-27' and 'nit04-2026-27' -> [bsbccl-nit04-2026]"
+    "A2": "digest equal. Site API (opt-in TestSiteR26_3, RUN_BROWSER=1, port 3126): 'NIT 04 / 2026-27' and 'nit04-2026-27' -> [bsbccl-nit04-2026]"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: site claim for 'nit04-2026-27' now asserted in TestSiteR26_3 (re-run, passes)"
   },
   {
    "id": "R26.13",
@@ -427,11 +427,11 @@
    },
    "observed": {
     "A": "v1, total 3, pages as predicted",
-    "B": "count 3 and cards from v1; page 2 [C2] on v1; fresh query v2 total 4; mismatched cursor refused",
+    "B": "count 3 and card contents from v1 (B1/01 keeps reference 'NIT-04/2026-27' though v2 re-spaced it); page 2 [C2] on v1; fresh query v2 total 4 with the v2 reference; mismatched cursor refused",
     "A2": "digest equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: switching search between replays"
+   "review": "claude-review fixed: switching search between replays; claude-audit fixed: test_b_changed now edits B1/01 in v2 and asserts card contents equal v1's documents (re-reading docs after the switch now fails)"
   },
   {
    "id": "R26.25",

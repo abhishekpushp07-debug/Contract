@@ -61,7 +61,7 @@ class TestB28_06(B28Case):
         self.assertEqual(out["excluded"][0], original["excluded"][0])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-06", run_06, D06)
+        again = self.assert_replay("b28-06", run_06, D06, between=lambda: run_06(circular=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -89,7 +89,7 @@ class TestB28_07(B28Case):
         self.assertEqual(err.reason, "estimate-not-single")
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-07", run_07, D07)
+        again = self.assert_replay("b28-07", run_07, D07, between=lambda: run_07(("3000", "pieces")))
         self.assertEqual(again["units"], ["boxes", "pieces"])
 
 
@@ -118,7 +118,7 @@ class TestB28_08(B28Case):
         self.assertEqual((err.reason, err.detail), ("buyer-is-supplier", {"order": "MZ-O3"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-08", run_08, D08)
+        again = self.assert_replay("b28-08", run_08, D08, between=lambda: run_08(shared=True))
         self.assertEqual(again["buyer_agencies"], ["SYN-MZ-PED", "SYN-MZ-PWD"])
 
 
@@ -149,7 +149,7 @@ class TestB28_09(B28Case):
         self.assertEqual(unknown["review"], [{"id": "MZ-DC-1", "reason": "signing-office-unknown"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-09", run_09, D09)
+        again = self.assert_replay("b28-09", run_09, D09, between=lambda: run_09(short_name=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -176,7 +176,7 @@ class TestB28_10(B28Case):
         self.assertEqual((err.reason, err.detail), ("rendering-conflict", {"key": PWD1, "lang": "en"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-10", run_10, D10)
+        again = self.assert_replay("b28-10", run_10, D10, between=lambda: run_10(english=True))
         self.assertEqual(again["count"], 3)
 
 
@@ -193,4 +193,4 @@ class TestGroupB28_2(B28Case):
         self.assertEqual(changed["excluded"][-1]["id"], "MZ-CIRC-1")
         self.assertEqual(changed["orphaned_changes"], ["SYN-MZ-PWD-AWD|SYN-PWD/CIRC-41/2026|1"])
         self.assertEqual(sorted(diff(original, changed)), ["excluded", "orphaned_changes"])
-        self.assert_replay("b28-g2", run_g2, DG2)
+        self.assert_replay("b28-g2", run_g2, DG2, between=lambda: run_g2(circular=True))

@@ -106,6 +106,15 @@ class TestB30_13(B30Case):
         self.assertEqual((out[0]["decision"], out[0]["newer_on_board"]), ("review", ["SYN/WB/PWD/2026/0019"]))
         self.assertEqual(out[0]["snapshot"], original[0]["snapshot"])
         self.assertEqual(out[1], original[1])
+        # A board reference dated before the identical run (from 2026-12-08) and absent from the portal is not newer.
+        older = {"ref": "SYN/WB/PWD/2026/0007", "dated": "2026-11-20"}
+        quiet = F.issuer_board()
+        quiet["refs"].append(older)
+        self.assertEqual(A.stale_snapshots(F.snapshots(), quiet), original[0])
+        both = F.issuer_board(newer=True)
+        both["refs"].append(older)
+        mixed = A.stale_snapshots(F.snapshots(), both)
+        self.assertEqual((mixed["decision"], mixed["newer_on_board"]), ("review", ["SYN/WB/PWD/2026/0019"]))
 
     def test_a_replay(self):
         again = self.assert_replay("b30-13", run_13, D13)

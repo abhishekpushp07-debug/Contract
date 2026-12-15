@@ -165,7 +165,7 @@
   },
   {
    "id": "R28.10",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r28/place.py:facets",
    "test": "v3.r28.tests.test_r28_g2.TestR28_10",
    "predict": {
@@ -175,11 +175,11 @@
    },
    "observed": {
     "A": "as predicted (multi-site and two-lot notices counted once)",
-    "B": "as predicted; category facet unchanged by its own selection. Site: facets returned as plain name lists without counts",
+    "B": "as predicted; category facet unchanged by its own selection. Site: facets returned as plain name lists without counts, unchanged by the other facet's selection",
     "A2": "digest equal"
    },
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "The product's category and district facets must show result counts that follow the other facet's selection. Site API (RUN_BROWSER=1, port 3128) returns categories and districts as plain name lists without counts, and the same eight categories with or without district Saharsa (and the same districts with or without category 'Transport infrastructure'). The product change is held until after R06; re-observe the site then.",
+   "review": "claude-review ok; claude-audit fixed: site facets have no counts and ignore the other facet, so the Pass line fails on the product; field-pending like R28.01/14/25, facet observation added to the site probe"
   },
   {
    "id": "R28.11",
@@ -363,7 +363,7 @@
   },
   {
    "id": "R28.21",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r28/decision.py:resolve_status,Filters.clear",
    "test": "v3.r28.tests.test_r28_g5.TestR28_21",
    "predict": {
@@ -376,12 +376,12 @@
     "B": "[ACT-1]; cancelled [CAN-2], closed [EXP-3]; no status [ACT-1, CAN-2, EXP-3]. Site: no active/closed status filter (lotStatus covers withdrawn/cancelled/unmarked)",
     "A2": "digest equal"
    },
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "An active/closed/cancelled status filter in the product that keeps expired and cancelled tenders out of active results after Department is cleared. Site API (RUN_BROWSER=1, port 3128) answers lotStatus=active with HTTP 400; its lotStatus covers only withdrawn/cancelled/unmarked. The product change is held until after R06; re-observe the site then.",
+   "review": "claude-review ok; claude-audit fixed: site has no active/closed status filter (lotStatus=active -> HTTP 400, now asserted), so field-pending like R28.01/14/25"
   },
   {
    "id": "R28.22",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r28/decision.py:amended_since",
    "test": "v3.r28.tests.test_r28_g5.TestR28_22",
    "predict": {
@@ -394,8 +394,8 @@
     "B": "[OLD-1, REC-5]; OLD-1 outside the publication range; NEW-2, UNV-3, OLDAM-4 out. Site: amendedSince param -> HTTP 400 (only an 'amended' yes/no flag)",
     "A2": "digest equal"
    },
-   "evidence_need": "",
-   "review": "claude-review ok"
+   "evidence_need": "A recently-amended filter in the product keyed to the latest verified amendment, independent of the invitation date. Site API (RUN_BROWSER=1, port 3128) answers amendedSince=2026-06-01 with HTTP 400 and offers only an 'amended' yes/no flag. The product change is held until after R06; re-observe the site then.",
+   "review": "claude-review ok; claude-audit fixed: site answers amendedSince with HTTP 400, so the Pass line fails on the product; field-pending like R28.01/14/25"
   },
   {
    "id": "R28.23",

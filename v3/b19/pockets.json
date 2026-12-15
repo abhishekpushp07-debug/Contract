@@ -458,8 +458,8 @@
    "status": "offline-pass",
    "test": "v3.b19.tests.test_b19_g1.TestGroupB19_1",
    "observed": "scenario passes; digest 00f21483..., replay duplicate",
-   "evidence_need": "None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the mandated private review of the diff is pending.",
-   "review": "claude-review ok"
+   "evidence_need": "None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the separate independent V3 review of the kept diff is a later gate outside this offline status.",
+   "review": "claude-review ok; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   },
   {
    "id": "B19-2",

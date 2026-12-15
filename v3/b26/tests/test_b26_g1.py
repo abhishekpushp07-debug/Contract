@@ -66,7 +66,7 @@ class TestB26_01(B26Case):
         self.assertEqual((err.reason, err.detail), ("legal-name-shared", {"ids": [F.TN_SEWER, F.TN_WATER]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-01", run_01, D01)
+        again = self.assert_replay("b26-01", run_01, D01, between=lambda: run_01(second=True))
         self.assertEqual(again["entities"][F.TN_WATER]["status"], "covered")
 
 
@@ -99,7 +99,7 @@ class TestB26_02(B26Case):
         self.assertEqual((err.reason, err.detail), ("chainage-unreadable", {"marker": "18.2 km"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-02", run_02, D02)
+        again = self.assert_replay("b26-02", run_02, D02, between=lambda: run_02(final="Km 21/600"))
         self.assertEqual(again["rows"][0]["districts"], ["Chengalpattu"])
 
 
@@ -129,7 +129,7 @@ class TestB26_03(B26Case):
         self.assertEqual((err.reason, err.detail), ("legal-name-missing", {"notice": "N-H"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-03", run_03, D03)
+        again = self.assert_replay("b26-03", run_03, D03, between=lambda: run_03(one_board=True))
         self.assertEqual(again["buyer_count"], 3)
 
 
@@ -159,7 +159,7 @@ class TestB26_04(B26Case):
                                                     {"cites": "SYN-GCC/ZONE9/RD/112/2026-27", "issued_on": "2026-11-05"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-04", run_04, D04)
+        again = self.assert_replay("b26-04", run_04, D04, between=lambda: run_04(district_file=True))
         held = T.board_opportunities(F.tn_chennai_board())
         twice = T.add_district_copy(T.add_district_copy(held, F.tn_district_copy()), F.tn_district_copy())
         self.assertEqual(T.opportunity_view(twice), again)
@@ -201,7 +201,7 @@ class TestB26_05(B26Case):
         self.assertEqual((err.reason, err.detail), ("unaligned-section", {"section": "4.1", "langs": ["en"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-05", run_05, D05)
+        again = self.assert_replay("b26-05", run_05, D05, between=lambda: run_05("1.50"))
         self.assertEqual(again["outcome"], "no-material-change")
 
 
@@ -225,5 +225,5 @@ class TestGroupB26_1(B26Case):
         self.assertEqual(changed["coverage"]["entities"][F.TN_DEPT], out["coverage"]["entities"][F.TN_DEPT])
         self.assertEqual(sorted(diff(out, changed)), ["coverage", "pairs"])
         self.assertEqual(changed["refused_substitutions"], out["refused_substitutions"])
-        again = self.assert_replay("b26-g1", run_g1, DG1)
+        again = self.assert_replay("b26-g1", run_g1, DG1, between=lambda: run_g1(drop_board_posting=True))
         self.assertEqual(again["buyer_count"], 3)

@@ -363,7 +363,7 @@
   },
   {
    "id": "R38.21",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r38/visibility.py:serve_open",
    "test": "v3.r38.tests.test_r38_g5.TestR38_21",
    "predict": {
@@ -376,8 +376,8 @@
     "B": "evicted {35/A: awarded}, then {A: awarded, B: withdrawn, C: cancelled}; results [34/1]",
     "A2": "digest equal. Site note: the archive website has no default open-only view or awarded status; its default search lists withdrawn/cancelled lots with labels and only lotStatus=unmarked excludes them (observed via lib/search.ts and the opt-in browser run)"
    },
-   "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded (was Pass text)"
+   "evidence_need": "The archive website at this revision does not meet the Pass line: its default search lists withdrawn and cancelled lots (labelled) and only the explicit lotStatus=unmarked filter excludes them (lib/filters.ts matchesLot; opt-in browser run on port 3138: withdrawn NIT-82 and cancelled RFP-14 are hit by default and not with lotStatus=unmarked); it has no open-only view and no awarded status. The offline serve_open control is not wired into app/ or lib/; adoption is held (pre-R06 product hold) pending the owner's decision.",
+   "review": "claude-review fixed: docstring reworded (was Pass text); claude-audit fixed: status offline-pass -> field-pending: website default results include withdrawn and cancelled lots, no open-only or awarded view"
   },
   {
    "id": "R38.22",
@@ -457,36 +457,40 @@
    "id": "R38-1",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g1.TestGroupR38_1",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review fixed: docstring reworded (was check text)"
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded (was check text); claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R38-2",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g2.TestGroupR38_2",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review fixed: docstring reworded (was check text)"
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded (was check text); claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R38-3",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g3.TestGroupR38_3",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R38-4",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g4.TestGroupR38_4",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review fixed: docstring reworded (was check text)"
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded (was check text); claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory."
   },
   {
    "id": "R38-5",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r38.tests.test_r38_g5.TestGroupR38_5",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": "claude-review ok"
+   "evidence_need": "Member R38.21 is field-pending: the archive website's default search still lists withdrawn and cancelled lots and has no open-only view, and the group test's site step relies on the explicit lotStatus=unmarked filter. The offline cache, saved-search, index and replay controls keep closed tenders out of open results, but they are not wired into app/ or lib/; adoption awaits the owner's decision (pre-R06 product hold). The independent V3 reviewer's private diff/review record is also not available.",
+   "review": "claude-review ok; claude-audit fixed: status offline-pass -> field-pending: member R38.21 field-pending, site has no open-only default view"
   }
  ],
  "exit": {

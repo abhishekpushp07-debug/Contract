@@ -78,7 +78,7 @@ class TestB24_01(B24Case):
                          ("unverified", [], []))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-01", run_01, D01)
+        again = self.assert_replay("b24-01", run_01, D01, between=lambda: run_01(extend=True))
         self.assertEqual(again["claims"][0]["status"], "verified")
 
 
@@ -108,7 +108,7 @@ class TestB24_02(B24Case):
         self.assertEqual((err.reason, err.detail), ("site-district-missing", {"ref": F.NIT12, "row": 2}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-02", run_02, D02)
+        again = self.assert_replay("b24-02", run_02, D02, between=lambda: run_02(postal="Hazaribagh"))
         self.assertEqual(again["sites"], ["Gumla", "Khunti"])
 
 
@@ -134,7 +134,7 @@ class TestB24_03(B24Case):
         self.assertNotIn(COAL, [b["id"] for b in out["roster"]])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-03", run_03, D03)
+        again = self.assert_replay("b24-03", run_03, D03, between=lambda: run_03(coal=True))
         self.assertEqual(again["count"], 3)
 
 
@@ -165,7 +165,7 @@ class TestB24_04(B24Case):
         self.assertEqual((err.reason, err.detail), ("publication-date-missing", {"ref": "SYN-DC-PLM/08/2026"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-04", run_04, D04)
+        again = self.assert_replay("b24-04", run_04, D04, between=lambda: run_04(archive_find=True))
         self.assertEqual(again["total"], 4)
 
 
@@ -191,7 +191,7 @@ class TestB24_05(B24Case):
         self.assertEqual(out["traces"][1], original["traces"][1])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-05", run_05, D05)
+        again = self.assert_replay("b24-05", run_05, D05, between=lambda: run_05(returns_original=True))
         self.assertEqual(again["availability"]["amendments"][F.NIT12], "available")
 
 
@@ -214,5 +214,5 @@ class TestGroupB24_1(B24Case):
         orphan = run_g1(parents=parents)
         self.assertEqual(orphan["levels"][coal_ref]["level"], "unverified")
         self.assertEqual(orphan["state_sample"], without["state_sample"])
-        again = self.assert_replay("b24-g1", run_g1, DG1)
+        again = self.assert_replay("b24-g1", run_g1, DG1, between=lambda: run_g1(coal=False))
         self.assertEqual(again["excluded"], [COAL])

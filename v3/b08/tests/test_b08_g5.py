@@ -167,6 +167,9 @@ class TestB08_25(B08Case):
         self.assertIn("NHAI-RO-LKO", out["covered"])
         self.assertEqual(out["gaps"][1], original["gaps"][0])
         self.assertEqual(out["unrostered_routes"], [])
+        removed = U.gap_list(F.unit_roster(), [r for r in F.unit_routes() if r["unit"] != "NHAI-PIU-AGR"])
+        self.assertEqual(removed["gaps"], out["gaps"])
+        self.assertEqual(removed["covered"], out["covered"])
 
     def test_a_replay(self):
         self.assert_replay("b08-25", run_25, D25, changed=lambda: run_25(drop=True))

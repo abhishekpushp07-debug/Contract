@@ -62,7 +62,7 @@ class TestB27_21(B27Case):
                                                                ["AS-AC-HILLS-PWD", "AS-DC-HILL"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-21", run_21, D21)
+        again = self.assert_replay("b27-21", run_21, D21, between=lambda: run_21(attach=True))
         self.assertEqual(list(again["roots"]), ["AS-AC-HILLS", "AS-GOV"])
 
 
@@ -93,7 +93,7 @@ class TestB27_22(B27Case):
         self.assertEqual((err.reason, err.detail), ("no-location-annex", {"nec_ref": "SYN/NEC/PLG/2026-27/08"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-22", run_22, D22)
+        again = self.assert_replay("b27-22", run_22, D22, between=lambda: run_22(second_state=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -119,7 +119,7 @@ class TestB27_23(B27Case):
                          "no-boundary-version")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-23", run_23, D23)
+        again = self.assert_replay("b27-23", run_23, D23, between=lambda: run_23("2024-08-31"))
         self.assertEqual(again[0]["district"], "AR-D-NEW")
 
 
@@ -143,7 +143,7 @@ class TestB27_24(B27Case):
         self.assertEqual(X.classify_order(unpriced, F.NE_ROSTER)["class"], "unclassified")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-24", run_24, D24)
+        again = self.assert_replay("b27-24", run_24, D24, between=lambda: run_24("Synthetic PWD Works Division Nagaon"))
         self.assertEqual(again[0]["class"], "goods")
 
 
@@ -167,7 +167,7 @@ class TestB27_25(B27Case):
         self.assertEqual(self.rejected(X.unverified_counts, clash).reason, "route-jurisdiction-conflict")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-25", run_25, D25)
+        again = self.assert_replay("b27-25", run_25, D25, between=lambda: run_25(second=True))
         self.assertEqual(again["channels"]["total"], 2)
 
 
@@ -183,4 +183,4 @@ class TestGroupB27_5(B27Case):
         self.assertEqual((out["gap_channels"], out["gap_areas"]), (3, ["AR-D-NEW", "ML-ADC-GH", "NEC"]))
         single = C.group5(second_state=False)
         self.assertEqual((single["records"], single["nec_08_states"]), (2, ["AS"]))
-        self.assert_group_replay("B27-5", run_g5, DG5)
+        self.assert_group_replay("B27-5", run_g5, DG5, between=lambda: C.group5(second_state=False))

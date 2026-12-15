@@ -65,7 +65,7 @@ class TestB29_11(B29Case):
         self.assertEqual((err.reason, err.detail), ("frame-edited-before-close", {"buyer": "BY-13"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-11", run_11, D11)
+        again = self.assert_replay("b29-11", run_11, D11, between=lambda: run_11(new_rural=True))
         self.assertEqual(again["denominator"], 5)
 
 
@@ -94,7 +94,7 @@ class TestB29_12(B29Case):
         self.assertEqual(M.ledger_denominator(rows, F.tender_windows())["denominator"], 5)
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-12", run_12, D12)
+        again = self.assert_replay("b29-12", run_12, D12, between=lambda: run_12(drop_basis=True))
         self.assertEqual(again["denominator"], 4)
 
 
@@ -120,7 +120,7 @@ class TestB29_13(B29Case):
         self.assertEqual(M.press_leads(F.clippings(True), notices)["leads"][1]["status"], "untraced")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-13", run_13, D13)
+        again = self.assert_replay("b29-13", run_13, D13, between=lambda: run_13(translated=True))
         self.assertEqual(again["sources"], 2)
 
 
@@ -144,7 +144,7 @@ class TestB29_14(B29Case):
         self.assertEqual((out["leads"]["V2"], out["leads"]["V3"]), (original["leads"]["V2"], original["leads"]["V3"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-14", run_14, D14)
+        again = self.assert_replay("b29-14", run_14, D14, between=lambda: run_14(teaser=True))
         self.assertEqual(again["observed"], 2)
 
 
@@ -176,7 +176,7 @@ class TestB29_15(B29Case):
                                               F.PARENT_SITES)["MDR-1"]["route"]["status"], "rejected")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-15", run_15, D15)
+        again = self.assert_replay("b29-15", run_15, D15, between=lambda: run_15(submitted=True))
         self.assertTrue(again["MDR-1"]["government_route"])
 
 
@@ -197,4 +197,4 @@ class TestGroupB29_3(B29Case):
                          (2, 1, ["MDR-1"]))
         self.assertEqual(sorted(diff(original, stressed)), ["current_gaps", "ledger_misses", "recovered_late",
                                                             "unverified_routes", "vendor_observed"])
-        self.assert_replay("b29-g3", run_g3, DG3)
+        self.assert_replay("b29-g3", run_g3, DG3, between=lambda: run_g3(stress=True))

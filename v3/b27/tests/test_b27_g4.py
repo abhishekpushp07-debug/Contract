@@ -66,7 +66,7 @@ class TestB27_16(B27Case):
                          "legacy-no-successor")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-16", run_16, D16)
+        again = self.assert_replay("b27-16", run_16, D16, between=lambda: run_16(successor=False))
         self.assertEqual(again["current"], ["SK-DIR-CURRENT"])
 
 
@@ -93,7 +93,7 @@ class TestB27_17(B27Case):
                          ("Upper Synthetic District", None, "unmapped"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-17", run_17, D17)
+        again = self.assert_replay("b27-17", run_17, D17, between=lambda: run_17("North Sikkim District"))
         self.assertEqual(again[0]["printed"], "Mangan District")
 
 
@@ -117,7 +117,7 @@ class TestB27_18(B27Case):
         self.assertEqual(self.rejected(S.signing_agency, stray, F.SK_ROSTER).reason, "unregistered-approver")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-18", run_18, D18)
+        again = self.assert_replay("b27-18", run_18, D18, between=lambda: run_18(power_approval=True))
         self.assertEqual(again[0]["approvals"], [])
 
 
@@ -143,7 +143,7 @@ class TestB27_19(B27Case):
         self.assertEqual((held["count"], held["held"][0]["reason"]), (2, "undocumented-district-label"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-19", run_19, D19)
+        again = self.assert_replay("b27-19", run_19, D19, between=lambda: run_19(repost=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -167,7 +167,7 @@ class TestB27_20(B27Case):
         self.assertEqual((missing["status"], missing["reason"]), ("unresolved", "cited-parent-not-in-register"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-20", run_20, D20)
+        again = self.assert_replay("b27-20", run_20, D20, between=lambda: run_20("SYN/RMD/GTK/2026-27/119"))
         self.assertEqual(again[0]["status"], "resolved")
 
 
@@ -183,4 +183,4 @@ class TestGroupB27_4(B27Case):
         current = C.group4(old_labels=False)
         self.assertEqual((current["geographies"], current["bids"]), (out["geographies"], out["bids"]))
         self.assertEqual((out["tourism_buyer"], out["amendment_parent"]), ("SK-TOUR", "SYN/RMD/GTK/2026-27/118"))
-        self.assert_group_replay("B27-4", run_g4, DG4)
+        self.assert_group_replay("B27-4", run_g4, DG4, between=lambda: C.group4(old_labels=False))

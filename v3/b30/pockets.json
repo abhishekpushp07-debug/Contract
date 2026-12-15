@@ -138,12 +138,12 @@
     "A2": "same digest, duplicate receipt, no new write"
    },
    "observed": {
-    "A": "both cards live at 05:20Z; facts dated 2026-12-10 and 2026-12-08; only the permitted official link shown (the archive website itself shows no live badge: 'No live listings')",
+    "A": "both cards live at 05:20Z; facts dated 2026-12-10 and 2026-12-08; only the permitted official link shown",
     "B": "at 05:30:01Z live False, badge None; facts and links equal to A; still live at exactly 05:30:00Z; sibling card (expiry 06:30Z) unchanged",
     "A2": "untouched original replayed on fresh state: equal digest 0bb9e64d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: removed the unasserted website remark from observed.A (no B30 test or browser run backs it)"
   },
   {
    "id": "B30.09",
@@ -229,11 +229,11 @@
    },
    "observed": {
     "A": "unchanged-confirmed, identical run 3 (board ref with spaced slashes matched via identity comparison); KA sibling changing",
-    "B": "review, newer_on_board [SYN/WB/PWD/2026/0019]; snapshot hash unchanged; KA sibling identical",
+    "B": "review, newer_on_board [SYN/WB/PWD/2026/0019]; snapshot hash unchanged; KA sibling identical; a board ref dated 2026-11-20 (before the run) and absent from the portal leaves the result equal to A, and with 0019 still gives review [0019] only",
     "A2": "untouched original replayed on fresh state: equal digest a3f36508..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed adds an older board ref missing from the portal, so dropping the 'newer than the run' date filter now fails"
   },
   {
    "id": "B30.14",

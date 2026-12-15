@@ -6,6 +6,7 @@ from v3.b22.common import digest
 from v3.b22.tests.base import B22Case
 
 DEXIT = "51a3e721fe31e97d856be28bc709d30ea6261816fc6bf42fb8b899a9f8ad72c4"
+DROLLBACK = "83754a16acead03ed747201e7d3852af114a17ec8657db99e3d1d334b87569a5"
 
 
 class TestExitB22(B22Case):
@@ -37,6 +38,7 @@ class TestExitB22(B22Case):
         self.assertEqual(out["quarantine"], {"issuers": ["X-LA4"], "locations": ["X-JK4"]})
         for key in ("footprint", "national_same_city", "gap_log", "titles"):
             self.assertEqual(out[key], original[key])
+        self.assertEqual(digest(out), DROLLBACK)
 
     def test_exit_replay(self):
         ledger = self.ledger()

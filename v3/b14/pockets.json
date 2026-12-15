@@ -229,11 +229,11 @@
    },
    "observed": {
     "A": "counts goods 2, works 1, disposal 1, registration 1; works chain [works, construction, civil]",
-    "B": "counts goods 2, works 1, disposal 2, registration 1; D-06 disposal despite 'supply' in its title; five original notices identical",
+    "B": "counts goods 2, works 1, disposal 2, registration 1; D-06 disposal despite 'supply' in its title; five original notices identical; an ash allocation with no payment line and a paid-to-MPPGCL sale with no ash wording each count as disposal (disposal 3, goods/works stay 2/1)",
     "A2": "untouched original replayed on fresh state: equal digest a2c16e52..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: B also feeds ash wording without a payment line and a payment-to-utility sale without ash wording; each half-guard mutant now fails"
   },
   {
    "id": "B14.14",

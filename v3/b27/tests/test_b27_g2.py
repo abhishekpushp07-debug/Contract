@@ -63,7 +63,7 @@ class TestB27_06(B27Case):
         self.assertEqual((err.reason, err.detail), ("unsampled-route", {"route": "AR-WRD"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-06", run_06, D06)
+        again = self.assert_replay("b27-06", run_06, D06, between=lambda: run_06(index=False))
         self.assertEqual(again["statewide_listing"], "verified")
 
 
@@ -90,7 +90,7 @@ class TestB27_07(B27Case):
         self.assertEqual(R.road_worksite(early, F.ROUTE_MAP)["reason"], "route-map-after-notice")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-07", run_07, D07)
+        again = self.assert_replay("b27-07", run_07, D07, between=lambda: run_07(segment=False))
         self.assertEqual(again[0]["district"], "AR-D-NEW")
 
 
@@ -118,7 +118,8 @@ class TestB27_08(B27Case):
         self.assertEqual(self.rejected(R.scheme_parties, unsigned, F.re_supply(), F.AR_REGISTER).reason, "no-signatory")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-08", run_08, D08)
+        again = self.assert_replay("b27-08", run_08, D08,
+                                   between=lambda: run_08("Synthetic Kameng Hydro Power Company"))
         self.assertEqual(again[0]["supplier"], "AR-HYD-SIANG")
 
 
@@ -145,7 +146,7 @@ class TestB27_09(B27Case):
         self.assertEqual(F.new_board_entries()[0], {"id": "NB-0", "published_on": "2026-06-20", "verified": False})
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-09", run_09, D09)
+        again = self.assert_replay("b27-09", run_09, D09, between=lambda: run_09(later=True))
         self.assertEqual(again[0]["covered_from"], "2026-08")
 
 
@@ -175,7 +176,7 @@ class TestB27_10(B27Case):
         self.assertEqual(self.rejected(run_10, "2026-11-20T17:00:00").reason, "naive-timestamp")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-10", run_10, D10)
+        again = self.assert_replay("b27-10", run_10, D10, between=lambda: run_10("2026-11-20T17:00:00+05:30"))
         self.assertEqual(again["kind"], "unchanged")
 
 
@@ -191,4 +192,4 @@ class TestGroupB27_2(B27Case):
         located = C.group2(segment=True)
         self.assertEqual((located["worksite"], located["district"]), ("assigned", "AR-D-NEW"))
         self.assertEqual(located["division_channel"], out["division_channel"])
-        self.assert_group_replay("B27-2", run_g2, DG2)
+        self.assert_group_replay("B27-2", run_g2, DG2, between=lambda: C.group2(segment=True))

@@ -70,7 +70,7 @@ class TestB29_01(B29Case):
         self.assertEqual((err.reason, err.detail), ("budget-numbers", {"count": 101}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-01", run_01, D01)
+        again = self.assert_replay("b29-01", run_01, D01, between=lambda: run_01(second_line=True))
         self.assertEqual(again["links"], 115)
 
 
@@ -108,7 +108,7 @@ class TestB29_02(B29Case):
         self.assertEqual((err.reason, err.detail), ("parent-link-undocumented", {"name": ECI}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-02", run_02, D02)
+        again = self.assert_replay("b29-02", run_02, D02, between=lambda: run_02(beside=True))
         self.assertEqual(len(again["institutions"]), 5)
 
 
@@ -138,7 +138,7 @@ class TestB29_03(B29Case):
         self.assertEqual(list(diff(original, out)), ["excluded"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-03", run_03, D03)
+        again = self.assert_replay("b29-03", run_03, D03, between=lambda: run_03(interest=True))
         self.assertEqual(again["denominator"], 3)
 
 
@@ -165,7 +165,7 @@ class TestB29_04(B29Case):
         self.assertEqual(out["unpublished"], [])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-04", run_04, D04)
+        again = self.assert_replay("b29-04", run_04, D04, between=lambda: run_04(shared=True))
         self.assertEqual(again["splits"], [])
 
 
@@ -195,7 +195,7 @@ class TestB29_05(B29Case):
         self.assertEqual((err.reason, err.detail), ("successor-not-in-roster", {"order": "SYN bad order"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-05", run_05, D05)
+        again = self.assert_replay("b29-05", run_05, D05, between=lambda: run_05(rename=True))
         self.assertEqual(again["carried_count"], 5)
 
 
@@ -219,4 +219,4 @@ class TestGroupB29_1(B29Case):
         self.assertEqual((stressed["roster_review"], stressed["carried_count"]), (["O6"], 6))
         self.assertEqual(sorted(diff(original, stressed)), ["carried_count", "fiscal_frame", "roster_review", "splits"])
         self.assertIn("unproven", stressed["proof_status"])
-        self.assert_replay("b29-g1", run_g1, DG1)
+        self.assert_replay("b29-g1", run_g1, DG1, between=lambda: run_g1(stress=True))

@@ -445,12 +445,14 @@ def unit_roster():
 
 
 def unit_routes(drop_agra=False):
-    """B08.25 Verified notice routes per unit; the change drops PIU Agra's last verified link."""
+    """B08.25 Verified notice routes per unit; the change drops PIU Agra's last verified link but keeps its row."""
     rows = [{"unit": "NHAI-RO-LKO", "link": "https://nhai.invalid/ro-lko/notices", "verified_on": "2026-11-10"},
             {"unit": "NHAI-PIU-AGR", "link": "https://nhai.invalid/piu-agr/notices", "verified_on": "2026-11-10"},
             {"unit": "NHAI-PIU-KNP", "link": "https://nhai.invalid/piu-knp/notices", "verified_on": "2026-11-11"},
             {"unit": "NHAI-RO-JMU", "link": "https://nhai.invalid/ro-jmu/notices", "verified_on": "2026-11-12"}]
-    return [r for r in rows if not (drop_agra and r["unit"] == "NHAI-PIU-AGR")]
+    if drop_agra:
+        rows[1]["link"] = None  # the dated row stays; only its link is gone
+    return rows
 
 
 def clone(obj):

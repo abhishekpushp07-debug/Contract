@@ -64,7 +64,7 @@ class TestB28_11(B28Case):
         self.assertEqual((err.reason, err.detail), ("item-undated", {"board": "NL-B1", "item": 1}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-11", run_11, D11)
+        again = self.assert_replay("b28-11", run_11, D11, between=lambda: run_11(scans=True))
         self.assertEqual(again["count"], 3)
 
 
@@ -92,7 +92,7 @@ class TestB28_12(B28Case):
         self.assertEqual((err.reason, err.detail), ("scan-not-permitted", {"scan": "NL-S2"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-12", run_12, D12)
+        again = self.assert_replay("b28-12", run_12, D12, between=lambda: run_12(obscure=True))
         self.assertEqual(len(again["read"]), 2)
 
 
@@ -119,7 +119,7 @@ class TestB28_13(B28Case):
         self.assertEqual((err.reason, err.detail), ("office-code-unresolved", {"notice": "NL-W2"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-13", run_13, D13)
+        again = self.assert_replay("b28-13", run_13, D13, between=lambda: run_13(renamed=True))
         self.assertEqual(again["divisions"][1]["agency"], "SYN-NL-POWER")
 
 
@@ -146,7 +146,7 @@ class TestB28_14(B28Case):
         self.assertEqual((err.reason, err.detail), ("signature-register-ambiguous", {"invitation": "NL-I1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-14", run_14, D14)
+        again = self.assert_replay("b28-14", run_14, D14, between=lambda: run_14(same_title=True))
         self.assertEqual(again["buyer_counts"], {"district": 1, "urban": 1})
 
 
@@ -175,7 +175,7 @@ class TestB28_15(B28Case):
         self.assertEqual(again["entries"], out["entries"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-15", run_15, D15)
+        again = self.assert_replay("b28-15", run_15, D15, between=lambda: run_15(replaced=True))
         self.assertEqual(len(again["entries"]), 1)
 
 
@@ -193,4 +193,4 @@ class TestGroupB28_3(B28Case):
         self.assertEqual(changed["notices"][1], original["notices"][1])
         self.assertEqual(changed["boards"], original["boards"])
         self.assertEqual(sorted(diff(original, changed)), ["awaiting", "notices"])
-        self.assert_replay("b28-g3", run_g3, DG3)
+        self.assert_replay("b28-g3", run_g3, DG3, between=lambda: run_g3(obscure=True))

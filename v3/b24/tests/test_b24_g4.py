@@ -67,7 +67,7 @@ class TestB24_16(B24Case):
         self.assertEqual(I.qualify_route(undated)["reason"], "no-dated-area-result")
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-16", run_16, D16)
+        again = self.assert_replay("b24-16", run_16, D16, between=lambda: run_16(login=True))
         self.assertEqual(again["admin"]["access"], "verified")
 
 
@@ -98,7 +98,7 @@ class TestB24_17(B24Case):
                          ("deliver-to-missing", {"table": "SYN-AN-SUPPLY-07-SCHEDULE", "consignment": "CN-2"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-17", run_17, D17)
+        again = self.assert_replay("b24-17", run_17, D17, between=lambda: run_17(depot_first=True), same=True)
         self.assertEqual(len(again["consignments"]), 2)
 
 
@@ -125,7 +125,7 @@ class TestB24_18(B24Case):
         self.assertEqual((err.reason, err.detail), ("signing-division-unresolved", {"seen": []}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-18", run_18, D18)
+        again = self.assert_replay("b24-18", run_18, D18, between=lambda: run_18(shipping=True))
         self.assertEqual(again["buyer"], "SYN-APWD-HARBOUR-DIV")
 
 
@@ -150,7 +150,7 @@ class TestB24_19(B24Case):
         self.assertEqual(out["district"], original["district"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-19", run_19, D19)
+        again = self.assert_replay("b24-19", run_19, D19, between=lambda: run_19(generic=True))
         self.assertEqual(again["civic"][0]["issuer"], "SYN-AN-SVP-MC")
 
 
@@ -187,7 +187,7 @@ class TestB24_20(B24Case):
                                             "reason": "not-a-submission-event"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-20", run_20, D20)
+        again = self.assert_replay("b24-20", run_20, D20, between=lambda: run_20(extend=True))
         self.assertEqual(again["submission"]["deadline"], DEADLINE)
 
 
@@ -209,5 +209,5 @@ class TestGroupB24_4(B24Case):
         blank["rows"][0][1] = ""
         err = self.rejected(run_g4, blank)
         self.assertEqual(err.reason, "deliver-to-missing")
-        again = self.assert_replay("b24-g4", run_g4, DG4)
+        again = self.assert_replay("b24-g4", run_g4, DG4, between=lambda: run_g4(extend=False))
         self.assertEqual(again["delivery"]["CN-1"][1], "South Andaman")

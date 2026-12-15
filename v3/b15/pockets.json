@@ -273,7 +273,7 @@
   },
   {
    "id": "B15.16",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b15/records.py:join_references",
    "test": "v3.b15.tests.test_b15_g4.TestB15_16",
    "predict": {
@@ -286,12 +286,12 @@
     "B": "still one opportunity, listings [L-PORTAL, L-BOARD, L-RFP], L-RFP cites the RFP number, references identical, unlinked []",
     "A2": "untouched original replayed on fresh state: equal digest 2c2942d1..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: the DL07 signed NIT itself; the three references are the spec's values used as synthetic replicas.",
-   "review": "claude-review ok"
+   "evidence_need": "DL07 (private) signed NIT confirming that NIT 05 (2026-27), DJB/IT-RFP/2026-27/03 and 2026_DJB_298986_1 are one opportunity. Offline the join links whatever the signed NIT row states; that row here is a synthetic replica of the spec's three values.",
+   "review": "claude-review ok; claude-audit fixed: field-pending; whether the three real references are one opportunity is decided only by the private DL07 NIT"
   },
   {
    "id": "B15.17",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b15/records.py:parse_schedule",
    "test": "v3.b15.tests.test_b15_g4.TestB15_17",
    "predict": {
@@ -304,12 +304,12 @@
     "B": "output equal to the original; 15:30 -> deadline-from-opening-row; other rows unchanged",
     "A2": "untouched original replayed on fresh state: equal digest a3eccc34..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: the real DL07 schedule; rows are synthetic with the spec's date and times.",
-   "review": "claude-review ok"
+   "evidence_need": "The real DL07 schedule rows (private) confirming the DJB 30 Oct 2026 15:00 receipt and 15:30 technical opening. Offline the label parser keeps them separate and rejects a 15:30 deadline; rows here are synthetic with the spec's date and times.",
+   "review": "claude-review ok; claude-audit fixed: field-pending; the 30 Oct 15:00/15:30 values come from the private DL07 schedule, like B18.16 and B19.16"
   },
   {
    "id": "B15.18",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b15/records.py:eoi_history",
    "test": "v3.b15.tests.test_b15_g4.TestB15_18",
    "predict": {
@@ -322,8 +322,8 @@
     "B": "status cancelled, events 3, last log {EXT, duplicate}; first three log rows, extension and cancellation identical",
     "A2": "untouched original replayed on fresh state: equal digest bac778dd..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: the DL06 Abacus files; effective dates other than 18 April 2023 are synthetic.",
-   "review": "claude-review fixed: PEC/686 cancellation link now tested"
+   "evidence_need": "The DL06 Abacus extension and cancellation files (private) confirming the extension to 18 April 2023 and the cancellation citing PEC/686. Offline the event rebuild links them and a replayed extension cannot reopen; files and other effective dates here are synthetic.",
+   "review": "claude-review fixed: PEC/686 cancellation link now tested; claude-audit fixed: field-pending; the 18 April 2023 extension and PEC/686 cancellation come from private DL06 files, like B19.19"
   },
   {
    "id": "B15.19",

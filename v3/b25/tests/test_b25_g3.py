@@ -63,7 +63,7 @@ class TestB25_11(B25Case):
                          "undated-or-hostless-directory-link")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-11", run_11, D11)
+        again = self.assert_replay("b25-11", run_11, D11, between=lambda: run_11(grant=False))
         self.assertEqual(again["reuse"]["status"], "allow")
 
 
@@ -89,7 +89,7 @@ class TestB25_12(B25Case):
         self.assertEqual((err.reason, err.detail), ("no-submission-window", {"contract": "SYN-TS-SRV/2026-27/77"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-12", run_12, D12)
+        again = self.assert_replay("b25-12", run_12, D12, between=lambda: run_12(earlier=True))
         self.assertEqual(again[0]["performance"]["start"], "2027-01-01")
 
 
@@ -113,7 +113,8 @@ class TestB25_13(B25Case):
         self.assertEqual((err.reason, err.detail), ("unregistered-signatory", {"name": "Unknown Body"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-13", run_13, D13)
+        again = self.assert_replay("b25-13", run_13, D13,
+                                   between=lambda: run_13("Synthetic Telangana Rural Water Board"))
         self.assertEqual(again["buyer"], "TS-IIC")
 
 
@@ -140,7 +141,7 @@ class TestB25_14(B25Case):
         self.assertEqual((err.reason, err.detail["place"]), ("unknown-site-place", "Atlantis"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-14", run_14, D14)
+        again = self.assert_replay("b25-14", run_14, D14, between=lambda: run_14(outside=True))
         self.assertEqual(again["authority"], "TS-HDA")
 
 
@@ -169,7 +170,7 @@ class TestB25_15(B25Case):
         self.assertEqual((extended["closes"], extended["deadline"]), ("2026-12-05T15:00:00+05:30", "extended"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-15", run_15, D15)
+        again = self.assert_replay("b25-15", run_15, D15, between=lambda: run_15(online=True))
         self.assertEqual(again["filing"]["channel"], "postal")
 
 
@@ -187,4 +188,4 @@ class TestGroupB25_3(B25Case):
         granted = C.group3(ts_grant=True)
         self.assertEqual((granted["ts_reuse"], granted["ts_feed"]), ("granted", ["allow", True]))
         self.assertEqual(granted["ap_feed"], out["ap_feed"])
-        self.assert_group_replay("B25-3", run_g3, DG3)
+        self.assert_group_replay("B25-3", run_g3, DG3, between=lambda: C.group3(ts_grant=True))

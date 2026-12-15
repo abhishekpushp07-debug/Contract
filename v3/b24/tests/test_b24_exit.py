@@ -48,5 +48,5 @@ class TestExitB24(B24Case):
         self.assertEqual(rollback["island_delivery"]["assigned"], [("SYN-AN-HS/SUP/10/2026-27", "Car Nicobar")])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-exit", run_exit, DX)
+        again = self.assert_replay("b24-exit", run_exit, DX, between=lambda: run_exit(an_login=True))
         self.assertEqual(again["status"], "offline-verified")

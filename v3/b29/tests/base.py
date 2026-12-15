@@ -19,8 +19,8 @@ class B29Case(unittest.TestCase):
             call(*args, **kwargs)
         return caught.exception
 
-    def assert_replay(self, key, run, expected_digest, between):
-        """Run A, then the changed B (a refusal counts as its outcome), then the untouched A again: same digest."""
+    def assert_replay(self, key, run, expected_digest, between, same=False):
+        """Run A, the changed B (a refusal is its outcome; same=True when B must equal A), then untouched A again."""
         ledger = self.ledger()
         first = run()
         self.assertEqual(digest(first), expected_digest)
@@ -30,7 +30,7 @@ class B29Case(unittest.TestCase):
             changed = between()
         except Rejected as err:
             changed = {"rejected": err.reason, "detail": err.detail}
-        self.assertNotEqual(digest(changed), digest(first))
+        (self.assertEqual if same else self.assertNotEqual)(digest(changed), digest(first))
         self.assertEqual(ledger.bytes(), before)
         again = run()
         self.assertEqual(digest(again), digest(first))

@@ -143,17 +143,26 @@ class TestR26_24(unittest.TestCase):
         self.assertIsNone(second["next"])
 
     def test_b_changed(self):
-        catalog = self.staged()
+        catalog = serving_catalog()
+        # v2 also re-spaces B1/01's reference (same lookup key, so the pinned check passes), so a card read
+        # from v2 after the switch differs from the v1 document even though doc_id and the request label agree.
+        edited = F.g5_rows("new")
+        edited[2]["reference"] = "NIT-04 / 2026-27"
+        X.build(catalog, "v2", edited, NEW_OBSERVED, "2026-12-13T02:00:00Z")
         flip = lambda: X.promote(catalog, "v2", F.g5_rows("new"), F.g5_pinned(), "2026-12-13T03:00:00Z")
         first = X.search(catalog, "roof", limit=2, between=flip)
         self.assertEqual(catalog.resolve(), "v2")
         self.assertEqual((first["version"], first["total"]), ("v1", 3))
-        self.assertEqual({c["version"] for c in first["cards"]}, {"v1"})
+        v1 = catalog.versions["v1"]["docs"]
+        self.assertEqual(first["cards"], [{"doc_id": k, "version": "v1", "reference": v1[k]["reference"]}
+                                          for k in ("B1/01", "C1/01")])
+        self.assertEqual(first["cards"][0]["reference"], "NIT-04/2026-27")
         second = X.search(catalog, "roof", limit=2, cursor=first["next"])
         self.assertEqual(([c["doc_id"] for c in second["cards"]], second["version"]), (["C2/01"], "v1"))
         fresh = X.search(catalog, "roof", limit=10)
         self.assertEqual((fresh["version"], fresh["total"]), ("v2", 4))
         self.assertIn("B3/01", [c["doc_id"] for c in fresh["cards"]])
+        self.assertEqual(fresh["cards"][0], {"doc_id": "B1/01", "version": "v2", "reference": "NIT-04 / 2026-27"})
         with self.assertRaises(Rejected):
             X.search(catalog, "hostel", cursor=first["next"])
 

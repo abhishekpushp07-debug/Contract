@@ -65,7 +65,7 @@ class TestB27_11(B27Case):
                                                                "reason": "untraced-copy"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-11", run_11, D11)
+        again = self.assert_replay("b27-11", run_11, D11, between=lambda: run_11(mirror=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -91,7 +91,7 @@ class TestB27_12(B27Case):
         self.assertEqual((err.reason, err.detail["office"]), ("signature-is-consignee", "ML-HOSP-SHG"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-12", run_12, D12)
+        again = self.assert_replay("b27-12", run_12, D12, between=lambda: run_12(second=True))
         self.assertEqual(again[0]["facilities"], ["ML-HOSP-SHG"])
 
 
@@ -119,7 +119,7 @@ class TestB27_13(B27Case):
         self.assertEqual(unchecked["councils"]["ML-ADC-GH"]["access"], "not-checked")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-13", run_13, D13)
+        again = self.assert_replay("b27-13", run_13, D13, between=lambda: run_13(swap=True))
         self.assertEqual(again["missing"], [])
 
 
@@ -146,7 +146,7 @@ class TestB27_14(B27Case):
                           {"id": "JH-L3", "class": "held", "reason": "no-signature"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-14", run_14, D14)
+        again = self.assert_replay("b27-14", run_14, D14, between=lambda: run_14(repost_only=True))
         self.assertEqual(again["coverage"], "established")
 
 
@@ -172,7 +172,8 @@ class TestB27_15(B27Case):
                           M.link_correction(bare, F.ML_INVITATIONS)["reason"]), ("unresolved", "no-quoted-invitation"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-15", run_15, D15)
+        again = self.assert_replay("b27-15", run_15, D15,
+                                   between=lambda: run_15("Corrigendum: Construction of synthetic Jowai ring road"))
         self.assertEqual(again[0]["parent"], "ML-INV-JWI-07")
 
 
@@ -189,4 +190,4 @@ class TestGroupB27_3(B27Case):
         own = C.group3(mirror=False)
         self.assertEqual((own["councils"]["ML-ADC-JH"], own["jh_local"]), ("evidenced", ["established", None]))
         self.assertEqual(own["observation_count"], out["observation_count"])
-        self.assert_group_replay("B27-3", run_g3, DG3)
+        self.assert_group_replay("B27-3", run_g3, DG3, between=lambda: C.group3(mirror=False))

@@ -28,7 +28,7 @@ class TestExitB25(B25Case):
                                            "KA|KA-PWD|PRJ-118|2", "TS|TS-RNB|PRJ-118|2"])
         self.assertEqual((out["institution_conflicts"], out["unreconciled"]), ([], []))
         self.assertEqual(out["rollback"]["paused"], [])
-        self.assert_replay("b25-exit", run_exit, DEXIT)
+        self.assert_replay("b25-exit", run_exit, DEXIT, between=lambda: run_exit(goa_shell=True))
 
     def test_exit_shell_and_cross_signatory_fail(self):
         shell = run_exit(goa_shell=True)

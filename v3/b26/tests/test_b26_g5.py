@@ -66,7 +66,7 @@ class TestB26_21(B26Case):
                                                                            "scripts": ["MALAYALAM", "TAMIL"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-21", run_21, D21)
+        again = self.assert_replay("b26-21", run_21, D21, between=lambda: run_21(drop=True))
         self.assertEqual(again["pending"], [])
 
 
@@ -94,7 +94,7 @@ class TestB26_22(B26Case):
         self.assertEqual((err.reason, err.detail), ("role-missing", {"consignment": "CN-LD-0091", "roles": ["buyer"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-22", run_22, D22)
+        again = self.assert_replay("b26-22", run_22, D22, between=lambda: run_22(buyer_at_depot=True))
         self.assertEqual(again["delivery_island"], "Kavaratti")
 
 
@@ -122,7 +122,7 @@ class TestB26_23(B26Case):
                          (None, "unresolved-site-district", "SYN Government Hospital, Mahe"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-23", run_23, D23)
+        again = self.assert_replay("b26-23", run_23, D23, between=lambda: run_23(waypoint=True))
         self.assertEqual(again["jurisdiction"], "PY")
 
 
@@ -146,7 +146,7 @@ class TestB26_24(B26Case):
         self.assertEqual(R.financial_cell("Rs. 2,50,000", "estimate")["disclosure"], "unreadable")
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-24", run_24, D24)
+        again = self.assert_replay("b26-24", run_24, D24, between=lambda: run_24(blank=True))
         self.assertEqual(again[0]["deposit"]["disclosure"], "waived")
 
 
@@ -172,7 +172,7 @@ class TestB26_25(B26Case):
         self.assertEqual(out["listing_readable"], ["KL-lsg", "TN-board"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-25", run_25, D25)
+        again = self.assert_replay("b26-25", run_25, D25, between=lambda: run_25(withdraw="KL-lsg"))
         self.assertEqual(again["gaps"], [])
 
 
@@ -194,5 +194,5 @@ class TestGroupB26_5(B26Case):
         self.assertEqual(sailed["timetable"]["sailing"], "2026-12-18T18:00")
         self.assertEqual(sailed["timetable"]["bid"], out["timetable"]["bid"])
         self.assertEqual(sorted(diff(out, sailed)), ["timetable"])
-        again = self.assert_replay("b26-g5", run_g5, DG5)
+        again = self.assert_replay("b26-g5", run_g5, DG5, between=lambda: run_g5(blank_closing=True))
         self.assertEqual(again["unknown"], [])

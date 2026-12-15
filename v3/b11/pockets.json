@@ -49,11 +49,11 @@
       },
       "observed": {
         "A": "NIT 46 lots 01/02 close 2026-12-21T15:00, one history row each (from 2026-12-04T15:00, order SYN-BSPTCL-ORD-46-EXT); GEN46 identical to input; register BSPTCL [UN-1, UN-5], BSPGCL [UN-2]",
-        "B": "BSPGCL correction rejected order-scope-mismatch (order_company BSPTCL, correction_company BSPGCL); inputs unchanged, BSPGCL 46 close 2026-12-10T15:00; empty lots -> lot-scope-missing; header/division swap -> company-division-mismatch; NIT 35 unchanged",
+        "B": "BSPGCL correction rejected order-scope-mismatch (order_company BSPTCL, correction_company BSPGCL); inputs unchanged, BSPGCL 46 close 2026-12-10T15:00; a BSPGCL invitation and correction sharing the BSPTCL division TX-PROC-PATNA and NIT 46 also rejected order-scope-mismatch (order_company BSPTCL); empty lots -> lot-scope-missing; header/division swap -> company-division-mismatch; NIT 35 unchanged",
         "A2": "untouched original replayed on fresh state: equal digest 93ae848b..., ledger returns duplicate, one receipt"
       },
       "evidence_need": "",
-      "review": "claude-review ok"
+      "review": "claude-review ok; claude-audit fixed: B adds a BSPGCL correction sharing the order's division and NIT; the company-blind mutant fails"
     },
     {
       "id": "B11.04",

@@ -14,10 +14,10 @@
    "observed": {
     "A": "both claims verified; receipt keys B24-JHQ-...; Dumka access-error rejected query-not-successful",
     "B": "status partial, verified [2026-11-01..2026-11-30], unverified [2026-12-01..2026-12-31], same receipt; DWSD claim identical; same reference under the DWSD office stays unverified",
-    "A2": "untouched original replayed on fresh state: equal digest 8273f7d5..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 8273f7d5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a successful Jharkhand department query (office ID, dated start/end, matched notice reference). Synthetic offices and references prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.02",
@@ -32,10 +32,10 @@
    "observed": {
     "A": "sites [Gumla, Khunti], rows (1 Khunti/Murhu, 2 Gumla/Basia), division Ranchi 834001",
     "B": "division postal_district Hazaribagh; sites, schedule rows and schedule_digest identical; blank row-2 district rejected site-district-missing row 2",
-    "A2": "untouched original replayed on fresh state: equal digest fb93a1eb..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest fb93a1eb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted Jharkhand construction invitation with a works schedule and signed division address.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.03",
@@ -50,10 +50,10 @@
    "observed": {
     "A": "roster DMF-RANCHI, MINCORP, RURAL-SOC (count 3); NEWBODY unverified parent-record-missing",
     "B": "roster identical (count 3); SYN-COALSUB-RANCHI-AREA excluded not-state-controlled, controller central:coal-ministry, address_state JH",
-    "A2": "untouched original replayed on fresh state: equal digest 0110e452..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 0110e452..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real parent/controlling-authority records of Jharkhand mineral and rural bodies and of a central coal subsidiary's local branch (dated official list).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.04",
@@ -68,10 +68,10 @@
    "observed": {
     "A": "Q2 [DHN/11], Q3 [RNC/45, RNC/51, DHN/19]; late_found empty; total 4",
     "B": "Q2 count 2 incl. PLM/08; Q3 identical; late_found PLM/08 published Q2 found Q3; total 5; missing publication date rejected",
-    "A2": "untouched original replayed on fresh state: equal digest d940f421..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest d940f421..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real sample of Jharkhand district procurement registers and archives with original publication dates (local sample, gap log).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "amendments RCD and DWSD available (change 1 issued 2026-11-18 / 2026-11-09); invitation links listed",
     "B": "RCD unresolved change-link-returned-invitation; DWSD trace identical; invitation_links and list evidence digests unchanged",
-    "A2": "untouched original replayed on fresh state: equal digest a26afcfc..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest a26afcfc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a known real Jharkhand change (corrigendum) with its cited original ID and saved amendment-access evidence.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.06",
@@ -104,10 +104,10 @@
    "observed": {
     "A": "missing_total 0; statewide {records 4, latest 2026-11-12}",
     "B": "statewide {4, 2026-11-28}; WRD missing [WRD-OD/14], found [WRD-OD/15]; HUDD identical; post-freeze edit rejected sample-changed-after-freeze",
-    "A2": "untouched original replayed on fresh state: equal digest 3b59ddb3..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 3b59ddb3..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: frozen Odisha department reference sets compared with real Odisha e-procurement records for the same window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "rows (Banki 4850 Rmt, Baramba 1 No); contact Cuttack",
     "B": "contact town Sambalpur; rows and rows_digest identical; blank row-2 locality rejected row-locality-missing",
-    "A2": "untouched original replayed on fresh state: equal digest e4b4aecc..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest e4b4aecc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha water or works notice with its schedule rows and engineer contact block.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.08",
@@ -140,10 +140,10 @@
    "observed": {
     "A": "buyer SYN-OD-MINCORP (state-mining-corporation), parent_link SYN-OD-STEEL-MINES-DEPT, no endorsements",
     "B": "buyer unchanged, endorsements [SYN-OD-STEEL-MINES-DEPT], industrial invitation identical; countersign-only invitation rejected issuer-signature-unresolved",
-    "A2": "untouched original replayed on fresh state: equal digest a092d393..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest a092d393..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha mining or industrial corporation equipment invitation and its supervising-department record.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.09",
@@ -158,10 +158,10 @@
    "observed": {
     "A": "3 invitations; CMC/ENGG/112 2026 has district+municipal sources, buyer SYN-OD-CUTTACK-MC",
     "B": "same key and sources; titles [SYN CMC, SYN Cuttack Municipal Corporation]; 2025 and district items identical",
-    "A2": "untouched original replayed on fresh state: equal digest 1aefb321..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 1aefb321..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha municipal notice and its district-board copy (signature, reference, issue year, both URLs).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.10",
@@ -176,10 +176,10 @@
    "observed": {
     "A": "current effective 2026-12-15, original 2026-12-01, revision 1 with source glyphs and takes_effect 2026-11-20; reapply is a no-op",
     "B": "current 2026-12-15; revisions identical; stale_listings [OD-L2 shows 2026-12-01, observed-after-revision]; late OD-L0 observed 2026-11-15 logged observed-before-revision, current stays 2026-12-15, revisions stay 1; closing date unchanged; missing page rejected page-evidence-missing",
-    "A2": "untouched original replayed on fresh state: equal digest d9116112..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest d9116112..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odia-language annexure with its dated clause and page, and the earlier and refreshed Odisha listings.",
-   "review": "claude-review fixed: late older listing no longer rolls back"
+   "review": "claude-review fixed: late older listing no longer rolls back; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.11",
@@ -194,10 +194,10 @@
    "observed": {
     "A": "N1-N4, N6 consistent; N5 host-mismatch; moves only DEVAUTH and PWD",
     "B": "N7 legacy outside-order consistent, N8 new-host outside-order host-mismatch; original notices and counts identical; unknown authority host rejected",
-    "A2": "untouched original replayed on fresh state: equal digest aded00ce..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest aded00ce..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real dated West Bengal migration order naming authorities and cutovers, and dated notices on both publishing systems.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.12",
@@ -212,10 +212,10 @@
    "observed": {
     "A": "citation SYN-PWD/WB/NIT-14/2026-27; host rows eproc 884410_1, legacy WBL-2026-004410",
     "B": "eproc row 884977_1, legacy row and citation/key identical; sibling NIT-15 distinct; conflicting printed refs rejected",
-    "A2": "untouched original replayed on fresh state: equal digest 84bc9563..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 84bc9563..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted signed West Bengal departmental invitation captured on both hosts with each host's record ID.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.13",
@@ -230,10 +230,10 @@
    "observed": {
     "A": "buyer SYN-WB-GP-KHARIBARI (gram-panchayat), sponsor SYN-WB-IWD; division buyer SYN-WB-IWD-DIV-MALDA",
     "B": "buyer unchanged with prefixed title; division item identical; unsigned rejected signatory-missing",
-    "A2": "untouched original replayed on fresh state: equal digest be5701c1..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest be5701c1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed local-body irrigation invitation in West Bengal and the scheme sponsor record.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.14",
@@ -248,10 +248,10 @@
    "observed": {
     "A": "WB-S-CC <- WB-C2, WB-S-DA <- WB-C1, unjoined [WB-C3], buyers CITYCORP and DEVAUTH",
     "B": "same joins, buyers and unjoined; single shared title; title_matches true after the join",
-    "A2": "untouched original replayed on fresh state: equal digest 3bd7ddbf..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 3bd7ddbf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real district and city corporation postings with signed notices of a development authority and a city corporation.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.15",
@@ -266,10 +266,10 @@
    "observed": {
     "A": "changes (1, 2026-11-18, bn+en), (2, 2026-11-26, bn); Bengali glyphs kept",
     "B": "two changes; amendment 1 dated 2026-11-18 with both files, en uploaded 2026-11-19; Bengali file and amendment 2 identical",
-    "A2": "untouched original replayed on fresh state: equal digest ee5020e4..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ee5020e4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real West Bengal correction published in Bengali and English with printed amendment number and issue date.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.16",
@@ -284,10 +284,10 @@
    "observed": {
     "A": "admin path [301, 302, 200], legacy_redirect true, evidence APWD/SVP/NIT-33 2026-11-12; district verified",
     "B": "admin unverified login-screen, path ends /login on the new host, no evidence; district identical; undated rows give no-dated-area-result",
-    "A2": "untouched original replayed on fresh state: equal digest 2cc7d7e1..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 2cc7d7e1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real Andaman and Nicobar administration tender route (legacy address, redirect path, public listing with a dated UT result).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "CN-1 Sri Vijaya Puram/South Andaman from Chennai depot; CN-2 Car Nicobar from Kolkata depot; cites row-1, row-2",
     "B": "output identical to A; blank deliver-to for CN-2 rejected deliver-to-missing",
-    "A2": "untouched original replayed on fresh state: equal digest 8d2a1274..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 8d2a1274..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: an allowed real island supply notice with its delivery schedule.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "buyer SYN-APWD-HARBOUR-DIV (works-division), routes [apwd-works]",
     "B": "buyer unchanged; routes apwd-works and shipping-dept (shipping masthead); unsigned copy rejected signing-division-unresolved",
-    "A2": "untouched original replayed on fresh state: equal digest af241ec0..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest af241ec0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed Andaman port repair bid and the shipping department's republished copy.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.19",
@@ -338,10 +338,10 @@
    "observed": {
     "A": "civic SYN-AN-SVP-MC municipal with 2 sources; district's own bid stays district",
     "B": "heading District Tenders recorded; issuer and sources identical; district item identical",
-    "A2": "untouched original replayed on fresh state: equal digest 96659104..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 96659104..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Sri Vijaya Puram municipal invitation and its repeat on a district board.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "CN-1 and CN-2 one version each; deadline 2026-12-22T15:00+05:30; events [published]",
     "B": "CN-2 v2 to 2027-02-15; CN-1 identical; submission identical; wrong island rejected consignment-not-found; revision deadline ignored as not-a-submission-event",
-    "A2": "untouched original replayed on fresh state: equal digest 53656a6c..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 53656a6c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real updated island delivery schedule with consignment IDs, islands and the bid deadline.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "L-OD-1 and L-BN-1 present (scripts ASCII+ODIA / ASCII+BENGALI); missing [L-OD-2]; no review",
     "B": "review item L-OD-1 (local 148 vs feed 147, page od-register-p3-line4); missing still [L-OD-2], review_open [L-OD-1]; Bengali entry identical; counted missing only after a 'different' ruling",
-    "A2": "untouched original replayed on fresh state: equal digest 343109c0..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 343109c0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.22",
@@ -392,10 +392,10 @@
    "observed": {
     "A": "by_signer {INDCORP 3, INDUSTRIES-DEPT 2, MINCORP 1}; consolidated {INDUSTRIES-DEPT 5, MINCORP 1}; unattributed [C-999]",
     "B": "addresses equal in the changed entities; output identical to A",
-    "A2": "untouched original replayed on fresh state: equal digest 12cc91b8..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 12cc91b8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.23",
@@ -410,10 +410,10 @@
    "observed": {
     "A": "first assigned Little Andaman (delivery), billing Kolkata; second Car Nicobar (consignee)",
     "B": "first unresolved no-island-delivery-clause, island None, billing identical; second identical",
-    "A2": "untouched original replayed on fresh state: equal digest 8cb193ab..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 8cb193ab..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "LA-1 present, LA-2 missing (eligibility confirmed), LA-3 ineligible non-competitive-terms",
     "B": "missing []; LA-4 ineligible out-of-scope + non-competitive-terms; LA-1 and LA-3 identical",
-    "A2": "untouched original replayed on fresh state: equal digest 37526692..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 37526692..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24.25",
@@ -446,10 +446,10 @@
    "observed": {
     "A": "totals {6, 2, 2, 1, 1}; wb-district script_review [I3]; jh inaccessible [REG-JH-DUMKA]; reconciles true",
     "B": "corrected_flags [I3]; channels and totals identical; ruled-different I3 in wb missing (totals missing 3, script_review 0, no correction); ruled-same I3 in present; missing without confirmed eligibility rejected; short frame shows unreconciled",
-    "A2": "untouched original replayed on fresh state: equal digest 881e24d6..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 881e24d6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: page-review rulings respected"
+   "review": "claude-review fixed: page-review rulings respected; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b24.tests.test_b24_g1.TestGroupB24_1",
    "observed": "Coal subsidiary Ranchi area office excluded from the roster although signed in Ranchi; its notice outside the state sample (Q3 count 1 either way); private diff touches only excluded and levels; orphaned parent gives unverified; replay digest 93c171c6... duplicate.",
    "evidence_need": "Real Jharkhand parent/controller records for state mineral and rural bodies and a real central coal subsidiary branch notice in the audit window (per-area register, review record).",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24-2",
@@ -467,7 +467,7 @@
    "test": "v3.b24.tests.test_b24_g2.TestGroupB24_2",
    "observed": "Odia annexure sets effective date 2026-12-15 over 2026-12-01, stale listing OD-L2 logged, Odia glyphs kept; ASCII-digit copy differs only in glyphs; replay digest 1b828684... duplicate.",
    "evidence_need": "A real Odia-language annexure changing an Odisha effective date with page evidence and the older and refreshed listings in the audit window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24-3",
@@ -475,7 +475,7 @@
    "test": "v3.b24.tests.test_b24_g3.TestGroupB24_3",
    "observed": "Development authority and city corporation with the same title and full ID stay two notices, two citation keys, two buyers; private diff vs distinct titles is titles only; replay digest 413b0229... duplicate.",
    "evidence_need": "Real similarly titled West Bengal development authority and municipal postings with signed notices, observed on permitted routes in the audit window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24-4",
@@ -483,7 +483,7 @@
    "test": "v3.b24.tests.test_b24_g4.TestGroupB24_4",
    "observed": "Notice from a Kolkata liaison office keeps CN-1 South Andaman and CN-2 Car Nicobar delivery points through a shipping republication and a CN-2 window extension; blank deliver-to refused rather than filled from the office; private diff against the unextended run is only [state_digest, windows]; replay digest 7f307d5f... duplicate.",
    "evidence_need": "A real island supply or works notice issued from a mainland office with its island delivery schedule, and the public UT listing route, in the audit window.",
-   "review": "claude-review fixed: docstring reworded, private diff"
+   "review": "claude-review fixed: docstring reworded, private diff; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B24-5",
@@ -491,7 +491,7 @@
    "test": "v3.b24.tests.test_b24_g5.TestGroupB24_5",
    "observed": "Odia 147->148 and Bengali 19 vs 18 mismatches end as review items (queue with page cites), missing stays [GA-OD-2] in report, check_local and counted; inaccessible register and ineligible notice reported apart; totals reconcile; with GA-OD-1 ruled different report and counted both show missing [GA-OD-1, GA-OD-2] and review [GA-BN-1]; replay digest 5a461182... duplicate.",
    "evidence_need": "",
-   "review": "claude-review fixed: rulings threaded, docstring reworded"
+   "review": "claude-review fixed: rulings threaded, docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b24.tests.test_b24_exit.TestExitB24",
   "observed": "Offline on synthetic inputs: 8 routes (government and local for JH, OD, WB, AN) verified by rights.evaluate link+metadata grants and a dated area result; island delivery CN-1 Sri Vijaya Puram/South Andaman from Chennai depot plus Little Andaman and Car Nicobar assignments; WB development authority and city corporation kept distinct, coal subsidiary outside the JH roster; Bengali and Odia glyphs preserved. AN login redirect gives incomplete [AN/government]; withdrawn OD-local terms give [OD/local] pending; a missing island destination stays unresolved (rollback). Replay digest bad5880e... duplicate.",
   "evidence_need": "Field: a permitted government and a local route per jurisdiction (Jharkhand, Odisha, West Bengal, Andaman and Nicobar) observed in the independent audit window with dated route rights, a real island delivery example, the private per-area register, local sample and gap log (historical C024, C026, C038, C072 re-checked under current V3 rules), and the mandated V3 reviewer.",
-  "review": "claude-review ok"
+  "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
  }
 }

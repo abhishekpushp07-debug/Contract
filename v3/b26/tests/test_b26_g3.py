@@ -64,7 +64,7 @@ class TestB26_11(B26Case):
         self.assertEqual(unknown["ut_count"], 3)
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-11", run_11, D11)
+        again = self.assert_replay("b26-11", run_11, D11, between=lambda: run_11(tn_buyer=True))
         self.assertEqual(again["ut_count"], 3)
 
 
@@ -93,7 +93,7 @@ class TestB26_12(B26Case):
                                                     {"ref": "SYN-PWD/BD/EE/27/2026-27", "code": "PY-HLT-PDY-02"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-12", run_12, D12)
+        again = self.assert_replay("b26-12", run_12, D12, between=lambda: run_12("Chennai"))
         self.assertEqual(again["issuer"]["ut"], "PY")
 
 
@@ -124,7 +124,7 @@ class TestB26_13(B26Case):
         self.assertEqual(dropped["offices"], original["offices"][:2])
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-13", run_13, D13)
+        again = self.assert_replay("b26-13", run_13, D13, between=lambda: run_13(yanam_state=True))
         self.assertEqual(len(again["offices"]), 3)
 
 
@@ -156,7 +156,7 @@ class TestB26_14(B26Case):
                                                     {"board": "municipal", "ref": "SYN-OMC/ENG/T-14/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-14", run_14, D14)
+        again = self.assert_replay("b26-14", run_14, D14, between=lambda: run_14(delay=1))
         self.assertEqual(again["invitation_count"], 1)
 
 
@@ -184,7 +184,7 @@ class TestB26_15(B26Case):
         self.assertEqual((err.reason, err.detail), ("division-code-missing", {"amendment": "SYN-AMD-B1-12-1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b26-15", run_15, D15)
+        again = self.assert_replay("b26-15", run_15, D15, between=lambda: run_15(duplicate="PWD-B3"))
         self.assertEqual(again[1]["amendments"], [])
 
 
@@ -209,5 +209,5 @@ class TestGroupB26_3(B26Case):
         self.assertEqual(uncoded["unresolved"], ["SYN PWD Sub Division, Mahe 673310, via Thalassery, Kerala"])
         self.assertEqual((uncoded["sample_other"], uncoded["sample_unverified"]), ([], ["S-5"]))
         self.assertEqual(uncoded["sample_ut"], ["S-1", "S-2", "S-3"])
-        again = self.assert_replay("b26-g3", run_g3, DG3)
+        again = self.assert_replay("b26-g3", run_g3, DG3, between=lambda: run_g3(extra=", Kannur district, Kerala"))
         self.assertEqual(again["invitation"]["ut"], "PY")

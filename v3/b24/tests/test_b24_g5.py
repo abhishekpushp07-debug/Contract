@@ -67,7 +67,7 @@ class TestB24_21(B24Case):
         self.assertEqual(ruled["count"]["review_open"], [])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-21", run_21, D21)
+        again = self.assert_replay("b24-21", run_21, D21, between=lambda: run_21(last="୮"))
         self.assertEqual(again["count"]["missing"], ["L-OD-2"])
 
 
@@ -93,7 +93,7 @@ class TestB24_22(B24Case):
         self.assertEqual(out, original)
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-22", run_22, D22)
+        again = self.assert_replay("b24-22", run_22, D22, between=lambda: run_22(same_address=True), same=True)
         self.assertEqual(again["by_signer"]["SYN-OD-INDCORP"], 3)
 
 
@@ -116,7 +116,7 @@ class TestB24_23(B24Case):
         self.assertEqual(second, original[1])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-23", run_23, D23)
+        again = self.assert_replay("b24-23", run_23, D23, between=lambda: run_23(drop=True))
         self.assertEqual(again[0]["island"], "Little Andaman")
 
 
@@ -142,7 +142,7 @@ class TestB24_24(B24Case):
         self.assertEqual(out["items"], [original["items"][0]])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-24", run_24, D24)
+        again = self.assert_replay("b24-24", run_24, D24, between=lambda: run_24(swap=True))
         self.assertEqual(again["missing"], ["LA-2"])
 
 
@@ -187,7 +187,7 @@ class TestB24_25(B24Case):
                          (False, {"od-portal": {"frame": 3, "accounted": 2}}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-25", run_25, D25)
+        again = self.assert_replay("b24-25", run_25, D25, between=lambda: run_25(unflag=True))
         self.assertEqual(again["totals"]["missing"], 2)
 
 
@@ -219,5 +219,5 @@ class TestGroupB24_5(B24Case):
                          (["GA-OD-1", "GA-OD-2"], [], 1))
         self.assertEqual((both["counted"]["missing"], both["counted"]["matched"]),
                          (["GA-OD-1", "GA-OD-2"], ["GA-BN-1"]))
-        again = self.assert_replay("b24-g5", run_g5, DG5)
+        again = self.assert_replay("b24-g5", run_g5, DG5, between=lambda: run_g5(last="୭"))
         self.assertEqual(again["missing"], ["GA-OD-2"])

@@ -64,7 +64,7 @@ class TestB25_16(B25Case):
                          ([{"name": "Synthetic Unlisted Board", "reason": "unregistered-roster-entry"}], 3))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-16", run_16, D16)
+        again = self.assert_replay("b25-16", run_16, D16, between=lambda: run_16(port=True))
         self.assertEqual(again["state_total"], 3)
 
 
@@ -88,7 +88,7 @@ class TestB25_17(B25Case):
         self.assertEqual(err.reason, "no-inviting-division")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-17", run_17, D17)
+        again = self.assert_replay("b25-17", run_17, D17, between=lambda: run_17("Colva"))
         self.assertEqual(again[0]["division"], "GA-PWD-WD-VI")
 
 
@@ -111,7 +111,8 @@ class TestB25_18(B25Case):
         self.assertEqual(err.reason, "no-purchaser")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-18", run_18, D18)
+        again = self.assert_replay("b25-18", run_18, D18,
+                                   between=lambda: run_18("Synthetic Goa Tourism Department"))
         self.assertEqual(again["buyer"], "GA-WRD")
 
 
@@ -137,7 +138,7 @@ class TestB25_19(B25Case):
         self.assertEqual((err.reason, err.detail), ("undated-observation", {"channel": "south-goa-collectorate-board"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-19", run_19, D19)
+        again = self.assert_replay("b25-19", run_19, D19, between=lambda: run_19(drop_south=True))
         self.assertEqual(again["GA-D-SOUTH"]["status"], "verified")
 
 
@@ -166,7 +167,7 @@ class TestB25_20(B25Case):
         self.assertEqual(err.reason, "dangling-correction-link")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-20", run_20, D20)
+        again = self.assert_replay("b25-20", run_20, D20, between=lambda: run_20(neighbour=True))
         self.assertTrue(again[0]["applied"])
 
 
@@ -184,4 +185,4 @@ class TestGroupB25_4(B25Case):
         self.assertEqual(out["districts"], {"GA-D-NORTH": "verified", "GA-D-SOUTH": "verified"})
         without = C.group4(port=False)
         self.assertEqual((without["state_total"], without["outside_state"]), (3, []))
-        self.assert_group_replay("B25-4", run_g4, DG4)
+        self.assert_group_replay("B25-4", run_g4, DG4, between=lambda: C.group4(port=False))

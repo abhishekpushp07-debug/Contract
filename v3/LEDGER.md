@@ -8,6 +8,6 @@ every `offline-pass` here is private pending work, not a verified decision.
 
 | Kind | Total | blocked | fail | field-pending | offline-pass | verified-prior |
 |---|---|---|---|---|---|---|
-| pocket | 1250 | 1 | 1 | 512 | 686 | 50 |
-| check | 250 | 1 | 0 | 49 | 190 | 10 |
+| pocket | 1250 | 1 | 1 | 522 | 676 | 50 |
+| check | 250 | 1 | 0 | 64 | 175 | 10 |
 | exit | 50 | 0 | 0 | 48 | 0 | 2 |

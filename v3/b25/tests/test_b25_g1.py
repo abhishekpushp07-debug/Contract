@@ -71,7 +71,7 @@ class TestB25_01(B25Case):
         self.assertEqual((err.reason, err.detail), ("period-system-mismatch", {"route": "KA-R3"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-01", run_01, D01)
+        again = self.assert_replay("b25-01", run_01, D01, between=lambda: run_01(shell=True))
         self.assertEqual(again["current_coverage"], ["KA-BWSSB", "KA-PWD", "KA-RDPR"])
 
 
@@ -109,7 +109,7 @@ class TestB25_02(B25Case):
         self.assertEqual(self.rejected(K.kppp_match, unpermitted, F.KA_INVITATIONS).reason, "extract-not-permitted")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-02", run_02, D02)
+        again = self.assert_replay("b25-02", run_02, D02, between=lambda: run_02(drop_zero=True))
         self.assertEqual(len(again["matched"]), 2)
 
 
@@ -133,7 +133,8 @@ class TestB25_03(B25Case):
         self.assertEqual(err.reason, "no-contracting-party")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-03", run_03, D03)
+        again = self.assert_replay("b25-03", run_03, D03,
+                                   between=lambda: run_03("Synthetic Karnataka Urban Water Board"))
         self.assertEqual(again[0]["buyer"], "KA-TRANSPORT")
 
 
@@ -160,7 +161,7 @@ class TestB25_04(B25Case):
                          ([{"notice": "SYN-CIV-5", "reason": "unverified-copy"}], original["counts"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-04", run_04, D04)
+        again = self.assert_replay("b25-04", run_04, D04, between=lambda: run_04(mandya=True))
         self.assertEqual(again["counts"]["KA-BLR-CIVIC"], 2)
 
 
@@ -187,7 +188,7 @@ class TestB25_05(B25Case):
         self.assertEqual((err.reason, err.detail["tender"]), ("not-current-tender", "SYN-KA-LEGACY-2019-0418"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-05", run_05, D05)
+        again = self.assert_replay("b25-05", run_05, D05, between=lambda: run_05(legacy=True))
         self.assertEqual(again["SYN-KPPP-2026-PWD-0418"]["status"], "confirmed")
 
 
@@ -206,4 +207,5 @@ class TestGroupB25_1(B25Case):
         self.assertEqual((live["current_service"], live["deadline_status"]),
                          (["KA-BWSSB", "KA-PWD", "KA-RDPR"], "confirmed"))
         self.assertEqual(live["archive_credit"], out["archive_credit"])
-        self.assert_group_replay("B25-1", run_g1, DG1)
+        self.assert_group_replay("B25-1", run_g1, DG1,
+                                 between=lambda: C.group1(shell=False, legacy_extension=False))

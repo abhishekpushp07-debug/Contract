@@ -373,11 +373,11 @@
    },
    "observed": {
     "A": "3 buyers; PB-MB-HQ Gurmukhi/Devanagari/Latin; PB-MKC-KHN joined by order; SYN-NM-07 held",
-    "B": "3 buyers identical; collision 'Khanna Committee' -> [PB-MKC-KHN, PB-NC-KHN]; held identical; mixed script rejected",
+    "B": "3 buyers identical; collision 'Khanna Committee' -> [PB-MKC-KHN, PB-NC-KHN]; held identical; mixed script rejected; two Gurmukhi names sharing the transliteration with no office code or order are both held (no-common-office-evidence), count stays 3",
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real Punjabi/Hindi/English buyer names and office codes; records here are synthetic.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: B adds a shared transliteration with no office evidence; the transliteration-join mutant now fails"
   },
   {
    "id": "B21.22",
@@ -457,36 +457,36 @@
    "id": "B21-1",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g1.TestGroupB21_1",
-   "evidence_need": "Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   },
   {
    "id": "B21-2",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g2.TestGroupB21_2",
-   "evidence_need": "Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   },
   {
    "id": "B21-3",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g3.TestGroupB21_3",
-   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while Kotlu, the town named in the title, lies off the section (km 8.200) in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded, evidence_need town off-section corrected"
+   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while Kotlu, the town named in the title, lies off the section (km 8.200) in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded, evidence_need town off-section corrected; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   },
   {
    "id": "B21-4",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g4.TestGroupB21_4",
-   "evidence_need": "Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   },
   {
    "id": "B21-5",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g5.TestGroupB21_5",
-   "evidence_need": "Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the separate independent V3 review is a later gate outside this offline status.",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: evidence_need no longer reads as a pending part of the check; the independent review is a separate gate"
   }
  ],
  "exit": {

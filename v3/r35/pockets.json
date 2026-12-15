@@ -232,8 +232,9 @@
     "B": "last slot reserved; rival got ledger_busy inside the lock, then source_cap_reached cap 3; reservations r000-r002 only; S2 day untouched; with a deferred or split transaction B fails",
     "A2": "digest equal after B competing-slot run; same-store replay reasons already_reserved x3, service reserved stays 3"
    },
-   "evidence_need": "Proved on one SQLite file (BEGIN IMMEDIATE); a production ledger on another store needs its own concurrency proof.",
-   "review": "claude-review fixed: replay runs competing-slot case, same-store replay already_reserved x3"
+   "evidence_need": "",
+   "review": "claude-review fixed: replay runs competing-slot case, same-store replay already_reserved x3; claude-audit fixed: evidence_need cleared (Pass line decidable offline; scope caveat moved to note)",
+   "note": "Proved on one SQLite file (BEGIN IMMEDIATE); a production ledger on another store needs its own concurrency proof."
   },
   {
    "id": "R35.14",
@@ -458,40 +459,45 @@
    "status": "offline-pass",
    "test": "v3.r35.tests.test_r35_g1.TestGroupR35_1",
    "observed": "R35.01-05: scanned cost page with no processing grant: closing date from verified structured row, routes native/ocr/native x3, bid_amount unresolved and queued, gate ['processing_rights_missing'], model calls 0; contrast with a current grant reaches the offline stub once; replay digest equal, no duplicate review record",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R35-2",
    "status": "offline-pass",
    "test": "v3.r35.tests.test_r35_g2.TestGroupR35_2",
    "observed": "R35.06-10: 7 eligible on 2026-11-30 (cap 1); late revision at 23:50 IST reserved; retry at 00:05 IST charged to 2026-11-30, already_reserved, second S1 revision source_cap_reached; eligible/cap/used 7/1/1 before and after; 2026-12-01 has no counts; replay equal",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R35-3",
    "status": "offline-pass",
    "test": "v3.r35.tests.test_r35_g3.TestGroupR35_3",
    "observed": "R35.11-15: S1 6 eligible -> source_cap_reached cap 0; S2 94 -> 14 then source cap; mirrored S4/S5 sharing 100 -> 15 distinct then service_cap_reached with S5 at 5/15; retry not counted; service flag raised; replay equal",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R35-4",
    "status": "offline-pass",
    "test": "v3.r35.tests.test_r35_g4.TestGroupR35_4",
-   "observed": "R35.16-20: cost record rows C1 held timeout, C1-r1 held ok, C1-r2 denied insufficient funds, P1 denied private content, Z1 denied zero ceiling; DELETE and rewrites aborted by triggers; totals calls 5 held 200 denied 3 failed 1; replay equal with no extra rows",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "observed": "R35.16-20: cost record rows C1 held timeout, C1-r1 held ok, C1-r2 denied insufficient funds, P1 denied private content, Z1 denied zero ceiling, H1 held then refused at dispatch to a non-stub client (outcome refused:paid_ai_off, paid client never called); DELETE and rewrites aborted by triggers; totals calls 6 held 250 denied 3 failed 2 succeeded 1; second H1 dispatch already_dispatched; replay equal with no extra rows",
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: group test now holds H1 and dispatches it to a non-stub client, asserting the refused:paid_ai_off row and failed count; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   },
   {
    "id": "R35-5",
    "status": "offline-pass",
    "test": "v3.r35.tests.test_r35_g5.TestGroupR35_5",
    "observed": "R35.21-25: wrong Hindi-scan EMD blocks the emd class (English EMD match not published); closing_date, bid_amount and tender_fee released; unresolved XLSX value withheld; corrected value releases emd; replay digest equal",
-   "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": "claude-review ok"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: evidence_need cleared (Pass line decidable offline; reviewer-record caveat moved to note, covered by the global V3 reviewer caveat)",
+   "note": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision."
   }
  ],
  "exit": {

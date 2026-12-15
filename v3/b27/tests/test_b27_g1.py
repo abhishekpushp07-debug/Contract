@@ -66,7 +66,7 @@ class TestB27_01(B27Case):
         self.assertEqual(self.rejected(A.index_misses, frozen, F.as_index()).reason, "sample-changed-after-freeze")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-01", run_01, D01)
+        again = self.assert_replay("b27-01", run_01, D01, between=lambda: run_01(late=True))
         self.assertEqual(again["misses"], ["AS-S3"])
 
 
@@ -93,7 +93,7 @@ class TestB27_02(B27Case):
         self.assertEqual(A.flood_control([termless], F.AS_OF)["excluded"], [{"id": "AS-E5", "reason": "no-bid-terms"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-02", run_02, D02)
+        again = self.assert_replay("b27-02", run_02, D02, between=lambda: run_02(warning=True))
         self.assertEqual(again["eligible"], ["AS-E1"])
 
 
@@ -123,7 +123,7 @@ class TestB27_03(B27Case):
         self.assertEqual((err.reason, err.detail["buyers"]), ("contract-id-buyer-conflict", ["AS-PWD", "AS-UTIL-GDU"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-03", run_03, D03)
+        again = self.assert_replay("b27-03", run_03, D03, between=lambda: run_03(utility=True))
         self.assertEqual(len(again["contracts"]), 2)
 
 
@@ -152,7 +152,7 @@ class TestB27_04(B27Case):
         self.assertEqual(self.rejected(A.attribute, blank, F.AS_REGISTER, F.AS_BOARDS).reason, "no-issuer")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-04", run_04, D04)
+        again = self.assert_replay("b27-04", run_04, D04, between=lambda: run_04(mirror=True))
         self.assertEqual(again[0]["purchaser"], "AS-AC-HILLS")
 
 
@@ -180,7 +180,7 @@ class TestB27_05(B27Case):
         self.assertEqual(A.resolve_amendment(other, F.AS_TENDERS)["reason"], "no-parent-in-division")
 
     def test_a_replay(self):
-        again = self.assert_replay("b27-05", run_05, D05)
+        again = self.assert_replay("b27-05", run_05, D05, between=lambda: run_05(year_digit="৫"))
         self.assertEqual(again["parent"], "AS-T-45")
 
 
@@ -200,4 +200,4 @@ class TestGroupB27_1(B27Case):
         self.assertEqual(own["council_invitation"]["host"], "AS-AC-HILLS")
         self.assertEqual({k: v for k, v in own.items() if k != "council_invitation"},
                          {k: v for k, v in out.items() if k != "council_invitation"})
-        self.assert_group_replay("B27-1", run_g1, DG1)
+        self.assert_group_replay("B27-1", run_g1, DG1, between=lambda: C.group1(mirror=False))

@@ -68,7 +68,7 @@ class TestB28_01(B28Case):
         self.assertEqual((err.reason, err.detail), ("evidence-route-unknown", {"record": "MN-N1", "route": "MN-UNLISTED"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-01", run_01, D01)
+        again = self.assert_replay("b28-01", run_01, D01, between=lambda: run_01("unavailable"))
         self.assertEqual(len(again["visible"]), 2)
 
 
@@ -96,7 +96,7 @@ class TestB28_02(B28Case):
         self.assertEqual((err.reason, err.detail), ("division-missing", {"ref": N31}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-02", run_02, D02)
+        again = self.assert_replay("b28-02", run_02, D02, between=lambda: run_02(outage=True))
         self.assertEqual(again["division"], DIVISION)
 
 
@@ -123,7 +123,7 @@ class TestB28_03(B28Case):
         self.assertEqual(mixed["groups"]["review"], ["MN-O1"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-03", run_03, D03)
+        again = self.assert_replay("b28-03", run_03, D03, between=lambda: run_03(clinical=True))
         self.assertEqual(again["groups"]["clinical"], [])
 
 
@@ -149,7 +149,7 @@ class TestB28_04(B28Case):
         self.assertEqual(list(diff(original, out)), ["checks"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-04", run_04, D04)
+        again = self.assert_replay("b28-04", run_04, D04, between=lambda: run_04("interrupted"))
         self.assertEqual(again["index"][MOIRANG]["availability"], "available")
 
 
@@ -184,7 +184,7 @@ class TestB28_05(B28Case):
                          (original["bids"], [{"id": "MN-EXT-1", "reason": "no-matching-district-bid"}]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-05", run_05, D05)
+        again = self.assert_replay("b28-05", run_05, D05, between=lambda: run_05(local=True))
         self.assertEqual(again["amendment_log"], [])
 
 
@@ -203,4 +203,4 @@ class TestGroupB28_1(B28Case):
         private_diff = diff(original, gap)
         self.assertEqual(sorted(private_diff), ["amendment_coverage", "state_gaps", "state_lookup", "state_register",
                                                 "statewide"])
-        self.assert_replay("b28-g1", run_g1, DG1)
+        self.assert_replay("b28-g1", run_g1, DG1, between=lambda: run_g1(state_gap=True))

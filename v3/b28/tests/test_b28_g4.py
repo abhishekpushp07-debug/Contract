@@ -62,7 +62,7 @@ class TestB28_16(B28Case):
         self.assertEqual(unproven["open_count"], 3)
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-16", run_16, D16)
+        again = self.assert_replay("b28-16", run_16, D16, between=lambda: run_16(keep_withdrawn=True))
         self.assertEqual(again["open_count"], 2)
 
 
@@ -89,7 +89,7 @@ class TestB28_17(B28Case):
         self.assertEqual((err.reason, err.detail), ("issuing-office-unreadable", {"ref": "SYN-EE/RD-KHW/NIT-09/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-17", run_17, D17)
+        again = self.assert_replay("b28-17", run_17, D17, between=lambda: run_17("open"))
         self.assertEqual(again["status"], "closed")
 
 
@@ -114,7 +114,7 @@ class TestB28_18(B28Case):
         self.assertEqual((err.reason, err.detail), ("buyer-is-funder", {"ref": "SYN-TSECL/ED-UDP/T-17/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-18", run_18, D18)
+        again = self.assert_replay("b28-18", run_18, D18, between=lambda: run_18(funder_first=True), same=True)
         self.assertEqual(again["buyer"]["agency"], "SYN-TR-TSECL")
 
 
@@ -142,7 +142,7 @@ class TestB28_19(B28Case):
         self.assertEqual((err.reason, err.detail), ("signature-differs", {"ref": "SYN-DM/DHL/NIT-12/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-19", run_19, D19)
+        again = self.assert_replay("b28-19", run_19, D19, between=lambda: run_19(cover=True))
         self.assertEqual(again["buyer"], "SYN-TR-DIST-DHALAI")
 
 
@@ -169,7 +169,7 @@ class TestB28_20(B28Case):
         self.assertEqual((after["status"], after["ignored"]), ("cancelled", [{"event": "EV4", "reason": "after-cancelled"}]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b28-20", run_20, D20)
+        again = self.assert_replay("b28-20", run_20, D20, between=lambda: run_20(cancel=True))
         self.assertEqual(again["status"], "open")
 
 
@@ -186,4 +186,4 @@ class TestGroupB28_4(B28Case):
         self.assertEqual(changed["department_notice"], {"ref": "SYN-EE/RD-KHW/NIT-09/2026-27", "status": "closed",
                                                         "search_agrees": False})
         self.assertEqual(sorted(diff(original, changed)), ["open", "open_count", "visible_not_open"])
-        self.assert_replay("b28-g4", run_g4, DG4)
+        self.assert_replay("b28-g4", run_g4, DG4, between=lambda: run_g4(withdrawn_visible=True))

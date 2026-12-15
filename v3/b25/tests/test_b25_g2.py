@@ -61,7 +61,7 @@ class TestB25_06(B25Case):
         self.assertEqual((own["listing_access"], own["host"]), ("observed", original["host"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-06", run_06, D06)
+        again = self.assert_replay("b25-06", run_06, D06, between=lambda: run_06(F.AP_CONTROL_AS_SAMPLE))
         self.assertEqual(again["listing_access"], "unverified")
 
 
@@ -98,7 +98,7 @@ class TestB25_07(B25Case):
                                                                 {"package": "SYN-AP-PKG-1", "missing": "state"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-07", run_07, D07)
+        again = self.assert_replay("b25-07", run_07, D07, between=lambda: run_07(telangana=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -125,7 +125,7 @@ class TestB25_08(B25Case):
         self.assertEqual((err.reason, err.detail["school"]), ("recipient-without-code", "Synthetic Model School Kurnool"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-08", run_08, D08)
+        again = self.assert_replay("b25-08", run_08, D08, between=lambda: run_08(extra_school=True))
         self.assertEqual(again["recipient_count"], 2)
 
 
@@ -151,7 +151,7 @@ class TestB25_09(B25Case):
         self.assertEqual((err.reason, err.detail["board"]), ("copy-local-id-mismatch", "district-ntr"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-09", run_09, D09)
+        again = self.assert_replay("b25-09", run_09, D09, between=lambda: run_09(changed_deposit=True))
         self.assertEqual(again["terms"]["emd"], 150000)
 
 
@@ -177,7 +177,7 @@ class TestB25_10(B25Case):
         self.assertEqual(self.rejected(A.amendment_chain, F.AP_ORIGINAL, doubled).reason, "duplicate-issuer-sequence")
 
     def test_a_replay(self):
-        again = self.assert_replay("b25-10", run_10, D10)
+        again = self.assert_replay("b25-10", run_10, D10, between=lambda: run_10(drop_second=True))
         self.assertTrue(again[0]["complete"])
 
 
@@ -195,4 +195,4 @@ class TestGroupB25_2(B25Case):
                          ("ap-eproc.invalid", "unverified", "AP-SCHOOL-SUPPLY"))
         orphan = self.rejected(C.group2, telangana=False)
         self.assertEqual((orphan.reason, orphan.detail), ("revision-without-package", {"rev": "SYN-TS-PKG-9-C1"}))
-        self.assert_group_replay("B25-2", run_g2, DG2)
+        self.assert_group_replay("B25-2", run_g2, DG2, between=lambda: C.group2(telangana=False))

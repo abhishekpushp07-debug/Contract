@@ -51,5 +51,5 @@ class TestExitB29(B29Case):
         self.assertEqual((cleared["before"], cleared["after"]), (original["before"], original["after"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-exit", run_exit, DX)
+        again = self.assert_replay("b29-exit", run_exit, DX, between=lambda: run_exit(revert_recovery=True))
         self.assertEqual(again["union"]["count"], 120)

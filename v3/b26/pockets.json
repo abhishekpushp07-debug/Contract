@@ -14,10 +14,10 @@
    "observed": {
     "A": "OBS-TN-1 credited to SYN-TN-WATER-BOARD, OBS-TN-2 to its department, OBS-TN-3 to the power corporation; gaps [SYN-TN-ENERGY-DEPT]",
     "B": "SYN-TN-SEWERAGE-BOARD no-own-posting although its parent department is covered; gaps [ENERGY-DEPT, SEWERAGE-BOARD]; four sibling rows identical; shared legal name refused legal-name-shared",
-    "A2": "untouched original replayed on fresh state: equal digest df68c180..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest df68c180..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: Tamil Nadu enterprise and supervising-department postings, each with the entity named on the bid. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.02",
@@ -32,10 +32,10 @@
    "observed": {
     "A": "division 'SYN Highways ... Division, Chengalpattu'; rows 12400-18200 and 4050-6800 m; locations [Chengalpattu]",
     "B": "row 1 printed [Km 12/400, Km 21/600], 9200 m, districts [Chengalpattu, Kancheepuram]; division/route/ref and row 2 identical; reversed marker refused chainage-reversed, '18.2 km' chainage-unreadable",
-    "A2": "untouched original replayed on fresh state: equal digest 298d6dc0..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 298d6dc0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: an authorised Tamil Nadu highways invitation with its chainage schedule and the official district limits along that route. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.03",
@@ -50,10 +50,10 @@
    "observed": {
     "A": "buyer_count 3 keyed by legal name; publishers water-board, housing-board, power-corp",
     "B": "buyers dict identical to A; publishers [housing-urban-dept: N-H, N-P, N-W]; blank legal name refused legal-name-missing",
-    "A2": "untouched original replayed on fresh state: equal digest 87bd6831..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 87bd6831..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real Tamil Nadu water, housing and power enterprise invitations with their legal names and the department board republishing them. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.04",
@@ -68,10 +68,10 @@
    "observed": {
     "A": "count 2; notice 112 sources [board, district-copy]; notice 113 single source",
     "B": "count 2; key unchanged; district-copy printed_ref SYN-CPT/DRDA/F-2231/2026; notice 113 identical; copy with a different issue date refused copy-does-not-match-board",
-    "A2": "untouched original replayed on fresh state: equal digest 188c2688..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 188c2688..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Chennai board notice and its district copy (reference, issue date, lot) in the audit window. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "outcome no-material-change; current 4.2 EN-4.2-v1 turnover 20000000; four versions in history",
     "B": "outcome eligibility-amended; current 4.2 TA-4.2-v2 turnover 15000000; superseded {EN-4.2-v1, TA-4.2-v1}; first four history rows identical; section 4.1 unchanged; missing Tamil 4.1 refused unaligned-section; Tamil 4.1 class II and 4.2 five-years corrigenda each supersede both language versions of their section",
-    "A2": "untouched original replayed on fresh state: equal digest afd20ba4..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest afd20ba4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Tamil or English eligibility amendment from a Tamil Nadu issuer with both language versions. Synthetic fixtures prove only the code.",
-   "review": "claude-review fixed: whole-clause materiality, 4.1 and years tests"
+   "review": "claude-review fixed: whole-clause materiality, 4.1 and years tests; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.06",
@@ -104,10 +104,10 @@
    "observed": {
     "A": "checked 3 on-board (spaced reference folded); omissions []; outside_period [GP-0712/19]",
     "B": "omissions [SYN-GP-0745/WORKS/08/2026-27 absent-from-department-board]; counted 3; other two rows and outside_period identical",
-    "A2": "untouched original replayed on fresh state: equal digest 0f3d9871..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 0f3d9871..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: an independently selected Kerala local invitation sample and the department board extract for the same period. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "contracting SYN-KL-GP-0712 (Kozhikode, signed as Secretary); supervising Perambra sub-division with sanction number",
     "B": "supervising office Vadakara; contracting block and ref identical; unknown code G-0999 refused panchayat-code-unknown",
-    "A2": "untouched original replayed on fresh state: equal digest 9d390b21..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 9d390b21..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted signed Kerala local works notice and the official local-body register. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.08",
@@ -140,10 +140,10 @@
    "observed": {
     "A": "ORD-KWA-1 buyer SYN Kerala Water Authority / supplier SYN Pumpsets; ORD-KSEB-1 buyer the electricity board",
     "B": "ORD-KWA-1 supplier SYN Kerala State Electricity Board (supplier_is_board true), buyer unchanged; ORD-KSEB-1 identical; buyer named as supplier refused buyer-and-supplier-identical",
-    "A2": "untouched original replayed on fresh state: equal digest ae9ff3c5..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ae9ff3c5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Kerala water board order for electricity, and an electricity board order, observed in the audit window. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.09",
@@ -158,10 +158,10 @@
    "observed": {
     "A": "opportunity_count 2; bid 31 sources [panchayat, district-register]",
     "B": "count 2; bid 31 sources p3 and p9 added after the panchayat URL; bid 08 identical; scope mismatch goes to review scope-differs",
-    "A2": "untouched original replayed on fresh state: equal digest e6eeeaef..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest e6eeeaef..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Kerala panchayat notice reproduced on a district register in the audit window. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.10",
@@ -176,10 +176,10 @@
    "observed": {
     "A": "history [ORIG 2026-12-12T15:00, CORR-1 same, moves_deadline false]; original clause bytes kept",
     "B": "current 2026-12-14T15:00, original 2026-12-12T15:00; first entry identical; revision dated before the original refused revision-predates-history",
-    "A2": "untouched original replayed on fresh state: equal digest f8f41a36..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest f8f41a36..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Malayalam notice and correction that moves the submission date. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.11",
@@ -194,10 +194,10 @@
    "observed": {
     "A": "ut [S-1, S-2, S-3]; shared_delivery_sites {Lawspet depot: [S-1, S-2]}",
     "B": "neighbouring-state [S-4 TN]; ut identical, count 3; depot shared by S-1, S-2, S-4; unknown code goes to unverified",
-    "A2": "untouched original replayed on fresh state: equal digest e1970301..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest e1970301..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Puducherry administration purchase sample matched to the official UT directory. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.12",
@@ -212,10 +212,10 @@
    "observed": {
     "A": "issuer PWD Buildings Division, PY; filing_outside_ut false",
     "B": "issuer identical; instructions {Chennai liaison office, TN, true}; ref and worksite identical; header code of another department refused header-department-unconfirmed",
-    "A2": "untouched original replayed on fresh state: equal digest ee320323..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ee320323..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted real Puducherry UT invitation with header and bid instructions. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.13",
@@ -230,10 +230,10 @@
    "observed": {
     "A": "three offices PY with districts Karaikal, Mahe, Yanam; Mahe postal text names Kerala",
     "B": "Yanam PY/Yanam with '..., near Kakinada, Andhra Pradesh' kept; Karaikal and Mahe identical; dropped code goes unresolved, not inferred",
-    "A2": "untouched original replayed on fresh state: equal digest ff1dd794..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ff1dd794..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real Karaikal, Mahe and Yanam office records with official UT directory codes. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.14",
@@ -248,10 +248,10 @@
    "observed": {
     "A": "invitation_count 1; municipal [issue 11-02, repost 11-09]; district [issue 11-03, withdrawal 11-20]",
     "B": "count 1, key equal; district [issue 11-04T16:30, withdrawal 11-21]; municipal log identical; second issue on a board refused second-issue-on-board",
-    "A2": "untouched original replayed on fresh state: equal digest 254f6d4c..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 254f6d4c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Puducherry municipal posting and its district board copy with issue, repost and withdrawal times. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.15",
@@ -266,10 +266,10 @@
    "observed": {
     "A": "B1 closing 2026-12-12 with previous terms kept; B2 no amendments",
     "B": "first two rows identical to A; PWD-B3 terms unchanged, no amendments; duplicate inside B1 refused ambiguous-reference; missing division refused division-code-missing",
-    "A2": "untouched original replayed on fresh state: equal digest ddf5d3fc..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ddf5d3fc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real division-specific Puducherry amendment and a similarly numbered procurement in another division. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.16",
@@ -284,10 +284,10 @@
    "observed": {
     "A": "publisher SYN-LD-DPSA Kavaratti, published 2026-11-05; agent linked MAND-01",
     "B": "agent Mangaluru MAND-02; publisher/date/ref identical; agent without mandate unlinked-no-mandate; undated imprint refused",
-    "A2": "untouched original replayed on fresh state: equal digest 2d3e265a..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 2d3e265a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a dated real Lakshadweep administration posting and any written mandate for a mainland procurement agent. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "destination Kavaratti, origin SYN Wharf, Kochi, one leg",
     "B": "legs [1 depot, 2 Kochi wharf]; destination and consignee identical; old leg unchanged apart from sequence; consignee without island refused",
-    "A2": "untouched original replayed on fresh state: equal digest 51cfab14..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 51cfab14..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted real Lakshadweep island delivery schedule with a named final consignee. Synthetic fixtures prove only the code.",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "buyer SYN Electricity Department, Kavaratti; destination Minicoy; carrier MV SYN Coral",
     "B": "carrier MV SYN Lagoon, SYN Port Department; buyer/item/destination/ref identical; blank indenting department refused",
-    "A2": "untouched original replayed on fresh state: equal digest 5a718496..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 5a718496..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Lakshadweep electricity department requisition and the shipping schedule carrying it. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.19",
@@ -338,10 +338,10 @@
    "observed": {
     "A": "DN-1 issuer SYN-LD-VDP-AGATTI scope [Agatti], host the district collectorate",
     "B": "DN-1 identical; DN-2 issuer SYN-LD-VDP-MINICOY scope [Minicoy]; island outside the council refused island-outside-council",
-    "A2": "untouched original replayed on fresh state: equal digest 760a3f5e..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 760a3f5e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real island council notices hosted on a Lakshadweep district page. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "bid {12-09T15:00, 12-10T11:00}; sailing 2026-12-15T18:00; empty log",
     "B": "sailing 2026-12-18T18:00, bid identical, one sailing log row; with extension notice bid {12-12T15:00, 12-13T11:00}; bid date without extension and unclassified clause refused",
-    "A2": "untouched original replayed on fresh state: equal digest d3479977..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest d3479977..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Lakshadweep amendment of sailing or submission terms. Synthetic fixtures prove only the code.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "AL-ML-1 MALAYALAM cross_script confirmed, AL-ML-2 and AL-TA-1 confirmed; linked KK: [AL-ML-1, AL-TA-1]",
     "B": "AL-ML-1 unconfirmed, linked_to null, source text identical; pending [AL-ML-1]; other aliases identical; mixed-script alias refused alias-script-mixed",
-    "A2": "untouched original replayed on fresh state: equal digest 0f7323d1..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 0f7323d1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.22",
@@ -392,10 +392,10 @@
    "observed": {
     "A": "regions buyer LD, consignee LD, dispatch KL; delivery_island Kavaratti; shared_text []",
     "B": "buyer text = depot (KL); dispatch and consignee identical; shared_text [[buyer, dispatch]]; dropping the buyer role refused role-missing",
-    "A2": "untouched original replayed on fresh state: equal digest dd581706..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest dd581706..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.23",
@@ -410,10 +410,10 @@
    "observed": {
     "A": "district Mahe, jurisdiction PY, status mapped, two stops",
     "B": "stops [Kozhikode, Thalassery Kerala, Mahe bridge]; jurisdiction/status/site identical; blank district stays unresolved with no inference",
-    "A2": "untouched original replayed on fresh state: equal digest 8cb8e5f3..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest 8cb8e5f3..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "GP-0745 estimate not-disclosed / deposit waived; MUN-KL09 1840000 and 18400",
     "B": "GP-0745 deposit not-disclosed (differs from waived); estimate and municipal row identical",
-    "A2": "untouched original replayed on fresh state: equal digest e6085fc0..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest e6085fc0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26.25",
@@ -446,10 +446,10 @@
    "observed": {
     "A": "8 keys route|type|action all allow; gaps []; listings readable [KL-lsg, TN-board]",
     "B": "KL-lsg|attachment|derivative deny (withdrawn); KL listing metadata/link and attachment retrieve allow; TN rows identical",
-    "A2": "untouched original replayed on fresh state: equal digest ba463c82..., ledger returns duplicate, one receipt"
+    "A2": "untouched original replayed after the changed B on fresh state: equal digest ba463c82..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b26.tests.test_b26_g1.TestGroupB26_1",
    "observed": "Enterprise and department keep separate coverage; department posting OBS-TN-2 refused as credit for either water or sewerage board (entity-not-interchangeable); three buyers on one department board; dropping the board's own posting makes only the board a gap (private diff: coverage, pairs); replay digest 772d69a7... duplicate.",
    "evidence_need": "Real Tamil Nadu enterprise and supervising-department postings, and a department board republishing enterprise invitations, observed in the audit window (per-area register, review record).",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26-2",
@@ -467,7 +467,7 @@
    "test": "v3.b26.tests.test_b26_g2.TestGroupB26_2",
    "observed": "Panchayat 0745 tender absent from the department board stays counted (3 tenders) from its local source and appears as a department-board channel gap; district copy adds a source to bid 31 without a new opportunity; contracting panchayat separate from supervising office; private diff: channel_gaps, tenders; replay digest 37200fbe... duplicate.",
    "evidence_need": "A real Kerala local self-government tender missing from the department board, with its local source and a district register copy, in the audit window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26-3",
@@ -475,7 +475,7 @@
    "test": "v3.b26.tests.test_b26_g3.TestGroupB26_3",
    "observed": "Mahe office stays PY with Kerala in its address, more Kerala names change only the stored postal text (private diff: mahe_offices); Mahe purchase S-5 delivered via Thalassery stays UT; invitation filed in Kerala stays PY/Mahe; without a directory code the office is unresolved and S-5 unverified, never assigned to Kerala; replay digest fd975bcf... duplicate.",
    "evidence_need": "Real Mahe office, purchase and invitation records with official UT directory codes observed in the audit window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26-4",
@@ -483,7 +483,7 @@
    "test": "v3.b26.tests.test_b26_g4.TestGroupB26_4",
    "observed": "Worksite Kavaratti from the final consignee although the route starts at a Kozhikode depot; publisher SYN-LD-DPSA independent of the mainland agent; power order stays with the electricity department; direct route differs only in origin and mainland points, agent swap only in agent; replay digest 9e966487... duplicate.",
    "evidence_need": "A real Lakshadweep supply notice with a mainland depot or agent and its island delivery schedule, observed in the audit window.",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   },
   {
    "id": "B26-5",
@@ -491,7 +491,7 @@
    "test": "v3.b26.tests.test_b26_g5.TestGroupB26_5",
    "observed": "Closing dates read only from closing cells (12-09T15:00, 12-11T15:00); a blank closing cell stays unknown and is not filled from the 12-15 sailing date; a three-day sailing postponement changes only the sailing (private diff: timetable); island delivery Kavaratti; replay digest b412ca65... duplicate.",
    "evidence_need": "",
-   "review": "claude-review fixed: docstring reworded"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b26.tests.test_b26_exit.TestExitB26",
   "observed": "Offline on synthetic inputs: TN enterprise, KL panchayat, PY department and LD administration issuers verified by rights.evaluate link+metadata grants and their group controls; island supply Kavaratti from a Kozhikode depot (2 legs, consignee LD, dispatch and buyer mail KL); Karaikal, Mahe and Yanam stay PY; Mahe site PY with a Kerala waypoint; Malayalam current deadline 2026-12-14T15:00 matches the English posting. LD link withdrawn gives gaps [LD]; a stale English date gives mismatch-review; a Mahe site without district keeps its label with inference suppressed (rollback). Replay digest 1d9daf08... duplicate.",
   "evidence_need": "Field: permitted state and UT issuer routes for Tamil Nadu, Kerala, Puducherry and Lakshadweep observed in the independent audit window with dated route rights (B04 + route rights), a real island supply example, real Karaikal/Mahe/Yanam records, a real regional-language posting cross-checked against its English version, the private per-area register, local sample and gap log (historical C024, C026, C033, C039 re-checked under current V3 rules), and the mandated V3 reviewer.",
-  "review": "claude-review ok"
+  "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1)"
  }
 }

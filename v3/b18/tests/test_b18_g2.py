@@ -190,6 +190,10 @@ class TestGroupB18_2(B18Case):
         contradicted = run_g2(rendered_empty)
         self.assertEqual((contradicted["claim"], contradicted["live_joins"]), ("contradicted", ["UD-L1", "UD-L4"]))
         gone = {u: dict(v, status=404, page_type="error", chain=[], refs=[]) for u, v in F.link_observations().items()}
+        # Even with zero windows and no live legacy join, the shell alone still proves nothing.
+        bare_shell = run_g2(observations=gone)
+        self.assertEqual((bare_shell["claim"], bare_shell["reason"], bare_shell["live_joins"]),
+                         ("unverified", "search-not-proven:shell-only", []))
         self.assertEqual(run_g2(rendered_empty, observations=gone)["claim"], "empty-register-proven")
         self.assertEqual(run_g2(rendered_empty, windows=F.windows(), observations=gone)["claim"], "not-empty")
         self.assertEqual(out["record"], {"visibility": "private", "review": "pending-v3-reviewer"})

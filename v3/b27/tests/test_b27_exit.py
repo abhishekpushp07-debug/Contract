@@ -35,7 +35,7 @@ class TestExitB27(B27Case):
         self.assertNotIn("AS-AC-HILLS", out["districts"])
         self.assertEqual(out["new_districts"], {"AR-D-NEW": {"covered_from": "2026-08",
                                                              "unknown": ["2026-06", "2026-07"]}})
-        self.assert_replay("b27-exit", run_exit, DEXIT)
+        self.assert_replay("b27-exit", run_exit, DEXIT, between=lambda: run_exit(sk_district=False, undocumented=True))
 
     def test_exit_missing_district_route_and_undocumented_label_fail(self):
         missing = run_exit(sk_district=False)

@@ -67,7 +67,7 @@ class TestB24_11(B24Case):
                          ("authority-host-unknown", {"authority": "SYN-WB-FISHERIES", "notice": "WB-N7"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-11", run_11, D11)
+        again = self.assert_replay("b24-11", run_11, D11, between=lambda: run_11(extra=True))
         self.assertEqual(len(again["notices"]), 6)
 
 
@@ -98,7 +98,7 @@ class TestB24_12(B24Case):
                                                                   "SYN-PWD/WB/NIT-41/2026-27"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-12", run_12, D12)
+        again = self.assert_replay("b24-12", run_12, D12, between=lambda: run_12(renumber=True))
         self.assertEqual(again["citation"], F.PWD14)
 
 
@@ -123,7 +123,7 @@ class TestB24_13(B24Case):
         self.assertEqual((err.reason, err.detail), ("signatory-missing", {"ref": "SYN-GP-KHB/NIT-03/2026-27"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-13", run_13, D13)
+        again = self.assert_replay("b24-13", run_13, D13, between=lambda: run_13(prefixed=True))
         self.assertEqual(again[0]["buyer"], "SYN-WB-GP-KHARIBARI")
 
 
@@ -149,7 +149,7 @@ class TestB24_14(B24Case):
         self.assertTrue(all(c["title_matches"] for n in out["notices"] for c in n["copies"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-14", run_14, D14)
+        again = self.assert_replay("b24-14", run_14, D14, between=lambda: run_14(same_title=True))
         self.assertEqual(len(again["notices"]), 2)
 
 
@@ -173,7 +173,7 @@ class TestB24_15(B24Case):
         self.assertEqual(out[1], original[1])
 
     def test_a_replay(self):
-        again = self.assert_replay("b24-15", run_15, D15)
+        again = self.assert_replay("b24-15", run_15, D15, between=lambda: run_15(late=True))
         self.assertEqual(len(again), 2)
 
 
@@ -191,5 +191,5 @@ class TestGroupB24_3(B24Case):
                                          "SYN-WB-IWD-DIV-MALDA"])
         self.assertEqual(out["host_status"]["WB-N5"], "host-mismatch")
         self.assertEqual(sorted(diff(distinct, out)), ["titles"])
-        again = self.assert_replay("b24-g3", run_g3, DG3)
+        again = self.assert_replay("b24-g3", run_g3, DG3, between=lambda: run_g3(same_title=False))
         self.assertEqual(len(again["notices"]), 2)

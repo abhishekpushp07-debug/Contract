@@ -29,8 +29,8 @@ def run_04(greater_noida_text=None):
     return A.trace_logos(F.logos(greater_noida_text), F.MASTHEADS, F.AUTHORITY_DIRECTORY)
 
 
-def run_05(extra=()):
-    return A.classify_filters(A.capture_filters(F.options(extra=extra)), F.roster(), F.GENERIC)
+def run_05(extra=(), roster_extra=()):
+    return A.classify_filters(A.capture_filters(F.options(extra=extra)), F.roster() + list(roster_extra), F.GENERIC)
 
 
 def run_g1(copy_094=False, same_label=None):
@@ -187,6 +187,15 @@ class TestB13_05(B13Case):
         self.assertEqual(out["rows"]["1142"], {"label": "Hospitals", "status": "generic", "parent": None, "tier": None,
                                                "office_id": None, "class": "hospital"})
         self.assertEqual({k: v for k, v in out["rows"].items() if k != "1142"}, original["rows"])
+        twin = {"office_id": "SYN-OFF-001-B", "name": "सिंथेटिक  निदेशालय ००१", "tier": "directorate",
+                "parent": "SEC-EDU", "verified": True}  # folds to the 1001 label: two verified parents, none chosen
+        ambiguous = run_05(roster_extra=[twin])
+        self.assertEqual(ambiguous["rows"]["1001"], {"label": "सिंथेटिक निदेशालय 001", "status": "unresolved",
+                                                     "parent": None, "tier": None, "office_id": None, "class": None,
+                                                     "reason": "ambiguous-roster-name"})
+        self.assertEqual(ambiguous["counts"], {"verified": 113, "generic": 7, "unresolved": 21})
+        self.assertEqual({k: v for k, v in ambiguous["rows"].items() if k != "1001"},
+                         {k: v for k, v in original["rows"].items() if k != "1001"})
 
     def test_a_replay(self):
         again = self.assert_replay("b13-05", run_05, D05)

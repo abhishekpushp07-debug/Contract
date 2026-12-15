@@ -76,7 +76,7 @@ class TestB29_06(B29Case):
         self.assertEqual(no_change["pending"], [{"code": "D-147", "change": None, "reason": "new-code-without-decision"}])
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-06", run_06, D06)
+        again = self.assert_replay("b29-06", run_06, D06, between=lambda: run_06(new_code=True))
         self.assertEqual(again["retired"], ["D-101", "NP-301"])
 
 
@@ -106,7 +106,7 @@ class TestB29_07(B29Case):
                          (None, "review", "signatory-without-delegation", False))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-07", run_07, D07)
+        again = self.assert_replay("b29-07", run_07, D07, between=lambda: run_07(hospital=True))
         self.assertEqual(list(again), ["OG-N1"])
 
 
@@ -136,7 +136,7 @@ class TestB29_08(B29Case):
         self.assertEqual((unverified["confirmed"], [u["index"] for u in unverified["unverified"]]), (3, ["state"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-08", run_08, D08)
+        again = self.assert_replay("b29-08", run_08, D08, between=lambda: run_08(state_copy=True))
         self.assertEqual(again["confirmed"], 3)
 
 
@@ -162,7 +162,7 @@ class TestB29_09(B29Case):
         self.assertEqual(M.jurisdiction_matrix(F.matrix_requirements(), stale, F.MATRIX_AS_OF)["SYN-KA"]["status"], "gap")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-09", run_09, D09)
+        again = self.assert_replay("b29-09", run_09, D09, between=lambda: run_09(drop_regional=True))
         self.assertEqual(again["SYN-KA"]["status"], "complete")
 
 
@@ -197,7 +197,7 @@ class TestB29_10(B29Case):
         self.assertEqual(out["status"]["A1"]["status"], "dormant")
 
     def test_a_replay(self):
-        again = self.assert_replay("b29-10", run_10, D10)
+        again = self.assert_replay("b29-10", run_10, D10, between=lambda: run_10(clear_a1=True))
         self.assertEqual(again["status"]["A1"]["status"], "active")
 
 
@@ -224,4 +224,4 @@ class TestGroupB29_2(B29Case):
         self.assertEqual(stressed["status"]["A1"], "dormant")
         self.assertEqual(sorted(diff(original, stressed)), ["matrix_gaps", "owners", "pending_codes", "status",
                                                             "tender_rows"])
-        self.assert_replay("b29-g2", run_g2, DG2)
+        self.assert_replay("b29-g2", run_g2, DG2, between=lambda: run_g2(stress=True))
