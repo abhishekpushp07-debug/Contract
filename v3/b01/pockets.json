@@ -247,11 +247,11 @@
    },
    "observed": {
     "A": "B-CLAUSE and B-OBS established; B-NONE unknown no-route; summary 2/1",
-    "B": "B-OBS unknown redirects-to-invitation-list; B-CLAUSE unchanged; summary 1/2",
+    "B": "B-OBS unknown redirects-to-invitation-list; B-CLAUSE unchanged; summary 1/2; a cited B-NONE route with support portal-menu-label stays unknown no-supporting-citation (summary 2/1)",
     "A2": "digest c97763b1... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now adds a cited route whose support is neither clause nor observed-correction and asserts unknown/no-supporting-citation"
   },
   {
    "id": "B01.15",

@@ -161,6 +161,15 @@ class TestB02_15(B02Case):
                                "reasons": ["known-control:timeout"]})
         self.assertEqual(unfiltered(), sibling)
         self.assertEqual((sibling["claim"], sibling["count"]), ("rows", 3))
+        # The other two legs of the Pass line, each failing alone with a passing known-record control.
+        missing_page = L.zero_result([{"session": "S1", "status": 200, "body": F.empty_page(pager=(1, 2))}],
+                                     F.control_found(), P)
+        self.assertEqual(missing_page, {"claim": "unknown", "count": None, "coverage": "unknown",
+                                        "reasons": ["pagination-incomplete"]})
+        unofficial = F.empty_page().replace(b"No Tenders Found", b"Nothing to show")
+        no_marker = L.zero_result([{"session": "S1", "status": 200, "body": unofficial}], F.control_found(), P)
+        self.assertEqual(no_marker, {"claim": "unknown", "count": None, "coverage": "unknown",
+                                     "reasons": ["page-1:empty-shell", "no-official-empty-marker"]})
 
     def test_a_replay(self):
         self.assert_replay("zero-rcd", run_15, D15)

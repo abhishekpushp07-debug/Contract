@@ -265,11 +265,11 @@
    },
    "observed": {
     "A": "claim zero, count 0, coverage observed",
-    "B": "claim unknown, count null, reasons [known-control:timeout]; unfiltered 2-page listing still claims 3 rows",
+    "B": "claim unknown, count null, reasons [known-control:timeout]; unfiltered 2-page listing still claims 3 rows; with the control passing, page 1 of 2 alone gives [pagination-incomplete] and an unofficial empty text gives [page-1:empty-shell, no-official-empty-marker]",
     "A2": "untouched original replayed on fresh state: equal digest ce4fb8ec..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now also covers a missing page (pagination-incomplete) and zero rows without the official marker (no-official-empty-marker)"
   },
   {
    "id": "B02.16",

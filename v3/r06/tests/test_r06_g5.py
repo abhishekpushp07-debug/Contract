@@ -174,6 +174,12 @@ class TestR06_24(unittest.TestCase):
         out = S.backup_risk(copies("vol-a"))
         self.assertEqual(out["risks"], [{"component": "blobs", "locations": ["vol-a"], "risk": "single-location"}])
         self.assertEqual(out["components"]["archive-db"], ["vol-a", "vol-b"])  # sibling component unaffected
+        # A second-location copy that was never verified restorable does not count as a recoverable location.
+        unverified = copies()
+        unverified[3]["verified_restorable"] = False
+        out = S.backup_risk(unverified)
+        self.assertEqual(out["risks"], [{"component": "blobs", "locations": ["vol-a"], "risk": "single-location"}])
+        self.assertEqual(out["components"], {"archive-db": ["vol-a", "vol-b"], "blobs": ["vol-a"]})
 
     def test_a_replay(self):
         first = S.backup_risk(copies())

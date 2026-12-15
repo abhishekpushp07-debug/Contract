@@ -129,6 +129,13 @@ class TestR06_18(_Tmp):
         out = M.dry_run(w.local, w.base, extra, w.approval)
         self.assertEqual((out["decision"], out["uncovered"]), ("blocked", ["build/generated.json"]))
         self.assertEqual([r for r in out["outgoing"] if r[1] != "build/generated.json"], before["outgoing"])
+        # An approved path edited after approval carries a blob the approval does not cover.
+        w2 = self.world()
+        write_files(w2.local, {"app/main.py": "VERSION = 3\n"})
+        edited = commit_all(w2.local, "edit after approval", "2026-12-11T10:00:00+00:00")
+        out = M.dry_run(w2.local, w2.base, edited, w2.approval)
+        self.assertEqual((out["decision"], out["uncovered"]), ("blocked", ["app/main.py"]))
+        self.assertEqual([r[:2] for r in out["outgoing"]], [["M", "app/main.py"], ["A", "docs/CHANGES.txt"]])
 
     def test_a_replay(self):
         w = self.world()

@@ -157,11 +157,11 @@
    },
    "observed": {
     "A": "810001 attached with work_value 4,10,000 and detail URL",
-    "B": "rejected detail-id-mismatch listing 810001, detail 2025_CPWD_765432_1, redirected True; sibling 810002 attaches; receipt bytes unchanged",
+    "B": "rejected detail-id-mismatch listing 810001, detail 2025_CPWD_765432_1, redirected True; a page showing 810001 together with a related 2025_CPWD_765432_1 is also rejected detail-id-mismatch (both IDs, redirected False); sibling 810002 attaches; receipt bytes unchanged",
     "A2": "untouched original replayed on fresh state: equal digest e11a9204..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now also covers a page showing the selected ID together with a second tender ID"
   },
   {
    "id": "B05.10",

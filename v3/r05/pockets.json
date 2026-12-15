@@ -228,12 +228,12 @@
     "A2": "same digest"
    },
    "observed": {
-    "A": "parents equal export, no orphans",
-    "B": "N1|r2|01 -> r2, N1|r1|01 -> r1, 4 parents; N2 lot unchanged",
+    "A": "parents equal the literal original export, no orphans",
+    "B": "N1|r2|01 -> r2, N1|r1|01 -> r1, 4 parents, equal to the export; N2 lot unchanged; a lot N1|r9|03 whose revision was not restored is listed as an orphan and the export comparison reports it as differing",
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test now compares against a literal export independent of the lot rows and adds an orphan lot (missing revision) that must be listed in orphans"
   },
   {
    "id": "R05.14",

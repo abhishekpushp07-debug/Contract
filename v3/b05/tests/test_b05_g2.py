@@ -140,6 +140,12 @@ class TestB05_09(B05Case):
         err = self.rejected(run_09, redirect_to="2025_CPWD_765432_1")
         self.assertEqual((err.reason, err.detail), ("detail-id-mismatch", {
             "listing": T1, "detail": ["2025_CPWD_765432_1"], "redirected": True}))
+        # The selected ID shown together with a second tender ID on the same page still cannot verify the row.
+        both = F.detail_page(T1)
+        both["body"] += " Related Tender ID : 2025_CPWD_765432_1."
+        err = self.rejected(E.attach_detail, run_07()["rows"][0], both)
+        self.assertEqual((err.reason, err.detail), ("detail-id-mismatch", {
+            "listing": T1, "detail": ["2025_CPWD_765432_1", T1], "redirected": False}))
         sibling = run_09(index=1)
         self.assertEqual((sibling["raw_id"], sibling["detail_url"]), (T2, F.CPPP + "/app/detail/810002"))
         self.assertEqual(ledger.bytes(), receipt)

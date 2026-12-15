@@ -131,6 +131,11 @@ class TestB03_23(B03Case):
         self.assertEqual({k: v for k, v in out["misses"].items() if k != "M4"}, original["misses"])
         self.assertEqual(out["late_arrivals"], original["late_arrivals"])
         self.assertEqual(out["by_stage"]["index"], 1)
+        # Every recorded stage, index included, passed before the cutoff, yet M4 is absent from search.
+        upstream_ok = run_23(F.miss_traces(), search=())
+        self.assertEqual(upstream_ok["misses"]["M4"], "index")
+        self.assertEqual(upstream_ok["hits"], [])
+        self.assertEqual({k: v for k, v in upstream_ok["misses"].items() if k != "M4"}, original["misses"])
 
     def test_a_replay(self):
         self.assert_replay("b03-23", run_23, D23)

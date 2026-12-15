@@ -87,13 +87,17 @@ class TestR05_12(unittest.TestCase):
         self.assertEqual(digest(self.run_original()), digest(first))
 
 
+# Original parent export written out literally, independent of the restored lot rows (synthetic).
+ORIGINAL_EXPORT = {"N1|r1|01": ["N1", "r1"], "N1|r1|02": ["N1", "r1"], "N2|r1|01": ["N2", "r1"]}
+
+
 class TestR05_13(unittest.TestCase):
     """R05.13 Each restored lot points to its own notice and revision."""
 
-    def run_original(self, lots=None):
+    def run_original(self, lots=None, export=None):
         lots = lots if lots is not None else F.lots()
         rebuilt = D.rebuild_lot_parents(F.revisions(), lots)
-        return rebuilt, D.compare_parents(rebuilt["parents"], F.lot_export(lots))
+        return rebuilt, D.compare_parents(rebuilt["parents"], ORIGINAL_EXPORT if export is None else export)
 
     def test_a_original(self):
         rebuilt, check = self.run_original()
@@ -103,12 +107,20 @@ class TestR05_13(unittest.TestCase):
 
     def test_b_changed(self):
         base, _ = self.run_original()
-        rebuilt, check = self.run_original(F.lots() + [F.REUSED_LOT])
+        rebuilt, check = self.run_original(F.lots() + [F.REUSED_LOT],
+                                           dict(ORIGINAL_EXPORT, **{"N1|r2|01": ["N1", "r2"]}))
         self.assertTrue(check["ok"])
         self.assertEqual(rebuilt["parents"]["N1|r2|01"], ["N1", "r2"])
         self.assertEqual(rebuilt["parents"]["N1|r1|01"], ["N1", "r1"])
         self.assertEqual(len(rebuilt["parents"]), 4)
         self.assertEqual(rebuilt["parents"]["N2|r1|01"], base["parents"]["N2|r1|01"])
+        # A lot whose revision r9 was not restored is an orphan and the comparison shows it missing.
+        orphan = {"notice_id": "N1", "revision_id": "r9", "lot": "03"}
+        rebuilt, check = self.run_original(F.lots() + [orphan], dict(ORIGINAL_EXPORT, **{"N1|r9|03": ["N1", "r9"]}))
+        self.assertEqual(rebuilt["orphans"], ["N1|r9|03"])
+        self.assertNotIn("N1|r9|03", rebuilt["parents"])
+        self.assertEqual(check, {"ok": False, "differs": ["N1|r9|03"]})
+        self.assertEqual(rebuilt["parents"], base["parents"])
 
     def test_a_replay(self):
         first = self.run_original()

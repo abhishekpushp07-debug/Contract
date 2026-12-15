@@ -409,11 +409,11 @@
    },
    "observed": {
     "A": "hits [M4]; misses M1 discovery, M2 rights, M3 parsing, M5 timing; late [M6]",
-    "B": "M4 index; other classifications and late arrivals unchanged; by_stage index 1",
+    "B": "M4 index; other classifications and late arrivals unchanged; by_stage index 1; with every stage of M4 ok before the cutoff and M4 absent from search, M4 is still an index miss",
     "A2": "digest f68c3f8a... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now covers the all-upstream-passed fallback (all stages ok before cutoff, absent from search -> index)"
   },
   {
    "id": "B03.24",

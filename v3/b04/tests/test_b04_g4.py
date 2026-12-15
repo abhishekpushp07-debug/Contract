@@ -140,6 +140,13 @@ class TestB04_17(B04Case):
         self.assertNotIn("retry_at", br["attempts"][2])
         self.assertEqual(br["attempts"][:2], original["br"]["attempts"][:2])
         self.assertEqual(out["gem"], original["gem"])
+        # The challenge is recognised before the status, so a captcha served with 429 or 503 is not retried either.
+        for status in (429, 503):
+            run = E.retry_run(BR, [{"status": 503}, {"status": status, "body": F.CHALLENGE_BODY},
+                                   {"status": 200, "body": F.OK_BODY}], F.T0)
+            self.assertEqual([a["class"] for a in run["attempts"]], ["temporary", "challenge"])
+            self.assertEqual((run["state"], run["next_retry"]), ("review", None))
+            self.assertNotIn("retry_at", run["attempts"][1])
 
     def test_a_replay(self):
         again = self.assert_replay("b04-17", run_17, D17)
@@ -231,7 +238,7 @@ class TestB04_20(B04Case):
         self.assertEqual(again["first"]["recovery"]["applied"], ["CORR-0103-2"])
 
 
-def run_group4(folder):
+def run_group4(folder, challenge_status=200):
     jobs = R.open_store(folder / "jobs.sqlite")
     R.authorise(jobs, F.RUNNER, F.AUTHORISED_BY)
     R.set_source(jobs, F.BR)
@@ -241,7 +248,7 @@ def run_group4(folder):
     conn = E.open_failures(folder / "failures.sqlite")
     E.record_success(conn, BR, F.LAST_GOOD["run_id"], F.LAST_GOOD["cursor"], at(F.LAST_GOOD["at"]))
     out = {"first": E.dispatch_attempt(conn, W, BR, 3)}
-    run = E.retry_run(BR, [{"status": 503}, {"status": 200, "body": F.CHALLENGE_BODY},
+    run = E.retry_run(BR, [{"status": 503}, {"status": challenge_status, "body": F.CHALLENGE_BODY},
                            {"status": 200, "body": F.OK_BODY}], F.T0)
     out["run"] = {"state": run["state"], "attempts": len(run["attempts"]), "next_retry": run["next_retry"]}
     if run["state"] == "review":
@@ -275,4 +282,6 @@ class TestGroupB04_4(B04Case):
                          [("access-challenge", "RUN-BR-0545", 1)])
         self.assertEqual(out["window"]["count"], 1)
         self.assertEqual((out["recovery"]["applied"], out["recovery"]["skipped"]), (["CORR-0103-2"], ["CORR-0101-1"]))
+        for status in (429, 503):                       # the same captcha page served with a temporary status
+            self.assertEqual(run_group4(self.folder(), challenge_status=status), out)
         self.assert_replay("b04-g4", run_group4, DG4)

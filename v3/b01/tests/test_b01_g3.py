@@ -156,6 +156,15 @@ class TestB01_14(B01Case):
                                                   "reason": "redirects-to-invitation-list"})
         self.assertEqual(out["matrix"]["B-CLAUSE"], original["matrix"]["B-CLAUSE"])
         self.assertEqual(out["summary"], {"established": 1, "unknown": 2})
+        # A cited route whose support is only a portal menu label is not a clause or observed correction.
+        routes = F.amendment_routes()
+        routes[("B-NONE", "amendment")] = {"support": "portal-menu-label", "cite": "Corrigendum menu (synthetic)",
+                                           "url": "https://p3.invalid/corr", "resolves_to": "https://p3.invalid/corr"}
+        out = run_14(routes)
+        self.assertEqual(out["matrix"]["B-NONE"], {"invitation": "verified", "amendment": "unknown",
+                                                  "reason": "no-supporting-citation"})
+        self.assertEqual(out["matrix"]["B-OBS"], original["matrix"]["B-OBS"])
+        self.assertEqual(out["summary"], {"established": 2, "unknown": 1})
 
     def test_a_replay(self):
         self.assert_replay("amendment-matrix", run_14, D14)

@@ -31,11 +31,11 @@
    },
    "observed": {
     "A": "seq [1,2,3,4,5] all ok, digest eec7dac9...",
-    "B": "seq [1..5]; C3 ok=False 'AssertionError: synthetic failure in C3'; C4 seq 4 ok; others identical",
+    "B": "seq [1..5]; C3 ok=False 'AssertionError: synthetic failure in C3'; C4 seq 4 ok; others identical; with approval order C3,C1,C5,C2,C4 (unlike case-ID order) and C5 failing, replay order is C3,C1,C5(fail),C2,C4",
     "A2": "identical, 5 results"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now uses approval_seq values that differ from case-ID order and asserts the replayed case order"
   },
   {
    "id": "R06.03",
@@ -327,11 +327,11 @@
    },
    "observed": {
     "A": "within-approval, digest c9e3dfe6...",
-    "B": "blocked ['build/generated.json']; other outgoing rows identical",
+    "B": "blocked ['build/generated.json']; other outgoing rows identical; approved app/main.py edited after approval is blocked ['app/main.py'] (blob differs)",
     "A2": "identical"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now also edits an approved path after approval and asserts blocked with that path uncovered"
   },
   {
    "id": "R06.19",
@@ -437,11 +437,11 @@
    },
    "observed": {
     "A": "no risks",
-    "B": "risk blobs single-location ['vol-a']; archive-db unchanged",
+    "B": "risk blobs single-location ['vol-a']; archive-db unchanged; an unverified blobs copy on vol-c also leaves the single-location risk",
     "A2": "identical"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now adds an unverified second-location copy and asserts the single-location risk remains"
   },
   {
    "id": "R06.25",

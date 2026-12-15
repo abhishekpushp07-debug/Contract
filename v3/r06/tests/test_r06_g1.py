@@ -85,6 +85,12 @@ class TestR06_02(unittest.TestCase):
         # Siblings: every other case has the identical record it had in the clean run.
         for i in (0, 1, 3, 4):
             self.assertEqual(out["results"][i], good["results"][i])
+        # Approval order that differs from case-ID order: C3 was approved first, C4 last.
+        shuffled = {"approved": [{"case": c, "approval_seq": n, "fixture_digest": ""}
+                                 for c, n in (("C1", 2), ("C2", 4), ("C3", 1), ("C4", 5), ("C5", 3))]}
+        out = R.replay_in_order(shuffled, runner(fail={"C5"}))
+        self.assertEqual([(r["seq"], r["case"], r["ok"]) for r in out["results"]],
+                         [(1, "C3", True), (2, "C1", True), (3, "C5", False), (4, "C2", True), (5, "C4", True)])
 
     def test_a_replay(self):
         first = R.replay_in_order(five_approved(), runner())

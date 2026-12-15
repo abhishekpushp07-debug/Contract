@@ -301,11 +301,11 @@
    },
    "observed": {
     "A": "5ec234fb...; delays [32, 73]; done; storm [32, 73, 129, 252, 495, 973, 1800, 1800]",
-    "B": "classes [temporary, temporary, challenge]; review; next_retry None; 3 attempts; first two attempts and GEM equal A",
+    "B": "classes [temporary, temporary, challenge]; review; next_retry None; 3 attempts; first two attempts and GEM equal A; the same challenge body served with 429 or 503 is also class challenge, state review after 2 attempts, no retry_at",
     "A2": "digest 5ec234fb... equal; duplicate; done"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: test_b_changed now also serves the challenge body with 429 and 503 and asserts challenge/review with no retry_at"
   },
   {
    "id": "B04.18",
@@ -479,7 +479,7 @@
    "status": "offline-pass",
    "test": "v3.b04.tests.test_b04_g4.TestGroupB04_4",
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: scenario now also runs with the challenge page served as 429 and 503 and must give the same review outcome"
   },
   {
    "id": "B04-5",
