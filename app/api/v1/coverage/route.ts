@@ -1,6 +1,7 @@
-import { coverage } from '@/lib/search';
-import { reply } from '@/lib/response';
+import { current } from '../../../../lib/search.ts';
+import { reply } from '../../../../lib/response.ts';
 
 export function GET(request: Request) {
-  return reply(request, coverage);
+  const { coverage, edition } = current();
+  return reply(request, coverage, false, edition);
 }

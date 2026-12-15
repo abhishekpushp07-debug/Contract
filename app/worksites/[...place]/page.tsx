@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Discovery from "../../discovery";
 import { worksitePath, type Place } from "../../../lib/cards";
-import { QueryError, search, statePaths } from "../../../lib/search";
+import { current, live, QueryError } from "../../../lib/search";
 
 export default async function Worksite({ params }: { params: Promise<{ place: string[] }> }) {
+  // Render a live edition per request, and answer both searches from that edition.
+  if (live) await connection();
+  const { search, statePaths } = current();
   const { place: parts } = await params;
   const [key, kind, name] = parts;
   const state = Object.keys(statePaths).find(s => statePaths[s] === "/worksites/" + key);

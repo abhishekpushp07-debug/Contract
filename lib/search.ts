@@ -4,8 +4,8 @@ import { register } from './register.ts';
 import { sourceTraceFor } from './source-trace.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { buyerNameLimit, type BuyerQuery, type BuyerResults, type Query, type Results,
   type Tender, type Lot, type WorksiteDistrict } from './catalogue.ts';
 
@@ -364,18 +364,146 @@ export function makeCatalogue(records: Tender[], asOf: string) {
   return { revision, search, searchBuyers, findTender: (id: string) => byId.get(id) };
 }
 
+// Every view of one edition is derived together, so a response cannot mix editions.
+function publish(data: Tender[]) {
+  const snapshot = data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
+  if (!snapshot) throw new Error('Archive must have a dated observation');
+  const catalogue = makeCatalogue(data, snapshot);
+  const coverage = coverageOf(data, snapshot);
+  const statePaths = Object.fromEntries(coverage.jurisdictions.map(
+    r => [r.name, '/worksites/' + r.key.toLowerCase()]));
+  return { ...catalogue, coverage, statePaths };
+}
+
+export type Edition = { digest: string; source: 'live' | 'archive'; refreshFailed: boolean };
+export type Catalogue = ReturnType<typeof publish> & { edition?: Edition };
+type Labelled = Catalogue & { edition: Edition };
+type Manifest = { edition: string; file: string; generated_at: string; count: number };
+
+const sha256 = (payload: string | Buffer) => createHash('sha256').update(payload).digest('hex');
+const text = (value: unknown, pattern: RegExp) => typeof value === 'string' && pattern.test(value);
+const refreshInterval = 30_000;
+// Upper bounds on what a refresh will read. A larger edition file is refused.
+const editionLimit = 64 * 1024 * 1024, manifestLimit = 4096;
+
+// A refusal names a short reason. Logs omit paths, JSON snippets and record text.
+class Refusal extends Error {}
+function attempt<T>(reason: string, step: () => T): T {
+  try {
+    return step();
+  } catch (error) {
+    throw error instanceof Refusal ? error : new Refusal(reason, { cause: error });
+  }
+}
+function describe(error: unknown) {
+  const cause = error instanceof Refusal ? error.cause : error;
+  const kind = cause instanceof Error ? [cause.name, (cause as NodeJS.ErrnoException).code].filter(Boolean).join(' ') : '';
+  return (error instanceof Refusal ? error.message : 'unexpected') + (kind ? ' (' + kind + ')' : '');
+}
+
+// Live data stays outside the repository, or in its ignored editions folder.
+function editionsDir(dir = '') {
+  const path = relative(process.cwd(), dir);
+  const outside = path === '..' || path.startsWith('..' + sep) || isAbsolute(path);
+  if (!isAbsolute(dir) || !(outside || path === 'editions' || path.startsWith('editions' + sep))) {
+    throw new Refusal('directory-not-allowed');
+  }
+  return dir;
+}
+
+// Stat before reading, so only a regular file is opened. The digest check catches a later change.
+function statFile(path: string, label: string) {
+  const info = statSync(path);
+  if (!info.isFile()) throw new Refusal(label + '-not-a-file');
+  return info;
+}
+
+function readManifest(dir: string): Manifest {
+  const path = join(dir, 'current.json');
+  const manifest = attempt('manifest-unreadable', () => {
+    if (statFile(path, 'manifest').size > manifestLimit) throw new Refusal('manifest-too-large');
+    return JSON.parse(readFileSync(path, 'utf8'));
+  });
+  if (!manifest || typeof manifest !== 'object' || Object.keys(manifest).sort().join() !== 'count,edition,file,generated_at' ||
+      !text(manifest.edition, /^[0-9a-f]{64}$/) ||
+      !text(manifest.file, /^[\w-][\w.-]{0,122}\.json$/) || manifest.file === 'current.json' ||
+      !text(manifest.generated_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/) ||
+      Number.isNaN(Date.parse(manifest.generated_at)) || !Number.isSafeInteger(manifest.count) || manifest.count < 1) {
+    throw new Refusal('manifest-invalid');
+  }
+  return manifest;
+}
+
+// Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
+function loadEdition(path: string, size: number, { edition, count }: Manifest): Labelled {
+  if (size > editionLimit) throw new Refusal('edition-too-large');
+  const payload = attempt('edition-unreadable', () => readFileSync(path));
+  if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
+  const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
+  if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
+  const catalogue = attempt('records-invalid', () => publish(data));
+  return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
+}
+
+// Refusals that the same bytes would repeat. Read and file system errors are retried.
+const settled = new Set(['digest-mismatch', 'count-mismatch', 'records-invalid', 'edition-unparsable', 'edition-too-large']);
+
+const status = (catalogue: Labelled, refreshFailed: boolean): Labelled => catalogue.edition.refreshFailed === refreshFailed
+  ? catalogue : { ...catalogue, edition: { ...catalogue.edition, refreshFailed } };
+
+// Serve one verified edition at a time. A failed refresh keeps the last good
+// catalogue and says so. The bundled archive is never labelled as live.
+export function liveEditions(dir: string | undefined, archive: Labelled, now = () => Date.now()) {
+  let served = archive, checked = -Infinity, failure = '', rejected = '';
+  function refresh() {
+    let identity = '';
+    try {
+      const root = editionsDir(dir);
+      const manifest = readManifest(root);
+      const known = served.edition.source === 'live' && served.edition.digest === manifest.edition &&
+        served.coverage.records === manifest.count;
+      let next = served;
+      if (!known) {
+        const path = join(root, manifest.file);
+        const { size, mtimeMs } = attempt('edition-unreadable', () => statFile(path, 'edition'));
+        identity = [manifest.edition, manifest.file, manifest.count, manifest.generated_at, size, mtimeMs].join(' ');
+        // A refused edition is not read again until its manifest or file changes.
+        if (identity === rejected) return status(served, true);
+        next = loadEdition(path, size, manifest);
+      }
+      failure = '';
+      rejected = '';
+      return status(next, false);
+    } catch (error) {
+      rejected = error instanceof Refusal && settled.has(error.message) ? identity : '';
+      const reason = describe(error);
+      if (reason !== failure) console.error('Live edition refresh failed: ' + reason);
+      failure = reason;
+      return status(served, true);
+    }
+  }
+  return function current(): Catalogue {
+    const time = now();
+    // Read the manifest at most once per interval, and again if the clock moves back.
+    if (time < checked || time - checked >= refreshInterval) {
+      checked = time;
+      served = refresh();
+    }
+    return served;
+  };
+}
+
 // Never bundle a local archive into a normal build by accident.
 const file = process.env.CONTRACT_ARCHIVE === 'local' ? 'archive.local.json' : 'sample.json';
 const payload = readFileSync(join(process.cwd(), 'data', file), 'utf8');
-if (process.env.CONTRACT_SNAPSHOT && createHash('sha256').update(payload).digest('hex') !== process.env.CONTRACT_SNAPSHOT) {
+if (process.env.CONTRACT_SNAPSHOT && sha256(payload) !== process.env.CONTRACT_SNAPSHOT) {
   throw new Error('Archive changed since compilation. Build a new release for this edition.');
 }
-const data: Tender[] = JSON.parse(payload);
-const snapshot = data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
-if (!snapshot) throw new Error('Archive must have a dated observation');
-export const { search, searchBuyers, findTender, revision } = makeCatalogue(data, snapshot);
+const bundled: Catalogue = publish(JSON.parse(payload));
+export const { search, searchBuyers, findTender, revision, coverage, statePaths } = bundled;
 
-export const coverage = coverageOf(data, snapshot);
-
-export const statePaths = Object.fromEntries(coverage.jurisdictions.map(
-  r => [r.name, '/worksites/' + r.key.toLowerCase()]));
+// Sample and local builds serve one pinned catalogue. Live mode starts from the
+// pinned sample, labelled as the archive, until a verified edition loads.
+export const live = process.env.CONTRACT_ARCHIVE === 'live';
+export const current: () => Catalogue = live ? liveEditions(process.env.CONTRACT_EDITIONS_DIR,
+  { ...bundled, edition: { digest: sha256(payload), source: 'archive', refreshFailed: false } }) : () => bundled;
