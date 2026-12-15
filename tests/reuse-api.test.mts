@@ -112,3 +112,25 @@ test('a district name shared by two states is counted inside each state only', a
   assert.deepEqual(districtCounts(search, 'Nowhere').districts, []);
   assert.deepEqual(stateCounts(search).states, [{ state: 'Alpha', open: 2 }, { state: 'Beta', open: 2 }]);
 });
+
+test('counts are kept per edition: a repeat costs no search, an unknown state is never kept', async () => {
+  const { findTender, makeCatalogue, parseQuery } = await import('../lib/search.ts');
+  const { districtCounts, keptDistricts, stateCounts } = await import('../lib/reuse.ts');
+  const nit = findTender('bsbccl-nit04-2026')!;
+  const mk = (id: string, state: string, district: string) => ({ ...nit, id, aliases: [],
+    lots: nit.lots.map(l => ({ ...l, state, district, workDistricts: undefined })) });
+  const cat = makeCatalogue([mk('k1', 'Alpha', 'One'), mk('k2', 'Beta', 'Two')], '2026-12-12');
+  let calls = 0;
+  const search = (q: ReturnType<typeof parseQuery>) => (calls++, cat.search(q));
+  const first = stateCounts(search), alpha = districtCounts(search, 'Alpha');
+  const spent = calls;
+  assert.ok(spent > 0);
+  assert.equal(stateCounts(search), first);
+  assert.equal(districtCounts(search, 'Alpha'), alpha);
+  assert.equal(calls, spent, 'a repeat runs no search');
+  for (let i = 0; i < 50; i++) assert.deepEqual(districtCounts(search, 'Nowhere ' + i).districts, []);
+  assert.equal(keptDistricts(search), 1, 'only a listed state is kept');
+  const other = (q: ReturnType<typeof parseQuery>) => cat.search(q);
+  assert.notEqual(stateCounts(other), first, 'another edition counts afresh');
+  assert.deepEqual(stateCounts(other), first);
+});
