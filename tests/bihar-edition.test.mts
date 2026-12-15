@@ -57,6 +57,26 @@ test('the state facet lists Bihar and the state filter keeps every Bihar tender'
   assert.deepEqual(await ids(search('?q=bihar%20water')), [water]);
 });
 
+test('a Bihar lot that names its district fills the district facet and the district filter', async () => {
+  // The same edition with L10.10 districts on two lots: an edition is its bytes, so it gets its own digest and file.
+  const records = JSON.parse(edition.toString()) as Tender[];
+  records.find(t => t.id === road)!.lots[0].district = 'Madhepura';
+  records.find(t => t.id === water)!.lots[0].district = 'West Champaran';
+  const bytes = Buffer.from(JSON.stringify(records));
+  const sum = createHash('sha256').update(bytes).digest('hex');
+  const file = `bihar-${sum.slice(0, 16)}.json`;
+  writeFileSync(join(dir, file), bytes);
+  writeFileSync(join(dir, 'current.json'), JSON.stringify({ ...JSON.parse(manifest.toString()), edition: sum, file }));
+  mock.timers.tick(31_000);  // past the refresh interval
+  await ids(search());       // this request starts the refresh
+  const facet = async (query: string) => (await search(query).json()).districts as { state: string; district: string }[];
+  assert.deepEqual((await facet('?state=Bihar')).map(d => [d.state, d.district]), [['Bihar', 'Madhepura'], ['Bihar', 'West Champaran']]);
+  assert.deepEqual(await ids(search('?state=Bihar&district=Madhepura')), [road]);
+  assert.deepEqual(await ids(search('?state=Bihar&district=west%20champaran')), [water]);
+  assert.deepEqual(await ids(search('?state=Bihar&district=Patna')), []);
+  writeFileSync(join(dir, 'current.json'), manifest);
+});
+
 test('a tender leaves the API at its IST deadline, and every one at stale_after', async () => {
   // A newer manifest for the same edition moves stale_after on; the site drops each lot by itself.
   writeFileSync(join(dir, 'current.json'), JSON.stringify({ ...JSON.parse(manifest.toString()),

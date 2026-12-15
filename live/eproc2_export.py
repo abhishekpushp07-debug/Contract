@@ -21,7 +21,8 @@ payments add lot.emd (0 included) and one note of the tender and processing fees
 when the EMD may be exempted; that sentence alone when no fee is known), and its documents one
 note listing each by name, kind and size,
 LAST; a document's stored ref is never exported. The notes go: tender ID and reference, estimate,
-fees, documents. State, district and city are never set.
+fees, documents, then (L10.10) the district note. The state is Bihar; a city is never set; a district only as
+L10.10 below says.
 Select: a row is exported only when it is not cancelled, has the open status (3), has a department
 chain, was published by `now`, not after it closes, and closes after `now`. Each excluded row is
 counted under its first reason, in that order; rows the fetch already refused are counted as
@@ -40,6 +41,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import sys
 
 from live import edition_files as files
@@ -47,6 +49,13 @@ from live import eproc2 as p
 from live import eproc2_fetch as fetch
 from live import gepnic_export as ex
 from live import gepnic_store as st
+
+# L10.10 District: when the tender's title names exactly one of Bihar's 38 districts, whole words, case
+# ignored, lot.district is that district's directory label, with a note that the worksite is not confirmed.
+# A title naming none or several falls to the issuing division (the last office of a stored detail's office
+# chain with more than one office, else the last name of the department chain when it has more than one
+# level, never the root alone); exactly one district there gives the district and its own note; none or
+# several give no district. A record without a district is byte-identical to before.
 
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
@@ -60,6 +69,112 @@ DOCS_NOTE = ("Documents published with this tender on Bihar eProcurement: {}. Do
 MIB = 1024 * 1024
 PREFIX = "bihar"
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+# L10.10 Districts. Bihar's 38 districts, as geo/data/directory.json lists them at its snapshot: the label,
+# then every alias in Latin script. The Devanagari spellings are left out on purpose: the portal publishes
+# English titles and office names, and a word boundary is not well defined across Devanagari marks. The live
+# job vendors only live/*.py, so this is a copy; a test fails when the directory and this table differ.
+DISTRICTS = {
+    "Araria": ("Araria",),
+    "Arwal": ("Arwal",),
+    "Aurangabad": ("Aurangabad",),
+    "Banka": ("Banka",),
+    "Begusarai": ("Begusarai",),
+    "Bhagalpur": ("Bhagalpur",),
+    "Bhojpur": ("Bhojpur",),
+    "Buxar": ("Buxar",),
+    "Darbhanga": ("Darbhanga",),
+    "East Champaran": ("East Champaran", "Purbi Champaran"),
+    "Gaya": ("Gaya",),
+    "Gopalganj": ("Gopalganj",),
+    "Jamui": ("Jamui",),
+    "Jehanabad": ("Jehanabad", "Jahanabad"),
+    "Kaimur": ("Kaimur", "Kaimur (Bhabua)"),
+    "Katihar": ("Katihar",),
+    "Khagaria": ("Khagaria",),
+    "Kishanganj": ("Kishanganj",),
+    "Lakhisarai": ("Lakhisarai", "Lakhisaray"),
+    "Madhepura": ("Madhepura",),
+    "Madhubani": ("Madhubani",),
+    "Munger": ("Munger", "Monghyr"),
+    "Muzaffarpur": ("Muzaffarpur",),
+    "Nalanda": ("Nalanda",),
+    "Nawada": ("Nawada",),
+    "Patna": ("Patna",),
+    "Purnia": ("Purnia", "Purnea"),
+    "Rohtas": ("Rohtas",),
+    "Saharsa": ("Saharsa",),
+    "Samastipur": ("Samastipur",),
+    "Saran": ("Saran",),
+    "Sheikhpura": ("Sheikhpura",),
+    "Sheohar": ("Sheohar", "Shivhar"),
+    "Sitamarhi": ("Sitamarhi",),
+    "Siwan": ("Siwan",),
+    "Supaul": ("Supaul",),
+    "Vaishali": ("Vaishali",),
+    "West Champaran": ("West Champaran", "Pashchim Champaran", "Paschim Champaran"),
+}
+DISTRICT_TITLE_NOTE = "District {}: named in the tender title. The exact worksite is not confirmed."
+DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}". The exact worksite is not confirmed.'
+_WORD = re.compile(r"[^\W_]+")  # a run of letters or digits; every other character separates words
+
+
+def _words(text):
+    return tuple(_WORD.findall(text.casefold()))
+
+
+_SPELLINGS = [(_words(spelling), label) for label, spellings in DISTRICTS.items() for spelling in spellings]
+
+
+def districts_in(text):
+    """The set of district labels any spelling of which occurs in `text` as whole words, case ignored."""
+    words, found = _words(text), set()
+    for spelling, label in _SPELLINGS:
+        size = len(spelling)
+        if any(words[i:i + size] == spelling for i in range(len(words) - size + 1)):
+            found.add(label)
+    return found
+
+
+def district_of(title, office):
+    """(district, note) or (None, None). The title decides when it names exactly one district; one that
+    names several falls to `office`, the issuing division (None when the chain is only the root), which
+    decides the same way and otherwise leaves no district."""
+    found = districts_in(title)
+    if len(found) == 1:
+        (label,) = found
+        return label, DISTRICT_TITLE_NOTE.format(label)
+    if office is not None:
+        found = districts_in(office)
+        if len(found) == 1:
+            (label,) = found
+            return label, DISTRICT_OFFICE_NOTE.format(label, office)
+    return None, None
+
+
+def valid(record):
+    """gepnic_export.valid, which does not know district, plus: a lot's district is one of DISTRICTS and
+    only with state Bihar."""
+    if not isinstance(record, dict) or not isinstance(record.get("lots"), list):
+        return False
+    lots = []
+    for lot in record["lots"]:
+        if isinstance(lot, dict) and "district" in lot:
+            if not isinstance(lot["district"], str) or lot["district"] not in DISTRICTS or lot.get("state") != STATE:
+                return False
+            lot = {k: v for k, v in lot.items() if k != "district"}
+        lots.append(lot)
+    return ex.valid(record | {"lots": lots})
+
+
+def render(records):
+    """gepnic_export.render with this valid()."""
+    if len({r["id"] for r in records}) != len(records) or not all(map(valid, records)):
+        raise ex.Refused("record-invalid")
+    payload = st.canon(records)
+    if len(payload) > ex.LIMIT:
+        raise ex.Refused("edition-too-large")
+    return payload
 
 
 def moment(ms):
@@ -139,6 +254,14 @@ def to_tender(row, depts, checked, detail=None):
                 lot["notes"].append(note)
         if detail.get("docs"):
             lot["notes"].append(docs_note(detail["docs"]))
+    # L10.10: the issuing division is the last office of a stored detail's chain, else of the department's;
+    # never a chain of one name, which is the root (the state's seat may be in its name).
+    offices = detail["offices"] if detail is not None else []
+    office = offices[-1] if len(offices) > 1 else names[-1] if len(names) > 1 else None
+    district, note = district_of(row.title, office)
+    if district is not None:
+        lot["district"] = district
+        lot["notes"].append(note)
     return record
 
 
@@ -203,7 +326,7 @@ def export(state_dir, editions_dir, now):
         if now >= fetched + ex.CAP:
             raise ex.Refused("state-stale")
         records, summary["excluded"] = select(data, now)
-        payload = ex.render(records)
+        payload = render(records)
         (root / PREFIX).mkdir(exist_ok=True)
         summary["edition"], summary["changed"] = files.publish(root / PREFIX, PREFIX, payload, len(records), fetched,
                                                                ex.stale_after(fetched))

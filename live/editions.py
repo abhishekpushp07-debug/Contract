@@ -45,6 +45,7 @@ import sys
 
 from live import edition_files as files
 from live import gepnic_export as ex
+from live.eproc2_export import render, valid
 
 PREFIX = "edition"
 _SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
@@ -98,7 +99,7 @@ def read_source(root, name, now):
         records = json.loads(payload)
         ids = [r["id"] for r in records]
         if (sha256(payload).hexdigest() != m["edition"] or len(records) != m["count"] or len(set(ids)) != len(ids)
-                or not all(map(ex.valid, records))):
+                or not all(map(valid, records))):
             raise ValueError("edition")
     except (ValueError, TypeError, KeyError, RecursionError, UnicodeDecodeError):
         raise Dropped("corrupt") from None
@@ -144,7 +145,7 @@ def run(editions_dir, names, now):
             raise ex.Refused("bad-source-name")
         records, generated, until, info = merge(root, names, now)
         summary |= info
-        summary["edition"], summary["changed"] = files.publish(root, PREFIX, ex.render(records), len(records), generated, until)
+        summary["edition"], summary["changed"] = files.publish(root, PREFIX, render(records), len(records), generated, until)
     except ex.Refused as refused:
         extra = refused.args[1] if len(refused.args) > 1 else {}
         return 2, summary | extra | {"reasons": [refused.args[0]]}
