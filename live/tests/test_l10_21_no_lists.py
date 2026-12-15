@@ -1,5 +1,5 @@
 """L10.21 gepnic_run --no-lists (Run lists=False): only tender details are read, first-sight rows before second reads; the
-feed, seeds, organisation lists and feed-again are not asked, and the cursor and registry stay byte for byte. Synthetic
+feed, seeds, organisation lists and feed-again are not asked, the cursor stays byte for byte, and the registry learns from details. Synthetic
 fixtures only; every test is offline (the tripwire in the support modules proves it)."""
 import contextlib
 import io
@@ -94,20 +94,23 @@ class NoLists(Harness):
         self.assertEqual(self.sequence(fabric)[3:], ["tender-details:03", "tender-details:04",
                                                      "tender-details:01", "tender-details:02"])
 
-    def test_cursor_registry_unchanged_byte_for_byte(self):
+    def test_cursor_unchanged_byte_for_byte_and_registry_learns_from_details(self):
         self.setup(ROWS)
         before = self.files("cursor", "registry")
         r, fabric, _ = self.go()
-        self.assertEqual(self.files("cursor", "registry"), before)
+        self.assertEqual(self.files("cursor"), {"cursor": before["cursor"]})
+        self.assertNotEqual(self.files("registry"), {"registry": before["registry"]})  # last_seen refreshed by the details
+        self.assertEqual(sorted(st.load(self.dir / "registry.json", "registry")["demo"]), [s.ORG])
         self.assertNotEqual(self.files("store")["store"], b"")
         stored = st.load(self.dir / "store.json", "store")["demo"]
         self.assertTrue(all("detail" in e["fields"] for e in (stored[l2.tender_id(k)] for k in (1, 2, 3, 4))))
 
-    def test_cursor_and_registry_not_created_on_a_fresh_dir(self):
+    def test_fresh_dir_cursor_stays_empty_and_details_teach_the_registry(self):
+        self.setup(ROWS, lists_run=False)
         r, fabric, _ = self.go()
         self.assertEqual(r.cursor, {})
         self.assertEqual(json.loads((self.dir / "cursor.json").read_text())["data"], {})
-        self.assertEqual(json.loads((self.dir / "registry.json").read_text())["data"], {})
+        self.assertEqual(sorted(json.loads((self.dir / "registry.json").read_text())["data"]["demo"]), [s.ORG])
 
     def test_budget_wall_and_spacing_hold(self):
         self.setup(ROWS)

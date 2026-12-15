@@ -12,8 +12,9 @@ L10.08 --backfill-more N: after the organisations' lists, up to N more stored op
 L10.09 --feed-again: after the organisation lists, read the feed once more and detail its new rows, so new organisations are found twice as often.
 L10.21 --no-lists (Run lists=False): a second pass right after the main live job reads only details. After the same discovery and
 origin check it skips the feed, seeds, organisation lists and feed-again, and reads --backfill rows (first sight) and then
---backfill-more rows (second reads) within the usual budget, wall and spacing. The cursor and the registry (also not learned from details) are left alone, and the
-portal report carries lists=False (a normal run adds no such key); it is refused with --backfill 0 and --backfill-more 0."""
+--backfill-more rows (second reads) within the usual budget, wall and spacing. The cursor is left alone; the registry still learns
+each detail's organisation, as in a normal run, so the next list run reads that organisation's list. The portal report carries
+lists=False (a normal run adds no such key); it is refused with --backfill 0 and --backfill-more 0."""
 import argparse
 from collections import namedtuple
 from datetime import datetime, timezone
@@ -462,8 +463,6 @@ def _read_detail(run, rep, service, key, code, work_item_id, counter):
         return False
     run.store = st.put(run.store, out, run.now())
     rep[counter] += 1
-    if not run.lists:  # L10.21 the registry is left alone in details-only mode
-        return True
     try:
         run.registry = st.record_org(run.registry, out, run.now())
     except st.Refused:
@@ -688,7 +687,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
                          "so new organisations are found twice as often")
     ap.add_argument("--no-lists", action="store_true",
                     help="read only tender details (--backfill rows, then --backfill-more second reads): no feed, "
-                         "seeds, organisation lists or feed-again, and the cursor and registry stay as they are")
+                         "seeds, organisation lists or feed-again; the cursor stays as it is, organisations are still learned from details")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
