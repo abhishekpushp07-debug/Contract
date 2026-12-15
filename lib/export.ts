@@ -7,7 +7,7 @@ type Search = (query: Query) => Results;
 export type Format = 'csv' | 'ndjson';
 
 /** Production limits. Tests lower them and put them back. */
-export const limits = { rows: 50_000, kept: 64 };
+export const limits = { rows: 50_000, kept: 64, bytes: 64 * 1024 * 1024 };  // kept: bodies; bytes: their total UTF-16 length
 export class TooLarge extends Error {}
 
 export const columns = ['tender_id', 'lot_id', 'permalink', 'reference', 'title', 'buyer', 'division', 'category', 'state', 'district',
@@ -87,6 +87,8 @@ const memo = new WeakMap<Search, { states?: string[]; made: Map<string, Made> }>
 
 /** For tests: how many bodies are kept for this edition. */
 export const keptExports = (search: Search) => memo.get(search)?.made.size ?? 0;
+/** For tests: the total length of the bodies kept for this edition. */
+export const keptLength = (search: Search) => [...(memo.get(search)?.made.values() ?? [])].reduce((n, m) => n + m.body.length, 0);
 
 // The body is built once per edition and selection. The origin is part of the key because permalinks carry it.
 export function produce(search: Search, query: Query, canonical: string, format: Format, origin: string): Made {
@@ -98,9 +100,30 @@ export function produce(search: Search, query: Query, canonical: string, format:
   const made = { body: render(rows, format, origin), count: rows.length, name: filename(query, asOf, format), asOf };
   // An answer for a state the edition does not list is given, never kept.
   const states = kept.states ??= search({}).states;
-  if (!query.state || states.includes(query.state)) {
-    while (kept.made.size >= limits.kept) kept.made.delete(kept.made.keys().next().value!);
+  // Kept within both bounds, oldest first out; a body over a quarter of the byte bound is never kept.
+  if ((!query.state || states.includes(query.state)) && made.body.length <= limits.bytes / 4) {
+    let size = made.body.length;
+    for (const m of kept.made.values()) size += m.body.length;
+    while (kept.made.size && (kept.made.size >= limits.kept || size > limits.bytes)) {
+      const oldest = kept.made.keys().next().value!;
+      size -= kept.made.get(oldest)!.body.length;
+      kept.made.delete(oldest);
+    }
     kept.made.set(key, made);
   }
   return made;
+}
+
+const LOOPBACK = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i;
+const HOST = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+/** The public origin permalinks use: the proxy's X-Forwarded-Proto and X-Forwarded-Host when present, else the Host
+ * header, else the request URL. A loopback or malformed host gives '' (relative permalinks), never a link that only
+ * works on the server itself. No domain is hard-coded: the site may move. */
+export function publicOrigin(request: Request) {
+  const url = new URL(request.url);
+  const first = (name: string) => request.headers.get(name)?.split(',')[0].trim() || '';
+  const proto = first('x-forwarded-proto').toLowerCase();
+  const scheme = proto === 'https' || proto === 'http' ? proto : url.protocol.slice(0, -1);
+  const host = (first('x-forwarded-host') || first('host') || url.host).toLowerCase();
+  return HOST.test(host) && !LOOPBACK.test(host) ? scheme + '://' + host : '';
 }

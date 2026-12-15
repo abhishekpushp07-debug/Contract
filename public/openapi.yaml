@@ -220,7 +220,7 @@ paths:
         (RFC 4180, UTF-8 with a byte order mark, CRLF) or NDJSON (one object per line; a value that is
         absent is null). Columns, in order: tender_id, lot_id, permalink, reference, title, buyer,
         division, category, state, district, issued, deadline, time_zone, estimate_inr, emd_inr,
-        source_url, checked, notes. The permalink is an absolute URL on the host that was asked.
+        source_url, checked, notes. The permalink is an absolute URL on the public host that was asked (X-Forwarded-Proto and X-Forwarded-Host first, then Host); from a loopback host it is a relative path.
         In CSV a text cell starting with = + - @ tab or CR gets a leading apostrophe. q, ids, cursor and
         any parameter not listed are refused with 400. More than 50000 rows are refused with 413. Public, with CORS.
       parameters:

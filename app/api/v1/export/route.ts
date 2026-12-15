@@ -1,13 +1,13 @@
 import { current, QueryError } from '../../../../lib/search.ts';
 import { problem, send } from '../../../../lib/response.ts';
-import { attribution, parseExport, produce, TooLarge, types, limits } from '../../../../lib/export.ts';
+import { attribution, parseExport, produce, publicOrigin, TooLarge, types, limits } from '../../../../lib/export.ts';
 
 export function GET(request: Request) {
   const { search, edition } = current();
   const url = new URL(request.url);
   try {
     const { format, query, canonical } = parseExport(url.searchParams);
-    const made = produce(search, query, canonical, format, url.origin);
+    const made = produce(search, query, canonical, format, publicOrigin(request));
     return send(request, made.body, types[format], false, edition, {
       'Content-Disposition': `attachment; filename="${made.name}"`,
       'X-Row-Count': String(made.count),

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GET as exportRoute } from '../app/api/v1/export/route.ts';
 import { search as archive, findTender, makeCatalogue, parseQuery } from '../lib/search.ts';
-import { keptExports, limits, produce, parseExport, columns } from '../lib/export.ts';
+import { keptExports, keptLength, limits, produce, parseExport, publicOrigin, columns } from '../lib/export.ts';
 import { exportHref } from '../lib/export-link.ts';
 import { discover } from './support/render.mts';
 
@@ -63,11 +63,14 @@ test('CSV: header, one row per lot, count equals the search, filename', async ()
 });
 
 test('permalinks use the origin of the request', async () => {
-  for (const origin of ['http://localhost', 'https://example.org']) {
+  for (const origin of ['http://a.example', 'https://example.org']) {
     const { rows } = await csv('?format=csv&' + qs, origin);
     assert.ok(rows.length > 1);
     for (const row of rows.slice(1)) assert.ok(row[2].startsWith(origin + '/?tender='), row[2]);
   }
+  // A loopback host (the server talking to itself) gives relative links, never http://localhost/...
+  const { rows } = await csv('?format=csv&' + qs, 'http://localhost');
+  for (const row of rows.slice(1)) assert.ok(row[2].startsWith('/?tender='), row[2]);
 });
 
 const nit = findTender('bsbccl-nit04-2026')!;
@@ -174,4 +177,35 @@ test('UI: the Download CSV link carries the filters; absent with q, saved, or no
   assert.equal(exportHref({ state: 'Bihar', q: '  ' }, 5, false), '/api/v1/export?format=csv&state=Bihar');
   assert.equal(exportHref({ state: 'Bihar' }, 5, true), undefined);
   assert.equal(exportHref({ state: 'Bihar' }, 0, false), undefined);
+});
+
+test('memo: the bodies kept stay within the byte bound; a body over a quarter of it is never kept', () => {
+  const cat = synthetic(['a', 'b']);
+  const search = (q: Parameters<typeof cat.search>[0]) => cat.search(q);
+  const go = (qs: string) => { const p = parseExport(new URLSearchParams(qs)); return produce(search, p.query, p.canonical, p.format, 'https://example.org'); };
+  const was = limits.bytes;
+  try {
+    const one = go('format=csv&state=Alpha').body.length;
+    limits.bytes = one * 3;  // room for three such bodies
+    for (let i = 0; i < 10; i++) go('format=csv&state=Alpha&estimateMin=' + i);
+    assert.ok(keptLength(search) <= limits.bytes, 'within the byte bound');
+    assert.ok(keptExports(search) <= 3);
+    limits.bytes = one * 3 + 1;  // a quarter of it is less than one body
+    const big = (q: Parameters<typeof cat.search>[0]) => cat.search(q);
+    const p = parseExport(new URLSearchParams('format=csv&state=Alpha'));
+    produce(big, p.query, p.canonical, p.format, 'https://example.org');
+    assert.equal(keptExports(big), 0, 'too large to keep');
+  } finally { limits.bytes = was; }
+  assert.equal(limits.bytes, 64 * 1024 * 1024);
+});
+
+test('the permalink origin: forwarded headers first, never a loopback or malformed host, no fixed domain', () => {
+  const req = (url: string, headers: Record<string, string> = {}) => new Request(url, { headers });
+  assert.equal(publicOrigin(req('http://127.0.0.1:3000/api/v1/export', { host: 'tenders.example', 'x-forwarded-proto': 'https' })), 'https://tenders.example');
+  assert.equal(publicOrigin(req('http://127.0.0.1:3000/x', { host: '127.0.0.1:3000', 'x-forwarded-host': 'Site.Example, proxy.internal', 'x-forwarded-proto': 'https, http' })), 'https://site.example');
+  assert.equal(publicOrigin(req('http://127.0.0.1:3000/x', { host: '127.0.0.1:3000' })), '', 'loopback gives relative links');
+  assert.equal(publicOrigin(req('http://localhost:3000/x')), '');
+  assert.equal(publicOrigin(req('http://a.example/x', { host: 'evil.example/path' })), '', 'malformed host');
+  assert.equal(publicOrigin(req('http://a.example/x', { 'x-forwarded-proto': 'javascript' })), 'http://a.example', 'unknown scheme ignored');
+  assert.equal(publicOrigin(req('https://b.example:8443/x')), 'https://b.example:8443');
 });
