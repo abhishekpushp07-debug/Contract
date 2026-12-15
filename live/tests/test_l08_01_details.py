@@ -171,7 +171,7 @@ class Refusal(f.Offline):
         self.assertEqual((code, asked(opener), summary["detail_refused"]), (0, ["900002"], {"detail-mismatch": 1}))
 
     def test_other_refusals_and_statuses_are_counted_without_failing_the_round(self):
-        route = f.routes() | previews({900006: b"<html>login</html>", 900008: (404, b""), 900002: (200, b"[]")})
+        route = f.routes() | previews({900006: b"<html>nope</html>", 900008: (404, b""), 900002: (200, b"[]")})
         code, summary, opener, _ = f.run(self.state, route=route, max_details=20)
         self.assertEqual(code, 0)
         self.assertEqual(summary["detail_refused"], {"detail-http-404": 1, "detail-not-json": 1, "detail-not-object": 1})
@@ -351,3 +351,186 @@ class Validator(f.Offline):
             with self.subTest(bad=bad):
                 self.assertFalse(ex.valid(record | {"lots": [record["lots"][0] | {"estimate": bad}]}))
         self.assertTrue(ex.valid(record | {"lots": [record["lots"][0] | {"estimate": 0}]}))
+
+
+def hour(n):
+    return f.Clock(f.NOW.replace(hour=n))
+
+
+def edition(case):
+    folder = case.editions / "bihar"
+    return (folder / json.loads((folder / "current.json").read_text())["file"]).read_text()
+
+
+def tamper(case, **change):
+    from live import gepnic_store as st
+    path = case.state / "bihar.json"
+    path.write_bytes(st._seal("bihar", json.loads(path.read_bytes())["data"] | change))
+    return path
+
+
+class Round1Fixes(f.Offline):
+    def test_a_huge_integer_estimate_is_none_and_never_crashes(self):
+        self.assertIsNone(p.detail(b'{"tenderid":5,"pacVisibilityFlag":"Y","pacamt":1' + b"0" * 400 + b"}", 5).estimate)
+        self.assertIsNone(p.detail(b'{"tenderid":5,"pacVisibilityFlag":"Y","pacamt":-1' + b"0" * 400 + b"}", 5).estimate)
+        self.assertIsNone(p.detail(b'{"tenderid":5,"pacVisibilityFlag":"Y","pacamt":1e999}', 5).estimate)
+
+    def test_a_huge_integer_estimate_does_not_stop_the_round(self):
+        body = b'{"tenderid":900006,"pacVisibilityFlag":"Y","pacamt":1' + b"0" * 400 + b"}"
+        code, summary, _, _ = f.run(self.state, route=f.routes() | previews({900006: body}), max_details=20)
+        self.assertEqual((code, summary["status"], summary["rows"], summary["details"]), (0, "written", 8, 6))
+        data = ef.load_state(self.state / "bihar.json")
+        self.assertIsNone(data["details"]["900006"]["estimate"])
+        self.assertEqual(len(data["rows"]), 8)
+
+    def test_the_estimate_is_rounded_not_truncated(self):
+        self.assertEqual(p.detail(preview(5, 1234.6), 5).estimate, 1235)
+        self.assertEqual(p.detail(preview(5, 1234.4), 5).estimate, 1234)
+
+    def test_a_chain_of_exactly_two_offices_gives_no_division(self):
+        two = preview(900001, offices=["Government of Bihar", "Demo Water Department"])
+        f.run(self.state, route=f.routes() | previews(FIXED | {900001: two}), max_details=20)
+        ee.export(self.state, self.editions, f.NOW)
+        water = next(r for r in json.loads(edition(self)) if r["id"] == "bihar-900001")
+        self.assertNotIn("division", water)
+
+    def test_robots_is_applied_to_each_preview_url(self):
+        def robots(rule):
+            return f.routes() | previews() | {("GET", f.ROBOTS): (200, b"User-agent: *\nDisallow: " + rule + b"\n")}
+        path = b"/EPSV2Web/rest/tender/previewTenderByTenderId?tenderId="
+        _, summary, opener, _ = f.run(self.state, route=robots(path + b"900006"), max_details=20)
+        self.assertEqual(asked(opener), [str(t) for t in ORDER[1:]])
+        self.assertEqual((summary["detail_refused"], summary["detail_skipped"], summary["details"]), ({"detail-robots-disallow": 1}, None, 5))
+        # a rule on an id nobody has blocks nothing (the old probe asked for tenderId=1 only)
+        _, summary, opener, _ = f.run(self.state, route=robots(path + b"1"), clock=hour(7), max_details=20)
+        self.assertEqual((asked(opener), summary["details"]), (["900006"], 6))
+        # a wildcard rule closes every id: nothing is asked, the rows are still saved
+        fresh = self.dir / "other"
+        fresh.mkdir()
+        code, summary, opener, _ = f.run(fresh, route=robots(b"/*tenderId=9"), max_details=20)
+        self.assertEqual((code, asked(opener), summary["detail_refused"], summary["details"], summary["rows"]),
+                         (0, [], {"detail-robots-disallow": 6}, 0, 8))
+
+    def test_each_of_these_answers_ends_the_phase(self):
+        for status in (401, 403, 429, 302, 500):
+            with self.subTest(status=status):
+                fresh = self.dir / f"s{status}"
+                fresh.mkdir()
+                _, summary, opener, _ = f.run(fresh, route=f.routes() | previews({900008: (status, b"")}), max_details=20)
+                self.assertEqual(asked(opener), ["900006", "900008"])
+                self.assertEqual(summary["detail_refused"], {f"detail-http-{status}": 1})
+                self.assertEqual((summary["status"], summary["details"]), ("written", 1))
+                self.assertNotIn("detail_misses", ef.load_state(fresh / "bihar.json"))
+
+    def test_a_login_or_captcha_page_ends_the_phase(self):
+        page = b"<html>please enter the captcha</html>"
+        _, summary, opener, _ = f.run(self.state, route=f.routes() | previews({900008: page}), max_details=20)
+        self.assertEqual(asked(opener), ["900006", "900008"])
+        self.assertEqual(summary["detail_refused"], {"detail-login-or-captcha": 1})
+        self.assertNotIn("detail_misses", ef.load_state(self.state / "bihar.json"))
+
+    def test_the_wall_boundary_a_request_due_exactly_at_the_wall_is_not_sent(self):
+        _, _, opener, _ = f.run(self.state, route=many_routes(30), took=0.0, max_details=30)
+        tree_end = opener.calls[3]["end"]
+        starts = [c["start"] - tree_end for c in opener.calls[4:]]
+        self.assertEqual(starts, [8.0 * k for k in range(1, 15)])  # the 15th would start at 120.0
+
+    def test_max_details_zero_keeps_what_is_stored_for_listed_tenders(self):
+        f.run(self.state, route=f.routes() | previews(), max_details=20)
+        stored = ef.load_state(self.state / "bihar.json")["details"]
+        _, summary, opener, _ = f.run(self.state, clock=hour(7), max_details=0)
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["details"], stored)
+        self.assertNotIn("details", summary)
+        self.assertEqual(len(opener.calls), 4)
+
+    def test_a_stored_detail_that_could_not_have_been_written_is_corrupt(self):
+        from live import gepnic_store as st
+        f.run(self.state, route=f.routes() | previews(), max_details=20)
+        bads = [{"estimate": 0, "offices": []}, {"estimate": 10 ** 12 + 1, "offices": []},
+                {"estimate": None, "offices": [f"O{i}" for i in range(9)]}, {"estimate": None, "offices": ["a\nb"]},
+                {"estimate": None, "offices": ["x" * (p.NAME_LIMIT + 1)]}, {"estimate": None, "offices": [" a"]},
+                {"estimate": None, "offices": ["a  b"]}, {"estimate": None, "offices": ["a\x00"]}]
+        for bad in bads:
+            with self.subTest(bad=bad):
+                path = tamper(self, details={"900001": bad})
+                with self.assertRaises(st.Corrupt):
+                    ef.load_state(path)
+        tamper(self, details={"900001": {"estimate": 10 ** 12, "offices": [f"O{i}" for i in range(8)]}})
+        self.assertEqual(len(ef.load_state(self.state / "bihar.json")["details"]), 1)
+
+
+class Misses(f.Offline):
+    def test_never_refused_tenders_go_before_refused_ones_so_bad_new_ones_cannot_starve_the_rest(self):
+        route = many_routes(30) | {("POST", PRE + str(910029 - i)): (404, b"") for i in range(5)}
+        _, summary, opener, _ = f.run(self.state, route=route, max_details=5)
+        self.assertEqual(asked(opener), [str(910029 - i) for i in range(5)])
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["detail_misses"], {str(910029 - i): 1 for i in range(5)} | {})
+        _, summary, opener, _ = f.run(self.state, route=route, clock=hour(7), max_details=5)
+        self.assertEqual(asked(opener), [str(910024 - i) for i in range(5)])  # the older, never refused ones first
+        _, summary, opener, _ = f.run(self.state, route=route, clock=hour(8), max_details=10, detail_wall=1e6)
+        self.assertEqual(asked(opener), [str(910019 - i) for i in range(10)])
+        # nothing but refused ones left: asked again, newest first
+        _, summary, opener, _ = f.run(self.state, route=route, clock=hour(9), max_details=10, detail_wall=1e6)
+        self.assertEqual(asked(opener), [str(910009 - i) for i in range(10)])
+        _, summary, opener, _ = f.run(self.state, route=route, clock=hour(10), max_details=10, detail_wall=1e6)
+        self.assertEqual(asked(opener), [str(910029 - i) for i in range(5)])
+        self.assertEqual(summary["details"], 25)
+
+    def test_after_three_misses_a_tender_is_not_asked_again_and_the_entry_goes_when_it_leaves(self):
+        route = f.routes() | previews({900006: (404, b"")})
+        seen = []
+        for n in range(4):
+            _, summary, opener, _ = f.run(self.state, route=route, clock=hour(7 + n), max_details=20)
+            seen.append(asked(opener))
+        self.assertEqual(seen[0], [str(t) for t in ORDER])
+        self.assertEqual(seen[1:3], [["900006"], ["900006"]])
+        self.assertEqual(seen[3], [])
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["detail_misses"], {"900006": 3})
+        rows = [r for r in f.rows() if r["currenttenderid"] != 900006]
+        f.run(self.state, route=f.routes() | previews() | {("POST", f.LIST): (200, f.dump(rows))}, clock=hour(12), max_details=20)
+        self.assertNotIn("detail_misses", ef.load_state(self.state / "bihar.json"))
+
+    def test_a_success_clears_the_misses_and_a_state_without_the_map_loads(self):
+        f.run(self.state, route=f.routes() | previews({900006: (404, b"")}), max_details=20)
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["detail_misses"], {"900006": 1})
+        f.run(self.state, route=f.routes() | previews(), clock=hour(7), max_details=20)
+        data = ef.load_state(self.state / "bihar.json")
+        self.assertNotIn("detail_misses", data)
+        self.assertIn("900006", data["details"])
+
+    def test_a_malformed_miss_map_makes_the_state_corrupt(self):
+        from live import gepnic_store as st
+        f.run(self.state, route=f.routes() | previews(), max_details=20)
+        for bad in ({"900001": 0}, {"900001": 4}, {"900001": "1"}, {"900001": True}, {"900001": 1.0}, {"x": 1}, {"0": 1}, []):
+            with self.subTest(bad=bad):
+                path = tamper(self, detail_misses=bad)
+                with self.assertRaises(st.Corrupt):
+                    ef.load_state(path)
+        path = tamper(self, detail_misses={"900001": 3, "900002": 1})
+        self.assertEqual(ef.load_state(path)["detail_misses"], {"900001": 3, "900002": 1})
+
+
+class Secrets(f.Offline):
+    def test_no_token_contact_or_officer_reaches_stdout_stderr_state_or_edition_with_details_on(self):
+        out, err = io.StringIO(), io.StringIO()
+        clock = f.Clock()
+        opener = f.Opener(clock, f.routes() | previews(FIXED))
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ef.main(["--state-dir", str(self.state)], opener=opener, sleep=clock.sleep, mono=clock.mono, clock=clock.clock)
+            self.assertEqual(code, 0)
+            code, summary = ee.export(self.state, self.editions, f.NOW)
+        self.assertEqual(code, 0)
+        jwt = f.TOKEN.removeprefix("Bearer ")
+        everything = out.getvalue() + err.getvalue() + (self.state / "bihar.json").read_text() + edition(self) + json.dumps(summary)
+        for secret in (f.TOKEN, jwt, *jwt.split("."), *f.CONTACT, OFFICER):
+            self.assertNotIn(secret, everything)
+        self.assertIn('"details"', everything)  # the details really were on
+
+    def test_a_second_export_of_the_same_state_changes_nothing(self):
+        f.run(self.state, route=f.routes() | previews(FIXED), max_details=20)
+        code, first = ee.export(self.state, self.editions, f.NOW)
+        before = f.files(self.editions)
+        code2, second = ee.export(self.state, self.editions, f.NOW)
+        self.assertEqual((code, code2, first["changed"], second["changed"], second["status"]), (0, 0, True, False, "unchanged"))
+        self.assertEqual(second["edition"], first["edition"])
+        self.assertEqual(f.files(self.editions), before)

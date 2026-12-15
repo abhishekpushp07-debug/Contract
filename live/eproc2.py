@@ -256,7 +256,8 @@ def _estimate(top):
     value = top.get("pacamt")
     if top.get("pacVisibilityFlag") != "Y" or type(value) not in (int, float):
         return None
-    return round(value) if math.isfinite(value) and 0 < value <= ESTIMATE_MAX and round(value) > 0 else None
+    # the range first: math.isfinite(10 ** 400) raises OverflowError; NaN fails every comparison
+    return round(value) if 0 < value <= ESTIMATE_MAX and math.isfinite(value) and round(value) > 0 else None
 
 
 def _offices(top):

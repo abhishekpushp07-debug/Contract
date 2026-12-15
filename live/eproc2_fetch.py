@@ -29,9 +29,12 @@ Only the estimated value (when the portal marks it visible) and the office chain
 "details" in the state, for tenders still in the latest list; the rest of a preview, a dealing
 officer's name included, is dropped unread. The phase is skipped when robots.txt closes the preview
 path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked for
-again next round and never fails the round; a timeout, network error, 429, 5xx or redirect ends
-the phase. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
-(264 s), then the phase (a request may start just before the wall and run 60 s: 180 s): 444 s.
+again next round (a tender refused MISS_LIMIT times is not asked again while it is listed, and one
+never refused goes first) and never fails the round; robots.txt is applied to each preview URL; a
+timeout, network error, 401, 403, 429, 5xx, redirect or a login/captcha page ends the phase. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
+(264 s), then the phase (a request may start just before the wall and run 60 s: 180 s): 444 s when the details
+phase runs. With a Crawl-delay (above 8 s, at most 120 s) the phase is skipped and the worst case
+is 600 s overall: four requests at 60 s plus three Crawl-delay gaps of 120 s.
 --max-details N sets the limit (0: no detail phase).
 
 State: S/bihar.json is sealed canonical JSON, as gepnic_store writes it: kind "bihar", the
@@ -86,6 +89,7 @@ MAX_DELAY = 120  # a Crawl-delay above this many seconds stops the round
 MIN_INTERVAL = timedelta(minutes=10)  # between two rounds
 MAX_DETAILS = 20  # previews read in one round, at most
 DETAIL_WALL = 120.0  # seconds from the start of the detail phase after which no preview is started
+MISS_LIMIT = 3  # refusals of one tender's preview after which it is not asked for again
 DETAIL_CAP = 8 * 1024 * 1024  # bytes of one preview
 GAP = 8.0  # seconds between the end of one request and the start of the next
 TIMEOUT = 60  # seconds for one request, the whole body included
@@ -309,10 +313,10 @@ def crawl_delay(text):
 
 
 def _robots(session):
-    """True when the preview path is open to us too (a robots.txt closing only it skips the details)."""
+    """The robots.txt text ("" when there is none); the previews are checked against it one by one."""
     status, body = session.call("GET", ROBOTS, {"Accept": "text/plain"}, cap=ROBOTS_CAP)
     if status == 404:
-        return True
+        return ""
     if status != 200:
         raise Stop("robots-unavailable")
     text = body.decode("utf-8", "replace")
@@ -324,7 +328,7 @@ def _robots(session):
         raise Stop("crawl-delay-too-long")
     if delay is not None and delay > GAP:
         session.gap = delay
-    return blocked(text, [urlsplit(PREVIEW).path + "?" + urlsplit(PREVIEW).query + "1"]) is None
+    return text
 
 
 # L06.02 Round.
@@ -345,46 +349,66 @@ def _stamp(moment):
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _details(session, headers, rows, old, max_details, wall):
-    """({tender id text: {"estimate", "offices"}}, {reason: count}, skipped) for the tenders still
-    listed. Stored details are kept; each open tender without one is asked for once, newest
-    published first, at most max_details of them and none started at or after `wall` seconds from
-    now. A refused preview is counted as detail-<reason> and asked for again next round; a request
-    that times out, fails, or is answered with 429, 5xx or a redirect ends the phase, any other
-    status counts and goes on. Nothing here ever raises Stop."""
-    keep = dict(old)
-    counts, begun = Counter(), session.mono()
-    todo = sorted((r for r in rows if r.status == p.OPEN_STATUS and not r.cancelled and str(r.id) not in keep),
-                  key=lambda r: (-r.published, -r.id))[:max_details]
+def _asked(row_id):
+    """The path and query of one preview, as robots.txt rules see it."""
+    parts = urlsplit(PREVIEW + str(row_id))
+    return parts.path + "?" + parts.query
+
+
+def _details(session, headers, rows, old, misses, max_details, wall, robots):
+    """(details, {reason: count}, misses) for the tenders still listed. Stored details are kept;
+    each open tender without one is asked for once, those never refused before the others, newest
+    published first within each group, at most max_details of them, and none started at or after
+    `wall` seconds from now. A tender whose preview robots.txt closes is counted
+    (detail-robots-disallow) and not asked. A refused preview or a status that is no success (404 ...)
+    is counted as detail-<reason> and is a miss; after MISS_LIMIT misses the tender is not asked
+    again. A timeout, network error, 401, 403, 429, 5xx, redirect or login/captcha page ends the
+    phase and is no miss. Nothing here ever raises Stop."""
+    keep, counts, begun = dict(old), Counter(), session.mono()
+    todo = []
+    for r in rows:
+        if r.status == p.OPEN_STATUS and not r.cancelled and str(r.id) not in keep and misses.get(str(r.id), 0) < MISS_LIMIT:
+            if blocked(robots, [_asked(r.id)]):
+                counts["detail-robots-disallow"] += 1
+            else:
+                todo.append(r)
+    todo = sorted(todo, key=lambda r: (str(r.id) in misses, -r.published, -r.id))[:max_details]
     for row in todo:
         due = session.mono() if session.last is None else max(session.mono(), session.last + session.gap)
         if due - begun >= wall:
             break
+        key = str(row.id)
         try:
-            status, body = session.call("POST", PREVIEW + str(row.id), headers, b"", DETAIL_CAP)
+            status, body = session.call("POST", PREVIEW + key, headers, b"", DETAIL_CAP)
         except Stop as stop:
             counts["detail-" + stop.args[0]] += 1
             break
         if status != 200:
             counts[f"detail-http-{status}"] += 1
-            if status == 429 or 300 <= status < 400 or status >= 500:
+            if status in (401, 403, 429) or 300 <= status < 400 or status >= 500:
                 break
+            misses[key] = misses.get(key, 0) + 1
             continue
         try:
             found = p.detail(body, row.id)
         except p.Refused as refused:
             reason = refused.args[0]
+            if reason == "not-json" and _WALL.search(body[:200000]):
+                counts["detail-login-or-captcha"] += 1
+                break
             counts[reason if reason.startswith("detail-") else "detail-" + reason] += 1
+            misses[key] = misses.get(key, 0) + 1
             continue
-        keep[str(row.id)] = {"estimate": found.estimate, "offices": list(found.offices)}
-    return dict(sorted(keep.items(), key=lambda kv: int(kv[0]))), dict(sorted(counts.items()))
+        misses.pop(key, None)
+        keep[key] = {"estimate": found.estimate, "offices": list(found.offices)}
+    return dict(sorted(keep.items(), key=lambda kv: int(kv[0]))), dict(sorted(counts.items())), misses
 
 
 def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WALL):
     """One round: (the state data to store, {reason: count} of refused previews, why the detail phase
     was skipped or None), or Stop. The details are read after the list and the tree, so no detail
     problem can lose them."""
-    details_ok = _robots(session)
+    robots = _robots(session)
     status, page = session.call("GET", PAGE, {"Accept": "text/html,application/xhtml+xml"})
     if status != 200:
         raise Stop("redirect" if 300 <= status < 400 else f"http-{status}")
@@ -405,13 +429,16 @@ def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WA
             "rows": [{k: getattr(r, k) for k in _FIELDS} for r in sorted(rows, key=lambda r: r.id)]}
     listed = {str(r.id) for r in rows}
     stored = {k: v for k, v in (old or {}).get("details", {}).items() if k in listed}  # the others left the list
+    misses = {k: v for k, v in (old or {}).get("detail_misses", {}).items() if k in listed}
     counts, skipped = {}, None
     if max_details > 0:
-        skipped = "crawl-delay" if session.gap > GAP else None if details_ok else "robots-disallow"
+        skipped = "crawl-delay" if session.gap > GAP else "robots-disallow" if blocked(robots, [urlsplit(PREVIEW).path]) else None
         if skipped is None:
-            stored, counts = _details(session, headers, rows, stored, max_details, wall)
+            stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots)
     if max_details > 0 or stored:
         data["details"] = stored
+    if misses:
+        data["detail_misses"] = misses
     return data, counts, skipped
 
 
@@ -422,7 +449,7 @@ def _valid(data):
     def whole(v, low=0):
         return type(v) is int and v >= low
     try:
-        assert set(data) - {"details"} == {"departments", "fetched_at", "refused", "rows"}
+        assert set(data) - {"details", "detail_misses"} == {"departments", "fetched_at", "refused", "rows"}
         assert isinstance(data["fetched_at"], str) and _STAMP.fullmatch(data["fetched_at"]) and ex._instant(data["fetched_at"])
         assert all(re.fullmatch(r"[1-9][0-9]{0,17}", k) and isinstance(v, list) and len(v) == 2 and isinstance(v[0], str)
                    and v[0] and whole(v[1]) for k, v in data["departments"].items())
@@ -436,7 +463,9 @@ def _valid(data):
             assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and set(value) == set(_DETAIL_FIELDS)
             assert value["estimate"] is None or (type(value["estimate"]) is int and 0 < value["estimate"] <= p.ESTIMATE_MAX)
             assert isinstance(value["offices"], list) and len(value["offices"]) <= p.MAX_DEPTH
-            assert all(isinstance(o, str) and o for o in value["offices"])
+            assert all(isinstance(o, str) and p._text(o, p.NAME_LIMIT) == o for o in value["offices"])
+        for key, count in data.get("detail_misses", {}).items():
+            assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and type(count) is int and 1 <= count <= MISS_LIMIT
     except (AssertionError, TypeError, AttributeError):
         raise st.Corrupt("shape") from None
 
