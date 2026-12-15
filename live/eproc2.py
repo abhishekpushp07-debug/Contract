@@ -18,6 +18,7 @@ import base64
 from collections import Counter
 from dataclasses import dataclass
 import json
+import math
 import re
 
 OPEN_STATUS = 3  # currentstatus of every row the open area lists
@@ -27,6 +28,9 @@ MAX_DEPTH = 8  # longest organisation chain
 TITLE_LIMIT, REF_LIMIT, NAME_LIMIT = 2000, 256, 512
 MAX_MS = 253_000_000_000_000  # about the year 9970: every instant still converts to IST and a date
 TOKEN_LIMIT = 4096
+MAX_ID = 10 ** 18 - 1  # the largest tender or organisation id: the state keys have at most 18 digits
+DETAIL_LIMIT = 8 * 1024 * 1024  # bytes of one tender preview we parse at all (a real one is about 200 KB)
+ESTIMATE_MAX = 10 ** 12  # rupees; a larger estimate is not believed
 
 _BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff﻿]")
 _INPUT = re.compile(r"<input\b[^>]*>", re.I)
@@ -98,6 +102,15 @@ def org_id(html):
     return found.group(1)
 
 
+@dataclass(frozen=True, slots=True)
+class Detail:
+    """What one tender preview is kept for: the estimated value in whole rupees (None unless the
+    portal shows it) and the office chain, root first. Nothing else of the preview survives."""
+    tender_id: int
+    estimate: int | None
+    offices: tuple[str, ...]
+
+
 # L06.01 JSON.
 
 class _Duplicate(ValueError):
@@ -126,7 +139,8 @@ def _load(data, cap):
 
 
 def _int(value, low=0):
-    return type(value) is int and value > low
+    """A whole number above `low` and of at most 18 digits, so every id fits the state's keys."""
+    return type(value) is int and low < value <= MAX_ID
 
 
 def _text(value, limit):
@@ -234,3 +248,41 @@ def tenders(data):
         else:
             rows.append(row)
     return rows, dict(sorted(refused.items()))
+
+
+# L08.01 Detail.
+
+def _estimate(top):
+    """Whole rupees, only when the portal says the amount is visible ("Y") and it is a finite number
+    in (0, ESTIMATE_MAX]; a bool, a string, NaN, infinity, zero or a negative amount is None."""
+    value = top.get("pacamt")
+    if top.get("pacVisibilityFlag") != "Y" or type(value) not in (int, float):
+        return None
+    # the range first: math.isfinite(10 ** 400) raises OverflowError; NaN fails every comparison
+    return round(value) if 0 < value <= ESTIMATE_MAX and math.isfinite(value) and round(value) > 0 else None
+
+
+def _offices(top):
+    """The OrgHirarchy values ordered by their integer keys, which must be exactly 1..n (n <=
+    MAX_DEPTH), each a clean single-line name; () for anything else, a missing map included."""
+    found = top.get("tenderPreviewMap")
+    found = found.get("creatorDetail") if isinstance(found, dict) else None
+    found = found.get("OrgHirarchy") if isinstance(found, dict) else None
+    if not isinstance(found, dict) or not 0 < len(found) <= MAX_DEPTH:
+        return ()
+    if sorted(found, key=lambda k: (len(k), k)) != [str(i) for i in range(1, len(found) + 1)]:
+        return ()
+    names = tuple(_text(found[str(i)], NAME_LIMIT) for i in range(1, len(found) + 1))
+    return () if None in names else names
+
+
+def detail(data, tender_id):
+    """Detail of one previewTenderByTenderId response, or Refused: not-json, too-large,
+    duplicate-key, not-object, or detail-mismatch when its tenderid is not the one asked for. The
+    rest of the preview, the dealing officer included, is never read."""
+    top = _load(data, DETAIL_LIMIT)
+    if not isinstance(top, dict):
+        raise Refused("not-object")
+    if type(top.get("tenderid")) is not int or top["tenderid"] != tender_id:
+        raise Refused("detail-mismatch")
+    return Detail(tender_id, _estimate(top), _offices(top))

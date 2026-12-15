@@ -173,7 +173,7 @@ class Replay(f.Offline):
         def stamp():
             times.append(sum(1 for c in opener.calls if c["method"] == "POST"))
             return f.NOW + timedelta(seconds=len(times))
-        code, summary = ef.fetch(self.state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=stamp)
+        code, summary = ef.fetch(self.state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=stamp, max_details=0)
         self.assertEqual(code, 0)
         self.assertEqual(times, [0, 1])  # once to stamp the attempt, once right after the first POST
         self.assertIn("2026-12-20T06:00:02Z", (self.state / "bihar.json").read_text())
@@ -334,7 +334,7 @@ class Secrets(f.Offline):
         out, err = io.StringIO(), io.StringIO()
         clock = f.Clock()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = ef.main(["--state-dir", str(self.state)], opener=f.Opener(clock, f.routes()), sleep=clock.sleep,
+            code = ef.main(["--state-dir", str(self.state), "--max-details", "0"], opener=f.Opener(clock, f.routes()), sleep=clock.sleep,
                            mono=clock.mono, clock=clock.clock)
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out.getvalue()), SUMMARY)
@@ -496,7 +496,7 @@ class Drip(f.Offline):
                 gate.wait(10)  # a server that never finishes its headers
         clock = f.Clock(f.NOW.replace(minute=30))
         started = time.monotonic()
-        code, summary = ef.fetch(self.state, opener=Hung(), sleep=clock.sleep, mono=clock.mono, clock=clock.clock, limit=0.3)
+        code, summary = ef.fetch(self.state, opener=Hung(), sleep=clock.sleep, mono=clock.mono, clock=clock.clock, limit=0.3, max_details=0)
         self.assertEqual((code, summary["status"], summary["reasons"], Hung.calls), (2, "stopped", ["timeout"], 1))
         self.assertLess(time.monotonic() - started, 3)
         self.assertEqual(f.quiet(self.dir), before)  # the lock is released too
@@ -667,7 +667,7 @@ class Attempts(f.Offline):
                 seen.append((self.state / "bihar.attempt").read_bytes() if (self.state / "bihar.attempt").exists() else None)
                 return super().open(request, timeout)
         clock = f.Clock()
-        ef.fetch(self.state, opener=Peek(clock, f.routes()), sleep=clock.sleep, mono=clock.mono, clock=clock.clock)
+        ef.fetch(self.state, opener=Peek(clock, f.routes()), sleep=clock.sleep, mono=clock.mono, clock=clock.clock, max_details=0)
         self.assertEqual(seen[0], b"2026-12-20T06:00:00Z")
         self.assertNotIn(b"eyJ", (self.state / "bihar.attempt").read_bytes())
 

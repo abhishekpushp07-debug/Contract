@@ -142,12 +142,13 @@ def routes(**changes):
     return base
 
 
-def run(state, *, route=None, clock=None, took=1.0):
+def run(state, *, route=None, clock=None, took=1.0, **options):
     """One fetch round against a fake opener. Returns (code, summary, opener, clock)."""
     from live import eproc2_fetch as fetch
     clock = clock or Clock()
     opener = Opener(clock, route or routes(), took)
-    code, summary = fetch.fetch(state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=clock.clock)
+    options.setdefault("max_details", 0)  # the L06 tests know no previews; the L08 tests ask for them
+    code, summary = fetch.fetch(state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=clock.clock, **options)
     return code, summary, opener, clock
 
 
