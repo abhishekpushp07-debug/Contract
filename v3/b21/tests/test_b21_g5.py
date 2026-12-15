@@ -58,6 +58,14 @@ class TestB21_21(B21Case):
                                                               "buyers": ["PB-MKC-KHN", "PB-NC-KHN"]}])
         self.assertEqual(out["buyers"], original["buyers"])
         self.assertEqual(out["held"], original["held"])
+        # The shared transliteration alone, with no office code or order, joins nothing.
+        bare = [{"rec": "SYN-NM-09", "name": "ਮਾਰਕੀਟ ਕਮੇਟੀ ਖੰਨਾ", "transliteration": "Khanna Committee"},
+                {"rec": "SYN-NM-10", "name": "ਨਗਰ ਕੌਂਸਲ ਖੰਨਾ", "transliteration": "Khanna Committee"}]
+        loose = X.script_names(F.name_records(True) + bare, F.NAME_ORDERS)
+        self.assertEqual((loose["count"], loose["buyers"]), (3, out["buyers"]))
+        unjoined = [{"record": b["rec"], "name": b["name"], "script": "GURMUKHI", "reason": "no-common-office-evidence"}
+                    for b in bare]
+        self.assertEqual(loose["held"], original["held"] + unjoined)
         mixed = F.name_records() + [{"rec": "SYN-NM-08", "name": "Punjab ਮੰਡੀ", "office_code": "PB-MB-HQ"}]
         self.assertEqual(self.rejected(X.script_names, mixed, F.NAME_ORDERS).reason, "mixed-or-empty-script")
 

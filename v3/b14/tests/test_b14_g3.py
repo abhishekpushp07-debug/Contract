@@ -115,6 +115,14 @@ class TestB14_13(B14Case):
         self.assertEqual(out["notices"]["SYN-MPPGCL-D-06"], {"class": "disposal", "category": None})
         for nid, row in original["notices"].items():
             self.assertEqual(out["notices"][nid], row)
+        # Each half of the guard is needed: ash wording with no payment line, and payment-to-utility with no ash wording.
+        for extra in ({"id": "SYN-MPPGCL-D-07", "title": "Allocation of dry fly ash for supply to cement units",
+                       "text": "Rates as per board order."},
+                      {"id": "SYN-MPPGCL-D-08", "title": "Fly ash from SGTPS silos for supply to cement units",
+                       "text": "Price to be paid by the purchaser to MPPGCL."}):
+            varied = H.classify_utility(F.utility_notices(ash_between=True) + [extra])
+            self.assertEqual(varied["notices"][extra["id"]], {"class": "disposal", "category": None})
+            self.assertEqual(varied["counts"], {"goods": 2, "works": 1, "services": 0, "disposal": 3, "registration": 1})
 
     def test_a_replay(self):
         again = self.assert_replay("b14-13", run_13, D13)

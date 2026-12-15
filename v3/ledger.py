@@ -57,6 +57,31 @@ def _row(kind, ident, phase, prior, record):
     }
 
 
+def problems(table=None):
+    """Return rule breaks: a group check or exit decided before its members."""
+    table = table or rows()
+    catalogue = json.loads((ROOT / "catalogue.json").read_text())
+    status = {r["id"]: r["status"] for r in table}
+    decided = ("offline-pass", "verified-prior")
+    members = {}
+    for item in catalogue["pockets"]:
+        members.setdefault(f"{item['phase']}-{item['group']}", []).append(item["id"])
+    out = []
+    for check, ids in members.items():
+        if status.get(check) in decided:
+            open_ids = [i for i in ids if status[i] not in decided]
+            if open_ids:
+                out.append(f"{check} is {status[check]} but {', '.join(open_ids)} not decided")
+    for r in table:
+        if r["kind"] == "exit" and r["status"] in decided:
+            phase = r["phase"]
+            open_ids = [x["id"] for x in table if x["phase"] == phase and x["kind"] != "exit"
+                        and x["status"] not in decided]
+            if open_ids:
+                out.append(f"{r['id']} is {r['status']} but {len(open_ids)} IDs not decided")
+    return out
+
+
 def build():
     table = rows()
     with open(ROOT / "ledger.csv", "w", newline="") as handle:

@@ -232,9 +232,16 @@ class TestGroupR35_4(Case):
         except Rejected as refused:
             record.deny("P1", REV, refused.reason)
         record.hold("Z1", REV, 50, {}, allowance=True)  # default configuration: zero ceiling
+        record.hold("H1", REV, 50, FUNDED, allowance=True)
+        record.dispatch("H1", self.paid_client, dict(call="H1"))  # not an offline stub: refused at dispatch
         return record, stub
 
+    def paid_client(self, request):
+        self.paid_calls.append(request)
+        return "ok"
+
     def test_group(self):
+        self.paid_calls = []
         ledger = Ledger(Path(self.tmp.name) / "review.jsonl")
         record, stub = self.run_case("original")
         rows = record.rows()
@@ -242,12 +249,16 @@ class TestGroupR35_4(Case):
             ("C1", "held", None, "timeout"), ("C1-r1", "held", None, "ok"),
             ("C1-r2", "denied", "insufficient_unreserved_funds", "not_dispatched"),
             ("P1", "denied", "private_content_detected", "not_dispatched"),
-            ("Z1", "denied", "spend_ceiling_zero", "not_dispatched")])
-        self.assertEqual(record.totals(), dict(calls=5, held_minor=200, denied=3, failed=1, succeeded=1))
-        self.assertEqual(len(stub.calls), 2)  # only the two held calls were ever dispatched (offline stub)
+            ("Z1", "denied", "spend_ceiling_zero", "not_dispatched"),
+            ("H1", "held", None, "refused:paid_ai_off")])
+        self.assertEqual(rows[5], ("H1", None, REV, 50, "held", None, "refused:paid_ai_off"))
+        self.assertEqual(record.totals(), dict(calls=6, held_minor=250, denied=3, failed=2, succeeded=1))
+        self.assertEqual(len(stub.calls), 2)  # only the two offline-stub calls ever ran
+        self.assertEqual(self.paid_calls, [])  # the refused call never reached the paid client
         con = sqlite3.connect(record.path)
         for statement in ("DELETE FROM calls WHERE call='C1'", "UPDATE calls SET state='held' WHERE call='P1'",
-                          "UPDATE calls SET outcome='ok' WHERE call='C1'"):
+                          "UPDATE calls SET outcome='ok' WHERE call='C1'", "DELETE FROM calls WHERE call='H1'",
+                          "UPDATE calls SET outcome='ok' WHERE call='H1'"):
             with self.assertRaises(sqlite3.DatabaseError):
                 with con:
                     con.execute(statement)
@@ -258,7 +269,11 @@ class TestGroupR35_4(Case):
         replay, _ = self.run_case("replay")
         self.assertEqual(digest(replay.rows()), digest(rows))
         self.assertEqual(record.hold("C1-r2", REV, 101, FUNDED, allowance=True, parent="C1")["new"], False)
-        self.assertEqual(len(record.rows()), 5)
+        with self.assertRaises(Rejected) as again:
+            record.dispatch("H1", self.paid_client, dict(call="H1"))
+        self.assertEqual(again.exception.reason, "already_dispatched")
+        self.assertEqual(len(record.rows()), 6)
+        self.assertEqual(self.paid_calls, [])
         self.assertFalse(ledger.record("review", "R35-4", dict(original=digest(replay.rows()))))
 
 

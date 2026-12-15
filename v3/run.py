@@ -25,8 +25,11 @@ def main(argv):
         if result.returncode:
             sys.stderr.write(result.stderr[-4000:])
             status = 1
-    from v3.ledger import build
+    from v3.ledger import build, problems
     print(build())
+    for line in problems():
+        print(f"ledger rule: {line}")
+        status = 1
     return status
 
 

@@ -11,7 +11,8 @@ async function api(page, path, params) {
   try { body = await res.json(); } catch { body = {}; }
   return { status: res.status(), ids: (body.items || []).map(i => i.id || i.name),
            lots: (body.items || []).map(i => i.matchedLotId), total: body.total,
-           portal: !!body.departmentPortal, categories: body.categories, detail: body.detail || body.title };
+           portal: !!body.departmentPortal, categories: body.categories, districts: body.districts,
+           detail: body.detail || body.title };
 }
 
 (async () => {
@@ -40,6 +41,11 @@ async function api(page, path, params) {
   await q("closing_day", "/api/v1/tenders", [["state", "Bihar"], ["closingFrom", "2026-06-22"], ["closingTo", "2026-06-22"]]);
   await q("amended_since", "/api/v1/tenders", [["amendedSince", "2026-06-01"]]);
   await q("lot_cancelled", "/api/v1/tenders", [["lotStatus", "cancelled"]]);
+  await q("lot_status_active", "/api/v1/tenders", [["lotStatus", "active"]]);
+  // Facets: does the category list carry counts, and does it follow the district (and vice versa)?
+  await q("facet_bihar", "/api/v1/tenders", [["state", "Bihar"]]);
+  await q("facet_saharsa", "/api/v1/tenders", [["state", "Bihar"], ["district", "Saharsa"]]);
+  await q("facet_transport", "/api/v1/tenders", [["state", "Bihar"], ["category", "Transport infrastructure"]]);
 
   // Phone width: authority control, Department picker and reload preservation.
   const link = "/?scope=national&state=Uttar+Pradesh&estimateMin=500000&estimateMax=700000&closingFrom=2026-11-01" +

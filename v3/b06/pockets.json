@@ -319,11 +319,11 @@
    },
    "observed": {
     "A": "digest f23b5d7e...; deadline 2026-12-22T15:00+05:30, dormant, no revision",
-    "B": "met-awaiting-revision, deadline unchanged; 4 bids stays dormant; revision for another bid ignored; dated revision SYN-GEM-REV-AX1 moves it to 29 Dec; sibling unchanged",
+    "B": "met-awaiting-revision, deadline unchanged; 4 bids stays dormant; revision for another bid ignored; a non-marketplace (buyer-portal) revision and an undated marketplace revision leave it met-awaiting-revision at 22 Dec; dated revision SYN-GEM-REV-AX1 moves it to 29 Dec; sibling unchanged",
     "A2": "digest f23b5d7e... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review ok"
+   "review": "claude-review ok; claude-audit fixed: B now feeds a non-marketplace and an undated revision; the source and posted_at mutants fail"
   },
   {
    "id": "B06.19",
@@ -483,10 +483,10 @@
   },
   {
    "id": "B06-5",
-   "status": "field-pending",
+   "status": "offline-pass",
    "test": "v3.b06.tests.test_b06_g5.TestGroupB06_5",
-   "evidence_need": "Offline: with PDF-first ingestion and a 12-hour control time, 8267508 and 8106306 agree, 8360694 and 8362372 stay disputed and all four borrowed or control resolutions are refused (not-primary-verification). Field: the real NPL list and PDF captures for all four bids and primary verification of the two disputed times (B06.21, B06.24 field-pending).",
-   "review": "claude-review fixed: docstring reworded"
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: refusal property decided offline by TestGroupB06_5 (borrowed and control evidence refused not-primary-verification, both disputes stay open); real NPL captures and primary verification stay on B06.21, B06.24 and B06-exit"
   }
  ],
  "exit": {

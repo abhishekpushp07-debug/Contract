@@ -105,7 +105,17 @@ class TestExitR28(unittest.TestCase):
         self.assertEqual(api["two_districts"]["status"], 400)
         self.assertEqual(page["sharedTwoDistricts"]["districtValue"], "Saharsa")
         self.assertEqual(api["amended_since"]["status"], 400)
+        self.assertEqual(api["lot_status_active"]["status"], 400)
         self.assertEqual(page["closingSoonPreset"], 0)
+        # R28.10: facets are plain name lists without counts, unchanged by the other facet's selection.
+        categories, districts = api["facet_bihar"]["categories"], api["facet_bihar"]["districts"]
+        self.assertTrue(categories and all(isinstance(c, str) for c in categories))
+        self.assertEqual({k for d in districts for k in d}, {"state", "district"})
+        self.assertEqual(api["facet_saharsa"]["ids"], ["bsbccl-nit04-2026"])
+        self.assertEqual(api["facet_saharsa"]["categories"], categories)
+        self.assertIn("Transport infrastructure", api["facet_saharsa"]["categories"])
+        self.assertEqual(api["facet_transport"]["ids"], ["bsbccl-nit82-2025"])
+        self.assertEqual(api["facet_transport"]["districts"], districts)
         print(json.dumps(seen["page"]))
 
 

@@ -19,13 +19,19 @@ class B26Case(unittest.TestCase):
             call(*args, **kwargs)
         return caught.exception
 
-    def assert_replay(self, key, run, expected_digest):
-        """Run the untouched original twice on fresh state: equal digest, one receipt, duplicate on replay."""
+    def assert_replay(self, key, run, expected_digest, between):
+        """Run A, then the changed B (a refusal counts as its outcome), then the untouched A again: same digest."""
         ledger = self.ledger()
         first = run()
         self.assertEqual(digest(first), expected_digest)
         self.assertEqual(ledger.put(key, first), "written")
         before = ledger.bytes()
+        try:
+            changed = between()
+        except Rejected as err:
+            changed = {"rejected": err.reason, "detail": err.detail}
+        self.assertNotEqual(digest(changed), digest(first))
+        self.assertEqual(ledger.bytes(), before)
         again = run()
         self.assertEqual(digest(again), digest(first))
         self.assertEqual(ledger.put(key, again), "duplicate")

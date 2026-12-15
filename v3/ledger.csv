@@ -266,7 +266,7 @@ pocket,B06.14,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g3.Tes
 pocket,B06.15,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g3.TestB06_15,claude-review ok,
 pocket,B06.16,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestB06_16,claude-review ok,
 pocket,B06.17,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestB06_17,claude-review fixed: docstring reworded,
-pocket,B06.18,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestB06_18,claude-review ok,
+pocket,B06.18,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestB06_18,claude-review ok; claude-audit fixed: B now feeds a non-marketplace and an undated revision; the source and posted_at mutants fail,
 pocket,B06.19,B06,No recorded decision,field-pending,v3.b06.tests.test_b06_g4.TestB06_19,claude-review ok,"The real BSPTCL issuer-board cancellation of GEM/2026/B/7987573 (private capture, E22 in the guide) with its publication date, and a permitted marketplace status observation. Dates and notice IDs here are synthetic."
 pocket,B06.20,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestB06_20,claude-review fixed: docstring reworded,
 pocket,B06.21,B06,No recorded decision,field-pending,v3.b06.tests.test_b06_g5.TestB06_21,claude-review ok,"The real NPL list and bid-PDF readings for 8360694 and 8362372 (private captures). Which time is the list and which the PDF, and the GEM/2026/B/ prefix, follow the spec's wording and are unconfirmed. Primary verification is needed before any resolution."
@@ -1303,7 +1303,7 @@ check,B06-1,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g1.TestG
 check,B06-2,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g2.TestGroupB06_2,claude-review fixed: docstring reworded,
 check,B06-3,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g3.TestGroupB06_3,claude-review ok,
 check,B06-4,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g4.TestGroupB06_4,claude-review ok,
-check,B06-5,B06,No recorded decision,field-pending,v3.b06.tests.test_b06_g5.TestGroupB06_5,claude-review fixed: docstring reworded,"Offline: with PDF-first ingestion and a 12-hour control time, 8267508 and 8106306 agree, 8360694 and 8362372 stay disputed and all four borrowed or control resolutions are refused (not-primary-verification). Field: the real NPL list and PDF captures for all four bids and primary verification of the two disputed times (B06.21, B06.24 field-pending)."
+check,B06-5,B06,No recorded decision,offline-pass,v3.b06.tests.test_b06_g5.TestGroupB06_5,"claude-review fixed: docstring reworded; claude-audit fixed: refusal property decided offline by TestGroupB06_5 (borrowed and control evidence refused not-primary-verification, both disputes stay open); real NPL captures and primary verification stay on B06.21, B06.24 and B06-exit",
 check,B07-1,B07,No recorded decision,offline-pass,v3.b07.tests.test_b07_g1.TestGroupB07_1,claude-review ok,
 check,B07-2,B07,No recorded decision,offline-pass,v3.b07.tests.test_b07_g2.TestGroupB07_2,claude-review ok,
 check,B07-3,B07,No recorded decision,offline-pass,v3.b07.tests.test_b07_g3.TestGroupB07_3,claude-review ok,

@@ -103,6 +103,10 @@ class TestB06_18(B06Case):
         self.assertEqual(run_18([F.participation(4)])["ext"]["condition"], "dormant")
         other = run_18([F.participation(2)], [F.extension_revision(bid="GEM/2026/B/9900432")])
         self.assertEqual(other["ext"]["deadline"], F.EXT_CLOSE)
+        not_live = [dict(F.extension_revision(), source="buyer-portal"), dict(F.extension_revision(), posted_at=None)]
+        held = run_18([F.participation(2)], not_live)
+        self.assertEqual((held["ext"]["deadline"], held["ext"]["condition"], held["ext"]["revision"]),
+                         (F.EXT_CLOSE, "met-awaiting-revision", None))
         live = run_18([F.participation(2)], [F.extension_revision()])
         self.assertEqual((live["ext"]["deadline"], live["ext"]["previous"], live["ext"]["revision"]),
                          ("2026-12-29T15:00:00+05:30", F.EXT_CLOSE, "SYN-GEM-REV-AX1"))
