@@ -420,14 +420,14 @@ class Round1Fixes(f.Offline):
                 self.assertEqual(asked(opener), ["900006", "900008"])
                 self.assertEqual(summary["detail_refused"], {f"detail-http-{status}": 1})
                 self.assertEqual((summary["status"], summary["details"]), ("written", 1))
-                self.assertNotIn("detail_misses", ef.load_state(fresh / "bihar.json"))
+                self.assertEqual(ef.load_state(fresh / "bihar.json")["detail_misses"], {"900008": 1})
 
     def test_a_login_or_captcha_page_ends_the_phase(self):
         page = b"<html>please enter the captcha</html>"
         _, summary, opener, _ = f.run(self.state, route=f.routes() | previews({900008: page}), max_details=20)
         self.assertEqual(asked(opener), ["900006", "900008"])
         self.assertEqual(summary["detail_refused"], {"detail-login-or-captcha": 1})
-        self.assertNotIn("detail_misses", ef.load_state(self.state / "bihar.json"))
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["detail_misses"], {"900008": 1})
 
     def test_the_wall_boundary_a_request_due_exactly_at_the_wall_is_not_sent(self):
         _, _, opener, _ = f.run(self.state, route=many_routes(30), took=0.0, max_details=30)
@@ -534,3 +534,89 @@ class Secrets(f.Offline):
         self.assertEqual((code, code2, first["changed"], second["changed"], second["status"]), (0, 0, True, False, "unchanged"))
         self.assertEqual(second["edition"], first["edition"])
         self.assertEqual(f.files(self.editions), before)
+
+
+def misses_of(case, state=None):
+    return ef.load_state((state or case.state) / "bihar.json").get("detail_misses", {})
+
+
+class PhaseEndingMisses(f.Offline):
+    def test_a_tender_that_always_gives_403_cannot_block_the_older_ones_for_good(self):
+        route = f.routes() | previews({900006: (403, b"")})
+        seen = []
+        for n in range(5):
+            _, summary, opener, _ = f.run(self.state, route=route, clock=hour(7 + n), max_details=20)
+            seen.append(asked(opener))
+        self.assertEqual(seen[0], ["900006"])  # round 1 ends at it
+        self.assertEqual(seen[1], ["900008", "900002", "900001", "900007", "900004", "900006"])  # round 2: the others first
+        self.assertEqual(seen[2], ["900006"])
+        self.assertEqual(seen[3:], [[], []])  # three misses: not asked again
+        self.assertEqual(misses_of(self), {"900006": 3})
+        self.assertEqual(sorted(ef.load_state(self.state / "bihar.json")["details"]), ["900001", "900002", "900004", "900007", "900008"])
+
+    def test_a_portal_wide_outage_costs_one_miss_per_round_on_a_different_tender(self):
+        route = many_routes(30) | {("POST", PRE + str(910000 + i)): (403, b"") for i in range(30)}
+        for n in range(3):
+            _, summary, opener, _ = f.run(self.state, route=route, clock=hour(7 + n), max_details=20)
+            self.assertEqual(asked(opener), [str(910029 - n)])
+            self.assertEqual(misses_of(self), {str(910029 - k): 1 for k in range(n + 1)})
+        _, summary, opener, _ = f.run(self.state, route=many_routes(30), clock=hour(10), max_details=5)
+        self.assertEqual(asked(opener), [str(910026 - i) for i in range(5)])  # recovered: never-missed first
+
+    def test_a_timeout_a_network_error_and_a_too_large_answer_count_one_miss_for_that_tender(self):
+        big = (200, b" " * (ef.DETAIL_CAP + 1))
+        for name, served, reason in (("timeout", TimeoutError(), "detail-timeout"),
+                                     ("network", urllib.error.URLError("boom"), "detail-network-error"),
+                                     ("big", big, "detail-too-large")):
+            with self.subTest(name):
+                fresh = self.dir / name
+                fresh.mkdir()
+                _, summary, opener, _ = f.run(fresh, route=f.routes() | previews({900008: served}), max_details=20)
+                self.assertEqual(asked(opener), ["900006", "900008"])
+                self.assertEqual(summary["detail_refused"], {reason: 1})
+                self.assertEqual(misses_of(self, fresh), {"900008": 1})
+
+    def test_a_parse_refusal_counts_a_miss(self):
+        for name, body in (("json", b"<html>nope</html>"), ("mismatch", preview(900001)), ("dup", b'{"tenderid":900008,"tenderid":900008}'),
+                           ("object", b"[]")):
+            with self.subTest(name):
+                fresh = self.dir / name
+                fresh.mkdir()
+                _, summary, opener, _ = f.run(fresh, route=f.routes() | previews({900008: body}), max_details=20)
+                self.assertEqual(len(asked(opener)), 6)  # the phase went on
+                self.assertEqual(misses_of(self, fresh), {"900008": 1})
+
+    def test_a_404_counts_a_miss_and_goes_on(self):
+        _, _, opener, _ = f.run(self.state, route=f.routes() | previews({900008: (404, b"")}), max_details=20)
+        self.assertEqual((len(asked(opener)), misses_of(self)), (6, {"900008": 1}))
+
+
+class OneParse(f.Offline):
+    def test_robots_is_parsed_once_per_round_however_many_rows_are_open(self):
+        from unittest.mock import patch
+        lines = "".join(f"Disallow: /private/{i:06d}/{'a' * 30}\n" for i in range(9000))
+        robots = ("User-agent: *\n" + lines).encode()
+        self.assertTrue(500_000 < len(robots) < ef.ROBOTS_CAP)
+        route = many_routes(900) | {("GET", f.ROBOTS): (200, robots)}
+        with patch.object(ef, "_rules", wraps=ef._rules) as rules:
+            code, summary, opener, _ = f.run(self.state, route=route, took=0.0, max_details=900, detail_wall=1e9)
+        self.assertEqual((code, summary["details"], rules.call_count), (0, 900, 1))
+        self.assertEqual(len(asked(opener)), 900)
+
+
+class BigIds(f.Offline):
+    def test_ids_of_more_than_eighteen_digits_are_refused_and_the_state_stays_valid(self):
+        self.assertTrue(p._int(10 ** 18 - 1))
+        self.assertFalse(p._int(10 ** 18))
+        data = f.rows()
+        data[1]["currenttenderid"] = 10 ** 18
+        data[2]["currentdeptid"] = 10 ** 18
+        route = f.routes() | previews() | {("POST", f.LIST): (200, f.dump(data))}
+        code, summary, _, _ = f.run(self.state, route=route, max_details=20)
+        self.assertEqual((code, summary["status"], summary["refused"], summary["rows"]), (0, "written", {"bad-dept": 1, "bad-id": 1}, 6))
+        code, summary, _, _ = f.run(self.state, route=route, clock=hour(7), max_details=20)
+        self.assertEqual((code, summary["status"]), (0, "written"))
+        tree = f.tree()
+        tree[1]["organizationId"] = 10 ** 18
+        code, summary, *_ = f.run(self.state, route=f.routes() | {("POST", f.TREE): (200, f.dump(tree))}, clock=hour(8))
+        self.assertEqual((code, summary["status"], summary["refused"]), (0, "written", {"dept-bad-id": 1}))

@@ -31,7 +31,8 @@ officer's name included, is dropped unread. The phase is skipped when robots.txt
 path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked for
 again next round (a tender refused MISS_LIMIT times is not asked again while it is listed, and one
 never refused goes first) and never fails the round; robots.txt is applied to each preview URL; a
-timeout, network error, 401, 403, 429, 5xx, redirect or a login/captcha page ends the phase. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
+timeout, network error, 401, 403, 429, 5xx, redirect or a login/captcha page ends the phase and
+counts a miss for the tender it ended at. robots.txt is parsed once per round. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
 (264 s), then the phase (a request may start just before the wall and run 60 s: 180 s): 444 s when the details
 phase runs. With a Crawl-delay (above 8 s, at most 120 s) the phase is skipped and the worst case
 is 600 s overall: four requests at 60 s plus three Crawl-delay gaps of 120 s.
@@ -299,7 +300,11 @@ def _rules(text):
 def blocked(text, paths):
     """The first of `paths` (with their query) that the robots.txt rules for us disallow, or
     None. The longest matching rule wins and Allow wins a tie."""
-    rules, _ = _rules(text)
+    return match(_rules(text)[0], paths)
+
+
+def match(rules, paths):
+    """blocked() for rules that _rules already parsed (parse once, match many)."""
     for path in paths:
         best = max(((n, allow) for n, allow, pattern in rules if pattern.match(path)), default=None)
         if best is not None and not best[1]:
@@ -313,22 +318,23 @@ def crawl_delay(text):
 
 
 def _robots(session):
-    """The robots.txt text ("" when there is none); the previews are checked against it one by one."""
+    """The parsed robots.txt rules ([] when there is none), parsed once per round; the previews are
+    checked against them one by one."""
     status, body = session.call("GET", ROBOTS, {"Accept": "text/plain"}, cap=ROBOTS_CAP)
     if status == 404:
-        return ""
+        return []
     if status != 200:
         raise Stop("robots-unavailable")
     text = body.decode("utf-8", "replace")
     paths = [urlsplit(url).path + ("?" + urlsplit(url).query if urlsplit(url).query else "") for url in (PAGE, LIST, TREE)]
-    if blocked(text, paths):
+    rules, delay = _rules(text)  # the one parse of the round
+    if match(rules, paths):
         raise Stop("robots-disallow")
-    delay = crawl_delay(text)
     if delay is not None and delay > MAX_DELAY:
         raise Stop("crawl-delay-too-long")
     if delay is not None and delay > GAP:
         session.gap = delay
-    return text
+    return rules
 
 
 # L06.02 Round.
@@ -362,13 +368,15 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
     `wall` seconds from now. A tender whose preview robots.txt closes is counted
     (detail-robots-disallow) and not asked. A refused preview or a status that is no success (404 ...)
     is counted as detail-<reason> and is a miss; after MISS_LIMIT misses the tender is not asked
-    again. A timeout, network error, 401, 403, 429, 5xx, redirect or login/captcha page ends the
-    phase and is no miss. Nothing here ever raises Stop."""
+    again. A timeout, network error, too large an answer, 401, 403, 429, 5xx, redirect or login/captcha
+    page ends the phase, and counts one miss for the tender it ended at (so one tender that always
+    does that is passed over after MISS_LIMIT rounds and cannot block the older ones for good).
+    Nothing here ever raises Stop."""
     keep, counts, begun = dict(old), Counter(), session.mono()
     todo = []
     for r in rows:
         if r.status == p.OPEN_STATUS and not r.cancelled and str(r.id) not in keep and misses.get(str(r.id), 0) < MISS_LIMIT:
-            if blocked(robots, [_asked(r.id)]):
+            if match(robots, [_asked(r.id)]):
                 counts["detail-robots-disallow"] += 1
             else:
                 todo.append(r)
@@ -382,12 +390,13 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
             status, body = session.call("POST", PREVIEW + key, headers, b"", DETAIL_CAP)
         except Stop as stop:
             counts["detail-" + stop.args[0]] += 1
+            misses[key] = misses.get(key, 0) + 1  # the tender the phase ended at, so it cannot block the older ones for good
             break
         if status != 200:
             counts[f"detail-http-{status}"] += 1
+            misses[key] = misses.get(key, 0) + 1
             if status in (401, 403, 429) or 300 <= status < 400 or status >= 500:
                 break
-            misses[key] = misses.get(key, 0) + 1
             continue
         try:
             found = p.detail(body, row.id)
@@ -395,6 +404,7 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
             reason = refused.args[0]
             if reason == "not-json" and _WALL.search(body[:200000]):
                 counts["detail-login-or-captcha"] += 1
+                misses[key] = misses.get(key, 0) + 1
                 break
             counts[reason if reason.startswith("detail-") else "detail-" + reason] += 1
             misses[key] = misses.get(key, 0) + 1
@@ -432,7 +442,7 @@ def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WA
     misses = {k: v for k, v in (old or {}).get("detail_misses", {}).items() if k in listed}
     counts, skipped = {}, None
     if max_details > 0:
-        skipped = "crawl-delay" if session.gap > GAP else "robots-disallow" if blocked(robots, [urlsplit(PREVIEW).path]) else None
+        skipped = "crawl-delay" if session.gap > GAP else "robots-disallow" if match(robots, [urlsplit(PREVIEW).path]) else None
         if skipped is None:
             stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots)
     if max_details > 0 or stored:

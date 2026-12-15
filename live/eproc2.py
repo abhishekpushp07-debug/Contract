@@ -28,6 +28,7 @@ MAX_DEPTH = 8  # longest organisation chain
 TITLE_LIMIT, REF_LIMIT, NAME_LIMIT = 2000, 256, 512
 MAX_MS = 253_000_000_000_000  # about the year 9970: every instant still converts to IST and a date
 TOKEN_LIMIT = 4096
+MAX_ID = 10 ** 18 - 1  # the largest tender or organisation id: the state keys have at most 18 digits
 DETAIL_LIMIT = 8 * 1024 * 1024  # bytes of one tender preview we parse at all (a real one is about 200 KB)
 ESTIMATE_MAX = 10 ** 12  # rupees; a larger estimate is not believed
 
@@ -138,7 +139,8 @@ def _load(data, cap):
 
 
 def _int(value, low=0):
-    return type(value) is int and value > low
+    """A whole number above `low` and of at most 18 digits, so every id fits the state's keys."""
+    return type(value) is int and low < value <= MAX_ID
 
 
 def _text(value, limit):
