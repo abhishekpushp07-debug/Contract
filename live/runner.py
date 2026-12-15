@@ -21,7 +21,7 @@ window is one IST day; stored instants are UTC (scheduler.model's arithmetic). A
 [source, route, interval, tz, start], is its run identity: every worker planning that window derives the same id.
 
 A claim leases the window to one worker, numbered by the next epoch of one counter, until it expires. Commit and
-release must present this worker's current, unexpired lease, inside the commit's transaction.
+release must present this worker's current, unexpired lease for the same window, inside the commit's transaction.
 An abandoned lease blocks every claimant until it expires; then the first claimant to take the lock leases it
 and the rest find the check leased. Clocks are injected; workers share one host clock.
 """
@@ -227,10 +227,11 @@ class Runner:
             return dict(lease, key=row["key"])
 
     def _held(self, state, lease, now):
-        """The stored lease this worker presents, not expired at `now`."""
+        """The stored lease this worker presents: same window, not expired at `now`."""
         require(isinstance(lease, dict), "A lease is the object a claim returned")
         held = state["leases"].get(lease.get("key"))
         require(held is not None and held["worker"] == self.worker, "Fenced: the lease is not current")
+        require(held["window"] == lease.get("window"), "Window mismatch: not this lease's run identity")
         require(utc(now) < utc(held["expires"]), "Fenced: the lease has expired")
         return held
 
@@ -239,6 +240,11 @@ class Runner:
         outcome = _outcome(outcome)
         utc(now)
         with self._txn() as state:
+            last = state["checkpoints"].get(lease.get("key")) if isinstance(lease, dict) else None
+            if last and (last["window"], last["epoch"], last["worker"]) == (
+                    lease.get("window"), lease.get("epoch"), self.worker):
+                require(last["outcome"] == outcome, "Checkpoint already committed with another outcome")
+                return dict(last)  # the same commit replayed: nothing is written
             held = self._held(state, lease, now)
             job = state["jobs"][held["window"]]
             key = lease["key"]
