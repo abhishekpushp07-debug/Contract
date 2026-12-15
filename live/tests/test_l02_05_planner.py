@@ -14,7 +14,7 @@ TENDERS = [s.org_row(n) for n in range(1, 26)]
 
 
 def listing():
-    return g.Listing(s.SOURCE_KEY, s.TENANT, SERVICE, s.ORG)
+    return g.Listing(s.SOURCE_KEY, s.TENANT, SERVICE, s.ORG, 10)  # 10-row pages: 25 rows make three
 
 
 class Planner(s.Offline):
@@ -32,7 +32,7 @@ class Planner(s.Offline):
             {"method": "POST", "url": BASE + "home/tender-details", "headers": POST,
              "body": '{"workItemId":"DemoWorkItem0000000001"}', "not_before": 1016.0},
             {"method": "POST", "url": BASE + "home/front-end-latest-active-tenders-orgwise",
-             "headers": POST, "body": '{"limit":10,"offset":0,"isCountRequest":true,"org":"Demo Water Board"}',
+             "headers": POST, "body": '{"limit":50,"offset":0,"isCountRequest":true,"org":"Demo Water Board"}',
              "not_before": 1024.0}])
 
     def test_a_forged_request_is_refused_and_the_pace_is_unchanged(self):
@@ -87,7 +87,7 @@ class Planner(s.Offline):
 
     def test_every_planned_request_is_public_same_origin_and_carries_its_headers(self):
         pace = g.Pace()
-        for endpoint, offset, now in itertools.product(g.ENDPOINTS, (0, 10, 990), (0.0, 5.5, 1e9)):
+        for endpoint, offset, now in itertools.product(g.ENDPOINTS, (0, 50, 950), (0.0, 5.5, 1e9)):
             params = dict(PARAMS[endpoint], **({"offset": offset} if endpoint == "orgwise" else {}))
             request = g.plan(pace, SERVICE, endpoint, now=now, **params)
             headers = dict(request.headers)

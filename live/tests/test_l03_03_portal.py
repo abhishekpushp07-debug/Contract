@@ -15,6 +15,10 @@ def kinds(fabric):
 
 
 class PortalRun(s.Offline):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(s.pages_of_ten())
+
     def go(self, fabric, portals=PORTALS, **caps):
         clock = s.Clock(caps.pop("start", s.NOW))
         r = s.make_run(self.dir, fabric, clock, **caps)

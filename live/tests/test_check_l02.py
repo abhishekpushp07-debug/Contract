@@ -26,7 +26,7 @@ def journey():
     pace = pace.record(request, request.not_before)
     detail = g.read_detail(request, 200, s.detail(1), **KEYS)
     org = detail.rows[0].org_chain[0]
-    listing = g.Listing(s.SOURCE_KEY, s.TENANT, found.service, org)
+    listing = g.Listing(s.SOURCE_KEY, s.TENANT, found.service, org, 10)
     listing, pace = s.drive(listing, lambda r: s.answer(r, TENDERS), pace=pace, now=request.not_before)
     return found, feed, detail, listing, pace
 
@@ -46,7 +46,7 @@ class GroupCheck(s.Offline):
 
     def test_a_feed_slice_never_completes_an_organisation(self):
         _, feed, _, listing, pace = journey()
-        fresh = g.Listing(s.SOURCE_KEY, s.TENANT, listing.service, s.ORG)
+        fresh = g.Listing(s.SOURCE_KEY, s.TENANT, listing.service, s.ORG, 10)
         self.assertEqual(fresh.add(feed), fresh)
         self.assertEqual(g.verdict(fresh, pace)["reasons"], ("pages remain",))
 
@@ -54,7 +54,7 @@ class GroupCheck(s.Offline):
         _, _, _, listing, pace = journey()
         short = replace(listing, rows=listing.rows[:-1])
         self.assertEqual(g.verdict(short, pace)["reasons"], ("24 distinct tenderIds for tendersCount 25",))
-        stopped, pace = s.drive(g.Listing(s.SOURCE_KEY, s.TENANT, listing.service, s.ORG),
+        stopped, pace = s.drive(g.Listing(s.SOURCE_KEY, s.TENANT, listing.service, s.ORG, 10),
                                 lambda r: s.answer(r, TENDERS[:24] + [TENDERS[0]]))
         self.assertEqual(g.verdict(stopped, pace)["reasons"], ("24 distinct tenderIds for tendersCount 25",))
 

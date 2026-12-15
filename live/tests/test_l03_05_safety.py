@@ -19,6 +19,7 @@ OTHER = {s.ORIGIN: s.portal(), s.ORIGIN_B: s.portal(code="beta", orgs={s.ROADS: 
 class Safety(s.Offline):
     def setUp(self):
         super().setUp()
+        self.enterContext(s.pages_of_ten())
         self.names = {"demo": s.ORIGIN + "/"}
         (self.dir / "state").mkdir()
 
