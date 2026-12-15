@@ -10,6 +10,7 @@ published first (ties by tender id, rows without published last), through the sa
 and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more."""
 import argparse
 from collections import namedtuple
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import fcntl
 import http.client
@@ -37,6 +38,7 @@ TOKEN = "contract-l03"  # our robots.txt product token and User-Agent product
 KILL = "STOP"  # a file of this name in the state directory stops everything before any request
 HOMES = ("/", "/nicgep/app", "/eprocure/app")  # where a portal's home page (with warName) lives
 BACKOFF, BACKOFF_MIN, BACKOFF_CAP, DELAY_CAP, STRIKES = 1800.0, 60.0, 86400.0, 120.0, 10
+MISS_HOLD = 86400  # L10.05 seconds a backfilled row whose detail was not stored is left alone (24 h)
 Reply = namedtuple("Reply", "status body refusal")  # refusal is None or a short reason
 
 
@@ -298,11 +300,11 @@ class Run:
         self.backfill = backfill  # L10.03
         self.t0 = executor.mono()
         self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
-        for name in ("registry", "cursor", "store", "portals", "hosts", "seeds"):  # seeds.json: L07.01 last tries
+        for name in ("registry", "cursor", "store", "portals", "hosts", "seeds", "misses"):  # L07.01 last tries; L10.05 misses
             setattr(self, {"portals": "meta", "seeds": "tries"}.get(name, name),
                     st.load(self.dir / f"{name}.json", name))
         if not (self.dir / "hosts.json").exists() and any(
-                (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals", "seeds")):
+                (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals", "seeds", "misses")):
             raise OldFormat("hosts.json is missing while other state exists; refusing to start fresh")
         now = executor.clock()
         self.tries = sd.clamp(self.tries, st.utc(math.ceil(now)))
@@ -350,6 +352,8 @@ class Run:
             self._write(name, data)
         if self.tries:  # a dir that never tried a seed stays as L03 left it; tries are never dropped
             self._write("seeds", self.tries)
+        if self.misses or (self.dir / "misses.json").exists():  # L10.05 a dir that never missed stays as before
+            self._write("misses", self.misses)
 
 
 def _get(run, origin, path):
@@ -439,23 +443,30 @@ def run_portal(run, name, origin, path="/"):
 
 def _read_detail(run, rep, service, key, code, work_item_id, counter):
     """Ask for one tender's detail, store it and learn its organisation; `counter` names the report
-    count it adds to. A refused or unknown answer is a reason and the caller goes on."""
+    count it adds to. A refused or unknown answer is a reason and the caller goes on. True when the detail was stored."""
     request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "detail", now=now, workItemId=work_item_id))
     out = None if reply.refusal else g.read_detail(request, reply.status, reply.body, source_key=key, tenant=code)
     if out is None or out.coverage == "unknown":
         rep["reasons"].append("detail-unread")
-        return
+        return False
     run.store = st.put(run.store, out, run.now())
     rep[counter] += 1
     try:
         run.registry = st.record_org(run.registry, out, run.now())
     except st.Refused:
         rep["reasons"].append("detail-without-organisation")
+    return True
+
+
+def _epoch(stamp):
+    return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
 
 
 def _backfill(run, code):
-    """L10.03 Work items of this portal's stored rows that are open now, still listed and have no
-    stored detail: newest published first, ties by tender id, rows without published last."""
+    """L10.03 (tender id, work item id) of this portal's stored rows that are open now, still listed and have no
+    stored detail: newest published first, ties by tender id, rows without published last.
+    L10.05 A row with a miss younger than MISS_HOLD is left out; the portal's misses are pruned here to the
+    candidates still within the hold (a stamp from the future counts as now)."""
     now, rows = run.now(), []
     for tender_id, entry in run.store.get(code, {}).items():
         fields = entry["fields"]
@@ -465,9 +476,16 @@ def _backfill(run, code):
         if not (isinstance(f.get("closing"), str) and f["closing"] > now):
             continue
         rows.append((tender_id, f.get("published"), f["work_item_id"]))
+    held = {t: min(s, now) for t, s in run.misses.get(code, {}).items()
+            if any(r[0] == t for r in rows) and _epoch(now) - _epoch(min(s, now)) < MISS_HOLD}
+    if held:
+        run.misses[code] = held
+    else:
+        run.misses.pop(code, None)
+    rows = [r for r in rows if r[0] not in held]
     rows.sort()
     dated = sorted((r for r in rows if r[1]), key=lambda r: r[1], reverse=True)  # a stable sort keeps the ids ascending
-    return [r[2] for r in dated + [r for r in rows if not r[1]]]
+    return [(r[0], r[2]) for r in dated + [r for r in rows if not r[1]]]
 
 
 def _portal(run, rep, name, origin, path):
@@ -506,8 +524,14 @@ def _portal(run, rep, name, origin, path):
         known = st.work_items(run.store, code)
         for row in [r for r in feed.rows if r.work_item_id not in known][:run.details]:
             _read_detail(run, rep, service, key, code, row.work_item_id, "details")
-    for work_item_id in (_backfill(run, code)[:run.backfill] if run.backfill else ()):
-        _read_detail(run, rep, service, key, code, work_item_id, "backfilled")
+    for tender_id, work_item_id in (_backfill(run, code)[:run.backfill] if run.backfill else ()):
+        sent = run.ex.count
+        if _read_detail(run, rep, service, key, code, work_item_id, "backfilled"):
+            run.misses.get(code, {}).pop(tender_id, None)
+        elif run.ex.count > sent:  # L10.05 only a request that went out can miss
+            run.misses.setdefault(code, {})[tender_id] = run.now()
+        if not run.misses.get(code, True):
+            del run.misses[code]
     _seeds(run, rep, service, key, code)
     _orgs(run, rep, service, key, code, cur)
     return rep
@@ -616,7 +640,8 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     ap.add_argument("--wall", type=float, default=300.0, help="seconds of wall time in all")
     ap.add_argument("--details", type=int, default=3, help="new tender details to read per portal")
     ap.add_argument("--backfill", type=int, default=0,
-                    help="stored open tenders without a detail to read per portal, after the feed details")
+                    help="stored open tenders without a detail to read per portal, after the feed details; "
+                         "a row whose detail was asked for and not stored is held back for 24 h")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)

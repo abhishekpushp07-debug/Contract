@@ -418,7 +418,8 @@ class Backfill(s.Offline):
             store = {"demo": {l2.tender_id(k): self.entry(k, closing=c) for k, c in (
                 (1, "2027-01-15T07:59:59Z"), (2, "2027-01-15T08:00:00Z"), (3, "2027-01-15T08:00:01Z"))}}
             now = lambda self: "2027-01-15T08:00:00Z"  # noqa: E731
-        self.assertEqual(run._backfill(Stub(), "demo"), [l2.work_id(3)])
+            misses = {}  # L10.05
+        self.assertEqual(run._backfill(Stub(), "demo"), [(l2.tender_id(3), l2.work_id(3))])
         Stub.store["demo"][l2.tender_id(3)]["fields"]["page"].pop("closing")
         self.assertEqual(run._backfill(Stub(), "demo"), [])  # no closing: not known to be open
         self.assertEqual(run._backfill(Stub(), "elsewhere"), [])
