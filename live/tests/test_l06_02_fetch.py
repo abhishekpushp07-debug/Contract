@@ -9,6 +9,9 @@ import io
 import json
 import os
 import ssl
+import threading
+import time
+from datetime import timedelta
 import urllib.error
 import urllib.request
 from unittest.mock import patch
@@ -59,7 +62,9 @@ class Fixed(f.Offline):
     def test_each_request_starts_eight_seconds_after_the_previous_one_ended(self):
         for took in (0.0, 1.0, 20.0):
             with self.subTest(took=took):
-                code, _, opener, clock = f.run(self.state, took=took)
+                fresh = self.dir / f"state-{took}"
+                fresh.mkdir()
+                code, _, opener, clock = f.run(fresh, took=took)
                 self.assertEqual(code, 0)
                 calls = opener.calls
                 self.assertEqual([round(b["start"] - a["end"], 6) for a, b in zip(calls, calls[1:])], [8.0] * 3)
@@ -88,7 +93,8 @@ class Refusal(f.Offline):
         before = f.files(self.dir)
         data = f.rows()
         data[1]["currenttenderid"] = data[0]["currenttenderid"]
-        code, summary, opener, _ = f.run(self.state, route=f.routes() | {("POST", f.LIST): (200, f.dump(data))})
+        code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW.replace(minute=11)),
+                                         route=f.routes() | {("POST", f.LIST): (200, f.dump(data))})
         self.assertEqual((code, summary), (2, stopped("tenders-duplicate-id")))
         self.assertEqual(len(opener.calls), 3)  # the tree is not asked for after a refusal
         self.assertEqual(f.files(self.dir), before)
@@ -117,23 +123,60 @@ class OneBadOrganisation(f.Offline):
 
 
 class Replay(f.Offline):
-    def test_the_same_round_again_writes_nothing(self):
+    def test_the_same_round_again_makes_no_request_and_writes_nothing(self):
         f.run(self.state)
         before = f.files(self.dir)
-        code, summary, *_ = f.run(self.state)
-        self.assertEqual((code, summary), (0, SUMMARY | {"changed": False, "status": "unchanged"}))
+        code, summary, opener, _ = f.run(self.state)
+        self.assertEqual((code, summary, opener.calls), (0, SUMMARY | {"changed": False, "status": "too-soon"}, []))
         self.assertEqual(f.files(self.dir), before)  # same bytes, inode and modification time
 
-    def test_the_same_rows_a_minute_later_replace_only_the_fetch_instant(self):
+    def test_a_round_is_too_soon_for_ten_minutes_and_not_after(self):
+        f.run(self.state)
+        before = f.files(self.dir)
+        for seconds in (1, 60, 599):
+            code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW + timedelta(seconds=seconds)))
+            self.assertEqual((code, summary["status"], opener.calls), (0, "too-soon", []))
+        self.assertEqual(f.files(self.dir), before)
+        code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW + timedelta(seconds=600)))
+        self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
+
+    def test_a_state_from_the_future_is_too_soon_too(self):
+        f.run(self.state, clock=f.Clock(f.NOW + timedelta(hours=2)))
+        before = f.files(self.dir)
+        self.assertEqual(f.run(self.state)[1]["status"], "too-soon")
+        self.assertEqual(f.files(self.dir), before)
+
+    def test_the_same_rows_eleven_minutes_later_replace_only_the_fetch_instant(self):
         f.run(self.state)
         first = ef.load_state(self.state / "bihar.json")
-        later = f.Clock(f.NOW.replace(minute=1))
+        later = f.Clock(f.NOW.replace(minute=11))
         code, summary, *_ = f.run(self.state, clock=later)
         self.assertEqual((code, summary["status"]), (0, "written"))
         second = ef.load_state(self.state / "bihar.json")
         self.assertEqual((second | {"fetched_at": 0}), (first | {"fetched_at": 0}))
-        self.assertEqual(second["fetched_at"], "2026-12-20T06:01:00Z")
+        self.assertEqual(second["fetched_at"], "2026-12-20T06:11:00Z")
         self.assertEqual(len(list(self.state.iterdir())), 1)
+
+    def test_a_state_with_the_same_bytes_is_not_written_again(self):
+        f.run(self.state)
+        path = self.state / "bihar.json"
+        before = f.files(self.dir)
+        self.assertFalse(ef.save_state(path, ef.load_state(path)))
+        self.assertEqual(f.files(self.dir), before)
+        self.assertTrue(ef.save_state(path, ef.load_state(path) | {"fetched_at": "2026-12-20T07:00:00Z"}))
+
+    def test_the_fetch_instant_is_when_the_tender_list_arrived(self):
+        clock = f.Clock()
+        opener = f.Opener(clock, f.routes())
+        times = []
+
+        def stamp():
+            times.append(sum(1 for c in opener.calls if c["method"] == "POST"))
+            return f.NOW + timedelta(seconds=len(times))
+        code, summary = ef.fetch(self.state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=stamp)
+        self.assertEqual(code, 0)
+        self.assertEqual(times[-1], 1)  # asked right after the first POST, before the tree
+        self.assertIn("2026-12-20T06:00:01Z", (self.state / "bihar.json").read_text())
 
 
 class Stops(f.Offline):
@@ -201,7 +244,9 @@ class Stops(f.Offline):
 
     def test_the_body_cap_is_exact(self):
         pad = lambda n: b"[" + b" " * (n - 2) + b"]"  # noqa: E731
-        code, summary, *_ = f.run(self.state, route=f.routes() | {("POST", f.LIST): (200, pad(ef.CAP))})
+        fresh = self.dir / "fresh"
+        fresh.mkdir()
+        code, summary, *_ = f.run(fresh, route=f.routes() | {("POST", f.LIST): (200, pad(ef.CAP))})
         self.assertEqual((code, summary["rows"]), (0, 0))
         self.stop("too-large", f.routes() | {("POST", f.LIST): (200, pad(ef.CAP) + b" ")})
         self.stop("too-large", f.routes() | {("GET", f.PAGE): (200, b"x" * (ef.CAP + 1))})
@@ -274,7 +319,7 @@ class Locks(f.Offline):
         f.run(self.state)
         before = f.files(self.dir)
         with patch("live.gepnic_export.write_atomic", side_effect=OSError("disk")):
-            code, summary, *_ = f.run(self.state, clock=f.Clock(f.NOW.replace(minute=5)))
+            code, summary, *_ = f.run(self.state, clock=f.Clock(f.NOW.replace(minute=11)))
         self.assertEqual((code, summary["status"]), (3, "io-error"))
         self.assertEqual(f.files(self.dir), before)
 
@@ -391,3 +436,123 @@ class Robots(f.Offline):
         for text, want in cases:
             with self.subTest(text=text):
                 self.assertEqual(ef.blocked(text, paths), want)
+
+
+class Drip(f.Offline):
+    """A server that drips never ends a request on its own. The transport ends it at its limit, by
+    the wall clock, whatever the socket timeout says (every byte arrives inside it)."""
+    LIMIT = 0.6
+
+    def serve(self, head, drip=b"x"):
+        server = f.Slow(head, drip)
+        self.addCleanup(server.close)
+        f.allow_loopback(self, server.port)
+        return server
+
+    def ask(self, server):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        started = time.monotonic()
+        with self.assertRaises(ef.Stop) as stop:
+            ef.transport(opener, urllib.request.Request(server.url), self.LIMIT, ef.CAP)
+        self.assertEqual(stop.exception.args, ("timeout",))
+        self.assertLess(time.monotonic() - started, self.LIMIT + 2)
+        self.assertGreaterEqual(time.monotonic() - started, self.LIMIT - 0.05)
+
+    def test_a_body_that_drips_one_byte_at_a_time_ends_at_the_limit(self):
+        self.ask(self.serve(b"HTTP/1.1 200 OK\r\nContent-Length: 1000000\r\n\r\n"))
+
+    def test_headers_that_drip_end_at_the_limit(self):
+        self.ask(self.serve(b"HTTP/1.1 200 OK\r\n", b"X"))
+
+    def test_a_status_line_that_drips_ends_at_the_limit(self):
+        self.ask(self.serve(b"HT", b"T"))
+
+    def test_a_server_that_says_nothing_ends_at_the_limit(self):
+        self.ask(self.serve(b"", b""))
+
+    def test_a_prompt_real_answer_still_comes_through_read1(self):
+        server = self.serve(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello", b"")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.assertEqual(ef.transport(opener, urllib.request.Request(server.url), 5, ef.CAP), (200, b"hello"))
+        server.head = b"HTTP/1.1 404 Not Found\r\nContent-Length: 3\r\nConnection: close\r\n\r\nno!"
+        self.assertEqual(ef.transport(opener, urllib.request.Request(server.url), 5, ef.CAP), (404, b""))
+
+    def test_a_dripped_round_stops_with_a_fixed_reason_and_changes_nothing(self):
+        f.run(self.state)
+        before = f.files(self.dir)
+        gate = threading.Event()
+        self.addCleanup(gate.set)
+
+        class Hung:
+            calls = 0
+
+            def open(self, request, timeout=None):
+                Hung.calls += 1
+                gate.wait(10)  # a server that never finishes its headers
+        clock = f.Clock(f.NOW.replace(minute=30))
+        started = time.monotonic()
+        code, summary = ef.fetch(self.state, opener=Hung(), sleep=clock.sleep, mono=clock.mono, clock=clock.clock, limit=0.3)
+        self.assertEqual((code, summary["status"], summary["reasons"], Hung.calls), (2, "stopped", ["timeout"], 1))
+        self.assertLess(time.monotonic() - started, 3)
+        self.assertEqual(f.files(self.dir), before)  # the lock is released too
+        self.assertEqual(f.run(self.state, clock=f.Clock(f.NOW.replace(minute=40)))[1]["status"], "written")
+
+
+class RobotsRules(f.Offline):
+    def run_with(self, rules, **kw):
+        return f.run(self.state, route=f.routes() | {("GET", f.ROBOTS): (200, rules.encode())}, **kw)
+
+    def test_a_group_naming_our_agent_beats_the_star_group_both_ways(self):
+        code, *_ = self.run_with("User-agent: *\nDisallow: /\n\nUser-agent: ContractProbe\nDisallow:\n")
+        self.assertEqual(code, 0)
+        shutil_dir = self.dir / "other"
+        shutil_dir.mkdir()
+        code, summary, opener, _ = f.run(shutil_dir, route=f.routes() | {("GET", f.ROBOTS): (
+            200, b"User-agent: *\nDisallow:\n\nUser-agent: ContractProbe/0.2\nUser-agent: other\nDisallow: /EPSV2Web\n")})
+        self.assertEqual((code, summary["reasons"], len(opener.calls)), (2, ["robots-disallow"], 1))
+
+    def test_the_longest_rule_wins_whatever_the_order(self):
+        paths = ["/EPSV2Web/rest/y"]
+        for text, want in (("User-agent: *\nDisallow: /EPSV2Web\nAllow: /EPSV2Web/rest\n", None),
+                           ("User-agent: *\nAllow: /EPSV2Web/rest\nDisallow: /EPSV2Web\n", None),
+                           ("User-agent: *\nAllow: /EPSV2Web\nDisallow: /EPSV2Web/rest\n", "/EPSV2Web/rest/y"),
+                           ("User-agent: *\nDisallow: /EPSV2Web/rest\nAllow: /EPSV2Web\n", "/EPSV2Web/rest/y")):
+            with self.subTest(text=text):
+                self.assertEqual(ef.blocked(text, paths), want)
+
+    def test_the_query_is_part_of_the_path_that_is_matched(self):
+        tree = "/EPSV2Web/rest/organization/loadAllDeptWithParent?orgId=538"
+        for rule, calls in ((tree, 1), (tree[:-3], 1), ("/EPSV2Web/rest/organization/loadAllDeptWithParent?orgId=539", 4),
+                            ("/EPSV2Web/rest/organization/loadAllDeptWithParent$", 4)):
+            with self.subTest(rule=rule):
+                fresh = self.dir / f"s{abs(hash(rule))}"
+                fresh.mkdir()
+                code, summary, opener, _ = f.run(fresh, route=f.routes() | {("GET", f.ROBOTS): (200, f"User-agent: *\nDisallow: {rule}\n".encode())})
+                self.assertEqual(len(opener.calls), calls)
+                self.assertEqual(code, 0 if calls == 4 else 2)
+
+    def test_a_crawl_delay_above_eight_seconds_is_the_gap(self):
+        code, _, opener, clock = self.run_with("User-agent: *\nCrawl-delay: 20\n")
+        self.assertEqual((code, clock.slept), (0, [20.0] * 3))
+        self.assertEqual([round(b["start"] - a["end"], 6) for a, b in zip(opener.calls, opener.calls[1:])], [20.0] * 3)
+
+    def test_a_small_or_unreadable_crawl_delay_keeps_eight_seconds(self):
+        for text in ("Crawl-delay: 2", "Crawl-delay: soon", "Crawl-delay: -4", "Crawl-delay: inf", "Crawl-delay: nan"):
+            with self.subTest(text=text):
+                fresh = self.dir / f"d{abs(hash(text))}"
+                fresh.mkdir()
+                code, _, _, clock = f.run(fresh, route=f.routes() | {("GET", f.ROBOTS): (200, f"User-agent: *\n{text}\n".encode())})
+                self.assertEqual((code, clock.slept), (0, [8.0] * 3))
+
+    def test_a_crawl_delay_over_two_minutes_stops_the_round_before_any_page(self):
+        code, summary, opener, _ = self.run_with("User-agent: *\nCrawl-delay: 120.5\n")
+        self.assertEqual((code, summary["reasons"], len(opener.calls)), (2, ["crawl-delay-too-long"], 1))
+        self.assertEqual(list(self.state.iterdir()), [])
+        fresh = self.dir / "edge"
+        fresh.mkdir()
+        code, _, _, clock = f.run(fresh, route=f.routes() | {("GET", f.ROBOTS): (200, b"User-agent: *\nCrawl-delay: 120\n")})
+        self.assertEqual((code, clock.slept), (0, [120.0] * 3))
+
+    def test_our_own_group_decides_the_delay(self):
+        code, _, _, clock = self.run_with("User-agent: *\nCrawl-delay: 100\n\nUser-agent: contractprobe\nCrawl-delay: 9\n")
+        self.assertEqual((code, clock.slept), (0, [9.0] * 3))

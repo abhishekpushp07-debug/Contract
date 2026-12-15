@@ -25,12 +25,13 @@ names (id, name, parent only). It never holds the guest token, a response body o
 The file is not rewritten when its bytes would be the same. A state file that does not verify is
 never replaced. Run one round at a time per state directory (a lock on the directory enforces it).
 
-Exit codes: 0 written or unchanged; 2 stopped or refused, nothing written; 3 I/O error. stdout is
+A round is not started when the state was fetched less than 10 minutes ago (status too-soon, exit
+0, no request). Exit codes: 0 written, unchanged or too-soon; 2 stopped or refused, nothing written; 3 I/O error. stdout is
 one JSON line: status, rows, refused (by reason), departments, changed and, when stopped, reasons.
 It never holds tender text or the token.
 """
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import fcntl
 from hashlib import sha256
 import http.client
@@ -41,6 +42,7 @@ from pathlib import Path
 import re
 import ssl
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -58,6 +60,9 @@ LIST = BASE + "/EPSV2Web/rest/openarea/getTenderList"
 TREE = BASE + "/EPSV2Web/rest/organization/loadAllDeptWithParent?orgId=538"
 ORG = "538"
 AGENT = "ContractProbe/0.2 (public tender research)"
+AGENT_TOKEN = "contractprobe"  # the robots.txt name of our User-Agent
+MAX_DELAY = 120  # a Crawl-delay above this many seconds stops the round
+MIN_INTERVAL = timedelta(minutes=10)  # between two rounds
 GAP = 8.0  # seconds between the end of one request and the start of the next
 TIMEOUT = 60  # seconds for one request, the whole body included
 CAP = 16 * 1024 * 1024  # bytes of one response
@@ -145,12 +150,12 @@ def make_opener(use_proxy=False):
 
 
 def _read(response, deadline, mono, cap):
-    """At most cap bytes; one more byte than that is refused."""
+    """At most cap bytes; one more byte than that is refused. read1 returns what has arrived."""
     data = bytearray()
     while len(data) <= cap:
         if mono() > deadline:
             raise Stop("timeout")
-        chunk = response.read(min(65536, cap + 1 - len(data)))
+        chunk = response.read1(min(65536, cap + 1 - len(data)))
         if not chunk:
             break
         data += chunk
@@ -159,27 +164,62 @@ def _read(response, deadline, mono, cap):
     return bytes(data)
 
 
+def _quietly(call):
+    try:
+        call()
+    except (OSError, AttributeError, ValueError):
+        pass
+
+
+def transport(opener, request, limit, cap, mono=time.monotonic):
+    """(status, body) of one request, the whole of it (connect, headers, body) bounded by `limit`
+    seconds however slowly the server drips. A request still running at the limit is abandoned on
+    its daemon thread and its response, if it got that far, is closed: Stop("timeout"). A 3xx or
+    error status comes back as its code with an empty body."""
+    box = {}
+
+    def work():
+        try:
+            deadline = mono() + limit
+            try:
+                with opener.open(request, timeout=limit) as response:
+                    box["open"] = response
+                    box["done"] = response.status, _read(response, deadline, mono, cap)
+            except urllib.error.HTTPError as error:
+                try:
+                    box["done"] = error.code, b""
+                finally:
+                    error.close()
+        except BaseException as error:  # handed to the caller below
+            box["error"] = error
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(limit)
+    if worker.is_alive():
+        response = box.get("open")
+        if response is not None:  # closing waits for a read in progress, so never on this thread
+            threading.Thread(target=lambda: _quietly(response.close), daemon=True).start()
+        raise Stop("timeout")
+    if "error" in box:
+        raise box["error"]
+    return box["done"]
+
+
 class Session:
-    """Sends requests one at a time, GAP seconds after the previous one ended."""
-    def __init__(self, opener, sleep, mono):
-        self.opener, self.sleep, self.mono, self.last = opener, sleep, mono, None
+    """Sends requests one at a time, `gap` seconds after the previous one ended."""
+    def __init__(self, opener, sleep, mono, limit=TIMEOUT):
+        self.opener, self.sleep, self.mono, self.limit, self.gap, self.last = opener, sleep, mono, limit, GAP, None
 
     def call(self, method, url, headers=None, body=None, cap=CAP):
         """(status, body). A 3xx or error status comes back as its code with an empty body."""
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.netloc != HOST:
             raise Stop("foreign-host")
-        if self.last is not None and self.mono() - self.last < GAP:
-            self.sleep(GAP - (self.mono() - self.last))
+        if self.last is not None and self.mono() - self.last < self.gap:
+            self.sleep(self.gap - (self.mono() - self.last))
         request = urllib.request.Request(url, data=body, method=method, headers=dict(headers or {}) | {"User-Agent": AGENT})
         try:
-            deadline = self.mono() + TIMEOUT
-            try:
-                with self.opener.open(request, timeout=TIMEOUT) as response:
-                    return response.status, _read(response, deadline, self.mono, cap)
-            except urllib.error.HTTPError as error:
-                error.close()
-                return error.code, b""
+            return transport(self.opener, request, self.limit, cap, self.mono)
         except Stop:
             raise
         except TimeoutError:
@@ -194,26 +234,52 @@ class Session:
 
 # L06.02 Robots.
 
-def blocked(text, paths):
-    """The first of `paths` that the "User-agent: *" rules of a robots.txt disallow, or None. The
-    longest matching rule wins and Allow wins a tie."""
-    rules, agents, open_group = [], [], False
+def _rules(text):
+    """(rules, crawl delay or None) of the robots.txt group for us: the groups naming our agent
+    token if there are any, else those of "*". A rule is (length, allowed, compiled pattern)."""
+    groups, agents, open_group = [], [], False
     for line in text.splitlines():
         name, colon, value = line.split("#", 1)[0].partition(":")
         name, value = name.strip().lower(), value.strip()
         if not colon:
             continue
         if name == "user-agent":
-            agents, open_group = ([] if open_group else agents) + [value.lower()], False
-        elif name in ("allow", "disallow"):
-            open_group = True
-            if "*" in agents and value:
-                rules.append((len(value), name == "allow", re.compile(re.escape(value).replace(r"\*", ".*").replace(r"\$", "$"))))
+            if open_group or not groups:
+                groups.append(([], [], []))
+            groups[-1][0].append(value.lower().split("/")[0])
+            open_group = False
+            continue
+        if not groups:
+            continue
+        open_group = True
+        if name in ("allow", "disallow") and value:
+            pattern = re.compile(re.escape(value).replace(r"\*", ".*").replace(r"\$", "$"))
+            groups[-1][1].append((len(value), name == "allow", pattern))
+        elif name == "crawl-delay":
+            try:
+                delay = float(value)
+            except ValueError:
+                continue
+            if delay >= 0 and delay != float("inf"):
+                groups[-1][2].append(delay)
+    chosen = [g for g in groups if AGENT_TOKEN in g[0]] or [g for g in groups if "*" in g[0]]
+    return [r for g in chosen for r in g[1]], max((d for g in chosen for d in g[2]), default=None)
+
+
+def blocked(text, paths):
+    """The first of `paths` (with their query) that the robots.txt rules for us disallow, or
+    None. The longest matching rule wins and Allow wins a tie."""
+    rules, _ = _rules(text)
     for path in paths:
         best = max(((n, allow) for n, allow, pattern in rules if pattern.match(path)), default=None)
         if best is not None and not best[1]:
             return path
     return None
+
+
+def crawl_delay(text):
+    """The Crawl-delay in seconds for us, or None."""
+    return _rules(text)[1]
 
 
 def _robots(session):
@@ -222,9 +288,15 @@ def _robots(session):
         return
     if status != 200:
         raise Stop("robots-unavailable")
-    paths = [urlsplit(url).path for url in (PAGE, LIST, TREE)]
-    if blocked(body.decode("utf-8", "replace"), paths):
+    text = body.decode("utf-8", "replace")
+    paths = [urlsplit(url).path + ("?" + urlsplit(url).query if urlsplit(url).query else "") for url in (PAGE, LIST, TREE)]
+    if blocked(text, paths):
         raise Stop("robots-disallow")
+    delay = crawl_delay(text)
+    if delay is not None and delay > MAX_DELAY:
+        raise Stop("crawl-delay-too-long")
+    if delay is not None and delay > GAP:
+        session.gap = delay
 
 
 # L06.02 Round.
@@ -261,9 +333,10 @@ def round_trip(session, clock):
     headers = {"Content-Type": "application/json;charset=utf-8;", "Authorization": auth, "Referer": PAGE,
                "Accept": "application/json, text/plain, */*"}
     rows, refused = _json(session, "POST", LIST, headers, b'{"orgId":"%s"}' % ORG.encode(), p.tenders, "tenders")
+    fetched = _stamp(clock())  # the instant the tender list arrived
     depts, lost = _json(session, "POST", TREE, headers, b"", p.departments, "departments")
     return {"departments": {str(i): [name, parent] for i, (name, parent) in sorted(depts.items())},
-            "fetched_at": _stamp(clock()), "refused": dict(sorted((refused | lost).items())),
+            "fetched_at": fetched, "refused": dict(sorted((refused | lost).items())),
             "rows": [{k: getattr(r, k) for k in _FIELDS} for r in sorted(rows, key=lambda r: r.id)]}
 
 
@@ -317,7 +390,8 @@ def save_state(path, data):
     return True
 
 
-def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lambda: datetime.now(timezone.utc)):
+def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lambda: datetime.now(timezone.utc),
+          limit=TIMEOUT):
     """Run one round. Returns (exit code, summary of counts)."""
     summary = dict(status="refused", rows=0, refused={}, departments=0, changed=False)
     root = Path(state_dir)
@@ -330,13 +404,16 @@ def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lam
         except BlockingIOError:
             return 2, summary | {"reasons": ["already-running"]}
         try:
-            load_state(root / STATE)  # a damaged state file is never replaced
+            old = load_state(root / STATE)  # a damaged state file is never replaced
         except st.Corrupt:
             return 2, summary | {"reasons": ["state-corrupt"]}
         except OSError:
             return 3, summary | {"status": "io-error"}
+        if old is not None and clock() - ex._instant(old["fetched_at"]) < MIN_INTERVAL:  # also a state from the future
+            return 0, summary | {"status": "too-soon", "rows": len(old["rows"]), "refused": old["refused"],
+                                 "departments": len(old["departments"])}
         try:
-            data = round_trip(Session(opener, sleep, mono), clock)
+            data = round_trip(Session(opener, sleep, mono, limit), clock)
         except Stop as stop:
             return 2, summary | {"status": "stopped", "reasons": [stop.args[0]]}
         summary |= {"rows": len(data["rows"]), "refused": data["refused"], "departments": len(data["departments"])}

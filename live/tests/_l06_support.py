@@ -6,8 +6,13 @@ import email.message
 import io
 import json
 from pathlib import Path
+import _socket
+import socket
 import tempfile
+import threading
+import time
 from unittest import TestCase
+from unittest.mock import patch
 import urllib.error
 
 import support
@@ -92,6 +97,8 @@ class Response:
         self.took = 0  # time passes once, however many reads follow
         return self.body.read(n)
 
+    read1 = read
+
     def close(self):
         pass
 
@@ -133,3 +140,76 @@ def run(state, *, route=None, clock=None, took=1.0):
     opener = Opener(clock, route or routes(), took)
     code, summary = fetch.fetch(state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=clock.clock)
     return code, summary, opener, clock
+
+
+# A real loopback server for the transport tests. The genuine functions are the C ones, which no
+# tripwire replaces (another suite swaps the Python-level names for good), and a test lets through
+# exactly one address: 127.0.0.1 and one port.
+_connect, _lookup = _socket.socket.connect, _socket.getaddrinfo
+
+
+def allow_loopback(case, port):
+    """Re-arm the tripwire on top of support.tripwire so only 127.0.0.1:port may be reached."""
+    def guard(address):
+        if tuple(address[:2]) != ("127.0.0.1", port):
+            raise AssertionError(f"tripwire: {address}")
+
+    def connect(self, address):
+        guard(address)
+        return _connect(self, address)
+
+    def create(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, *args, **kwargs):
+        guard(address)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+            sock.settimeout(timeout)
+        sock.connect(address)
+        return sock
+
+    def lookup(host, service, *args, **kwargs):
+        guard((host, service))
+        return _lookup(host, service, *args, **kwargs)
+    for target, new in (("socket.socket.connect", connect), ("socket.create_connection", create), ("socket.getaddrinfo", lookup)):
+        patcher = patch(target, new)
+        patcher.start()
+        case.addCleanup(patcher.stop)
+
+
+class Slow:
+    """A loopback HTTP server that sends `head` at once and then `drip` one byte at a time, `pause`
+    seconds apart, until it is stopped or the client goes away."""
+    def __init__(self, head, drip=b"x", pause=0.05):
+        self.head, self.drip, self.pause, self.stop = head, drip, pause, threading.Event()
+        self.listener = socket.socket()
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(5)
+        self.port = self.listener.getsockname()[1]
+        self.url = f"http://127.0.0.1:{self.port}/"
+        self.thread = threading.Thread(target=self.serve, daemon=True)
+        self.thread.start()
+
+    def serve(self):
+        self.listener.settimeout(0.2)
+        while not self.stop.is_set():
+            try:
+                client, _ = self.listener.accept()
+            except OSError:
+                continue
+            threading.Thread(target=self.talk, args=(client,), daemon=True).start()
+
+    def talk(self, client):
+        try:
+            client.settimeout(2)
+            client.recv(65536)
+            client.sendall(self.head)
+            while not self.stop.is_set():
+                client.sendall(self.drip)
+                time.sleep(self.pause)
+        except OSError:
+            pass
+        finally:
+            client.close()
+
+    def close(self):
+        self.stop.set()
+        self.listener.close()
