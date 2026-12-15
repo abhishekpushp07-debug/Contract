@@ -24,9 +24,8 @@ gen = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gen)
 
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
-STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}. The exact worksite is not confirmed."
-DISTRICT_NOTE = ("District {0}: the work item's PIN code {1} is in {0} district (PIN areas © GeoNames, CC BY 4.0). "
-                 "The exact worksite is not confirmed.")
+STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}."
+DISTRICT_NOTE = "District {0}: from the work item's PIN code {1} (PIN areas © GeoNames, CC BY 4.0)."
 KERALA = "https://etenders.kerala.gov.in/nicgep/app"
 MAH = "https://mahatenders.gov.in/nicgep/app"
 CENTRAL = "https://etenders.gov.in/eprocure/app"
@@ -202,13 +201,13 @@ class Export(l4.Offline):
         self.assertTrue(ex.valid(ex.to_tender("eps", CENTRAL, l4.A, stored("670141", PLACE))))
         self.assertEqual(STATE_NOTE.format("Kerala", "670141", f' (location "{PLACE}")', "Kerala"),
                          "Listed under Kerala: the work item's PIN code 670141 (location \"Ezham mile-Vadakkanchery\") is in "
-                         "Kerala. The exact worksite is not confirmed.")
+                         "Kerala.")
 
     def test_a_central_portal_pin_without_a_location_omits_that_part(self):
         lot = lot_of(CENTRAL, stored("670141"))
-        self.assertEqual(lot["notes"][1], "Listed under Kerala: the work item's PIN code 670141 is in Kerala. The exact worksite is not confirmed.")
-        self.assertEqual(lot["notes"][2], "District Kannur: the work item's PIN code 670141 is in Kannur district "
-                                          "(PIN areas © GeoNames, CC BY 4.0). The exact worksite is not confirmed.")
+        self.assertEqual(lot["notes"][1], "Listed under Kerala: the work item's PIN code 670141 is in Kerala.")
+        self.assertEqual(lot["notes"][2], "District Kannur: from the work item's PIN code 670141 "
+                                          "(PIN areas © GeoNames, CC BY 4.0).")
         blank = lot_of(CENTRAL, stored("670141", "   "))
         self.assertEqual(blank["notes"], lot["notes"])
 
@@ -218,26 +217,24 @@ class Export(l4.Offline):
 
     def test_a_state_portal_with_a_pin_in_its_state_adds_the_district_and_keeps_the_state_note(self):
         lot = lot_of(KERALA, stored("670141", PLACE))
-        listed = "Listed under Kerala: published on the Government of Kerala portal. The exact worksite is not confirmed."
+        listed = "Listed under Kerala: published on the Government of Kerala portal."
         self.assertEqual(lot, self.base(listed, DISTRICT_NOTE.format("Kannur", "670141"), state="Kerala", district="Kannur"))
         # a PIN in the portal's state with several districts: the state note only
         self.assertEqual(lot_of("https://etender.up.nic.in/nicgep/app", stored("201301")),
-                         self.base("Listed under Uttar Pradesh: published on the Government of Uttar Pradesh portal. "
-                                   "The exact worksite is not confirmed.", state="Uttar Pradesh"))
+                         self.base("Listed under Uttar Pradesh: published on the Government of Uttar Pradesh portal.", state="Uttar Pradesh"))
 
     def test_a_buyer_state_is_kept_and_the_pin_adds_its_district(self):
         chain = ["Delhi Development Authority", "Division"]
         lot = lot_of(CENTRAL, stored("110063", chain=chain))
         self.assertEqual((lot["state"], lot["district"], lot["notes"][1:]),
-                         ("Delhi", "West Delhi", ["Listed under Delhi: issued by Delhi Development Authority. The exact worksite is not confirmed.",
+                         ("Delhi", "West Delhi", ["Listed under Delhi: issued by Delhi Development Authority.",
                                                   DISTRICT_NOTE.format("West Delhi", "110063")]))
         other = lot_of(CENTRAL, stored("670141", chain=chain))
         self.assertEqual((other["state"], "district" in other, len(other["notes"])), ("Delhi", False, 2))
 
     def test_a_state_portal_with_a_pin_in_another_state_adds_nothing(self):
         lot = lot_of(MAH, stored("670141", PLACE))
-        self.assertEqual(lot, self.base("Listed under Maharashtra: published on the Government of Maharashtra portal. "
-                                        "The exact worksite is not confirmed.", state="Maharashtra"))
+        self.assertEqual(lot, self.base("Listed under Maharashtra: published on the Government of Maharashtra portal.", state="Maharashtra"))
 
     def test_a_pin_only_in_the_page_scope_is_ignored(self):
         for entry in (l4.entry(l4.fields(100001, **SAME, pincode="670141", location=PLACE), l4.detail(100001, **SAME)),
@@ -255,7 +252,7 @@ class Export(l4.Offline):
             with self.subTest(pin):
                 self.assertEqual(lot_of(CENTRAL, stored(pin, PLACE)), self.base())
         self.assertEqual(lot_of(MAH, stored("999999"))["notes"][1:], [
-            "Listed under Maharashtra: published on the Government of Maharashtra portal. The exact worksite is not confirmed."])
+            "Listed under Maharashtra: published on the Government of Maharashtra portal."])
 
     def test_the_notes_come_in_the_order_state_district_then_values(self):
         entry = stored("670141", PLACE)

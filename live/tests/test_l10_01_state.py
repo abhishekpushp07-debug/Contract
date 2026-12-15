@@ -1,7 +1,7 @@
 """L10.01 State: a live tender carries the state it is listed under, so the site's state facet and
 filter find it. Bihar eProcurement tenders are Bihar's; a GePNIC tender takes the state of the state
 government portal that published it, or of a known single-state body on a central portal, and never
-a guess. Each such lot says the worksite is not confirmed. Synthetic rows only; no test touches a
+a guess. Each such lot carries a note that names its basis. Synthetic rows only; no test touches a
 network (the tripwire proves it)."""
 import json
 from datetime import timedelta
@@ -14,7 +14,7 @@ from live import gepnic_export as ex
 from live import gepnic_store as st
 
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
-LISTED = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
+LISTED = "Listed under {0}: published on the Government of {0} portal."
 HOSTS = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Uttar Pradesh", "mptenders.gov.in": "Madhya Pradesh",
          "wbtenders.gov.in": "West Bengal", "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
          "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand", "tntenders.gov.in": "Tamil Nadu",
@@ -51,12 +51,12 @@ class Map(f.Offline):
                               self.stored(org_chain=[DDA, "Demo Engineering Wing", "Demo Division 7"]))
         self.assertEqual((record["buyer"], record["division"], record["lots"][0]["state"], record["lots"][0]["notes"]),
                          (DDA, "Demo Division 7", "Delhi", [NOTE.format(f.A), "Listed under Delhi: issued by Delhi Development "
-                                                            "Authority. The exact worksite is not confirmed."]))
+                                                            "Authority."]))
         self.assertTrue(ex.valid(record))
         record = ex.to_tender("eps", "https://etenders.gov.in/eprocure/app", f.A,
                               self.stored(org_chain=["Municipal Corporation of Delhi", "Demo Zone"]))
         self.assertEqual((record["lots"][0]["state"], record["lots"][0]["notes"][1]),
-                         ("Delhi", "Listed under Delhi: issued by Municipal Corporation of Delhi. The exact worksite is not confirmed."))
+                         ("Delhi", "Listed under Delhi: issued by Municipal Corporation of Delhi."))
         self.assertEqual(ex.ORG_STATES, {DDA: "Delhi", "Municipal Corporation of Delhi": "Delhi"})
         # the state portal wins over the body: the portal is the stronger fact
         self.assertEqual(ex.to_tender("mah", MAH, f.A, self.stored(org_chain=[DDA]))["lots"][0]["state"], "Maharashtra")

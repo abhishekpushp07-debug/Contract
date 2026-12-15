@@ -11,8 +11,8 @@ from live import gepnic_export as ex
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKED = ee.ex._instant("2026-12-20T06:00:00Z")
-TITLE_NOTE = "District {}: named in the tender title. The exact worksite is not confirmed."
-OFFICE_NOTE = 'District {}: named in the issuing office "{}". The exact worksite is not confirmed.'
+TITLE_NOTE = "District {}: named in the tender title."
+OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
 # the root, the department, and an issuing division
 DEPTS = {1: ("Government of Bihar", 0), 2: ("Demo Roads Department", 1), 3: ("Building Division, Saharsa", 2),
          4: ("Building Division, Gaya and Patna", 2), 5: ("Patna Roads Department", 1), 6: ("Government of Patna", 0),

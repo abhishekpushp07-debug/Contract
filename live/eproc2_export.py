@@ -51,7 +51,7 @@ from live import gepnic_export as ex
 from live import gepnic_store as st
 
 # L10.10 District: when the tender's title names exactly one of Bihar's 38 districts, whole words, case
-# ignored, lot.district is that district's directory label, with a note that the worksite is not confirmed.
+# ignored, lot.district is that district's directory label, with a note that names its basis.
 # A title naming none or several falls to the issuing division (the last office of a stored detail's office
 # chain with more than one office, else the last name of the department chain when it has more than one
 # level, never the root alone); exactly one district there gives the district and its own note; none or
@@ -114,8 +114,8 @@ DISTRICTS = {
     "Vaishali": ("Vaishali",),
     "West Champaran": ("West Champaran", "Pashchim Champaran", "Paschim Champaran"),
 }
-DISTRICT_TITLE_NOTE = "District {}: named in the tender title. The exact worksite is not confirmed."
-DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}". The exact worksite is not confirmed.'
+DISTRICT_TITLE_NOTE = "District {}: named in the tender title."
+DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
 _WORD = re.compile(r"[^\W_]+")  # a run of letters or digits; every other character separates words
 
 
@@ -224,7 +224,7 @@ def docs_note(docs):
 
 def to_tender(row, depts, checked, detail=None):
     """One row as a Tender record (lib/catalogue.ts). It never carries a district or city; the state is
-    Bihar, the issuing state (L10.01), with a note that the worksite is not confirmed. A stored detail
+    Bihar, the issuing state (L10.01), with a note that names its basis. A stored detail
     (L08.01) adds the estimated value, and the division when its office chain has more than two
     levels and its second office is the buyer (the department): an issuing office is no worksite.
     L09.01: its payments add lot.emd and the fees note, its documents the documents note, last."""
