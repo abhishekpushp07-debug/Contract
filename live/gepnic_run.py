@@ -413,11 +413,14 @@ def _revive(saved):
 def _resume(cursor, service, key, code, org):
     try:
         listing = _revive(cursor["listing"])
-        if (listing.service, listing.org, listing.tenant) == (service, org, code):
+        # A listing saved at another page size (the old limit of 10) is discarded and restarted at
+        # PAGE_LIMIT: the portal's row order depends on the page size, so finishing it would mix
+        # orders, and restarting costs only the few pages an interrupted run had done.
+        if (listing.service, listing.org, listing.tenant) == (service, org, code) and listing.limit == g.PAGE_LIMIT:
             return listing
     except Exception:  # a cursor that does not revive is only a lost place, never a crash
         pass
-    return g.Listing(key, code, service, org)
+    return g.Listing(key, code, service, org, g.PAGE_LIMIT)
 
 
 def run_portal(run, name, origin, path="/"):

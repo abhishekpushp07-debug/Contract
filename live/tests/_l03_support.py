@@ -43,6 +43,12 @@ class Offline(TestCase):
         return {p.name: p.read_bytes() for p in sorted(self.dir.rglob("*")) if p.is_file()}
 
 
+def pages_of_ten():
+    """Page the synthetic 25-row organisations in 10-row pages, as these older fixtures were written to do
+    (their request counts, budgets and cut-offs depend on three pages). L10.07's own tests use the real 50."""
+    return patch.object(g, "PAGE_LIMIT", 10)
+
+
 class Clock:
     """A clock whose sleep advances it, so nothing ever really waits."""
     def __init__(self, start=NOW):
@@ -79,7 +85,7 @@ def page_outcome(numbers, org=ORG, offset=0, count=None, code="demo", origin=ORI
 
 def listing_of(numbers, org=ORG, lie_at=None, code="demo", origin=ORIGIN):
     """An organisation's listing built from its pages; `lie_at` makes tendersCount rise there."""
-    listing = g.Listing(f"gepnic:{code}", code, g.Service(origin, SERVICE), org)
+    listing = g.Listing(f"gepnic:{code}", code, g.Service(origin, SERVICE), org, 10)  # 10-row pages keep fixtures small
     pages = []
     for offset in range(0, max(len(numbers), 1), 10):
         count = len(numbers) + (1 if lie_at is not None and offset >= lie_at else 0)

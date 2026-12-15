@@ -39,6 +39,10 @@ def state_bytes(root):
 
 
 class GroupCheck(s.Offline):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(s.pages_of_ten())
+
     def test_two_portals_end_to_end(self):
         code, doc, fabric = execute(self.dir)
         alpha, beta = doc["portals"]["alpha"], doc["portals"]["beta"]

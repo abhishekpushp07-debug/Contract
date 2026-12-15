@@ -19,6 +19,13 @@ MAX_ROWS = 1000  # rows of one list, and the largest page limit
 MAX_TEXT = 2048  # UTF-8 bytes of one string field
 MAX_COUNT = 1_000_000  # largest tendersCount or offset accepted
 SPACING = 8.0  # seconds between two requests to one host
+# Rows asked per organisation-list request. Probed from the India server on mptenders, tntenders and
+# mahatenders (org lists of 2338, 1886 and 597 tenders): limit 50 at offset 0 answered HTTP 200 with
+# exactly 50 rows, 50 distinct workItemIds and the same tendersCount; limit 100 answered HTTP 400;
+# the first 10 rows of a limit-50 page were NOT the rows of a limit-10 page, so the portal's row
+# order depends on the page size or is not stable. A listing therefore never mixes page sizes, and
+# it completes only when its distinct rows equal tendersCount (overlaps or gaps leave it incomplete).
+PAGE_LIMIT = 50
 
 ENDPOINTS = MappingProxyType({
     "portal": ("GET", "home/get-home-page-content-by-portal-url", ()),
@@ -273,7 +280,7 @@ def plan(pace, service, endpoint, *, now, **params):
     if endpoint not in ENDPOINTS:
         raise ValueError("endpoint is not on the public allowlist")
     if endpoint == "orgwise":
-        params = {"limit": 10, "offset": 0, "isCountRequest": True} | params
+        params = {"limit": PAGE_LIMIT, "offset": 0, "isCountRequest": True} | params
     names = ENDPOINTS[endpoint][2]
     if set(params) != set(names):
         raise ValueError(f"{endpoint} takes exactly {names}")
@@ -579,7 +586,7 @@ class Listing:
     tenant: str
     service: Service
     org: str
-    limit: int = 10
+    limit: int = PAGE_LIMIT
     count: int | None = None
     pages: tuple = ()  # (offset, body_sha256) in order
     rows: tuple = ()  # distinct by tenderId; an exact repeat is counted once
