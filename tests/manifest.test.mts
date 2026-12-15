@@ -76,7 +76,7 @@ test('counts are kept per edition: a repeat runs no search', () => {
   const nit = findTender('bsbccl-nit04-2026')!;
   const cat = makeCatalogue([nit, { ...nit, id: 'copy-1', aliases: [] }], '2026-12-12');
   let calls = 0;
-  const search = (q: ReturnType<typeof parseQuery>) => (calls++, cat.search(q));
+  const search = (q: ReturnType<typeof parseQuery>, all?: boolean) => (calls++, cat.search(q, all));
   const first = manifestCounts(search);
   const spent = calls;
   assert.ok(spent > 0);
@@ -85,6 +85,6 @@ test('counts are kept per edition: a repeat runs no search', () => {
   manifest(search); manifest(search);
   assert.equal(manifestCounts(search), first);
   assert.equal(calls, spent, 'a repeat runs no search');
-  assert.deepEqual(manifestCounts((q: ReturnType<typeof parseQuery>) => cat.search(q)), first, 'another edition counts afresh to the same numbers');
+  assert.deepEqual(manifestCounts((q: ReturnType<typeof parseQuery>, all?: boolean) => cat.search(q, all)), first, 'another edition counts afresh to the same numbers');
   assert.equal(endpoints.length, 7);
 });

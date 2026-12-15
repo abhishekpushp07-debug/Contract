@@ -3,7 +3,7 @@ import { lotPath } from './cards.ts';
 import type { Query, Results } from './catalogue.ts';
 
 // Downloads for spreadsheets and programs: one row per lot of every tender the ordinary search matches.
-type Search = (query: Query) => Results;
+type Search = (query: Query, all?: boolean) => Results;
 export type Format = 'csv' | 'ndjson';
 
 /** Production limits. Tests lower them and put them back. */
@@ -39,23 +39,19 @@ export function parseExport(params: URLSearchParams): { format: Format; query: Q
 
 export function rowsFor(search: Search, query: Query, limit = limits.rows) {
   const rows: Row[] = [];
-  let asOf = '';
-  let cursor: string | undefined;
-  do {
-    const page = search({ ...query, cursor });
-    asOf = page.asOf;
-    for (const t of page.items) for (const l of t.lots) {
-      if (rows.length >= limit) throw new TooLarge();
-      rows.push({
-        tender_id: t.id, lot_id: l.id, permalink: lotPath(t.id, l.id), reference: t.reference, title: l.title, buyer: t.buyer,
-        division: t.division ?? null, category: t.category, state: l.state ?? null, district: l.district ?? null,
-        issued: t.issued ?? null, deadline: l.deadline ?? null, time_zone: l.timeZone ?? null,
-        estimate_inr: l.estimate ?? null, emd_inr: l.emd ?? null, source_url: t.source, checked: t.checked ?? null,
-        notes: l.notes.length ? l.notes.join(' | ') : null,
-      });
-    }
-    cursor = page.next ?? undefined;
-  } while (cursor);
+  // L11.05: one search for every match, not a walk over its pages.
+  const page = search({ ...query, cursor: undefined }, true);
+  const asOf = page.asOf;
+  for (const t of page.items) for (const l of t.lots) {
+    if (rows.length >= limit) throw new TooLarge();
+    rows.push({
+      tender_id: t.id, lot_id: l.id, permalink: lotPath(t.id, l.id), reference: t.reference, title: l.title, buyer: t.buyer,
+      division: t.division ?? null, category: t.category, state: l.state ?? null, district: l.district ?? null,
+      issued: t.issued ?? null, deadline: l.deadline ?? null, time_zone: l.timeZone ?? null,
+      estimate_inr: l.estimate ?? null, emd_inr: l.emd ?? null, source_url: t.source, checked: t.checked ?? null,
+      notes: l.notes.length ? l.notes.join(' | ') : null,
+    });
+  }
   return { rows, asOf };
 }
 

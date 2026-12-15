@@ -4,7 +4,7 @@ import type { Edition } from './search.ts';
 import type { Query, Results } from './catalogue.ts';
 
 // What the current data is, for other sites. Counts come from the ordinary tenders search, so no second rule exists.
-type Search = (query: Query) => Results;
+type Search = (query: Query, all?: boolean) => Results;
 
 export const schemaPath = '/schema/tender-v1.json';
 export const attributions = [
@@ -30,14 +30,11 @@ const memo = new WeakMap<Search, Counts>();
 export function manifestCounts(search: Search): Counts {
   const known = memo.get(search);
   if (known) return known;
-  let tenders = 0, lots = 0, asOf = '', cursor: string | undefined;
-  do {
-    const page = search({ ...parseQuery(new URLSearchParams()), cursor });
-    asOf = page.asOf;
-    tenders = page.total;
-    for (const item of page.items) lots += item.lots.length;
-    cursor = page.next ?? undefined;
-  } while (cursor);
+  // L11.05: one search for every tender, not a walk over its pages.
+  const page = search(parseQuery(new URLSearchParams()), true);
+  const { asOf, total: tenders } = page;
+  let lots = 0;
+  for (const item of page.items) lots += item.lots.length;
   const counts = { tenders, lots, states: stateCounts(search).states.length, asOf };
   memo.set(search, counts);
   return counts;
