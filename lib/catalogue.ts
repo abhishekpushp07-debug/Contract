@@ -31,7 +31,7 @@ export type Query = Filters & {
 };
 // A catalogue label can identify a publishing office. It carries no legal ID.
 export const buyerNameLimit = 256;
-export type BuyerQuery = Pick<Query, 'q' | 'cursor' | 'scope'>;
+export type BuyerQuery = Pick<Query, 'q' | 'cursor' | 'scope' | 'state'>;
 export type BuyerResults = {
   items: { name: string; count: number }[]; total: number; asOf: string; next: string | null;
 };

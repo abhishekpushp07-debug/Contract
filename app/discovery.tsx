@@ -15,6 +15,7 @@ import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
+import { buyerQuery } from "../lib/buyer-query";
 
 const endpoint = "/api/v1/tenders";
 const storageKey = "contract.saved.v1";
@@ -76,8 +77,8 @@ function FilterField({ label, icon: Icon, value, all, options, onChange }: {
   </label>;
 }
 
-function DepartmentPicker({ value, scope, onChange }: {
-  value: string; scope: string; onChange: (buyer: string, scope: string) => void;
+function DepartmentPicker({ value, scope, state, onChange }: {
+  value: string; scope: string; state: string; onChange: (buyer: string, scope: string) => void;
 }) {
   const live = useContext(LiveContext);
   const [national, setNational] = useState(scope === "national");
@@ -89,7 +90,7 @@ function DepartmentPicker({ value, scope, onChange }: {
   const list = useRef<HTMLDivElement>(null);
   const cursor = pages[pages.length - 1];
   const selectedScope = national ? "national" : "";
-  const key = query({ q: term.trim(), cursor, scope: selectedScope });
+  const key = buyerQuery({ q: term.trim(), cursor, scope: selectedScope, state });
   const data = result?.key === key ? result.data : undefined;
   const failed = result?.key === key && !data;
 
@@ -592,7 +593,7 @@ export default function Discovery({ initial, statePaths, landing, live: served }
       }}/>
     </Modal>}
     {pickingBuyer && <Modal title="Choose department" onDismiss={() => setPickingBuyer(false)} small>
-      <DepartmentPicker value={buyer} scope={scope} onChange={(buyer, scope) => { update({ buyer, scope }); setPickingBuyer(false); }}/>
+      <DepartmentPicker value={buyer} scope={scope} state={state} onChange={(buyer, scope) => { update({ buyer, scope }); setPickingBuyer(false); }}/>
     </Modal>}
     {about && <Modal title={live ? "About this data" : "About this archive"} onDismiss={() => setAbout(false)} small>
       <div className="about-content">

@@ -85,7 +85,7 @@ Use [diagnostics](audit/README.md#diagnose-missing-invitations-and-unavailable-f
 
 ### Department and issuing authority
 
-`GET /api/v1/buyers?q=law` lists matching buyer names and archive-wide counts. Use each returned `name` without changing its spelling in the `buyer` filter on `GET /api/v1/tenders`. The selector works in Discover and Saved. Different offices can share a label. An archive filter is a way to find records, and legal relationships require separate evidence.
+`GET /api/v1/buyers?q=law` lists matching buyer names and archive-wide counts. Add `&state=Bihar` to list only buyers with a tender in that worksite state, with counts within it. Use each returned `name` without changing its spelling in the `buyer` filter on `GET /api/v1/tenders`. The selector works in Discover and Saved. Different offices can share a label. An archive filter is a way to find records, and legal relationships require separate evidence.
 
 [National](http://localhost:3000/?scope=national) limits results to selected Union departments, institutions and public enterprises. It uses [reviewed exact labels](lib/national.ts) independently of worksite location. The sample has four IIT Kanpur invitations. The Meghalaya Central Road Branch and National Law School do not qualify. `GET /api/v1/buyers?scope=national` includes zero-count choices such as CPWD and Indian Railways. Selecting one shows a link from the [portal directory](public/portals.json). Zero refers only to the archive. Portal availability and nationwide coverage remain unknown.
 

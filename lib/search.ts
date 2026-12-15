@@ -35,8 +35,8 @@ function parseScope(scope?: string): Query['scope'] {
 }
 
 export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
-  const get = parameters(params, ['q', 'cursor', 'scope']);
-  return { scope: parseScope(get('scope', 12)), q: get('q', buyerNameLimit), cursor: get('cursor', 80) };
+  const get = parameters(params, ['q', 'cursor', 'scope', 'state']);
+  return { scope: parseScope(get('scope', 12)), q: get('q', buyerNameLimit), state: get('state', 100), cursor: get('cursor', 80) };
 }
 
 export function parseQuery(params: URLSearchParams): Query {
@@ -293,11 +293,32 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
   // An empty choice is useful only when the directory can route the visitor onward.
   const nationalLabels = labels(nationalDepartments.keys(), true)
     .filter(row => row.count > 0 || nationalDepartments.get(row.name)?.portal);
-  function searchBuyers({ q, cursor, scope }: BuyerQuery): BuyerResults {
-    const buyers = scope ? nationalLabels : archiveLabels;
+  // Counts within one worksite state: each tender counts once if any lot is in that state.
+  const stateLabelCache = new Map<string, typeof archiveLabels>();
+  const stateLabels = (state: string, national: boolean) => {
+    if (!states.includes(state)) return []; // an unknown state lists nothing and is never cached
+    const key = (national ? 'n:' : 'a:') + state;
+    let rows = stateLabelCache.get(key);
+    if (!rows) {
+      const counts = new Map<string, number>();
+      for (const row of index) {
+        if (row.lots.some(l => l.lot.state === state)) counts.set(row.item.buyer, (counts.get(row.item.buyer) ?? 0) + 1);
+      }
+      const base = national ? nationalLabels : archiveLabels;
+      rows = base.filter(r => counts.has(r.name)).map(r => ({ ...r, count: counts.get(r.name)! }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en') ||
+          (a.name === b.name ? 0 : a.name < b.name ? -1 : 1));
+      stateLabelCache.set(key, rows);
+    }
+    return rows;
+  };
+  function searchBuyers({ q, cursor, scope, state }: BuyerQuery): BuyerResults {
+    const buyers = state ? stateLabels(state, !!scope) : scope ? nationalLabels : archiveLabels;
     const tokens = fold(q || '').split(' ').filter(Boolean);
     const matches = !q ? buyers : buyers.filter(row => tokens.length && tokens.every(t => row.text.includes(t)));
-    const { items, total, next } = page(matches, cursor, scope ? [revision, 'buyers', q, scope, nationalLabels] : [revision, 'buyers', q]);
+    const criteria: unknown[] = scope ? [revision, 'buyers', q, scope, nationalLabels] : [revision, 'buyers', q];
+    if (state) criteria.push(['state', state]);
+    const { items, total, next } = page(matches, cursor, criteria);
     return { items: items.map(({ name, count }) => ({ name, count })), total, next, asOf };
   }
 
