@@ -7,6 +7,7 @@ from live import gepnic as g
 
 SERVICE = g.Service(s.ORIGIN, s.SERVICE)
 ROUTE = "https://etenders.demo.example/nggepnic_home_service/home/get-home-page-active-tenders"
+NEW = dict(estimate=None, emd=None, emd_exempt=None, fee=None, processing=None)  # L10.03: absent outside a detail
 
 
 def read(body, status=200):
@@ -23,7 +24,7 @@ def expected_row(n, closing, opening, unknown=None):
     return {"work_item_id": s.work_id(n), "tender_id": None, "reference": f"DEMO/RD/{n:03d}/2026-27",
             "title": f"Resurfacing of Lakeview Link Road Section {n}", "published": None,
             "closing": closing, "opening": opening, "org_chain": None, "status": None,
-            "stage": None, "unknown": unknown or {}, "source_key": "gepnic:demo", "tenant": "demo",
+            "stage": None, **NEW, "unknown": unknown or {}, "source_key": "gepnic:demo", "tenant": "demo",
             "route": ROUTE, "body_sha256": sha256(FIXED).hexdigest()}
 
 

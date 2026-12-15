@@ -6,6 +6,7 @@ from live import gepnic as g
 
 SERVICE = g.Service(s.ORIGIN, s.SERVICE)
 ROUTE = "https://etenders.demo.example/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise"
+NEW = dict(estimate=None, emd=None, emd_exempt=None, fee=None, processing=None)  # L10.03: absent outside a detail
 TENDERS = [s.org_row(n) for n in range(1, 26)]
 
 
@@ -42,7 +43,7 @@ class Orgwise(s.Offline):
             "reference": "DWB/SWD/025/2026-27", "title": "Desilting of Storm Water Drain Reach 25",
             "org_chain": ["Demo Water Board", "North Circle", "Works Division"],
             "published": "2026-12-14T13:25:00Z", "closing": "2026-12-22T03:30:00Z",
-            "opening": "2026-12-23T03:30:00Z", "status": None, "stage": None, "unknown": {},
+            "opening": "2026-12-23T03:30:00Z", "status": None, "stage": None, **NEW, "unknown": {},
             "source_key": "gepnic:demo", "tenant": "demo", "route": ROUTE,
             "body_sha256": sha256(bodies[2]).hexdigest()})
 

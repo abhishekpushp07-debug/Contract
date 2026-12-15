@@ -53,7 +53,7 @@ class FixedInput(Seeded):
             ("front-end-latest-active-tenders-orgwise", t.SEED)])
         self.assertEqual(fabric.times, [s.NOW + 8 * n for n in range(9)])
         self.assertEqual((code, doc), (0, {"status": "done", "stopped": None, "requests": 9, "portals": {"demo": {
-            "status": "ok", "code": "demo", "reasons": [], "details": 1, "pages": 2, "orgs_known": 2,
+            "status": "ok", "code": "demo", "reasons": [], "backfilled": 0, "details": 1, "pages": 2, "orgs_known": 2,
             "orgs_complete": 2, "seeds": {"tried": 1, "confirmed": 1, "unconfirmed": 0}, "tenders": 5,
             "not_listed": 0, "coverage": "2 organisations known so far for demo; the portal's own organisation "
                                          "list is captcha-gated and not used"}}}))

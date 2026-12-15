@@ -30,7 +30,7 @@ class PortalRun(s.Offline):
         self.assertEqual(kinds(fabric), ["robots.txt", "home", "get-home-page-content-by-portal-url",
                                          "get-home-page-active-tenders", "tender-details"]
                          + ["front-end-latest-active-tenders-orgwise"] * 3)
-        self.assertEqual(r.report["demo"], dict(status="ok", code="demo", reasons=[], details=1, pages=3,
+        self.assertEqual(r.report["demo"], dict(status="ok", code="demo", reasons=[], details=1, backfilled=0, pages=3,
                                                 orgs_known=1, orgs_complete=1))
         self.assertEqual(r.registry, {"demo": {s.ORG: {"first_seen": "2027-01-15T08:00:32Z", "last_seen": "2027-01-15T08:00:56Z"}}})
         offsets = [json.loads(b)["offset"] for _, u, b in fabric.log if u.endswith("orgwise")]

@@ -2,7 +2,9 @@
 
 State is plain dicts, changed only by pure functions that return a new dict (or raise Refused
 and change nothing). Files are sealed: canonical JSON with a kind and a sha256, written
-atomically. A file that does not verify is refused, never reset. Instants are UTC strings.
+atomically. A file that does not verify is refused, never reset. Instants are UTC strings. A detail's
+L10.03 values (estimate, emd, fee, processing: whole rupees; emd_exempt: a flag) are stored with it when
+read; an entry written before L10.03 simply lacks them and loads unchanged.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -82,6 +84,16 @@ def _validate(kind, data):
                 datetime.strptime(item, "%Y-%m-%dT%H:%M:%SZ")  # ValueError (so Corrupt) for 0000-00-00 or 31 Feb
 
 
+def _kind(key, value):
+    """A stored field is text, except the L10.03 values: whole rupees (bool is not a number) and
+    the exemption flag. Entries written before L10.03 simply lack them."""
+    if key == "emd_exempt":
+        return type(value) is bool
+    if key in RUPEES:
+        return type(value) is int and 0 <= value <= g.MAX_RUPEES
+    return isinstance(value, str)
+
+
 def _entry(item):
     scopes = ("detail", "page")
     _need(set(item) == {"first_seen", "last_seen", "last_changed", "digest", "fields", "previous", "not_listed_since"})
@@ -94,7 +106,7 @@ def _entry(item):
           and all(isinstance(v, str) and _SHA.fullmatch(v) for v in previous))
     for f in fields.values():
         _need(isinstance(f, dict) and set(f) <= set(FIELDS) and g._is(f.get("work_item_id"), g._WORK_ITEM)
-              and all(isinstance(v, str) for k, v in f.items() if k != "org_chain"))
+              and all(_kind(k, v) for k, v in f.items() if k != "org_chain"))
         _need("org_chain" not in f or (isinstance(f["org_chain"], list) and f["org_chain"]
                                       and all(isinstance(v, str) for v in f["org_chain"])))
     return True
@@ -187,7 +199,8 @@ def coverage(registry, code):
 # of the response each scope's fields came from, the digests they replaced, and not_listed_since.
 
 FIELDS = ("work_item_id", "tender_id", "reference", "title", "published", "closing", "opening",
-          "org_chain", "status", "stage")
+          "org_chain", "status", "stage", "estimate", "emd", "emd_exempt", "fee", "processing")
+RUPEES = ("estimate", "emd", "fee", "processing")  # L10.03: whole rupees, detail scope only
 
 
 def put(store, outcome, now):
