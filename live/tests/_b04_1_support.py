@@ -4,7 +4,9 @@ Arm the tripwire before importing live code; every child process arms it too. So
 outcomes are invented. Instants are UTC; IST is UTC+05:30 with no daylight saving. No test sleeps: clocks are
 injected, threads wait on events and child processes wait on a byte from the parent.
 """
+from contextlib import redirect_stdout
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -83,6 +85,21 @@ class Store(unittest.TestCase):
         self.assertEqual(self.stored(), before)
         self.assertEqual((self.dir / "runner.json").stat().st_ino, inode)
         return result
+
+    def edit(self, change):
+        """Change runner.json in place, as a hand edit or a restored backup would; its mode stays 0600."""
+        state = self.state()
+        change(state)
+        (self.dir / "runner.json").write_text(json.dumps(state))
+
+    def cli(self, *argv, token=None):
+        """main() on this store with the clock at T0: (exit code, the JSON line it printed)."""
+        from live.runner import main
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main([*argv, "--state-dir", str(self.dir), "--token", str(token or self.token)],
+                        clock=lambda: T0_SECONDS)
+        return code, json.loads(out.getvalue())
 
     def assert_rejected(self, pattern, call):
         """call() raises ValueError matching pattern and writes nothing."""
