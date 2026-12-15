@@ -74,6 +74,21 @@ TMP_AGE = 3600  # seconds after which a leftover temp file is removed
 BUYER_LIMIT = 256  # buyerNameLimit in lib/catalogue.ts, in UTF-16 code units as JS counts
 EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
+
+# L10.01 The state a lot is listed under, so the site's state filter can find live tenders. It is the
+# state whose own government portal published the tender, or the state of a known single-state body on
+# a central portal; never a guess from a title. The note says so, because an issuing state is not a
+# confirmed worksite. Labels are those of geo/data/directory.json.
+PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Uttar Pradesh",
+                 "mptenders.gov.in": "Madhya Pradesh", "wbtenders.gov.in": "West Bengal",
+                 "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
+                 "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand",
+                 "tntenders.gov.in": "Tamil Nadu"}
+ORG_STATES = {"Delhi Development Authority": "Delhi"}
+STATES = frozenset(PORTAL_STATES.values()) | frozenset(ORG_STATES.values()) | {"Bihar"}
+PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
+ORG_STATE_NOTE = "Listed under {}: issued by {}. The exact worksite is not confirmed."
+
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _JS_SPACE = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
@@ -86,7 +101,7 @@ STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
-_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd"}
+_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd", "state"}
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -144,8 +159,18 @@ def merged(entry):
 
 # L04.01 Map.
 
+def issuing_state(origin, buyer):
+    """(state, note) for a GePNIC row, or (None, None) when neither the portal nor the buyer names one."""
+    state = PORTAL_STATES.get(urlsplit(origin).hostname or "")
+    if state is not None:
+        return state, PORTAL_STATE_NOTE.format(state)
+    state = ORG_STATES.get(buyer)
+    return (state, ORG_STATE_NOTE.format(state, buyer)) if state is not None else (None, None)
+
+
 def to_tender(code, origin, tender_id, entry):
-    """One stored row as a Tender record (lib/catalogue.ts). It never carries a worksite."""
+    """One stored row as a Tender record (lib/catalogue.ts). It never carries a district or city; the
+    state is the issuing state (L10.01), with a note that the worksite is not confirmed."""
     f = merged(entry)
     title, chain, reference = f["title"], f["org_chain"], f.get("reference") or tender_id
     deadline = _instant(f["closing"]).astimezone(IST).strftime("%Y-%m-%dT%H:%M")
@@ -157,6 +182,10 @@ def to_tender(code, origin, tender_id, entry):
               "checked": _instant(entry["last_seen"]).isoformat(), "lots": [lot]}
     if len(chain) > 1:
         record["division"] = chain[-1]
+    state, note = issuing_state(origin, chain[0])
+    if state is not None:
+        lot["state"] = state
+        lot["notes"].append(note)
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
     return record
@@ -263,7 +292,8 @@ def _lot_valid(lot):
         return False
     links = evidence + [change.get("evidence") for change in changes]
     return (isinstance(lot.get("id"), str) and lot["id"] != "" and isinstance(lot.get("title"), str)
-            and lot.get("timeZone", "IST") == "IST" and _estimate_valid(lot.get("estimate", 0)) and _estimate_valid(lot.get("emd", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
+            and lot.get("timeZone", "IST") == "IST" and ("state" not in lot or (isinstance(lot["state"], str) and lot["state"] in STATES))
+            and _estimate_valid(lot.get("estimate", 0)) and _estimate_valid(lot.get("emd", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
             and ("deadline" not in lot or (isinstance(deadline, str) and _day(deadline[:10])
                                            and _LOCAL.fullmatch(deadline) is not None)))
 

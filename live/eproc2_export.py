@@ -51,6 +51,7 @@ from live import gepnic_store as st
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
         "reference; the portal has no stable public link to one tender.")
+STATE = "Bihar"  # L10.01: the issuing state, so the site's state filter finds these tenders
 ESTIMATE_NOTE = "Estimated value as published on Bihar eProcurement."
 FEES_NOTE = "{}, as published on Bihar eProcurement."
 EXEMPT_NOTE = " EMD exemption is allowed for eligible bidders; check the NIT."
@@ -107,15 +108,16 @@ def docs_note(docs):
 # L06.03 Map.
 
 def to_tender(row, depts, checked, detail=None):
-    """One row as a Tender record (lib/catalogue.ts). It never carries a worksite. A stored detail
+    """One row as a Tender record (lib/catalogue.ts). It never carries a district or city; the state is
+    Bihar, the issuing state (L10.01), with a note that the worksite is not confirmed. A stored detail
     (L08.01) adds the estimated value, and the division when its office chain has more than two
     levels and its second office is the buyer (the department): an issuing office is no worksite.
     L09.01: its payments add lot.emd and the fees note, its documents the documents note, last."""
     names = p.chain(depts, row.dept)
     deadline = moment(row.end).astimezone(ex.IST).strftime("%Y-%m-%dT%H:%M")
     lot = {"id": "notice", "title": row.title, "deadline": deadline, "timeZone": "IST", "evidence": [],
-           "changes": [], "notes": [NOTE.format(row.id, row.ref)],
-           "aliases": list(dict.fromkeys((str(row.id), row.ref)))}
+           "changes": [], "notes": [NOTE.format(row.id, row.ref), ex.PORTAL_STATE_NOTE.format(STATE)],
+           "aliases": list(dict.fromkeys((str(row.id), row.ref))), "state": STATE}
     record = {"id": f"bihar-{row.id}", "reference": row.ref, "title": row.title, "buyer": names[-1] if len(names) < 3 else names[1],
               "category": ex.categorize(row.title), "source": SOURCE, "checked": checked.isoformat(),
               "issued": moment(row.published).astimezone(ex.IST).date().isoformat(), "lots": [lot]}

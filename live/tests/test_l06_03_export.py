@@ -15,6 +15,7 @@ from live import gepnic_store as st
 
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
         "reference; the portal has no stable public link to one tender.")
+LISTED = "Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed."
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 CHECKED = "2026-12-20T06:00:00+00:00"
 EXCLUDED = {"cancelled": 1, "closed": 1, "no-department": 1, "not-open": 1, "published-in-future": 1}
@@ -22,8 +23,8 @@ ROAD = {"id": "bihar-900002", "reference": "DRD/DEMO/NIT-07/2026", "title": "Con
         "buyer": "Demo Roads Department", "division": "Demo Roads Division North", "category": "Road works",
         "source": SOURCE, "checked": CHECKED, "issued": "2026-12-16",
         "lots": [{"id": "notice", "title": "Construction of road at Demo Ward 4", "deadline": "2026-12-22T15:30",
-                  "timeZone": "IST", "evidence": [], "changes": [], "notes": [NOTE.format(900002, "DRD/DEMO/NIT-07/2026")],
-                  "aliases": ["900002", "DRD/DEMO/NIT-07/2026"]}]}
+                  "timeZone": "IST", "evidence": [], "changes": [], "notes": [NOTE.format(900002, "DRD/DEMO/NIT-07/2026"), LISTED],
+                  "aliases": ["900002", "DRD/DEMO/NIT-07/2026"], "state": "Bihar"}]}
 
 
 def summary(**change):
@@ -104,7 +105,7 @@ class Map(f.Offline):
         # 2026-12-14T16:30Z is 22:00 IST; 2026-12-24T20:30Z is 02:00 IST on the 25th
         self.assertEqual((record["lots"][0]["aliases"], record["issued"], record["lots"][0]["deadline"]),
                          (["7"], "2026-12-14", "2026-12-25T02:00"))
-        self.assertEqual(record["lots"][0]["notes"], [NOTE.format(7, "7")])
+        self.assertEqual((record["lots"][0]["notes"], record["lots"][0]["state"]), ([NOTE.format(7, "7"), LISTED], "Bihar"))
         self.assertEqual((record["id"], record["source"], record["category"]), ("bihar-7", SOURCE, "Furniture"))
 
     def test_the_exclusion_order_and_the_time_edges(self):

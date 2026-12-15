@@ -17,6 +17,7 @@ PRE = ef.PREVIEW
 WATER = ["Government of Bihar", "Demo Water Department", "Demo Chief Engineer", "Demo Water Division"]
 ROADS = ["Government of Bihar", "Demo Roads Department", "Demo Roads Circle", "Demo Roads Division East"]
 ORDER = [900006, 900008, 900002, 900001, 900007, 900004]  # open, not cancelled, newest published first
+LISTED = "Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed."
 
 
 def preview(tid, pac=50391525.0, flag="Y", offices=None, **top):
@@ -87,11 +88,11 @@ class Fixed(f.Offline):
         water, roads, root = by["bihar-900001"], by["bihar-900002"], by["bihar-900008"]
         note = "Estimated value as published on Bihar eProcurement."
         self.assertEqual((water["division"], water["lots"][0]["estimate"], water["lots"][0]["notes"][1:]),
-                         ("Demo Water Division", 50391525, [note]))
-        self.assertEqual(len(water["lots"][0]["notes"]), 2)
+                         ("Demo Water Division", 50391525, [LISTED, note]))
+        self.assertEqual((len(water["lots"][0]["notes"]), water["lots"][0]["state"]), (3, "Bihar"))
         # flag N: no estimate and no note; the division of the detail replaces the tree's
         self.assertEqual((roads["division"], "estimate" in roads["lots"][0], len(roads["lots"][0]["notes"])),
-                         ("Demo Roads Division East", False, 1))
+                         ("Demo Roads Division East", False, 2))
         # one office only: no division; the estimate is still shown
         self.assertEqual(("division" in root, root["lots"][0]["estimate"]), (False, 1200))
         for record in by.values():
