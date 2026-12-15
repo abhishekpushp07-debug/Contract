@@ -76,6 +76,8 @@ EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
 NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable public link to one tender."
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+_PORTAL_NAME_BAD = re.compile(r"[\x00-\x1f\x7f-\x9f/\\]")  # \p{Cc}, "/" and "\\"
+_PORTAL_KINDS = frozenset({"pdf", "xls", "xlsx", "doc", "docx", "zip", "rar", "dwg", "jpg", "jpeg", "png", "file"})
 _JS_SPACE = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
              "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")  # what JS trim() removes
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -86,7 +88,7 @@ STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
-_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd"}
+_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd", "portalFiles"}
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -256,12 +258,27 @@ def _estimate_valid(value):
     return type(value) is int and 0 <= value <= 10 ** 12
 
 
+def _portal_files_valid(files):
+    """lib/search.ts validPortalFiles: 1 to 12 files, each {name, kind, size?} and nothing else."""
+    def one(f):
+        if not (isinstance(f, dict) and set(f) <= {"name", "kind", "size"} and {"name", "kind"} <= set(f)):
+            return False
+        name, kind, size = f["name"], f["kind"], f.get("size")
+        return (isinstance(name, str) and 1 <= len(name.encode("utf-16-le")) // 2 <= 120
+                and name == name.strip(_JS_SPACE) and _PORTAL_NAME_BAD.search(name) is None
+                and isinstance(kind, str) and kind in _PORTAL_KINDS
+                and ("size" not in f or (type(size) is int and 0 <= size <= 2 ** 31)))
+    return isinstance(files, list) and 1 <= len(files) <= 12 and all(one(f) for f in files)
+
+
 def _lot_valid(lot):
     evidence, changes, deadline = lot.get("evidence"), lot.get("changes"), lot.get("deadline")
     if not (set(lot) <= _LOT_KEYS and isinstance(evidence, list) and isinstance(changes, list)
             and all(isinstance(change, dict) for change in changes)):
         return False
     links = evidence + [change.get("evidence") for change in changes]
+    if "portalFiles" in lot and not _portal_files_valid(lot["portalFiles"]):
+        return False
     return (isinstance(lot.get("id"), str) and lot["id"] != "" and isinstance(lot.get("title"), str)
             and lot.get("timeZone", "IST") == "IST" and _estimate_valid(lot.get("estimate", 0)) and _estimate_valid(lot.get("emd", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
             and ("deadline" not in lot or (isinstance(deadline, str) and _day(deadline[:10])

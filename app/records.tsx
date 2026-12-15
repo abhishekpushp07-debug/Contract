@@ -4,7 +4,7 @@ import {
   Archive, ArrowRight, ArrowUpRight, Bookmark, Check, Clock3, FileText, History, Link2, MapPin, X
 } from "lucide-react";
 import type { Lot, Tender } from "../lib/catalogue";
-import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lotPath, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
+import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lotPath, portalFileLine, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
 import { lotDetail } from "../lib/notices";
 import styles from "./notice-detail.module.css";
 import NoticeSources from "./notice-sources";
@@ -267,7 +267,14 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
               <small className={styles.file}>Source only{e.filename && " · " + e.filename}</small>
               {e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17} aria-hidden="true"/>
           </a>)}
-          {!detail.documents.length && <p>{live ? "No document was confirmed for this lot." : "No document was confirmed in this archive."}</p>}
+          {!!lot.portalFiles?.length && <>
+            {lot.portalFiles.map((f, i) => <div className="document" key={"portal-" + i}>
+              <FileText size={19} aria-hidden="true"/><span>{f.name}
+                <small className={styles.file}>{portalFileLine(f)}</small></span>
+            </div>)}
+            <p>Download these files from the tender's page on the issuer's portal; this site does not hold copies.</p>
+          </>}
+          {!detail.documents.length && !lot.portalFiles?.length && <p>{live ? "No document was confirmed for this lot." : "No document was confirmed in this archive."}</p>}
           <p className="archive-note"><Clock3 size={16}/>{live ? "This listing may omit later changes or files. Check the issuer’s site before relying on these terms." : "The archive may omit later changes or files. Check the issuer’s site before relying on these terms."}</p>
         </section>
       </div>}

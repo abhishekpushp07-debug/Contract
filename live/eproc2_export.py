@@ -18,10 +18,9 @@ lot "notice" with the closing time in IST (timeZone "IST"), no evidence or chang
 the tender ID and reference, and aliases [ID, reference]. A stored detail (L08.01) adds lot.estimate and its note, and division = the last office when the
 office chain has more than two levels and its second office is the buyer. L09.01: a stored detail's
 payments add lot.emd (0 included) and one note of the tender and processing fees (with a sentence
-when the EMD may be exempted; that sentence alone when no fee is known), and its documents one
-note listing each by name, kind and size,
-LAST; a document's stored ref is never exported. The notes go: tender ID and reference, estimate,
-fees, documents. State, district and city are never set.
+when the EMD may be exempted; that sentence alone when no fee is known), and its documents
+lot.portalFiles [{name, kind, size?}] (L09.03: no documents note; size left out when unknown); a
+document's stored ref is never exported. The notes go: tender ID and reference, estimate, fees. State, district and city are never set.
 Select: a row is exported only when it is not cancelled, has the open status (3), has a department
 chain, was published by `now`, not after it closes, and closes after `now`. Each excluded row is
 counted under its first reason, in that order; rows the fetch already refused are counted as
@@ -54,8 +53,6 @@ NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on t
 ESTIMATE_NOTE = "Estimated value as published on Bihar eProcurement."
 FEES_NOTE = "{}, as published on Bihar eProcurement."
 EXEMPT_NOTE = " EMD exemption is allowed for eligible bidders; check the NIT."
-DOCS_NOTE = ("Documents published with this tender on Bihar eProcurement: {}. Download them from the tender's page on "
-             "the portal.")
 MIB = 1024 * 1024
 PREFIX = "bihar"
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -98,10 +95,10 @@ def size_text(size):
     return f"{tenths // 10}.{tenths % 10} MB"
 
 
-def docs_note(docs):
-    """The one note listing the stored documents [name, kind, size, ref] in their order. ref is
-    never read here."""
-    return DOCS_NOTE.format("; ".join(f"{name} ({kind.upper()}, {size_text(size)})" for name, kind, size, _ in docs))
+def portal_files(docs):
+    """lot.portalFiles from the stored documents [name, kind, size, ref], in order: size is left out
+    when None. ref is never read here."""
+    return [{"name": name, "kind": kind} | ({} if size is None else {"size": size}) for name, kind, size, _ in docs]
 
 
 # L06.03 Map.
@@ -110,7 +107,7 @@ def to_tender(row, depts, checked, detail=None):
     """One row as a Tender record (lib/catalogue.ts). It never carries a worksite. A stored detail
     (L08.01) adds the estimated value, and the division when its office chain has more than two
     levels and its second office is the buyer (the department): an issuing office is no worksite.
-    L09.01: its payments add lot.emd and the fees note, its documents the documents note, last."""
+    L09.01: its payments add lot.emd and the fees note, its documents lot.portalFiles (no note)."""
     names = p.chain(depts, row.dept)
     deadline = moment(row.end).astimezone(ex.IST).strftime("%Y-%m-%dT%H:%M")
     lot = {"id": "notice", "title": row.title, "deadline": deadline, "timeZone": "IST", "evidence": [],
@@ -136,7 +133,7 @@ def to_tender(row, depts, checked, detail=None):
             if note is not None:
                 lot["notes"].append(note)
         if detail.get("docs"):
-            lot["notes"].append(docs_note(detail["docs"]))
+            lot["portalFiles"] = portal_files(detail["docs"])
     return record
 
 

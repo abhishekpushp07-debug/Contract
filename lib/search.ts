@@ -184,6 +184,9 @@ function validate(t: Tender) {
         throw new Error('Invalid or uncited submission start in ' + t.id);
       }
     }
+    if (lot.portalFiles !== undefined && !validPortalFiles(lot.portalFiles)) {
+      throw new Error('Invalid portal files in ' + t.id);
+    }
     if ((lot.emdPercent != null && (!Number.isFinite(lot.emdPercent) || lot.emdPercent < 0 || lot.emdPercent > 100)) ||
         (lot.timeZone !== undefined && lot.timeZone !== 'IST') ||
         !lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
@@ -196,6 +199,19 @@ function validate(t: Tender) {
       throw new Error('Invalid lot in ' + t.id);
     }
   }
+}
+
+const PORTAL_KINDS = new Set(['pdf', 'xls', 'xlsx', 'doc', 'docx', 'zip', 'rar', 'dwg', 'jpg', 'jpeg', 'png', 'file']);
+function validPortalFiles(files: unknown) {
+  return Array.isArray(files) && files.length >= 1 && files.length <= 12 && files.every(f => {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
+    const { name, kind, size } = f as Record<string, unknown>;
+    return Object.keys(f).every(k => k === 'name' || k === 'kind' || k === 'size') &&
+      typeof name === 'string' && name.length >= 1 && name.length <= 120 && name === name.trim() &&
+      !/[\p{Cc}\/\\]/u.test(name) &&
+      typeof kind === 'string' && PORTAL_KINDS.has(kind) &&
+      (size === undefined || (Number.isInteger(size) && (size as number) >= 0 && (size as number) <= 2 ** 31));
+  });
 }
 
 type Match = { item: Tender; lot: Lot; score: number; position: number; rankIssued: string };
@@ -251,7 +267,7 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
       const files = lot.evidence.flatMap(e => [
         e.label, e.note || '', new URL(e.url).pathname.split('/').at(-1) || '',
       ]);
-      const words = normalize([...common, headline, ...files,
+      const words = normalize([...common, headline, ...files, ...(lot.portalFiles ?? []).map(f => f.name),
         lot.estimate != null ? 'estimated value' : '',
         lot.emd != null ? 'emd bid deposit' : '',
         ...lot.changes.map(c => c.evidence.label),

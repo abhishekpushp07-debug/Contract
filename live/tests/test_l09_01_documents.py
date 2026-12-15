@@ -76,9 +76,9 @@ STORED = {"estimate": 50391525, "offices": WATER,
                    ["Demo Site Plan.dwg", "dwg", None, R4]],
           "pay": {"emd": 92900, "fee": 5000, "processing": 1180, "exempt": False}}
 FEES_NOTE = "Tender fee ₹5,000 and processing fee ₹1,180, as published on Bihar eProcurement."
-DOCS_NOTE = ("Documents published with this tender on Bihar eProcurement: Demo NIT 41 R1.pdf (PDF, 11 KB); "
-             "Demo BOQ Sheet.xlsx (XLSX, 1.5 MB); Demo Site Plan.dwg (DWG, size not stated). Download them from the "
-             "tender's page on the portal.")
+PORTAL_FILES = [{"name": "Demo NIT 41 R1.pdf", "kind": "pdf", "size": 10241},
+                {"name": "Demo BOQ Sheet.xlsx", "kind": "xlsx", "size": 1572864},
+                {"name": "Demo Site Plan.dwg", "kind": "dwg"}]
 NONE = {"docs": [], "pay": {"emd": None, "fee": None, "processing": None, "exempt": None}}
 
 
@@ -156,7 +156,8 @@ class Fixed(f.Offline):
         code, _ = ee.export(self.state, self.editions, f.NOW)
         self.assertEqual(code, 0)
         lot = records(self.editions)["bihar-900001"]["lots"][0]
-        self.assertEqual(lot["notes"], [ee.NOTE.format(900001, "DWD/DEMO/001/2026-27"), ee.ESTIMATE_NOTE, FEES_NOTE, DOCS_NOTE])
+        self.assertEqual(lot["notes"], [ee.NOTE.format(900001, "DWD/DEMO/001/2026-27"), ee.ESTIMATE_NOTE, FEES_NOTE])
+        self.assertEqual(lot["portalFiles"], PORTAL_FILES)
         self.assertEqual((lot["estimate"], lot["emd"]), (50391525, 92900))
 
     def test_nothing_else_changes_the_notes_are_appended_in_order_with_the_documents_last(self):
@@ -172,7 +173,7 @@ class Fixed(f.Offline):
         self.assertEqual(sorted(before), sorted(after))
         old = before["bihar-900001"]
         lot = old["lots"][0]
-        expected = old | {"lots": [lot | {"emd": 92900, "notes": lot["notes"] + [FEES_NOTE, DOCS_NOTE]}]}
+        expected = old | {"lots": [lot | {"emd": 92900, "notes": lot["notes"] + [FEES_NOTE], "portalFiles": PORTAL_FILES}]}
         self.assertEqual(after["bihar-900001"], expected)
         self.assertEqual((old["division"], lot["estimate"], len(lot["notes"])), ("Demo Water Division", 50391525, 2))
         for other in ("bihar-900002", "bihar-900008"):
@@ -185,7 +186,7 @@ class Fixed(f.Offline):
         self.assertEqual((code, summary["status"], summary["exported"]), (0, "written", 3))
         merged = self.editions / json.loads((self.editions / "current.json").read_text())["file"]
         lot = next(r for r in json.loads(merged.read_text()) if r["id"] == "bihar-900001")["lots"][0]
-        self.assertEqual((lot["emd"], lot["notes"][-2:]), (92900, [FEES_NOTE, DOCS_NOTE]))
+        self.assertEqual((lot["emd"], lot["notes"][-1:], lot["portalFiles"]), (92900, [FEES_NOTE], PORTAL_FILES))
 
 
 class Documents(f.Offline):
@@ -354,8 +355,8 @@ class Payments(f.Offline):
         ee.export(self.state, self.editions, f.NOW)
         by = records(self.editions)
         self.assertEqual(by["bihar-900001"]["lots"][0]["notes"][1:], [
-            ee.ESTIMATE_NOTE, exempt, "Documents published with this tender on Bihar eProcurement: Demo NIT.pdf (PDF, 2 KB). "
-            "Download them from the tender's page on the portal."])
+            ee.ESTIMATE_NOTE, exempt])
+        self.assertEqual(by["bihar-900001"]["lots"][0]["portalFiles"], [{"name": "Demo NIT.pdf", "kind": "pdf", "size": 2048}])
         notes = by["bihar-900002"]["lots"][0]["notes"]
         self.assertEqual(notes[-1], "Tender fee ₹5,000, as published on Bihar eProcurement. " + exempt)
         self.assertEqual(" ".join(notes).count(exempt), 1)
@@ -379,11 +380,10 @@ class Sizes(f.Offline):
             with self.subTest(size=size):
                 self.assertEqual(ee.size_text(size), want)
 
-    def test_the_documents_note_names_the_kind_in_capitals_and_never_the_ref(self):
-        note = ee.docs_note([["Demo Corrigendum", "file", None, R1], ["Demo.jpeg", "jpeg", 2048, R3]])
-        self.assertEqual(note, "Documents published with this tender on Bihar eProcurement: Demo Corrigendum (FILE, size not "
-                               "stated); Demo.jpeg (JPEG, 2 KB). Download them from the tender's page on the portal.")
-        self.assertNotIn(REF_MARK, note)
+    def test_the_portal_files_keep_the_kind_omit_an_unknown_size_and_never_carry_the_ref(self):
+        files = ee.portal_files([["Demo Corrigendum", "file", None, R1], ["Demo.jpeg", "jpeg", 2048, R3]])
+        self.assertEqual(files, [{"name": "Demo Corrigendum", "kind": "file"}, {"name": "Demo.jpeg", "kind": "jpeg", "size": 2048}])
+        self.assertNotIn(REF_MARK, json.dumps(files))
 
 
 class Corrupt(f.Offline):
@@ -492,7 +492,7 @@ class Personal(f.Offline):
                 with self.subTest(secret=secret, where=where):
                     self.assertNotIn(secret, text)
         self.assertIn(REF_MARK, raw)  # the refs are stored, for a later archive
-        self.assertIn(DOCS_NOTE, edition(self.editions))
+        self.assertIn('{"kind":"pdf","name":"Demo NIT 41 R1.pdf","size":10241}', edition(self.editions))  # the files, never their refs
 
     def test_of_a_template_item_only_the_allowed_fields_are_ever_read(self):
         read = {}
@@ -556,6 +556,30 @@ class SharedValidator(f.Offline):
             with self.subTest(bad=bad):
                 self.assertFalse(ex.valid(record | {"lots": [lot | {"emd": bad}]}))
         self.assertTrue(all(isinstance(n, str) for n in lot["notes"]))
+
+    def test_the_shared_validator_checks_portal_files_like_lib_search(self):
+        f.run(self.state, route=f.routes() | previews({900001: FIXED}), max_details=20)
+        ee.export(self.state, self.editions, f.NOW)
+        record = records(self.editions)["bihar-900001"]
+        lot = record["lots"][0]
+        one = {"name": "a.pdf", "kind": "pdf", "size": 1}
+        self.assertTrue(ex.valid(record))
+        self.assertFalse(any("Documents published" in n for n in lot["notes"]))
+        self.assertNotIn(REF_MARK, json.dumps(record))
+        good = ([one], [{"name": "a", "kind": "file"}], [one] * 12, [one | {"size": 0}], [one | {"size": 2 ** 31}],
+                [{"name": "x" * 120, "kind": "zip"}])
+        for files in good:
+            with self.subTest(good=files):
+                self.assertTrue(ex.valid(record | {"lots": [lot | {"portalFiles": files}]}))
+        bad = ([], [one] * 13, "x", {"name": "a", "kind": "pdf"}, [None], [{"name": "x" * 121, "kind": "pdf"}],
+               [one | {"name": ""}], [one | {"name": " a.pdf"}], [one | {"name": "a.pdf "}], [one | {"name": "a/b.pdf"}],
+               [one | {"name": "a\\b.pdf"}], [one | {"name": "a\nb.pdf"}], [one | {"name": "a\x85b.pdf"}], [one | {"name": 5}],
+               [one | {"kind": "exe"}], [one | {"kind": "PDF"}], [one | {"kind": None}], [one | {"size": 1.5}],
+               [one | {"size": -1}], [one | {"size": 2 ** 31 + 1}], [one | {"size": True}], [one | {"size": "1"}],
+               [one | {"ref": "x"}], [{"name": "a.pdf"}], [{"kind": "pdf"}])
+        for files in bad:
+            with self.subTest(bad=files):
+                self.assertFalse(ex.valid(record | {"lots": [lot | {"portalFiles": files}]}))
 
 
 # Part B: misses.

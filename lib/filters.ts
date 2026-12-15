@@ -114,6 +114,7 @@ export function matchesLot(lot: Lot, f: Filters) {
     && amount(lot.emd, f.emdMin, f.emdMax, f.emdUnknown)
     && day(lot.submissionStart?.slice(0, 10), f.startFrom, f.startTo)
     && day(lot.deadline?.slice(0, 10), f.closingFrom, f.closingTo, f.deadline)
+    // Linked means evidence links only; files the issuer's portal lists (lot.portalFiles) have no link and never count.
     && (!f.documents || !!(lot.evidence.length || lot.submissionStartEvidence) === (f.documents === 'linked'))
     && (!f.lotStatus || (lot.status || 'unmarked') === f.lotStatus);
 }

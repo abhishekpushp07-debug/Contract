@@ -35,8 +35,19 @@ export function documents(lot: Lot) {
   }
   const mirrored = [...files.values()].filter(v => v === 'mirrored').length;
   const linked = files.size - mirrored;
-  return [mirrored && mirrored + ' mirrored', linked && linked + ' source-only'].filter(Boolean).join(' · ')
-    || 'No file confirmed';
+  const portal = lot.portalFiles?.length ?? 0;
+  return [mirrored && mirrored + ' mirrored', linked && linked + ' source-only', portal && portal + ' on portal']
+    .filter(Boolean).join(' · ') || 'No file confirmed';
+}
+
+// "On the issuer's portal · PDF · 1.2 MB": the kind uppercased ("File" for the generic kind), the size when known.
+export function portalFileLine(f: NonNullable<Lot['portalFiles']>[number]) {
+  const parts = ["On the issuer's portal", f.kind === 'file' ? 'File' : f.kind.toUpperCase()];
+  if (f.size !== undefined) {
+    parts.push(f.size < 1048576 ? Math.ceil(f.size / 1024) + ' KB'
+      : (Math.floor((f.size * 20 + 1048576) / 2097152) / 10).toFixed(1) + ' MB');
+  }
+  return parts.join(' · ');
 }
 
 export function sourceFor(tender: Tender, lot: Lot) {

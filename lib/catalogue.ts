@@ -10,6 +10,8 @@ export type Lot = {
   emdPercent?: number; timeZone?: 'IST'; submissionStart?: string; submissionStartEvidence?: Evidence;
   changes: { from: string; to: string; evidence: Evidence }[];
   evidence: Evidence[]; notes: string[]; aliases?: string[];
+  // files the issuer's portal lists for this lot; no link, download them on the portal
+  portalFiles?: { name: string; kind: string; size?: number }[];
 };
 export type SourceTrace = {
   reference: string; issuedOn: string; noticeUrl: string; noticeObservedAt: string;
