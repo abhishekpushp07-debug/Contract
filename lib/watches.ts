@@ -286,7 +286,7 @@ export async function checkArchive(query: string, signal: AbortSignal, previous?
     }
     const page: Results = JSON.parse(body + decoder.decode());
     first ??= page;
-    check(page.mode === "archive" && page.asOf === first.asOf && page.total === first.total &&
+    check((page.mode === "archive" || page.mode === "live") && page.asOf === first.asOf && page.total === first.total &&
       Number.isSafeInteger(page.total) && page.total <= maxTenders && Array.isArray(page.items));
     check(page.items.length <= maxTenders);
     items.push(...page.items);

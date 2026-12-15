@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { liveStatus } from "../../../lib/banner";
 import Discovery from "../../discovery";
 import { worksitePath, type Place } from "../../../lib/cards";
 import { current, live, QueryError } from "../../../lib/search";
@@ -7,7 +8,7 @@ import { current, live, QueryError } from "../../../lib/search";
 export default async function Worksite({ params }: { params: Promise<{ place: string[] }> }) {
   // Render a live edition per request, and answer both searches from that edition.
   if (live) await connection();
-  const { search, statePaths } = current();
+  const { search, statePaths, edition } = current();
   const { place: parts } = await params;
   const [key, kind, name] = parts;
   const state = Object.keys(statePaths).find(s => statePaths[s] === "/worksites/" + key);
@@ -20,7 +21,7 @@ export default async function Worksite({ params }: { params: Promise<{ place: st
   try {
     const results = search(place);
     if (!results.total) notFound();
-    return <Discovery initial={initial} statePaths={statePaths} landing={{ place, results }}/>;
+    return <Discovery initial={initial} statePaths={statePaths} live={liveStatus(edition)} landing={{ place, results }}/>;
   } catch (error) {
     if (error instanceof QueryError) notFound();
     throw error;

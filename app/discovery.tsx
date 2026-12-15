@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
-  Archive, ArrowUpRight, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
+  Archive, ArrowUpRight, Clock3, Radio, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
+import type { LiveStatus } from "../lib/banner";
 import { getDiscovery as get, InvalidSearch } from "../lib/discovery-read";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
 import { WatchButton, WatchPanel } from "./watch-panel";
@@ -160,8 +161,8 @@ function DepartmentPicker({ value, scope, onChange }: {
   </div>;
 }
 
-export default function Discovery({ initial, statePaths, landing }: {
-  initial: Results; statePaths: StatePaths; landing?: Landing;
+export default function Discovery({ initial, statePaths, landing, live }: {
+  initial: Results; statePaths: StatePaths; landing?: Landing; live?: LiveStatus;
 }) {
   const [params, setParams] = useState<Address>({ ...empty, ...landing?.place });
   const landingKey = landing ? query(landing.place) : "";
@@ -397,8 +398,12 @@ export default function Discovery({ initial, statePaths, landing }: {
       <div className="hero">
         <div className="wrap">
           <h1>{inSaved ? "Saved tenders" : atLanding ? "Tenders in " + region : "Discover tenders"}</h1>
-          <p><Archive size={16}/>{inSaved ? "Saved in this browser · Archived records only" : "Archived sample · " + date(initial.asOf) + " UTC · No live listings"}</p>
-          <noscript><p>Showing the first archive page. Search opens the JSON archive. Enable JavaScript for filters and Saved.</p></noscript>
+          <p>{live ? (live.stale ? <Clock3 size={16}/> : <Radio size={16}/>) : <Archive size={16}/>}{inSaved
+            ? "Saved in this browser · " + (live ? "Current listings only" : "Archived records only")
+            : live ? live.text : "Archived sample · " + date(initial.asOf) + " UTC · No live listings"}</p>
+          <noscript>{live
+            ? <p>Showing the first page of live listings. Search opens the JSON API. Enable JavaScript for filters and Saved.</p>
+            : <p>Showing the first archive page. Search opens the JSON archive. Enable JavaScript for filters and Saved.</p>}</noscript>
           <form action={endpoint} role="search" className="search-box" onSubmit={e => {
             e.preventDefault();
             update({ q: q.trim() });
@@ -517,7 +522,7 @@ export default function Discovery({ initial, statePaths, landing }: {
             : failed?.key === key ?
             <div className="message"><CircleAlert/><h3>Search is unavailable</h3><button className="primary" onClick={() => setRetry(retry + 1)}>Try again</button></div>
             : !results.total && !loading ?
-            <div className="message"><Search/><h3>No matches in this {inSaved ? 'saved list' : 'archive'}</h3>
+            <div className="message"><Search/><h3>No matches in this {inSaved ? 'saved list' : live ? 'edition' : 'archive'}</h3>
               <p>{results.departmentPortal ? "No archived tenders match these filters. Check the official portal for current notices." :
                 buyer ? "Department names match exactly. Choose another name or remove a filter." :
                 scope ? "National includes selected Union authorities and institutions. Try removing a worksite or another filter." :
@@ -544,7 +549,7 @@ export default function Discovery({ initial, statePaths, landing }: {
     </main>
     <footer className="wrap">
       <span>contract</span>
-      <span>Archived public notices · Issuer local times</span>
+      <span>{live ? "Public notices" : "Archived public notices"} · Issuer local times</span>
       <button className="text-link" onClick={inform}>About data</button>
     </footer>
     {watching && <Modal title="Search watches" onDismiss={() => setWatching(false)} small>
@@ -560,11 +565,14 @@ export default function Discovery({ initial, statePaths, landing }: {
     {pickingBuyer && <Modal title="Choose department" onDismiss={() => setPickingBuyer(false)} small>
       <DepartmentPicker value={buyer} scope={scope} onChange={(buyer, scope) => { update({ buyer, scope }); setPickingBuyer(false); }}/>
     </Modal>}
-    {about && <Modal title="About this archive" onDismiss={() => setAbout(false)} small>
+    {about && <Modal title={live ? "About this data" : "About this archive"} onDismiss={() => setAbout(false)} small>
       <div className="about-content">
         <h2>Indian public tenders</h2>
         <p>Our goal is to cover all publicly advertised government tenders across India, from Union ministries and public enterprises to state, district and local authorities.</p>
-        <p>This archive contains {initial.total} records as of {date(initial.asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>
+        {live
+          ? <p>{live.stale ? "The live edition generated " + live.updated + " has expired and is being refreshed. It serves no listings now."
+            : "This live edition was generated " + live.updated + " and lists " + initial.total + " records still open."} The national share of tenders captured is unknown.</p>
+          : <p>This archive contains {initial.total} records as of {date(initial.asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>}
         <p><a href="/coverage" className="text-link">View source coverage</a> to check the last attempt, successful checks and gaps for each department.</p>
         <Coverage records={initial.total} asOf={initial.asOf}/>
         <p>National includes selected Union departments, institutions and public enterprises. The Department list includes national portals with zero archived tenders. Current availability is unknown.</p>
