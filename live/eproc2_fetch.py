@@ -34,7 +34,9 @@ payment mode or supporting document included, is dropped unread. A detail stored
 has no "docs" or "pay" and is not asked for again. The phase is skipped when robots.txt closes the
 preview path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked
 for again next round (a tender refused MISS_LIMIT times is not asked again while it is listed; the
-queue goes by miss count, fewest first, then newest published first) and never fails the round;
+queue goes by miss count, fewest first, then newest published first; among tenders at 2 misses,
+by sha256 of "<round instant // 600 s>:<id>", which rotates the lead fairly at any cadence and
+keeps no state) and never fails the round;
 robots.txt is applied to each preview URL; a timeout, network error, too large an answer, 401, 403,
 429, 5xx, redirect or a login/captcha page ends the phase and counts a miss for the tender it ended
 at, but never takes it past MISS_LIMIT - 1, so only a 404 (or another status that does not end the
@@ -380,10 +382,25 @@ def _miss(misses, key, ending=False):
     misses[key] = min(misses.get(key, 0) + 1, ENDING_MISSES if ending else MISS_LIMIT)
 
 
-def _details(session, headers, rows, old, misses, max_details, wall, robots):
+def _queue(rows, misses, epoch):
+    """The candidate order: fewest misses first, newest published first (then the higher id) at 0
+    and 1 miss. At ENDING_MISSES a tender may be one that always ends the phase, so newest first
+    would let the newest such tender lead every round and starve the others for good: there the
+    order is sha256 of "<epoch // MIN_INTERVAL in seconds>:<id>", a new draw each round (rounds are
+    at least MIN_INTERVAL apart) that is fair at any cadence and needs no state."""
+    window = epoch // int(MIN_INTERVAL.total_seconds())
+
+    def key(r):
+        count = misses.get(str(r.id), 0)
+        draw = sha256(f"{window}:{r.id}".encode()).hexdigest() if count >= ENDING_MISSES else ""
+        return count, draw, -r.published, -r.id
+    return sorted(rows, key=key)
+
+
+def _details(session, headers, rows, old, misses, max_details, wall, robots, epoch=0):
     """(details, {reason: count}, misses) for the tenders still listed. Stored details are kept,
     those stored before L09.01 (no "docs" or "pay") included; each open tender without one is asked for
-    once, fewest misses first, newest published first among equals, at most max_details of them,
+    once in _queue order (`epoch`: the round instant in epoch seconds), at most max_details of them,
     and none started at or after `wall` seconds from now. A tender whose preview robots.txt closes
     is counted (detail-robots-disallow) and not asked. A refused preview or a status that is no
     success (404 ...) is counted as detail-<reason> and is a miss; after MISS_LIMIT misses the
@@ -399,7 +416,7 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
                 counts["detail-robots-disallow"] += 1
             else:
                 todo.append(r)
-    todo = sorted(todo, key=lambda r: (misses.get(str(r.id), 0), -r.published, -r.id))[:max_details]
+    todo = _queue(todo, misses, epoch)[:max_details]
     for row in todo:
         due = session.mono() if session.last is None else max(session.mono(), session.last + session.gap)
         if due - begun >= wall:
@@ -467,7 +484,8 @@ def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WA
     if max_details > 0:
         skipped = "crawl-delay" if session.gap > GAP else "robots-disallow" if match(robots, [urlsplit(PREVIEW).path]) else None
         if skipped is None:
-            stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots)
+            epoch = int(ex._instant(fetched).timestamp())  # the round instant, as the state records it
+            stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots, epoch)
     if max_details > 0 or stored:
         data["details"] = stored
     if misses:
@@ -499,7 +517,11 @@ def _valid(data):
             assert all(isinstance(o, str) and p._text(o, p.NAME_LIMIT) == o for o in value["offices"])
             docs = value.get("docs", [])  # a detail stored before L09.01 has none
             assert isinstance(docs, list) and len(docs) <= p.MAX_DOCS
-            for doc in docs:  # exactly what the parser gives for its name and ref, so ref passed every rule
+            # Each stored doc must be exactly what attachment() gives for its name and ref today, so
+            # ref passed every rule. This re-validates docs stored by earlier rounds: a later change
+            # to _text, the ref pattern or DOC_KINDS can make an existing state corrupt, and needs
+            # a migration of the stored docs.
+            for doc in docs:
                 assert isinstance(doc, list) and len(doc) == 4 and (doc[2] is None or type(doc[2]) is int)
                 assert p.attachment(doc[0], doc[3]) == p.Doc(*doc)
             if "pay" in value:  # a detail stored before L09.01 has none

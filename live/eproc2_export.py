@@ -18,7 +18,8 @@ lot "notice" with the closing time in IST (timeZone "IST"), no evidence or chang
 the tender ID and reference, and aliases [ID, reference]. A stored detail (L08.01) adds lot.estimate and its note, and division = the last office when the
 office chain has more than two levels and its second office is the buyer. L09.01: a stored detail's
 payments add lot.emd (0 included) and one note of the tender and processing fees (with a sentence
-when the EMD may be exempted), and its documents one note listing each by name, kind and size,
+when the EMD may be exempted; that sentence alone when no fee is known), and its documents one
+note listing each by name, kind and size,
 LAST; a document's stored ref is never exported. The notes go: tender ID and reference, estimate,
 fees, documents. State, district and city are never set.
 Select: a row is exported only when it is not cancelled, has the open status (3), has a department
@@ -75,12 +76,13 @@ def indian(amount):
 
 
 def fees_note(pay):
-    """The one note of the tender and processing fees, or None when neither is known. A missing fee
-    is left out (a processing fee alone starts with a capital); exempt adds EXEMPT_NOTE."""
+    """The one note of the tender and processing fees. A missing fee is left out (a processing fee
+    alone starts with a capital); exempt adds EXEMPT_NOTE, which is the whole note when neither fee
+    is known. None when there is nothing to say."""
     parts = [f"{label} ₹{indian(pay[key])}" for key, label in (("fee", "tender fee"), ("processing", "processing fee"))
              if pay[key] is not None]
     if not parts:
-        return None
+        return EXEMPT_NOTE.strip() if pay["exempt"] is True else None
     text = " and ".join(parts)
     return FEES_NOTE.format(text[0].upper() + text[1:]) + (EXEMPT_NOTE if pay["exempt"] is True else "")
 

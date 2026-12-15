@@ -342,7 +342,23 @@ class Payments(f.Offline):
         self.assertEqual(note(100000, 0, True, 0), "Tender fee ₹1,00,000 and processing fee ₹0, as published on Bihar "
                          "eProcurement. EMD exemption is allowed for eligible bidders; check the NIT.")
         self.assertEqual(note(5000, None, False, 1), "Tender fee ₹5,000, as published on Bihar eProcurement.")
-        self.assertIsNone(note(None, None, True, 0))
+        self.assertEqual(note(None, None, True, 0), "EMD exemption is allowed for eligible bidders; check the NIT.")
+        self.assertIsNone(note(None, None, False, 0))
+        self.assertIsNone(note(None, None, None, None))
+
+    def test_an_exemption_with_no_fee_is_its_own_note_before_the_documents_and_never_twice(self):
+        exempt = "EMD exemption is allowed for eligible bidders; check the NIT."
+        alone = preview(900001, [payment("EMD", "0", exempt="Y"), attach("Demo NIT.pdf", ref(1, tail="|2048|x"))], WATER)
+        both = preview(900002, [payment("EMD", "500", exempt="Y"), payment("Tender Fee", "5000")], ROADS)
+        f.run(self.state, route=f.routes() | previews({900001: alone, 900002: both}), max_details=20)
+        ee.export(self.state, self.editions, f.NOW)
+        by = records(self.editions)
+        self.assertEqual(by["bihar-900001"]["lots"][0]["notes"][1:], [
+            ee.ESTIMATE_NOTE, exempt, "Documents published with this tender on Bihar eProcurement: Demo NIT.pdf (PDF, 2 KB). "
+            "Download them from the tender's page on the portal."])
+        notes = by["bihar-900002"]["lots"][0]["notes"]
+        self.assertEqual(notes[-1], "Tender fee ₹5,000, as published on Bihar eProcurement. " + exempt)
+        self.assertEqual(" ".join(notes).count(exempt), 1)
 
     def test_an_exempt_emd_of_zero_is_exported_with_the_exemption_sentence(self):
         body = preview(900001, [payment("EMD", "0", exempt="Y"), payment("Tender Fee", "1234567")], WATER)
@@ -559,7 +575,7 @@ class Misses(f.Offline):
             self.assertTrue(all(1 <= v <= 2 for v in misses_of(self).values()))
         self.assertEqual(misses_of(self), {str(t): 2 for t in ORDER})
         _, summary, opener, _ = f.run(self.state, route=f.routes() | previews(), clock=at(len(outcomes)), max_details=20)
-        self.assertEqual((asked(opener), summary["details"]), ([str(t) for t in ORDER], 6))  # nobody was dropped
+        self.assertEqual((sorted(asked(opener)), summary["details"]), (sorted(str(t) for t in ORDER), 6))  # nobody was dropped
         self.assertNotIn("detail_misses", state(self))
 
     def test_a_tender_that_always_answers_403_settles_at_two_misses_at_the_back_of_the_queue(self):
@@ -599,6 +615,17 @@ class Misses(f.Offline):
         tamper(self, detail_misses={"900006": 2, "900008": 1, "900001": 1})
         _, _, opener, _ = f.run(self.state, route=f.routes() | previews(), clock=at(1), max_details=20)
         self.assertEqual(asked(opener), ["900002", "900007", "900004", "900008", "900001", "900006"])
+
+    def test_equal_publish_times_go_by_the_higher_id_first_with_no_miss_and_with_one(self):
+        ids = [910005, 910002, 910009, 910001]
+        rows = [dict(f.rows()[0], currenttenderid=i, currenttenderrefno=f"DEMO/EQ/{i}") for i in ids]  # one publish time
+        route = f.routes() | {("POST", f.LIST): (200, f.dump(rows))}
+        _, _, opener, _ = f.run(self.state, route=route | {("POST", PRE + str(i)): (404, b"") for i in ids}, max_details=20)
+        self.assertEqual(asked(opener), ["910009", "910005", "910002", "910001"])
+        self.assertEqual(misses_of(self), {str(i): 1 for i in ids})
+        _, _, opener, _ = f.run(self.state, route=route | {("POST", PRE + str(i)): (200, preview(i)) for i in ids},
+                                clock=at(1), max_details=20)
+        self.assertEqual(asked(opener), ["910009", "910005", "910002", "910001"])
 
     def test_the_cap_is_two(self):
         self.assertEqual((ef.MISS_LIMIT, ef.ENDING_MISSES), (3, 2))
@@ -708,3 +735,52 @@ class Transport(f.Offline):
         with self.assertRaises(ef.Stop) as stop:
             session.call("GET", ef.ROBOTS)
         self.assertEqual(stop.exception.args, ("timeout",))
+
+
+class Rotation(f.Offline):
+    """Among tenders at 2 misses the lead is drawn afresh each round, so a newer tender that always
+    ends the phase cannot starve an older one, at any cadence."""
+    def fresh(self, name):
+        folder = self.dir / name
+        folder.mkdir()
+        f.run(folder, route=f.routes() | previews({900006: (404, b""), 900001: (404, b"")}), max_details=20)
+        path = folder / "bihar.json"
+        data = json.loads(path.read_bytes())["data"]
+        path.write_bytes(st._seal("bihar", data | {"detail_misses": {"900006": 2, "900001": 2}}))
+        return folder
+
+    def test_both_lead_a_fair_share_and_the_older_one_waits_a_bounded_number_of_rounds(self):
+        route = f.routes() | previews({900006: (403, b""), 900001: (503, b"")})  # both always end the phase
+        for step in (30, 60):
+            with self.subTest(step=step):
+                folder, leads = self.fresh(f"s{step}"), []
+                for n in range(1, 49):
+                    _, _, opener, _ = f.run(folder, route=route, clock=f.Clock(f.NOW + timedelta(minutes=step * n)), max_details=20)
+                    leads.append(asked(opener))
+                self.assertTrue(all(len(lead) == 1 for lead in leads))
+                newer = "".join("n" if lead == ["900006"] else "o" for lead in leads)
+                self.assertTrue(12 <= newer.count("o") <= 36, newer)
+                self.assertLessEqual(max(map(len, newer.split("o"))), 6, newer)  # the older one is asked within 7 rounds
+                self.assertEqual(state(self, folder)["detail_misses"], {"900006": 2, "900001": 2})
+
+    def test_the_older_one_answering_is_stored_within_a_few_rounds_from_any_start(self):
+        route = f.routes() | previews({900006: (403, b"")})
+        for step in (30, 60):
+            for start in range(6):
+                with self.subTest(step=step, start=start):
+                    folder = self.fresh(f"s{step}-{start}")
+                    for n in range(1, 9):
+                        clock = f.Clock(f.NOW + timedelta(minutes=step * (n + 8 * start)))
+                        f.run(folder, route=route, clock=clock, max_details=20)
+                        if "900001" in state(self, folder)["details"]:
+                            break
+                    self.assertIn("900001", state(self, folder)["details"])
+
+    def test_the_draw_is_stateless_and_changes_with_the_ten_minute_window_only(self):
+        rows = [p.Row(900006, "R", "T", 2, 2, 3, 3, False), p.Row(900001, "R", "T", 2, 1, 3, 3, False)]
+        misses = {"900006": 2, "900001": 2}
+        orders = {tuple(r.id for r in ef._queue(rows, misses, epoch)) for epoch in range(0, 600)}
+        self.assertEqual(len(orders), 1)  # one window, one order
+        orders = {tuple(r.id for r in ef._queue(rows, misses, 600 * w)) for w in range(64)}
+        self.assertEqual(len(orders), 2)  # both orders happen
+        self.assertEqual([r.id for r in ef._queue(rows, {"900006": 1, "900001": 1}, 600)], [900006, 900001])  # newest first
