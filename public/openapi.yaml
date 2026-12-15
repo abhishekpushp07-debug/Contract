@@ -224,7 +224,8 @@ paths:
                 type: object
                 required: [mode, asOf, items, total, states, districts, categories, next, hasSubmissionStarts]
                 properties:
-                  mode: {const: archive}
+                  mode: {enum: [archive, live], description: "live while a live edition is served, otherwise archive."}
+                  stale: {const: true, description: "Present only in live mode once the edition is past stale_after. The listings are withheld, not absent."}
                   asOf: {type: string, format: date}
                   total: {type: integer, minimum: 0}
                   states: {type: array, items: {type: string}}

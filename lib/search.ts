@@ -213,7 +213,7 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
   return b.score - a.score;
 }
 
-export function makeCatalogue(records: Tender[], asOf: string) {
+export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' | 'live' = 'archive', stale = false) {
   const revision = digest(JSON.stringify([asOf, records, directory]));
   const byId = new Map<string, Tender>();
   const places = new Set<string>(), types = new Set<string>();
@@ -358,7 +358,7 @@ export function makeCatalogue(records: Tender[], asOf: string) {
     const results = page(matches, cursor, criteria);
     const items = results.items.map(({item, lot}) => ({ ...item, matchedLotId: lot.id }));
     const departmentPortal = buyer ? nationalDepartments.get(buyer)?.portal : undefined;
-    return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode: 'archive',
+    return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode, ...(stale && { stale: true }),
       ...(departmentPortal && { departmentPortal }) };
   }
   return { revision, search, searchBuyers, findTender: (id: string) => byId.get(id) };
@@ -366,10 +366,10 @@ export function makeCatalogue(records: Tender[], asOf: string) {
 
 // Every view of one edition is derived together, so a response cannot mix editions.
 // Only an empty edition takes its date from the manifest. A record must carry its own observation.
-function publish(data: Tender[], empty?: string) {
+function publish(data: Tender[], empty?: string, mode: 'archive' | 'live' = 'archive', stale = false) {
   const snapshot = !data.length ? empty : data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
   if (!snapshot) throw new Error('Archive must have a dated observation');
-  const catalogue = makeCatalogue(data, snapshot);
+  const catalogue = makeCatalogue(data, snapshot, mode, stale);
   const coverage = coverageOf(data, snapshot);
   const statePaths = Object.fromEntries(coverage.jurisdictions.map(
     r => [r.name, '/worksites/' + r.key.toLowerCase()]));
@@ -377,7 +377,7 @@ function publish(data: Tender[], empty?: string) {
 }
 
 // staleAfter (epoch ms) comes from the manifest; from then on the edition is withheld as stale.
-export type Edition = { digest: string; source: 'live' | 'archive'; refreshFailed: boolean; staleAfter?: number; stale?: boolean };
+export type Edition = { digest: string; source: 'live' | 'archive'; refreshFailed: boolean; generatedAt?: string; staleAfter?: number; stale?: boolean };
 export type Catalogue = ReturnType<typeof publish> & { edition?: Edition };
 type Labelled = Catalogue & { edition: Edition };
 type Manifest = { edition: string; file: string; generated_at: string; count: number; stale_after?: string };
@@ -467,10 +467,10 @@ function loadEdition(path: string, size: number, { edition, count, generated_at 
   if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
   const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
   if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
-  const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10)));
+  const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10), 'live'));
   const closing: number[] = data.flatMap((t: Tender) => t.lots.map(closes)).sort((x: number, y: number) => x - y);
   plans.set(catalogue.search, { records: data, closing });
-  return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false } };
+  return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false, generatedAt: generated_at } };
 }
 
 // Refusals that the same bytes would repeat. Read and file system errors are retried.
@@ -504,9 +504,11 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
       }
       // A new stale_after for the same edition only moves the limit. The catalogue is reused.
       const staleAfter = manifest.stale_after === undefined ? undefined : Date.parse(manifest.stale_after);
-      if (next.edition.staleAfter !== staleAfter) {
+      // The same bytes under a re-stamped manifest keep the catalogue but report the new generated_at.
+      if (next.edition.staleAfter !== staleAfter || (next.edition.source === 'live' && next.edition.generatedAt !== manifest.generated_at)) {
         const { staleAfter: _, ...edition } = next.edition;
-        next = { ...next, edition: staleAfter === undefined ? edition : { ...edition, staleAfter } };
+        next = { ...next, edition: { ...edition, ...(next.edition.source === 'live' && { generatedAt: manifest.generated_at }),
+          ...(staleAfter !== undefined && { staleAfter }) } };
       }
       failure = '';
       rejected = '';
@@ -532,7 +534,7 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
     const until = served.edition.staleAfter, stale = until !== undefined && time >= until;
     const closed = stale ? Infinity : passed(plan.closing, time);
     if (view?.plan !== plan || view.closed !== closed) {
-      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf) };
+      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf, 'live', stale) };
     }
     if (shown?.view !== view || shown.edition !== served.edition) {
       shown = { view, edition: served.edition, catalogue: { ...view.catalogue, edition: stale ? { ...served.edition, stale: true } : served.edition } };

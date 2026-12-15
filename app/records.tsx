@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Archive, ArrowRight, ArrowUpRight, Bookmark, Check, Clock3, FileText, History, Link2, MapPin, X
@@ -8,6 +8,7 @@ import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lo
 import { lotDetail } from "../lib/notices";
 import styles from "./notice-detail.module.css";
 import NoticeSources from "./notice-sources";
+import { LiveContext } from "./live-context";
 
 const dates = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
@@ -165,6 +166,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
   const warning = checkWarning(tender);
   const detail = lotDetail(tender, lot.id)!;
   const route = detail.biddingRoute;
+  const live = useContext(LiveContext);
   const zone = detail.timeZone ?? undefined;
   const [copy, setCopy] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -194,7 +196,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         <p className={styles.identity}>Canonical ID · {tender.id}</p>
         <button className="text-link buyer-link" onClick={onBuyer}>View all tenders from this department <ArrowRight size={15}/></button>
         <p className="issued">Notice issue date · {date(tender.issued)}</p>
-        <div className="archive-check"><Archive size={15}/>Archived · <LastCheck tender={tender}/>{warning && " · " + warning}</div>
+        <div className="archive-check">{live ? <Clock3 size={15}/> : <><Archive size={15}/>Archived · </>}<LastCheck tender={tender}/>{warning && " · " + warning}</div>
       </div>
       {tender.lots.length > 1 &&
         <div className="lot-switch" role="group" aria-label="Select lot">
@@ -239,7 +241,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         {route && <section>
           <h3>Bidding route</h3>
           <p className={styles.access}>The issuer directed bidders to {route.destination} for forms and submission.
-            {" "}This link opens the portal listing. The archive cannot confirm a submission link or current bidding status.</p>
+            {" "}{live ? "This link opens the portal listing. This site cannot confirm a submission link or current bidding status." : "This link opens the portal listing. The archive cannot confirm a submission link or current bidding status."}</p>
           <div className={styles.routes}>
             <a href={route.listingUrl} target="_blank" rel="noopener noreferrer">
               {route.destination} listing <ArrowUpRight size={15} aria-hidden="true"/>
@@ -258,15 +260,15 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
           <h3>Official documents</h3>
           {detail.boq && <div className={styles.missing}>
             <strong>BOQ · Unverified</strong>
-            <p className={styles.access}>{detail.boq.reason}</p>
+            <p className={styles.access}>{live ? detail.boq.reason.replace("The archive has", "This site has") : detail.boq.reason}</p>
           </div>}
           {detail.documents.map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
             <FileText size={19} aria-hidden="true"/><span>{e.label}
               <small className={styles.file}>Source only{e.filename && " · " + e.filename}</small>
               {e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17} aria-hidden="true"/>
           </a>)}
-          {!detail.documents.length && <p>No document was confirmed in this archive.</p>}
-          <p className="archive-note"><Clock3 size={16}/>The archive may omit later changes or files. Check the issuer’s site before relying on these terms.</p>
+          {!detail.documents.length && <p>{live ? "No document was confirmed for this lot." : "No document was confirmed in this archive."}</p>}
+          <p className="archive-note"><Clock3 size={16}/>{live ? "This listing may omit later changes or files. Check the issuer’s site before relying on these terms." : "The archive may omit later changes or files. Check the issuer’s site before relying on these terms."}</p>
         </section>
       </div>}
     </div>

@@ -71,7 +71,7 @@ test('an edition swap is picked up without a rebuild and changes the revision', 
   const { dir, current, later } = editions(t);
   publish(dir, 'a.json', opened);
   const a = current();
-  assert.deepEqual(a.edition, { digest: sha256(opened), source: 'live', refreshFailed: false });
+  assert.deepEqual(a.edition, { digest: sha256(opened), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
   assert.equal(a.search({}).total, dated.length);
   publish(dir, 'b.json', marked);
   // The manifest is read at most once per interval.
@@ -86,7 +86,8 @@ test('an edition swap is picked up without a rebuild and changes the revision', 
   // The same digest under a new manifest reuses the loaded catalogue.
   publish(dir, 'b-copy.json', marked, { generated_at: '2026-12-14T07:00:00Z' });
   later();
-  assert.equal(current(), b);
+  assert.equal(current().search, b.search);
+  assert.equal(current().edition?.generatedAt, '2026-12-14T07:00:00Z');
   publish(dir, 'b-copy.json', marked, { count: dated.length + 1 });
   later();
   assert.equal(current().search, b.search);
@@ -111,7 +112,7 @@ test('a manifest that does not match its edition keeps the last good edition', t
   }
   publish(dir, 'b.json', marked);
   later();
-  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
 });
 
 test('an invalid record keeps the last good edition', t => {
@@ -146,17 +147,17 @@ test('from its stale_after on an edition lists nothing, and an empty edition loa
   publish(dir, 'b.json', marked, { stale_after: '1970-01-01T00:10:00Z' });
   later();
   assert.equal(current().search, b.search);
-  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, staleAfter: 600_000 });
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z', staleAfter: 600_000 });
   publish(dir, 'empty.json', '[]');
   later();
-  assert.deepEqual(current().edition, { digest: sha256('[]'), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256('[]'), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
   assert.equal(current().search({}).total, 0);
 });
 
 test('a lot without an IST deadline and time is never served live', t => {
   const { dir, current, later } = editions(t);
   publish(dir, 'raw.json', sample);  // no sample lot names its time zone
-  assert.deepEqual([current().search({}).total, current().edition], [0, { digest: sha256(sample), source: 'live', refreshFailed: false }]);
+  assert.deepEqual([current().search({}).total, current().edition], [0, { digest: sha256(sample), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' }]);
   const [first, second] = dated.find(t => t.id === 'bsbccl-nit04-2026')!.lots;
   const cases: [Lot[], string[] | undefined][] = [
     [[{ ...first, timeZone: undefined }, second], ['02']],
@@ -319,7 +320,7 @@ test('a refused edition is not read again until its manifest or file changes', t
   assert.equal(current().edition?.refreshFailed, true);
   point(dir, 'b.json', marked, { generated_at: '2026-12-14T07:00:00Z' });
   later();
-  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T07:00:00Z' });
   assert.deepEqual(log.mock.calls.map(call => call.arguments[0]), ['Live edition refresh failed: digest-mismatch']);
 });
 
@@ -333,7 +334,7 @@ test('a corrected edition file under the same manifest is retried', t => {
   assert.equal(current().edition?.refreshFailed, true);
   writeFileSync(join(dir, 'b.json'), marked);
   later();
-  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
 });
 
 test('an edition file that appears after its manifest is picked up', t => {
@@ -345,7 +346,7 @@ test('an edition file that appears after its manifest is picked up', t => {
   assert.equal(current().edition?.source, 'archive');
   writeFileSync(join(dir, 'a.json'), opened);
   later();
-  assert.deepEqual(current().edition, { digest: sha256(opened), source: 'live', refreshFailed: false });
+  assert.deepEqual(current().edition, { digest: sha256(opened), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
 });
 
 test('a read error on an unchanged file is retried at the next interval', t => {
@@ -366,7 +367,7 @@ test('a read error on an unchanged file is retried at the next interval', t => {
     assert.equal(current().search, a.search);
     assert.equal(lastLog(log), 'Live edition refresh failed: edition-unreadable (Error EIO)');
     later();
-    assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false });
+    assert.deepEqual(current().edition, { digest: sha256(marked), source: 'live', refreshFailed: false, generatedAt: '2026-12-14T06:00:00Z' });
   } finally {
     mocked.mock.restore();
     syncBuiltinESMExports();
