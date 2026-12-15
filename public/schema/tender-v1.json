@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "/schema/tender-v1.json",
+  "title": "Tender",
+  "description": "One public tender (invitation) as returned by GET /api/v1/tenders/{id}, without the lot selector. One tender holds one or more lots.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "reference", "title", "buyer", "category", "source", "lots"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{1,128}$", "description": "Stable public tender id. Use it as the reference to this tender; it does not change while the tender is listed."},
+    "reference": {"type": "string", "description": "The notice reference printed by the issuer, for example an NIT number."},
+    "title": {"type": "string", "description": "Subject of the invitation as published."},
+    "buyer": {"type": "string", "description": "Publishing office or department name. It carries no legal identifier."},
+    "category": {"type": "string", "description": "Procurement category label used by this site."},
+    "source": {"type": "string", "description": "Link to the issuer's register, portal or publication for this tender."},
+    "issued": {"type": "string", "description": "Notice issue date, YYYY-MM-DD, on the issuer's local calendar."},
+    "checked": {"type": "string", "description": "When this record was last observed, an ISO 8601 timestamp with offset."},
+    "matchedLotId": {"type": "string", "description": "Id of the lot that matched a search, present on search results only."},
+    "aliases": {"type": "array", "items": {"type": "string"}, "description": "Other identifiers or spellings under which this tender is also searchable."},
+    "division": {"type": "string", "description": "Division or sub-office of the buyer, when the source names one."},
+    "hasSourceTrace": {"type": "boolean", "description": "True when archived instructions and amendments are available at /api/v1/tenders/{id}/sources."},
+    "refreshFailed": {"type": "boolean", "description": "True when the latest refresh of this tender's listing failed, so the record may be out of date."},
+    "checkPolicy": {"$ref": "#/$defs/checkPolicy"},
+    "lots": {"type": "array", "items": {"$ref": "#/$defs/lot"}, "description": "The lots of this tender; at least one. A notice-level tender has one lot."}
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "description": "A link to the issuer's document or page that supports a value.",
+      "properties": {
+        "label": {"type": "string", "description": "Short name of the document or page."},
+        "url": {"type": "string", "description": "Link to the document or page at its publisher."},
+        "note": {"type": "string", "description": "Short note about what the link shows."},
+        "access": {"type": "string", "enum": ["source-only", "mirrored"], "description": "Whether the file is only at its publisher or also mirrored here."}
+      }
+    },
+    "checkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["buyer", "source", "checked", "asOf", "maxAgeMinutes"],
+      "description": "Reviewed age limit for one successful observation of this tender.",
+      "properties": {
+        "buyer": {"type": "string", "description": "Buyer the policy was reviewed for."},
+        "source": {"type": "string", "description": "Source the policy was reviewed for."},
+        "checked": {"type": "string", "description": "Observation time the policy applies to."},
+        "asOf": {"type": "string", "description": "Date the policy was reviewed."},
+        "maxAgeMinutes": {"type": "number", "minimum": 0, "description": "Longest age in minutes at which the observation still counts as current."}
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "evidence"],
+      "description": "One published change to a lot value, with the source that states it.",
+      "properties": {
+        "from": {"type": "string", "description": "Value before the change, as published."},
+        "to": {"type": "string", "description": "Value after the change, as published."},
+        "evidence": {"$ref": "#/$defs/evidence"}
+      }
+    },
+    "lot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "changes", "evidence", "notes"],
+      "description": "One lot (work item or package) of a tender.",
+      "properties": {
+        "id": {"type": "string", "description": "Lot id, unique inside its tender. Notice-level tenders use one lot with a fixed id."},
+        "title": {"type": "string", "description": "Subject of this lot as published."},
+        "district": {"type": "string", "description": "Worksite district, when the evidence names exactly one."},
+        "city": {"type": "string", "description": "Worksite city or town, when named."},
+        "state": {"type": "string", "description": "Worksite state or union territory."},
+        "workDistricts": {"type": "array", "items": {"type": "string"}, "description": "Several evidenced worksite districts in one state, without naming a single district."},
+        "status": {"type": "string", "enum": ["withdrawn", "cancelled"], "description": "Present when the issuer withdrew or cancelled this lot."},
+        "deadline": {"type": "string", "description": "Bid closing time on the issuer's local clock, YYYY-MM-DD or YYYY-MM-DDTHH:MM."},
+        "estimate": {"type": "number", "minimum": 0, "description": "Estimated value in rupees, as published."},
+        "emd": {"type": "number", "minimum": 0, "description": "Earnest money deposit in rupees, as published."},
+        "emdPercent": {"type": "number", "minimum": 0, "description": "Earnest money deposit as a percentage, when published that way."},
+        "timeZone": {"type": "string", "const": "IST", "description": "Time zone of the deadline and submission start; the only value is IST."},
+        "submissionStart": {"type": "string", "description": "When bid submission opens, on the issuer's local clock."},
+        "submissionStartEvidence": {"$ref": "#/$defs/evidence"},
+        "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}, "description": "Published amendments to this lot; empty when none are known."},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}, "description": "Known document links for this lot; empty when no file was confirmed."},
+        "notes": {"type": "array", "items": {"type": "string"}, "description": "Plain-language notes on where values come from and what is unknown."},
+        "aliases": {"type": "array", "items": {"type": "string"}, "description": "Other identifiers or spellings under which this lot is searchable."}
+      }
+    }
+  }
+}

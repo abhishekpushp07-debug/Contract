@@ -8,6 +8,7 @@ info:
     X-Edition-Refresh, so any web page may read it with a plain GET, including the 304 for If-None-Match and
     error text. Replies to ids or q stay private (no-store). No credentials are accepted and no OPTIONS
     preflight is served.
+    A tender is described by the JSON Schema at /schema/tender-v1.json (relative to this host); GET /manifest names it.
 servers:
   - url: /api/v1
 paths:
@@ -211,6 +212,51 @@ paths:
                         district: {type: string}
                         open: {type: integer, minimum: 1}
         '304': {description: Unchanged public list.}
+        '400': {$ref: '#/components/responses/Problem'}
+  /manifest:
+    get:
+      operationId: getManifest
+      description: >-
+        What the current data is. Returns schema (the JSON Schema of one tender, served at /schema/tender-v1.json
+        on this host), schemaVersion, asOf, edition ({digest, source, generatedAt when known, refresh: ok, stale or
+        failed}, or null for the pinned archive), counts of tenders, lots and states, the endpoints, the id rules
+        and the attribution to carry. Any query parameter is refused with 400. Public, with CORS and ETag.
+      responses:
+        '200':
+          description: The manifest.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, schemaVersion, asOf, edition, counts, endpoints, ids, attribution]
+                properties:
+                  schema: {type: string, example: /schema/tender-v1.json}
+                  schemaVersion: {type: integer, const: 1}
+                  asOf: {type: string, format: date}
+                  edition:
+                    type: [object, 'null']
+                    required: [digest, source, refresh]
+                    properties:
+                      digest: {type: string}
+                      source: {type: string, enum: [live, archive]}
+                      generatedAt: {type: string}
+                      refresh: {type: string, enum: [ok, stale, failed]}
+                  counts:
+                    type: object
+                    required: [tenders, lots, states]
+                    properties:
+                      tenders: {type: integer, minimum: 0}
+                      lots: {type: integer, minimum: 0}
+                      states: {type: integer, minimum: 0}
+                  endpoints:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, description]
+                      properties: {path: {type: string}, description: {type: string}}
+                  ids: {type: string}
+                  attribution: {type: array, items: {type: string}}
+        '304': {description: Unchanged manifest.}
         '400': {$ref: '#/components/responses/Problem'}
   /export:
     get:

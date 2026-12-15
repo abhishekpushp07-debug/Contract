@@ -69,6 +69,8 @@ Public reads send `Access-Control-Allow-Origin: *` and expose `ETag`, `X-Edition
 curl -OJ 'https://example.org/api/v1/export?format=csv&state=Bihar&district=Patna'
 ```
 
+Stable ids, attach-by-reference, refresh and the tender JSON Schema (`/schema/tender-v1.json`, `GET /api/v1/manifest`) are written up in [docs/REUSE.md](docs/REUSE.md).
+
 ### Collection and reuse
 
 Every endpoint in this edition requires a terms review. The [offline permissions module](rights/README.md) evaluates one action at a time against dated rules for the owner, origin, path and document class. A link grant cannot authorize retrieval, retention or local delivery. A missing grant leaves the action blocked. The website continues to use archived records. Neither this check nor a directory entry activates a collector.
