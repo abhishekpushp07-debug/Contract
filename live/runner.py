@@ -16,9 +16,9 @@ and the kernel frees a dead process's lock. A transaction that changes nothing w
 gepnic_run's `lock`, so a check may run a crawl inside a tick; the crawl's STOP file here also stops a tick.
 
 A source runs only once its switch is explicitly on. Each route (new notices, changes, files, archives, awards)
-has its own interval, and its windows tile the IST calendar day, so a daily window is one IST day; stored
-instants are UTC (scheduler.model's arithmetic). A window's id, the SHA-256 of [source, route, interval, tz,
-start], is its run identity: every worker planning that window derives the same id.
+has its own interval and time zone, and its windows tile that zone's calendar day: IST by default, so a daily
+window is one IST day; stored instants are UTC (scheduler.model's arithmetic). A window's id, the SHA-256 of
+[source, route, interval, tz, start], is its run identity: every worker planning that window derives the same id.
 
 A claim leases the window to one worker, numbered by the next epoch of one counter, until it expires. Commit and
 release must present this worker's current, unexpired lease, inside the commit's transaction.
@@ -44,11 +44,11 @@ from budget.model import code, digest, encode
 from live.fields import IST
 from live.gepnic_run import KILL
 from policy.model import require
-from scheduler.model import plus
+from scheduler.model import age, plus
 from validators.metadata import stamp, utc
 
 ROUTES = dict(notices=900, changes=3600, files=10800, archives=86400, awards=43200)  # default seconds
-ZONES = dict(IST=IST)
+ZONES = dict(IST=IST, UTC=UTC)
 LEASE = 600  # seconds: longer than gepnic_run's default 300-second wall
 MAX_OUTCOME = 4096
 FORMAT = 1
@@ -175,25 +175,36 @@ class Runner:
         with self._txn() as state:
             state["sources"][code(source)] = dict(enabled=on)
 
+    def schedule(self, route, interval, tz="IST"):
+        """Set one route's own interval and time zone. Windows must tile the calendar day."""
+        require(route in ROUTES, "Unknown route")
+        require(type(interval) is int and 60 <= interval <= 86400 and 86400 % interval == 0,
+                "An interval must tile the calendar day")
+        require(tz in ZONES, "Unknown time zone")
+        with self._txn() as state:
+            state["schedules"][route] = dict(interval=interval, tz=tz)
+
     def _row(self, state, source, route, now):
         plan, key = state["schedules"][route], f"{source}/{route}"
         win = window(source, route, plan["interval"], plan["tz"], now)
         last, lease = state["checkpoints"].get(key), state["leases"].get(key)
+        due = win["start"] if last is None else min(last["end"], win["start"])
         if state["sources"][source]["enabled"] is not True:
             status = "off"
         elif last and last["start"] >= win["start"]:
-            status = "done"
+            status, due = "done", win["end"]
         elif lease and now < lease["expires"]:
             status = "leased"
         else:
             status = "overdue"
         job = state["jobs"].get(win["id"], {})
         row = dict(key=key, source=source, route=route, interval=win["interval"], tz=win["tz"], window=win["id"],
-                   start=win["start"], day=win["day"], state=status, error=job.get("error"))
+                   start=win["start"], day=win["day"], state=status, due_at=due, error=job.get("error"),
+                   late_seconds=age(now, due) if status in ("overdue", "leased") else 0)
         return row, win
 
     def status(self, now):
-        """Every route of every named source at `now`: off, done, leased or overdue."""
+        """Every route of every named source at `now`: off, done, leased or overdue, each on its own schedule."""
         with self._txn() as state:
             return [self._row(state, source, route, now)[0]
                     for source in sorted(state["sources"]) for route in ROUTES]
