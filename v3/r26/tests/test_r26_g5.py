@@ -58,6 +58,7 @@ class TestR26_21(unittest.TestCase):
 
     def test_a_replay(self):
         first = serving_catalog()
+        self.test_b_changed()
         again = serving_catalog()
         self.assertEqual(again.manifest("v1"), first.manifest("v1"))
         self.assertEqual(again.switches, first.switches)
@@ -158,8 +159,10 @@ class TestR26_24(unittest.TestCase):
 
     def test_a_replay(self):
         first = X.search(self.staged(), "roof", limit=2)
+        self.test_b_changed()
         again = X.search(self.staged(), "roof", limit=2)
         self.assertEqual(digest(again), digest(first))
+        self.assertEqual((again["version"], again["total"]), ("v1", 3))
 
 
 class TestR26_25(unittest.TestCase):
@@ -187,8 +190,10 @@ class TestR26_25(unittest.TestCase):
 
     def test_a_replay(self):
         first = X.rehearse_revert(switched_catalog(), "2026-12-14T09:00:00Z")
+        self.test_b_changed()
         again = X.rehearse_revert(switched_catalog(), "2026-12-14T09:00:00Z")
         self.assertEqual(again, first)
+        self.assertEqual(again["observed_at"], OLD_OBSERVED)
 
 
 class TestGroupR26_5(unittest.TestCase):

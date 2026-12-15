@@ -30,7 +30,7 @@ class Readers:
 
 
 class TestR32_06(unittest.TestCase):
-    """R32.06 A spreadsheet renamed as a PDF fails the signature check."""
+    """R32.06 Workbook bytes under a .pdf name are isolated before any reader is chosen."""
 
     def run_original(self):
         return M.admit(occ("occ-boq", "rates.xlsx", F.rates_xlsx()))
@@ -164,6 +164,10 @@ class TestR32_09(unittest.TestCase):
 
     def test_a_replay(self):
         _, first = self.run_original()
+        # B on a separate worker: the page cap stops the parser.
+        w = BoundedWorker(slots=1)
+        self.assertEqual(w.run("pdf_pages", F.plain_pdf(5), pages=4)["reason"], "pages_limit")
+        # Fresh replay of the untouched original.
         worker, again = self.run_original()
         self.assertEqual(digest(again), digest(first))
         self.assertEqual(len(worker.log), 1)
@@ -201,7 +205,7 @@ class TestR32_10(unittest.TestCase):
 
 
 class TestGroupR32_2(unittest.TestCase):
-    """R32-2 A file extension inconsistent with its contents triggers isolation."""
+    """R32-2 Files whose name disagrees with their leading bytes never reach a reader."""
 
     def scenario(self):
         readers = Readers()

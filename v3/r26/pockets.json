@@ -13,11 +13,11 @@
    },
    "observed": {
     "A": "N1 seq 1 and N2 seq 3 projected",
-    "B": "draft seq 2 filtered before ranking; N1 seq 1 title unchanged, no 'culvert'; N2 digest equal; verified seq 4 still advances",
+    "B": "draft seq 2 filtered before ranking; N1 seq 1 title unchanged, no 'culvert'; N2 digest equal; verified seq 4 still advances; a verified draft seq 2 also leaves N1 at seq 1",
     "A2": "digest equal, 2 notices"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: verified-draft case added to B"
   },
   {
    "id": "R26.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Owner-approved list of supported source type codes and one verified known example per type from the B04 verified sample; fixture codes and examples are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.03",
@@ -53,7 +53,7 @@
     "A2": "flattened digest equal, 3 docs"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "accepted b1 with N1, N2",
     "B": "unsupported_schema_major; visible digest and N2/01 unchanged; 'three'/None -> invalid_schema_version; 2.9 accepted afterwards",
-    "A2": "identical decision, digest and accepted list ['b1']"
+    "A2": "identical decision, digest and accepted list ['b1'] (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   },
   {
    "id": "R26.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Official state and district identifiers (for example LGD codes): the bundled geo directory keys are project IDs, not government codes, and the Maharashtra Aurangabad record is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal. Site (RUN_BROWSER=1, port 3126): query 'NIT 04 / 2026-27' shows card text NIT-04/2026-27"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal. Site API: 'NIT 04 / 2026-27' and 'nit04-2026-27' -> [bsbccl-nit04-2026]"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A verified department abbreviation register (abbreviation, department, scope, evidence) for real issuers; all fixture records are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Owner-approved category synonym table pinned to a real index edition; the fixture table and edition E7 are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.16",
@@ -284,10 +284,10 @@
    "observed": {
     "A": "applied x3; seq 8, 2026-06-22T15:00",
     "B": "stale; seq 8 r8 kept; lot 01 equal; r7 kept in history",
-    "A2": "digest equal; counts docs 2, applied 3, history 3"
+    "A2": "digest equal; counts docs 2, applied 3, history 3 (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   },
   {
    "id": "R26.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "active [NIT04/01, NIT04/02]; writes 2",
     "B": "duplicate; digest and counts unchanged; crash left lot 01 and counts unchanged; retry applied once then duplicate",
-    "A2": "digest equal"
+    "A2": "digest equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   },
   {
    "id": "R26.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "active [NIT04/01]; history seqs [1, 8, 9]",
     "B": "stale; status cancelled; history 4 revisions incl. replay; lot 01 equal",
-    "A2": "digest and counts equal"
+    "A2": "digest and counts equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   },
   {
    "id": "R26.19",
@@ -338,10 +338,10 @@
    "observed": {
     "A": "bihar contiguous 43, central 8, no gaps",
     "B": "bihar {committed 43, contiguous 41, missing [42]}; central unchanged; delivering 42 closes the gap",
-    "A2": "equal checkpoints and digest"
+    "A2": "equal checkpoints and digest (gapped B stream run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: gapped B stream between replays"
   },
   {
    "id": "R26.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "checked 2, rebuilt []",
     "B": "rebuilt [NIT04/02]; deadline 2026-06-22T15:00; lot 01 equal; second pass rebuilt []",
-    "A2": "checked 2, rebuilt []; digest equal"
+    "A2": "checked 2, rebuilt []; digest equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   },
   {
    "id": "R26.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "v2 complete, serving v1 until promote, then v2",
     "B": "4 mid-build searches identical to v1; done [bihar]; incomplete_build; v1 digest unchanged",
-    "A2": "manifest and switch log equal"
+    "A2": "manifest and switch log equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: interrupted build between replays"
   },
   {
    "id": "R26.22",
@@ -395,7 +395,7 @@
     "A2": "[] and bucket digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.23",
@@ -413,7 +413,7 @@
     "A2": "[]; fixture rows unchanged"
    },
    "evidence_need": "Pinned triples from the verified test edition (B04 + verified sample); offline pins are synthetic and the exit uses the public sample only as a stand-in.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "v1, total 3, pages as predicted",
     "B": "count 3 and cards from v1; page 2 [C2] on v1; fresh query v2 total 4; mismatched cursor refused",
-    "A2": "digest equal"
+    "A2": "digest equal (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: switching search between replays"
   },
   {
    "id": "R26.25",
@@ -446,10 +446,10 @@
    "observed": {
     "A": "rehearsal v1, serving v2, observed 2026-12-11T21:00:00+00:00",
     "B": "result equals pre-switch v1 search; disclosure names original time; serving still v2",
-    "A2": "identical drill record"
+    "A2": "identical drill record (B run between the two original runs)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B now runs between replays"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r26.tests.test_r26_g1.TestGroupR26_1",
    "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26-2",
    "status": "offline-pass",
    "test": "v3.r26.tests.test_r26_g2.TestGroupR26_2",
    "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26-3",
    "status": "offline-pass",
    "test": "v3.r26.tests.test_r26_g3.TestGroupR26_3",
    "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3126) also observed: API and page find NIT-04/2026-27 from 'NIT 04 / 2026-27'.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26-4",
    "status": "offline-pass",
    "test": "v3.r26.tests.test_r26_g4.TestGroupR26_4",
    "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R26-5",
    "status": "offline-pass",
    "test": "v3.r26.tests.test_r26_g5.TestGroupR26_5",
    "evidence_need": "Independent V3 review of the private diff/review record.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r26.tests.test_r26_exit.TestExitR26",
   "evidence_need": "B04 has no recorded decision and no V3-verified sample exists here. The offline exit uses the public historical sample as a stand-in: 38/Civil/D3/2026-27 (national, IIT Kanpur), NIT-04/2026-27 (Bihar) and PW/CE/CRF/23/2026/9 (Meghalaya) found by reference, identical rebuild digest, no draft/unverified leakage, sample bytes unchanged, rollback to e1 disclosing 2026-12-11T21:07:55.992549+00:00. Site API on port 3126 returned the same three IDs (opt-in RUN_BROWSER=1). Still needed: the private index replay and reference comparison on the verified sample, and the independent V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

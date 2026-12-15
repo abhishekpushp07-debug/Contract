@@ -174,7 +174,7 @@ PAGES4 = [["syn-r27-001", "syn-r27-003", "syn-r27-004", "syn-r27-002"],
 
 
 class TestR27_25(unittest.TestCase):
-    """R27.25 Across two pages, cards keep API order, field values and source timestamps."""
+    """R27.25 Cards over pages 1-2 match each API record by position, including a swapped tied pair."""
 
     def run_original(self, swap=False):
         api = F.build()
@@ -208,7 +208,7 @@ class TestR27_25(unittest.TestCase):
 
 
 class TestGroupR27_5(unittest.TestCase):
-    """R27-5 A missing current feed cannot trigger silent archive substitution."""
+    """R27-5 With no current success, the page stays empty and labelled while the archive is only a link."""
 
     def scenario(self):
         api = F.build(feed=(None, 21600))

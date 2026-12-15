@@ -151,7 +151,7 @@ class TestR31_10(unittest.TestCase):
 
 
 class TestGroupR31_2(unittest.TestCase):
-    """R31-2 A price schedule labelled as an NIT is held for inspection, not filed as a notice."""
+    """R31-2 A rate sheet listed under a notice label goes to review, not the invitation set."""
 
     def scenario(self):
         return [C.classify_file("NIT", "nit.pdf", F.nit_combined()),

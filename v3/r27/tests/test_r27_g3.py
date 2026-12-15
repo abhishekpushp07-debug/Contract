@@ -130,7 +130,7 @@ class TestR27_13(unittest.TestCase):
 
 
 class TestR27_14(unittest.TestCase):
-    """R27.14 An expired cursor offers a restart link with the original filters intact."""
+    """R27.14 A Patna cursor one second past expiry yields 410 and a cursor-free restart URL with the same filters."""
 
     def run_original(self, late=0):
         api = F.build()

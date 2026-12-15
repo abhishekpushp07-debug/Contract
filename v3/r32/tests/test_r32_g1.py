@@ -247,13 +247,23 @@ class TestR32_05(Temp):
 
     def test_a_replay(self):
         _, first = self.run_original()
+        # B on its own store: one flipped byte is refused.
+        store_b, _ = self.run_original()
+        target = store_b.path("private-retained", sha(self.BYTES))
+        os.chmod(target, 0o644)
+        damaged = bytearray(target.read_bytes())
+        damaged[100] ^= 0x01
+        target.write_bytes(bytes(damaged))
+        with self.assertRaises(Rejected):
+            store_b.read("board", NOW)
+        # Fresh replay of the untouched original.
         store, again = self.run_original()
         self.assertEqual(sha(again), sha(first))
         self.assertEqual((store.writes, store.incidents), (2, []))
 
 
 class TestGroupR32_1(Temp):
-    """R32-1 Identical bytes with different publication rights keep separate access decisions."""
+    """R32-1 One stored object, two sources: the source without publish rights is refused publishing."""
 
     BYTES = b"%PDF-1.7\nSynthetic tender conditions\n%%EOF"
 

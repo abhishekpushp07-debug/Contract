@@ -1,6 +1,7 @@
 """R27 group 4 (response handling): A, B and A-prime runs on synthetic notices."""
 import json
 import unittest
+from urllib.parse import quote
 
 from v3.r27 import contract as C
 from v3.r27 import fixtures as F
@@ -109,7 +110,7 @@ PHRASE = "r27-zq-synthetic-7731"
 
 
 class TestR27_19(unittest.TestCase):
-    """R27.19 A distinctive search phrase appears nowhere in retained request or error logs."""
+    """R27.19 A unique phrase sent through a forced timeout leaves only route templates and codes in both logs."""
 
     def run_original(self):
         api = F.build(log=True)
@@ -179,29 +180,51 @@ class TestR27_20(unittest.TestCase):
 
 SETS = ["q=construction&department=dept-syn-works", "q=construction&department=dept-syn-education",
         "district=Patna&page_size=2", "district=Gaya&page_size=2", "district=Patna&page_size=3",
-        "q=construction&edition=archive", "q=construction", "q=%20construction%20%20"]
+        "q=construction&edition=archive", "q=repair",
+        "published_from=2026-11-05", "published_from=2026-11-08",
+        "published_to=2026-11-05", "published_to=2026-11-08",
+        "estimate_min=500000", "estimate_min=800000", "estimate_max=800000", "estimate_max=900000",
+        "q=construction", "q=%20construction%20%20"]
+PATNA_ONE = "district=Patna&page_size=2"
+
+
+def page_two(first):
+    return PATNA_ONE + "&cursor=" + quote(first.json()["next"], safe="")
 
 
 class TestGroupR27_4(unittest.TestCase):
-    """R27-4 Two different filter sets never share an incorrect cached page."""
+    """R27-4 Pairs differing only in text, a range bound, department or cursor get their own cached pages."""
 
     def scenario(self):
         api = F.build(cache=True)
         warm = [api.get("/api/v1/tenders?" + s) for s in SETS]
-        served = [api.get("/api/v1/tenders?" + s) for s in reversed(SETS)][::-1]
-        return api, warm, served
+        sets = SETS + [page_two(warm[SETS.index(PATNA_ONE)])]
+        warm.append(api.get("/api/v1/tenders?" + sets[-1]))
+        served = [api.get("/api/v1/tenders?" + s) for s in reversed(sets)][::-1]
+        return api, sets, warm, served
 
     def test_group(self):
-        api, warm, served = self.scenario()
-        uncached = [F.build().get("/api/v1/tenders?" + s) for s in SETS]
+        api, sets, warm, served = self.scenario()
+        plain = F.build()
+        uncached = [plain.get("/api/v1/tenders?" + s) for s in sets]
         self.assertEqual([r.body for r in served], [r.body for r in uncached])
         self.assertEqual([r.body for r in warm], [r.body for r in uncached])
-        self.assertEqual(len(api.cache.entries), len(SETS) - 1)
-        self.assertEqual(warm[-1].body, warm[-2].body)
-        self.assertEqual(len({r.body for r in served}), len(SETS) - 1)
-        self.assertEqual([F.ids(r) for r in served[:2]], [["syn-r27-001", "syn-r27-010"],
-                                                          ["syn-r27-002", "syn-r27-005"]])
-        _, _, replay = self.scenario()
+        self.assertEqual((api.cache.hits, api.cache.misses), (len(sets) + 1, len(sets) - 1))
+        self.assertEqual(len(api.cache.entries), len(sets) - 1)
+        same = SETS.index("q=construction")
+        self.assertEqual(warm[same + 1].body, warm[same].body)
+        self.assertEqual(len({r.body for r in served}), len(sets) - 1)
+        got = {s: F.ids(r) for s, r in zip(sets, served)}
+        self.assertEqual([got[s] for s in SETS[:2]], [["syn-r27-001", "syn-r27-010"],
+                                                      ["syn-r27-002", "syn-r27-005"]])
+        self.assertEqual(got["q=repair"], ["syn-r27-003", "syn-r27-004"])
+        self.assertEqual(got["q=construction"], ["syn-r27-001", "syn-r27-002", "syn-r27-005", "syn-r27-010"])
+        self.assertEqual(got["published_from=2026-11-08"], ["syn-r27-008", "syn-r27-009", "syn-r27-010",
+                                                            "syn-r27-007"])
+        self.assertEqual(got["estimate_max=800000"], ["syn-r27-005", "syn-r27-009"])
+        self.assertEqual((got[PATNA_ONE], got[sets[-1]]), (["syn-r27-001", "syn-r27-003"],
+                                                           ["syn-r27-005", "syn-r27-008"]))
+        _, _, _, replay = self.scenario()
         self.assertEqual([sha(r.body) for r in replay], [sha(r.body) for r in served])
 
 

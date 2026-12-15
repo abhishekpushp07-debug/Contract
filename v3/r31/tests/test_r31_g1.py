@@ -146,7 +146,7 @@ class TestR31_04(unittest.TestCase):
 
 
 class TestR31_05(unittest.TestCase):
-    """R31.05 A later listing change leaves the dated original listing verifiable."""
+    """R31.05 The first captured listing keeps its date and hash chain after a newer capture lands."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -173,6 +173,16 @@ class TestR31_05(unittest.TestCase):
         self.assertEqual(ledger.verify(), second["sha256"])
         self.assertEqual(self.path.read_bytes().splitlines()[0], line_one)
         self.assertEqual(ledger.entries()[0]["sha256"], first["sha256"])
+        self.assertEqual(ledger.entries()[0]["captured_at"], "2026-12-14T10:00:00Z")
+        # Tampering with the dated original must be detected, not silently accepted.
+        tampered = Path(self.tmp.name) / "tampered.jsonl"
+        lines = self.path.read_bytes().splitlines(keepends=True)
+        lines[0] = lines[0].replace(b"Bill of Quantities", b"Bill of Materials", 1)
+        tampered.write_bytes(b"".join(lines))
+        with self.assertRaises(Rejected) as refused:
+            D.ListingLedger(tampered).verify()
+        self.assertEqual(refused.exception.reason, "ledger_entry_altered")
+        self.assertEqual(refused.exception.detail, {"seq": 1})
 
     def test_a_replay(self):
         first = D.ListingLedger(self.path).append("2026-12-14T10:00:00Z", listing())

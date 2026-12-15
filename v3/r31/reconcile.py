@@ -9,7 +9,7 @@ from v3.r31.core import Rejected
 
 
 def reconcile(references, listed):
-    """R31.21 Anti-join clause references to listed file IDs within each lot; any gap blocks a complete packet."""
+    """R31.21 Per lot, list referenced IDs absent from the listing; any gap marks the packet incomplete."""
     lots = sorted({r["lot"] for r in references} | {f["lot"] for f in listed})
     out = {}
     for lot in lots:

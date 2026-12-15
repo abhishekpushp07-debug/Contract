@@ -1,499 +1,499 @@
 {
- "phase": "R31",
- "pockets": [
-  {
-   "id": "R31.01",
-   "status": "offline-pass",
-   "control": "v3/r31/discovery.py:read_attachments",
-   "test": "v3.r31.tests.test_r31_g1.TestR31_01",
-   "predict": {
-    "A": "5 rows listed, 5 items, all links present; unpermitted page refused",
-    "B": "href removed from DRG-22: still 5 rows/5 items, DRG-22 kept with url null; other 4 items unchanged",
-    "A2": "same digest, 5 items"
-   },
-   "observed": {
-    "A": "rows_seen 5, refs NIT-1..DRG-22, links present; page_decision(allow=False) -> detail_not_permitted",
-    "B": "rows_seen 5; DRG-22 'Culvert section' url None link 'absent'; digest of first 4 items equal to A",
-    "A2": "digest equal, 5 items"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.02",
-   "status": "offline-pass",
-   "control": "v3/r31/discovery.py:resolve_annexure",
-   "test": "v3.r31.tests.test_r31_g1.TestR31_02",
-   "predict": {
-    "A": "ANX-B edge resolves with back-link to N1 clause-4.2; no link grant -> refused before resolving",
-    "B": "edge pointing at N2 clause-7 refused clause_not_in_notice; N1 ANX-C and N2's own ANX-B still resolve",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "resolved path /docs/n1/annex-b.pdf, referred_by N1#clause-4.2; without link grant -> route_not_permitted",
-    "B": "Rejected clause_not_in_notice; ANX-C -> /docs/n1/annex-c.pdf; N2 ANX-B -> /docs/n2/annex-b.pdf",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.03",
-   "status": "offline-pass",
-   "control": "v3/r31/discovery.py:by_lot",
-   "test": "v3.r31.tests.test_r31_g1.TestR31_03",
-   "predict": {
-    "A": "5 keys by notice|lot|ref; site-plan.pdf maps to L1/DRG-01 only",
-    "B": "L2 drawing renamed site-plan.pdf: 5 keys, filename lookup gives (L1,DRG-01) and (L2,DRG-21); L1 entry unchanged",
-    "A2": "same digest, 5 keys"
-   },
-   "observed": {
-    "A": "5 keys; named(site-plan.pdf)=[(L1,DRG-01)]",
-    "B": "named(site-plan.pdf)=[(L1,DRG-01),(L2,DRG-21)]; L2 key keeps lot L2, locator #lot=L2&row=1; L1 entry equal",
-    "A2": "digest equal, 5 keys"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.04",
-   "status": "offline-pass",
-   "control": "v3/r31/discovery.py:verify_pairs",
-   "test": "v3.r31.tests.test_r31_g1.TestR31_04",
-   "predict": {
-    "A": "5 printed (revision, date) pairs verify; retrieval time stored separately",
-    "B": "DRG-21 record's date replaced by retrieval date 14-12-2026 -> publication_date_mismatch at its locator; other 4 verify",
-    "A2": "same digest, 5 verify"
-   },
-   "observed": {
-    "A": "pairs Rev 0/2026-12-02 .. Rev A/2026-12-03 verified (5); retrieved_at separate",
-    "B": "Rejected publication_date_mismatch locator #lot=L2&row=1; remaining 4 verify; original records digest unchanged",
-    "A2": "digest equal, 5 verify"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.05",
-   "status": "offline-pass",
-   "control": "v3/r31/discovery.py:ListingLedger",
-   "test": "v3.r31.tests.test_r31_g1.TestR31_05",
-   "predict": {
-    "A": "dated entry seq 1 over 5 permitted rows (no URLs), verifies",
-    "B": "second capture without BOQ-1 title appended as seq 2 chained to seq 1; diff names only that title; line 1 bytes unchanged; chain verifies",
-    "A2": "fresh ledger gives the same sha; identical capture adds no record"
-   },
-   "observed": {
-    "A": "seq 1, prev null, 5 entries, verify ok, no url field",
-    "B": "seq 2 prev=seq1 sha; diff [L1 BOQ-1 title 'Bill of Quantities' -> '']; verify ok; first line bytes and sha unchanged",
-    "A2": "sha equal; repeat append returned seq 1; 1 line"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.06",
-   "status": "offline-pass",
-   "control": "v3/r31/classify.py:identify",
-   "test": "v3.r31.tests.test_r31_g2.TestR31_06",
-   "predict": {
-    "A": "NIT.pdf cover invitation with bidder_instructions section at p2; booklet cover bidder_instructions",
-    "B": "booklet renamed Invitation.pdf stays bidder_instructions with label_conflict; invitations list still only NIT.pdf",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "NIT cover invitation, section bidder_instructions [2,1]; booklet bidder_instructions, no conflict; invitations [NIT.pdf]",
-    "B": "cover bidder_instructions, filename_hint invitation, label_conflict True; invitations [NIT.pdf]; NIT digest equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.07",
-   "status": "offline-pass",
-   "control": "v3/r31/classify.py:document_labels",
-   "test": "v3.r31.tests.test_r31_g2.TestR31_07",
-   "predict": {
-    "A": "sbd.pdf labels sbd+general_conditions; scc.pdf special_conditions",
-    "B": "SCC moved into sbd.pdf: labels sbd, general_conditions, special_conditions with SCC start marked; sbd span unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "sbd.pdf [sbd, general_conditions], scc start None; scc.pdf [special_conditions]",
-    "B": "[sbd, general_conditions, special_conditions], special_conditions_start [2,4], GCC ends [2,3]; first span equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.08",
-   "status": "offline-pass",
-   "control": "v3/r31/classify.py:classify_file",
-   "test": "v3.r31.tests.test_r31_g2.TestR31_08",
-   "predict": {
-    "A": "rate sheet listed BOQ accepted as boq; NIT accepted; item+quantity-only sheet held as unrecognised",
-    "B": "rate sheet listed as Tender Notice -> review label_conflict, not accepted as invitation; NIT result unchanged",
-    "A2": "same digest, review queue only materials.xlsx"
-   },
-   "observed": {
-    "A": "accepted boq [boq.xlsx] via sheet 'Price Schedule'; invitation [nit.pdf]; materials.xlsx review unrecognised_content",
-    "B": "listed invitation, content boq, review, label_conflict; queue [boq.xlsx, materials.xlsx]; accepted invitation [nit.pdf]; others equal",
-    "A2": "digest equal; queue [materials.xlsx]"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.09",
-   "status": "offline-pass",
-   "control": "v3/r31/classify.py:annexure_parts",
-   "test": "v3.r31.tests.test_r31_g2.TestR31_09",
-   "predict": {
-    "A": "ANX-3 parts form-1 p1, form-2 p2",
-    "B": "drawing inserted between forms: form-1, drawing-site-plan (parent ANX-3, p2), form-2 (p3); form IDs unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "[ANX-3/form-1 [1], ANX-3/form-2 [2]]",
-    "B": "[form-1 [1], drawing-site-plan [2] parent ANX-3, form-2 [3]]; form IDs equal to A; form-1 part equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.10",
-   "status": "offline-pass",
-   "control": "v3/r31/classify.py:record_event",
-   "test": "v3.r31.tests.test_r31_g2.TestR31_10",
-   "predict": {
-    "A": "pre-bid answer kind clarification, no flags; corrigendum flags dates",
-    "B": "turnover changed in the answer: label and kind unchanged, eligibility flag and review raised; corrigendum unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "E1 clarification flags false needs_review False; E2 corrigendum dates True",
-    "B": "E1 label 'Pre-bid clarification No. 1' kind clarification, eligibility True, needs_review True, diff turnover 5000000->7500000; E2 digest equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.11",
-   "status": "offline-pass",
-   "control": "v3/r31/access.py:entry",
-   "test": "v3.r31.tests.test_r31_g3.TestR31_11",
-   "predict": {
-    "A": "all five full grants queue for retrieval; D2 title shown",
-    "B": "D2 reduced to metadata+title: title kept, retrieval and extraction blocked no_grant, queue drops D2; D1 unchanged",
-    "A2": "same digest, 5 queued"
-   },
-   "observed": {
-    "A": "queue [B1, D1, D2, S1, S2]; D2 title 'General arrangement', retrieval/extraction allow",
-    "B": "D2 title kept, metadata allow, retrieval blocked:no_grant, extraction blocked:no_grant; queue [B1, D1, S1, S2]; D1 equal",
-    "A2": "digest equal, 5 queued"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.12",
-   "status": "offline-pass",
-   "control": "v3/r31/access.py:fetch_to_sink",
-   "test": "v3.r31.tests.test_r31_g3.TestR31_12",
-   "predict": {
-    "A": "retained D1 stored under its sha only",
-    "B": "retention removed from D1: bytes pass through volatile buffer (page count 1), no D1 file; B1 stored unchanged; over-bound refused",
-    "A2": "same sha, no second write"
-   },
-   "observed": {
-    "A": "sink store, written True, store dir [sha(D1)]",
-    "B": "sink volatile consumed 1, store dir [sha(B1)] only; B1 bytes equal; limit 300 -> volatile_bound_exceeded, nothing added",
-    "A2": "sha equal, written False, 1 file"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.13",
-   "status": "offline-pass",
-   "control": "v3/r31/access.py:queue_ocr",
-   "test": "v3.r31.tests.test_r31_g3.TestR31_13",
-   "predict": {
-    "A": "S1 3 pages and S2 2 pages queued; scan from another source refused",
-    "B": "S1 extract unresolved (allow+deny conflict): 0 pages queued, reason conflict; S2 unchanged",
-    "A2": "same digest; re-queue adds nothing"
-   },
-   "observed": {
-    "A": "queue S1 p1-3, S2 p1-2; mirror source -> source_not_in_rights_record",
-    "B": "S1 {queued 0, reason conflict}; queue [S2 p1, S2 p2]; S2 result equal",
-    "A2": "digest equal; second queue_ocr queued 0; 5 entries"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.14",
-   "status": "offline-pass",
-   "control": "v3/r31/access.py:quote",
-   "test": "v3.r31.tests.test_r31_g3.TestR31_14",
-   "predict": {
-    "A": "clause 4.2 quote allowed with attribution; whole document redistribution pending",
-    "B": "excerpt extended into clause 4.3 refused; whole document still pending; in-scope quote unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "text 'Clause 4.2 Bid security of INR 50000 is required.'; expose_document -> redistribution_pending (no_grant)",
-    "B": "Rejected excerpt_beyond_clause; redistribution_pending; in-scope text identical",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.15",
-   "status": "offline-pass",
-   "control": "v3/r31/access.py:accept_response",
-   "test": "v3.r31.tests.test_r31_g3.TestR31_15",
-   "predict": {
-    "A": "two PDF responses parsed (2 parse calls)",
-    "B": "login form (HTTP 200) for DRG-21: restricted login_required, not parsed (1 parse call), still listed; DRG-01 unchanged",
-    "A2": "same digest, 2 parse calls"
-   },
-   "observed": {
-    "A": "DRG-01 and DRG-21 parsed, 1 page each, 2 calls",
-    "B": "DRG-21 state restricted, access login_required, parsed False, status 200; calls 1; also held when served as application/pdf; DRG-01 equal",
-    "A2": "digest equal, 2 calls"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.16",
-   "status": "offline-pass",
-   "control": "v3/r31/retrieval.py:follow",
-   "test": "v3.r31.tests.test_r31_g4.TestR31_16",
-   "predict": {
-    "A": "two approved redirects followed, 3 contacts; unapproved start contacts nothing",
-    "B": "second redirect to unlisted host stops before contact (2 contacts); sibling URL still fetched",
-    "A2": "same digest and contact list"
-   },
-   "observed": {
-    "A": "response at cdn /files/v2, hops 2, contacts [U0, U1, U2]; elsewhere.invalid -> destination_not_approved, 0 contacts",
-    "B": "stopped redirect_not_approved before https://unlisted.invalid/drg-01.pdf, contacts [U0, U1]; sibling hops 0",
-    "A2": "digest equal, contacts equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.17",
-   "status": "offline-pass",
-   "control": "v3/r31/retrieval.py:bounded_read",
-   "test": "v3.r31.tests.test_r31_g4.TestR31_17",
-   "predict": {
-    "A": "4x400 bytes complete at 4.0 s; no-length body over 1500 bytes stops size_exceeded",
-    "B": "final chunk paused 30 s: stops deadline_exceeded at exactly 10.0 s with 1200 bytes; sibling stream completes",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "complete 1600 bytes elapsed 4.0; oversized -> size_exceeded at 1600 counted",
-    "B": "stopped deadline_exceeded bytes 1200 elapsed 10.0 (injected clock, simulated stream); sibling complete",
-    "A2": "digest equal (body bytes equal)"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.18",
-   "status": "offline-pass",
-   "control": "v3/r31/retrieval.py:resume",
-   "test": "v3.r31.tests.test_r31_g4.TestR31_18",
-   "predict": {
-    "A": "same strong ETag resumes from byte 600 to the original bytes; weak validator refused",
-    "B": "ETag v1->v2 between chunks: partial discarded, full v2 fetched, never stitched; sibling file resumes",
-    "A2": "same decision, one request"
-   },
-   "observed": {
-    "A": "resumed, body == original, one Range request; W/ ETag -> weak_validator",
-    "B": "restarted validator_changed, body == v2, != old[:600]+v2[600:], partial emptied, requests [(U,600,v1),(U,None,None)]; If-Range-honouring host same; sibling resumed",
-    "A2": "digest equal, 1 request"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.19",
-   "status": "offline-pass",
-   "control": "v3/r31/retrieval.py:refresh_locator",
-   "test": "v3.r31.tests.test_r31_g4.TestR31_19",
-   "predict": {
-    "A": "expired L2 DRG-21 refreshed from its own current row",
-    "B": "L1 link reuses layout.pdf: refresh still takes L2 DRG-21's URL; without its own row refused; NIT refresh unchanged",
-    "A2": "same digest; expired record untouched"
-   },
-   "observed": {
-    "A": "url .../l2/drg-21-r2.pdf from #lot=L2&row=1",
-    "B": "layout.pdf listed in L1 and L2; refreshed lot L2 url drg-21-r2; dropped row -> no_matching_reference; NIT equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.20",
-   "status": "offline-pass",
-   "control": "v3/r31/retrieval.py:stage_and_store",
-   "test": "v3.r31.tests.test_r31_g4.TestR31_20",
-   "predict": {
-    "A": "complete 200 body promoted under its sha; staging empty",
-    "B": "200 body one byte short refused length_mismatch, nothing promoted, staging empty; sibling stored unchanged",
-    "A2": "same sha, no second write"
-   },
-   "observed": {
-    "A": "stored, written True, staging []",
-    "B": "rejected length_mismatch counted n-1 declared n; store [sha(NIT)] only; staging []; sibling bytes equal",
-    "A2": "sha equal, written False, 1 file"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.21",
-   "status": "offline-pass",
-   "control": "v3/r31/reconcile.py:reconcile",
-   "test": "v3.r31.tests.test_r31_g5.TestR31_21",
-   "predict": {
-    "A": "all referenced IDs listed per lot; packet complete",
-    "B": "L1 DRG-2 omitted: L1 incomplete missing [DRG-2] even though L2 lists a DRG-2; packet incomplete; L2 unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "packet complete, missing {} per lot",
-    "B": "packet incomplete, L1 incomplete missing [DRG-2]; L2 equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.22",
-   "status": "offline-pass",
-   "control": "v3/r31/reconcile.py:AbsenceLog",
-   "test": "v3.r31.tests.test_r31_g5.TestR31_22",
-   "predict": {
-    "A": "ANX-2, ANX-3 withdrawn with citations; ANX-5 missing pending evidence",
-    "B": "ANX-2 citation deleted: ANX-2 becomes missing pending_evidence with uncited claim; ANX-3 event unchanged",
-    "A2": "3 events, same summary"
-   },
-   "observed": {
-    "A": "withdrawn {ANX-2, ANX-3} with citations; missing [ANX-5]",
-    "B": "withdrawn {ANX-3}; missing [ANX-2, ANX-5]; ANX-2 pending_evidence uncited_withdrawal_claim True; ANX-3 event equal",
-    "A2": "3 events (no duplicate), summary digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.23",
-   "status": "offline-pass",
-   "control": "v3/r31/reconcile.py:document_history",
-   "test": "v3.r31.tests.test_r31_g5.TestR31_23",
-   "predict": {
-    "A": "DRG-1 one revision; DRG-2 two revisions",
-    "B": "byte-identical copy under new name: DRG-1 still one revision with two aliases, both references kept; DRG-2 unchanged",
-    "A2": "same digest, 3 references"
-   },
-   "observed": {
-    "A": "DRG-1 [rev 1 aliases [site-plan.pdf]]; DRG-2 aliases [[culvert.pdf],[culvert-r2.pdf]]",
-    "B": "DRG-1 [rev 1 aliases [site-plan.pdf, site-plan-copy.pdf]]; references keep both names; DRG-2 equal",
-    "A2": "digest equal, 3 references"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.24",
-   "status": "offline-pass",
-   "control": "v3/r31/reconcile.py:packet_outcomes",
-   "test": "v3.r31.tests.test_r31_g5.TestR31_24",
-   "predict": {
-    "A": "DRG-3 failed at policy; BOQ-1 and NIT-1 stored",
-    "B": "BOQ-1 stream reset: transfer_stream_interrupted, distinct from DRG-3 policy_prohibited; DRG-3 and NIT-1 unchanged",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "render: 'DRG-3: failed at policy (policy_prohibited)', 'BOQ-1: stored', 'NIT-1: stored'",
-    "B": "BOQ-1 stage transfer reason transfer_stream_interrupted; DRG-3 and NIT-1 equal to A",
-    "A2": "digest equal, 3 outcomes"
-   },
-   "evidence_need": "",
-   "review": ""
-  },
-  {
-   "id": "R31.25",
-   "status": "offline-pass",
-   "control": "v3/r31/reconcile.py:availability",
-   "test": "v3.r31.tests.test_r31_g5.TestR31_25",
-   "predict": {
-    "A": "5 declared, 3 verified, outstanding ANX-1 ANX-2, incomplete; undeclared row ignored",
-    "B": "repeated verified DRG-1 row: still 3 available, 2 outstanding, incomplete",
-    "A2": "same digest"
-   },
-   "observed": {
-    "A": "declared 5, available 3, outstanding [ANX-1, ANX-2], complete False",
-    "B": "available 3, outstanding [ANX-1, ANX-2], complete False; available_ids equal",
-    "A2": "digest equal"
-   },
-   "evidence_need": "",
-   "review": ""
+  "phase": "R31",
+  "pockets": [
+    {
+      "id": "R31.01",
+      "status": "offline-pass",
+      "control": "v3/r31/discovery.py:read_attachments",
+      "test": "v3.r31.tests.test_r31_g1.TestR31_01",
+      "predict": {
+        "A": "5 rows listed, 5 items, all links present; unpermitted page refused",
+        "B": "href removed from DRG-22: still 5 rows/5 items, DRG-22 kept with url null; other 4 items unchanged",
+        "A2": "same digest, 5 items"
+      },
+      "observed": {
+        "A": "rows_seen 5, refs NIT-1..DRG-22, links present; page_decision(allow=False) -> detail_not_permitted",
+        "B": "rows_seen 5; DRG-22 'Culvert section' url None link 'absent'; digest of first 4 items equal to A",
+        "A2": "digest equal, 5 items"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.02",
+      "status": "offline-pass",
+      "control": "v3/r31/discovery.py:resolve_annexure",
+      "test": "v3.r31.tests.test_r31_g1.TestR31_02",
+      "predict": {
+        "A": "ANX-B edge resolves with back-link to N1 clause-4.2; no link grant -> refused before resolving",
+        "B": "edge pointing at N2 clause-7 refused clause_not_in_notice; N1 ANX-C and N2's own ANX-B still resolve",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "resolved path /docs/n1/annex-b.pdf, referred_by N1#clause-4.2; without link grant -> route_not_permitted",
+        "B": "Rejected clause_not_in_notice; ANX-C -> /docs/n1/annex-c.pdf; N2 ANX-B -> /docs/n2/annex-b.pdf",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.03",
+      "status": "offline-pass",
+      "control": "v3/r31/discovery.py:by_lot",
+      "test": "v3.r31.tests.test_r31_g1.TestR31_03",
+      "predict": {
+        "A": "5 keys by notice|lot|ref; site-plan.pdf maps to L1/DRG-01 only",
+        "B": "L2 drawing renamed site-plan.pdf: 5 keys, filename lookup gives (L1,DRG-01) and (L2,DRG-21); L1 entry unchanged",
+        "A2": "same digest, 5 keys"
+      },
+      "observed": {
+        "A": "5 keys; named(site-plan.pdf)=[(L1,DRG-01)]",
+        "B": "named(site-plan.pdf)=[(L1,DRG-01),(L2,DRG-21)]; L2 key keeps lot L2, locator #lot=L2&row=1; L1 entry equal",
+        "A2": "digest equal, 5 keys"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.04",
+      "status": "offline-pass",
+      "control": "v3/r31/discovery.py:verify_pairs",
+      "test": "v3.r31.tests.test_r31_g1.TestR31_04",
+      "predict": {
+        "A": "5 printed (revision, date) pairs verify; retrieval time stored separately",
+        "B": "DRG-21 record's date replaced by retrieval date 14-12-2026 -> publication_date_mismatch at its locator; other 4 verify",
+        "A2": "same digest, 5 verify"
+      },
+      "observed": {
+        "A": "pairs Rev 0/2026-12-02 .. Rev A/2026-12-03 verified (5); retrieved_at separate",
+        "B": "Rejected publication_date_mismatch locator #lot=L2&row=1; remaining 4 verify; original records digest unchanged",
+        "A2": "digest equal, 5 verify"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.05",
+      "status": "offline-pass",
+      "control": "v3/r31/discovery.py:ListingLedger",
+      "test": "v3.r31.tests.test_r31_g1.TestR31_05",
+      "predict": {
+        "A": "dated entry seq 1 over 5 permitted rows (no URLs), verifies",
+        "B": "second capture without BOQ-1 title appended as seq 2 chained to seq 1; diff names only that title; line 1 bytes unchanged; chain verifies",
+        "A2": "fresh ledger gives the same sha; identical capture adds no record"
+      },
+      "observed": {
+        "A": "seq 1, prev null, 5 entries, verify ok, no url field",
+        "B": "seq 2 prev=seq1 sha; diff [L1 BOQ-1 title 'Bill of Quantities' -> '']; verify ok; first line bytes and sha unchanged; captured_at 2026-12-14T10:00:00Z kept; altered line 1 copy -> ledger_entry_altered seq 1",
+        "A2": "sha equal; repeat append returned seq 1; 1 line"
+      },
+      "evidence_need": "",
+      "review": "claude-review fixed: test asserts captured_at and tamper detection"
+    },
+    {
+      "id": "R31.06",
+      "status": "offline-pass",
+      "control": "v3/r31/classify.py:identify",
+      "test": "v3.r31.tests.test_r31_g2.TestR31_06",
+      "predict": {
+        "A": "NIT.pdf cover invitation with bidder_instructions section at p2; booklet cover bidder_instructions",
+        "B": "booklet renamed Invitation.pdf stays bidder_instructions with label_conflict; invitations list still only NIT.pdf",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "NIT cover invitation, section bidder_instructions [2,1]; booklet bidder_instructions, no conflict; invitations [NIT.pdf]",
+        "B": "cover bidder_instructions, filename_hint invitation, label_conflict True; invitations [NIT.pdf]; NIT digest equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.07",
+      "status": "offline-pass",
+      "control": "v3/r31/classify.py:document_labels",
+      "test": "v3.r31.tests.test_r31_g2.TestR31_07",
+      "predict": {
+        "A": "sbd.pdf labels sbd+general_conditions; scc.pdf special_conditions",
+        "B": "SCC moved into sbd.pdf: labels sbd, general_conditions, special_conditions with SCC start marked; sbd span unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "sbd.pdf [sbd, general_conditions], scc start None; scc.pdf [special_conditions]",
+        "B": "[sbd, general_conditions, special_conditions], special_conditions_start [2,4], GCC ends [2,3]; first span equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.08",
+      "status": "offline-pass",
+      "control": "v3/r31/classify.py:classify_file",
+      "test": "v3.r31.tests.test_r31_g2.TestR31_08",
+      "predict": {
+        "A": "rate sheet listed BOQ accepted as boq; NIT accepted; item+quantity-only sheet held as unrecognised",
+        "B": "rate sheet listed as Tender Notice -> review label_conflict, not accepted as invitation; NIT result unchanged",
+        "A2": "same digest, review queue only materials.xlsx"
+      },
+      "observed": {
+        "A": "accepted boq [boq.xlsx] via sheet 'Price Schedule'; invitation [nit.pdf]; materials.xlsx review unrecognised_content",
+        "B": "listed invitation, content boq, review, label_conflict; queue [boq.xlsx, materials.xlsx]; accepted invitation [nit.pdf]; others equal",
+        "A2": "digest equal; queue [materials.xlsx]"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.09",
+      "status": "offline-pass",
+      "control": "v3/r31/classify.py:annexure_parts",
+      "test": "v3.r31.tests.test_r31_g2.TestR31_09",
+      "predict": {
+        "A": "ANX-3 parts form-1 p1, form-2 p2",
+        "B": "drawing inserted between forms: form-1, drawing-site-plan (parent ANX-3, p2), form-2 (p3); form IDs unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "[ANX-3/form-1 [1], ANX-3/form-2 [2]]",
+        "B": "[form-1 [1], drawing-site-plan [2] parent ANX-3, form-2 [3]]; form IDs equal to A; form-1 part equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.10",
+      "status": "offline-pass",
+      "control": "v3/r31/classify.py:record_event",
+      "test": "v3.r31.tests.test_r31_g2.TestR31_10",
+      "predict": {
+        "A": "pre-bid answer kind clarification, no flags; corrigendum flags dates",
+        "B": "turnover changed in the answer: label and kind unchanged, eligibility flag and review raised; corrigendum unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "E1 clarification flags false needs_review False; E2 corrigendum dates True",
+        "B": "E1 label 'Pre-bid clarification No. 1' kind clarification, eligibility True, needs_review True, diff turnover 5000000->7500000; E2 digest equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.11",
+      "status": "offline-pass",
+      "control": "v3/r31/access.py:entry",
+      "test": "v3.r31.tests.test_r31_g3.TestR31_11",
+      "predict": {
+        "A": "all five full grants queue for retrieval; D2 title shown",
+        "B": "D2 reduced to metadata+title: title kept, retrieval and extraction blocked no_grant, queue drops D2; D1 unchanged",
+        "A2": "same digest, 5 queued"
+      },
+      "observed": {
+        "A": "queue [B1, D1, D2, S1, S2]; D2 title 'General arrangement', retrieval/extraction allow",
+        "B": "D2 title kept, metadata allow, retrieval blocked:no_grant, extraction blocked:no_grant; queue [B1, D1, S1, S2]; D1 equal",
+        "A2": "digest equal, 5 queued"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.12",
+      "status": "offline-pass",
+      "control": "v3/r31/access.py:fetch_to_sink",
+      "test": "v3.r31.tests.test_r31_g3.TestR31_12",
+      "predict": {
+        "A": "retained D1 stored under its sha only",
+        "B": "retention removed from D1: bytes pass through volatile buffer (page count 1), no D1 file; B1 stored unchanged; over-bound refused",
+        "A2": "same sha, no second write"
+      },
+      "observed": {
+        "A": "sink store, written True, store dir [sha(D1)]",
+        "B": "sink volatile consumed 1, store dir [sha(B1)] only; B1 bytes equal; limit 300 -> volatile_bound_exceeded, nothing added",
+        "A2": "sha equal, written False, 1 file"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.13",
+      "status": "offline-pass",
+      "control": "v3/r31/access.py:queue_ocr",
+      "test": "v3.r31.tests.test_r31_g3.TestR31_13",
+      "predict": {
+        "A": "S1 3 pages and S2 2 pages queued; scan from another source refused",
+        "B": "S1 extract unresolved (allow+deny conflict): 0 pages queued, reason conflict; S2 unchanged",
+        "A2": "same digest; re-queue adds nothing"
+      },
+      "observed": {
+        "A": "queue S1 p1-3, S2 p1-2; mirror source -> source_not_in_rights_record",
+        "B": "S1 {queued 0, reason conflict}; queue [S2 p1, S2 p2]; S2 result equal",
+        "A2": "digest equal; second queue_ocr queued 0; 5 entries"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.14",
+      "status": "offline-pass",
+      "control": "v3/r31/access.py:quote",
+      "test": "v3.r31.tests.test_r31_g3.TestR31_14",
+      "predict": {
+        "A": "clause 4.2 quote allowed with attribution; whole document redistribution pending",
+        "B": "excerpt extended into clause 4.3 refused; whole document still pending; in-scope quote unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "text 'Clause 4.2 Bid security of INR 50000 is required.'; expose_document -> redistribution_pending (no_grant)",
+        "B": "Rejected excerpt_beyond_clause; redistribution_pending; in-scope text identical",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.15",
+      "status": "offline-pass",
+      "control": "v3/r31/access.py:accept_response",
+      "test": "v3.r31.tests.test_r31_g3.TestR31_15",
+      "predict": {
+        "A": "two PDF responses parsed (2 parse calls)",
+        "B": "login form (HTTP 200) for DRG-21: restricted login_required, not parsed (1 parse call), still listed; DRG-01 unchanged",
+        "A2": "same digest, 2 parse calls"
+      },
+      "observed": {
+        "A": "DRG-01 and DRG-21 parsed, 1 page each, 2 calls",
+        "B": "DRG-21 state restricted, access login_required, parsed False, status 200; calls 1; also held when served as application/pdf; DRG-01 equal",
+        "A2": "digest equal, 2 calls"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.16",
+      "status": "offline-pass",
+      "control": "v3/r31/retrieval.py:follow",
+      "test": "v3.r31.tests.test_r31_g4.TestR31_16",
+      "predict": {
+        "A": "two approved redirects followed, 3 contacts; unapproved start contacts nothing",
+        "B": "second redirect to unlisted host stops before contact (2 contacts); sibling URL still fetched",
+        "A2": "same digest and contact list"
+      },
+      "observed": {
+        "A": "response at cdn /files/v2, hops 2, contacts [U0, U1, U2]; elsewhere.invalid -> destination_not_approved, 0 contacts",
+        "B": "stopped redirect_not_approved before https://unlisted.invalid/drg-01.pdf, contacts [U0, U1]; sibling hops 0",
+        "A2": "digest equal, contacts equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.17",
+      "status": "offline-pass",
+      "control": "v3/r31/retrieval.py:bounded_read",
+      "test": "v3.r31.tests.test_r31_g4.TestR31_17",
+      "predict": {
+        "A": "4x400 bytes complete at 4.0 s; no-length body over 1500 bytes stops size_exceeded",
+        "B": "final chunk paused 30 s: stops deadline_exceeded at exactly 10.0 s with 1200 bytes; sibling stream completes",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "complete 1600 bytes elapsed 4.0; oversized -> size_exceeded at 1600 counted",
+        "B": "stopped deadline_exceeded bytes 1200 elapsed 10.0 (injected clock, simulated stream); sibling complete",
+        "A2": "digest equal (body bytes equal)"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.18",
+      "status": "offline-pass",
+      "control": "v3/r31/retrieval.py:resume",
+      "test": "v3.r31.tests.test_r31_g4.TestR31_18",
+      "predict": {
+        "A": "same strong ETag resumes from byte 600 to the original bytes; weak validator refused",
+        "B": "ETag v1->v2 between chunks: partial discarded, full v2 fetched, never stitched; sibling file resumes",
+        "A2": "same decision, one request"
+      },
+      "observed": {
+        "A": "resumed, body == original, one Range request; W/ ETag -> weak_validator",
+        "B": "restarted validator_changed, body == v2, != old[:600]+v2[600:], partial emptied, requests [(U,600,v1),(U,None,None)]; If-Range-honouring host same; sibling resumed",
+        "A2": "digest equal, 1 request"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.19",
+      "status": "offline-pass",
+      "control": "v3/r31/retrieval.py:refresh_locator",
+      "test": "v3.r31.tests.test_r31_g4.TestR31_19",
+      "predict": {
+        "A": "expired L2 DRG-21 refreshed from its own current row",
+        "B": "L1 link reuses layout.pdf: refresh still takes L2 DRG-21's URL; without its own row refused; NIT refresh unchanged",
+        "A2": "same digest; expired record untouched"
+      },
+      "observed": {
+        "A": "url .../l2/drg-21-r2.pdf from #lot=L2&row=1",
+        "B": "layout.pdf listed in L1 and L2; refreshed lot L2 url drg-21-r2; dropped row -> no_matching_reference; NIT equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.20",
+      "status": "offline-pass",
+      "control": "v3/r31/retrieval.py:stage_and_store",
+      "test": "v3.r31.tests.test_r31_g4.TestR31_20",
+      "predict": {
+        "A": "complete 200 body promoted under its sha; staging empty",
+        "B": "200 body one byte short refused length_mismatch, nothing promoted, staging empty; sibling stored unchanged",
+        "A2": "same sha, no second write"
+      },
+      "observed": {
+        "A": "stored, written True, staging []",
+        "B": "rejected length_mismatch counted n-1 declared n; store [sha(NIT)] only; staging []; sibling bytes equal",
+        "A2": "sha equal, written False, 1 file"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.21",
+      "status": "offline-pass",
+      "control": "v3/r31/reconcile.py:reconcile",
+      "test": "v3.r31.tests.test_r31_g5.TestR31_21",
+      "predict": {
+        "A": "all referenced IDs listed per lot; packet complete",
+        "B": "L1 DRG-2 omitted: L1 incomplete missing [DRG-2] even though L2 lists a DRG-2; packet incomplete; L2 unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "packet complete, missing {} per lot",
+        "B": "packet incomplete, L1 incomplete missing [DRG-2]; L2 equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review fixed: reworded reconcile docstring"
+    },
+    {
+      "id": "R31.22",
+      "status": "offline-pass",
+      "control": "v3/r31/reconcile.py:AbsenceLog",
+      "test": "v3.r31.tests.test_r31_g5.TestR31_22",
+      "predict": {
+        "A": "ANX-2, ANX-3 withdrawn with citations; ANX-5 missing pending evidence",
+        "B": "ANX-2 citation deleted: ANX-2 becomes missing pending_evidence with uncited claim; ANX-3 event unchanged",
+        "A2": "3 events, same summary"
+      },
+      "observed": {
+        "A": "withdrawn {ANX-2, ANX-3} with citations; missing [ANX-5]",
+        "B": "withdrawn {ANX-3}; missing [ANX-2, ANX-5]; ANX-2 pending_evidence uncited_withdrawal_claim True; ANX-3 event equal",
+        "A2": "3 events (no duplicate), summary digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.23",
+      "status": "offline-pass",
+      "control": "v3/r31/reconcile.py:document_history",
+      "test": "v3.r31.tests.test_r31_g5.TestR31_23",
+      "predict": {
+        "A": "DRG-1 one revision; DRG-2 two revisions",
+        "B": "byte-identical copy under new name: DRG-1 still one revision with two aliases, both references kept; DRG-2 unchanged",
+        "A2": "same digest, 3 references"
+      },
+      "observed": {
+        "A": "DRG-1 [rev 1 aliases [site-plan.pdf]]; DRG-2 aliases [[culvert.pdf],[culvert-r2.pdf]]",
+        "B": "DRG-1 [rev 1 aliases [site-plan.pdf, site-plan-copy.pdf]]; references keep both names; DRG-2 equal",
+        "A2": "digest equal, 3 references"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.24",
+      "status": "offline-pass",
+      "control": "v3/r31/reconcile.py:packet_outcomes",
+      "test": "v3.r31.tests.test_r31_g5.TestR31_24",
+      "predict": {
+        "A": "DRG-3 failed at policy; BOQ-1 and NIT-1 stored",
+        "B": "BOQ-1 stream reset: transfer_stream_interrupted, distinct from DRG-3 policy_prohibited; DRG-3 and NIT-1 unchanged",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "render: 'DRG-3: failed at policy (policy_prohibited)', 'BOQ-1: stored', 'NIT-1: stored'",
+        "B": "BOQ-1 stage transfer reason transfer_stream_interrupted; DRG-3 and NIT-1 equal to A",
+        "A2": "digest equal, 3 outcomes"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31.25",
+      "status": "offline-pass",
+      "control": "v3/r31/reconcile.py:availability",
+      "test": "v3.r31.tests.test_r31_g5.TestR31_25",
+      "predict": {
+        "A": "5 declared, 3 verified, outstanding ANX-1 ANX-2, incomplete; undeclared row ignored",
+        "B": "repeated verified DRG-1 row: still 3 available, 2 outstanding, incomplete",
+        "A2": "same digest"
+      },
+      "observed": {
+        "A": "declared 5, available 3, outstanding [ANX-1, ANX-2], complete False",
+        "B": "available 3, outstanding [ANX-1, ANX-2], complete False; available_ids equal",
+        "A2": "digest equal"
+      },
+      "evidence_need": "",
+      "review": "claude-review ok"
+    }
+  ],
+  "checks": [
+    {
+      "id": "R31-1",
+      "status": "offline-pass",
+      "test": "v3.r31.tests.test_r31_g1.TestGroupR31_1",
+      "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31-2",
+      "status": "offline-pass",
+      "test": "v3.r31.tests.test_r31_g2.TestGroupR31_2",
+      "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
+      "review": "claude-review fixed: reworded group docstring"
+    },
+    {
+      "id": "R31-3",
+      "status": "offline-pass",
+      "test": "v3.r31.tests.test_r31_g3.TestGroupR31_3",
+      "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31-4",
+      "status": "offline-pass",
+      "test": "v3.r31.tests.test_r31_g4.TestGroupR31_4",
+      "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
+      "review": "claude-review ok"
+    },
+    {
+      "id": "R31-5",
+      "status": "offline-pass",
+      "test": "v3.r31.tests.test_r31_g5.TestGroupR31_5",
+      "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
+      "review": "claude-review ok"
+    }
+  ],
+  "exit": {
+    "id": "R31-exit",
+    "status": "field-pending",
+    "test": "v3.r31.tests.test_r31_exit.TestExitR31",
+    "evidence_need": "Needs a real notice: B02 has no recorded phase decision and no file-rights grant exists here, so no official attachment listing, per-file access decisions from the publisher's terms or real retrieval receipts are available (private evidence: file inventory and individual access decisions). Offline stand-in on synthetic replica SYN-R31/2026/0001: 5 listed files with printed versions, DRG-21 restricted at policy and never contacted, DRG-22 listed without link, referenced ANX-4 missing, label incomplete; replay digest equal with no new stored file or ledger record; rollback removed DRG-01 bytes and kept its listing reference. Also needs the independent V3 reviewer.",
+    "review": "claude-review ok"
   }
- ],
- "checks": [
-  {
-   "id": "R31-1",
-   "status": "offline-pass",
-   "test": "v3.r31.tests.test_r31_g1.TestGroupR31_1",
-   "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
-   "review": ""
-  },
-  {
-   "id": "R31-2",
-   "status": "offline-pass",
-   "test": "v3.r31.tests.test_r31_g2.TestGroupR31_2",
-   "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
-   "review": ""
-  },
-  {
-   "id": "R31-3",
-   "status": "offline-pass",
-   "test": "v3.r31.tests.test_r31_g3.TestGroupR31_3",
-   "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
-   "review": ""
-  },
-  {
-   "id": "R31-4",
-   "status": "offline-pass",
-   "test": "v3.r31.tests.test_r31_g4.TestGroupR31_4",
-   "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
-   "review": ""
-  },
-  {
-   "id": "R31-5",
-   "status": "offline-pass",
-   "test": "v3.r31.tests.test_r31_g5.TestGroupR31_5",
-   "evidence_need": "Private diff/review record by the independent V3 reviewer is not available to the builder.",
-   "review": ""
-  }
- ],
- "exit": {
-  "id": "R31-exit",
-  "status": "field-pending",
-  "test": "v3.r31.tests.test_r31_exit.TestExitR31",
-  "evidence_need": "Needs a real notice: B02 has no recorded phase decision and no file-rights grant exists here, so no official attachment listing, per-file access decisions from the publisher's terms or real retrieval receipts are available (private evidence: file inventory and individual access decisions). Offline stand-in on synthetic replica SYN-R31/2026/0001: 5 listed files with printed versions, DRG-21 restricted at policy and never contacted, DRG-22 listed without link, referenced ANX-4 missing, label incomplete; replay digest equal with no new stored file or ledger record; rollback removed DRG-01 bytes and kept its listing reference. Also needs the independent V3 reviewer.",
-  "review": ""
- }
 }

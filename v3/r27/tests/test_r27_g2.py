@@ -108,7 +108,7 @@ class TestR27_08(unittest.TestCase):
 
 
 class TestR27_09(unittest.TestCase):
-    """R27.09 A legacy buyer link selects the same records as its Department filter."""
+    """R27.09 buyer=<old label or slug> maps to dept-syn-works and yields the identical page."""
 
     def run_original(self, query="department=dept-syn-works"):
         return F.build().get(tenders(query))
@@ -165,7 +165,7 @@ class TestR27_10(unittest.TestCase):
 
 
 class TestGroupR27_2(unittest.TestCase):
-    """R27-2 A reversed date range returns a useful validation error."""
+    """R27-2 published_from after published_to names published_to and both dates in a 400."""
 
     def scenario(self):
         api = F.build()

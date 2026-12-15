@@ -17,7 +17,7 @@
     "A2": "digest equal, 2 snapshots, 2 log lines"
    },
    "evidence_need": "Served API answers an unregistered version with an HTML 404, not a documented JSON error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R27.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served API omits unknown amounts instead of returning null and has no precision flag. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Code reading: app/api/v1/tenders/[id]/route.ts replies with the stored tender object, so a private path in a record would pass; not exercised on the build (needs an altered archive file outside v3/r27). Needs the owner-approved publisher host list. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.05",
@@ -89,7 +89,7 @@
     "A2": "byte-equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served API rejects tab-wrapped text before normalizing it. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served API has no page-size field and no field-specific range error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served API stops at the first error. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R27.10",
@@ -179,7 +179,7 @@
     "A2": "equal"
    },
    "evidence_need": "Served API and website do not support repeated districts and the API rejects unknown keys instead of dropping them. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.11",
@@ -197,7 +197,7 @@
     "A2": "equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.12",
@@ -215,11 +215,11 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.13",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/r27/paging.py:unseal",
    "test": "v3.r27.tests.test_r27_g3.TestR27_13",
    "predict": {
@@ -229,11 +229,11 @@
    },
    "observed": {
     "A": "[syn-r27-005, -008]; boundary [0, 2026-12-19, 17:00, syn-r27-003]",
-    "B": "400 invalid_cursor for the edited payload and for an edited signature; no IDs in body; original cursor still works. Served build: a one-character change gives 400 with the generic restart message and no records",
+    "B": "400 invalid_cursor for the edited payload and for an edited signature; no IDs in body; original cursor still works. Served build: cursors are offset.fingerprint, an unkeyed criteria hash that does not cover the offset (lib/search.ts page()); the reviewer's probe on a 108-row catalogue accepted a one-character offset change (12->72) and returned 12 records, so the earlier 18-row probe did not test a signature",
     "A2": "digest equal"
    },
-   "evidence_need": "",
-   "review": ""
+   "evidence_need": "Served cursors are offset.fingerprint with no signature over the offset (lib/search.ts page()); a one-character offset change (12->72) is accepted on a >72-row catalogue and returns records. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
+   "review": "claude-review fixed: field-pending, served cursor unsigned"
   },
   {
    "id": "R27.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served cursors never expire and offer no restart link. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R27.15",
@@ -269,7 +269,7 @@
     "A2": "equal"
    },
    "evidence_need": "Served pagination cannot finish a walk across a new edition. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal, 1 entry"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.17",
@@ -305,7 +305,7 @@
     "A2": "ETag equal, 304"
    },
    "evidence_need": "Served text-search pages never revalidate. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Served API has no response size or time budget. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.19",
@@ -341,7 +341,7 @@
     "A2": "equal"
    },
    "evidence_need": "Retained request and error logs in production belong to the hosting platform, whose settings are not in this repo; needs the deployment owner's log configuration and a field check with a test phrase.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R27.20",
@@ -359,7 +359,7 @@
     "A2": "equal"
    },
    "evidence_need": "Overload handling for the served API depends on the hosting layer and the held product change; needs the deployment owner's limits and a field check.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.21",
@@ -377,7 +377,7 @@
     "A2": "equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal, 2 count entries"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.24",
@@ -431,7 +431,7 @@
     "A2": "equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27.25",
@@ -449,7 +449,7 @@
     "A2": "equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "field-pending",
    "test": "v3.r27.tests.test_r27_g1.TestGroupR27_1",
    "evidence_need": "Offline: every list, detail and error response conforms and injected storage_key, path and diagnostic fields are rejected; replay digests equal. Served list and detail routes serialize stored objects without a response allowlist (code reading), so an unexpected private field would pass. Adopting the control in app/api or lib is held by the pre-R06 product hold (owner decision); re-run the served probe on port 3127 afterwards. Private diff and review record by the V3 reviewer.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R27-2",
    "status": "offline-pass",
    "test": "v3.r27.tests.test_r27_g2.TestGroupR27_2",
-   "evidence_need": "",
-   "review": ""
+   "evidence_need": "Independent V3 review of the private diff/review record.",
+   "review": "claude-review fixed: docstring reworded, review note"
   },
   {
    "id": "R27-3",
    "status": "offline-pass",
    "test": "v3.r27.tests.test_r27_g3.TestGroupR27_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R27-4",
    "status": "offline-pass",
    "test": "v3.r27.tests.test_r27_g4.TestGroupR27_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: q, range and cursor pairs added"
   },
   {
    "id": "R27-5",
    "status": "offline-pass",
    "test": "v3.r27.tests.test_r27_g5.TestGroupR27_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r27.tests.test_r27_exit.TestExitR27",
   "evidence_need": "Private page-by-page API and website comparison for one real query on the approved private edition, recorded by the V3 reviewer. Offline evidence only: the archive sample walked as 12+6 through the R27 API and both layouts with equal IDs, fields, order and checked timestamps; opt-in TestBrowserR27 on the local archive build (q=building, 12+2) showed equal IDs, reference, title, buyer, deadline and checked on desktop and phone.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

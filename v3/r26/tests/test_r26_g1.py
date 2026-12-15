@@ -31,6 +31,10 @@ class TestR26_01(unittest.TestCase):
         self.assertEqual(changed["N1"]["title"], "Construction of boundary wall")
         self.assertNotIn("culvert", json.dumps(changed))
         self.assertEqual(digest(changed["N2"]), digest(base["N2"]))
+        # A verified draft is still a draft: publication state alone keeps it out.
+        verified_draft = F.revision("N1", 2, "Construction of boundary wall and culvert", [("01", "x")],
+                                    verification="verified", publication="draft")
+        self.assertEqual(R.current_projection(F.g1_revisions() + [verified_draft])["N1"]["seq"], 1)
         # A newer verified publication still advances the projection.
         newer = F.revision("N1", 4, "Construction of boundary wall (revised)", [("01", "Boundary wall")])
         self.assertEqual(R.current_projection(F.g1_revisions() + [F.g1_draft(), newer])["N1"]["seq"], 4)
@@ -175,6 +179,7 @@ class TestR26_05(unittest.TestCase):
 
     def test_a_replay(self):
         first_index, first = self.run_original()
+        self.test_b_changed()
         index, again = self.run_original()
         self.assertEqual(again, first)
         self.assertEqual(index.visible_digest(), first_index.visible_digest())

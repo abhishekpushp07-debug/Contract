@@ -51,7 +51,7 @@ class TestR27_01(unittest.TestCase):
 
 
 class TestR27_02(unittest.TestCase):
-    """R27.02 Two notices sharing a title resolve independently through their stable IDs."""
+    """R27.02 Same-title notices 003/004 each come back under their own path ID."""
 
     def run_original(self, records=None):
         api = F.build(records)
@@ -206,7 +206,7 @@ class TestR27_05(unittest.TestCase):
 
 
 class TestGroupR27_1(unittest.TestCase):
-    """R27-1 Unexpected private fields cannot pass the response schema."""
+    """R27-1 Every list, detail and error body passes the closed schema; injected internal keys are refused."""
 
     def scenario(self):
         api = F.build()

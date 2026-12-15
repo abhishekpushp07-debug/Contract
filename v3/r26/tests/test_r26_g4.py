@@ -43,9 +43,11 @@ class TestR26_16(_Store):
 
     def test_a_replay(self):
         first, _ = self.loaded()
+        first_digest = first.state_digest()
+        self.test_b_changed()
         again, outcomes = self.loaded()
         self.assertEqual(outcomes, ["applied", "applied", "applied"])
-        self.assertEqual(again.state_digest(), first.state_digest())
+        self.assertEqual(again.state_digest(), first_digest)
         self.assertEqual(again.counts(), {"docs": 2, "applied": 3, "history": 3})
 
 
@@ -78,9 +80,12 @@ class TestR26_17(_Store):
 
     def test_a_replay(self):
         first, _ = self.loaded()
+        first_digest = first.state_digest()
+        self.test_b_changed()
         again, _ = self.loaded()
-        self.assertEqual(again.state_digest(), first.state_digest())
+        self.assertEqual(again.state_digest(), first_digest)
         self.assertEqual(again.active(), ["NIT04/01", "NIT04/02"])
+        self.assertEqual(again.counts(), {"docs": 2, "applied": 3, "history": 3})
 
 
 class TestR26_18(_Store):
@@ -112,9 +117,12 @@ class TestR26_18(_Store):
 
     def test_a_replay(self):
         first = self.cancelled()
+        first_digest, first_counts = first.state_digest(), first.counts()
+        self.test_b_changed()
         again = self.cancelled()
-        self.assertEqual(again.state_digest(), first.state_digest())
-        self.assertEqual(again.counts(), first.counts())
+        self.assertEqual(again.state_digest(), first_digest)
+        self.assertEqual(again.counts(), first_counts)
+        self.assertEqual(again.active(), ["NIT04/01"])
 
 
 class TestR26_19(_Store):
@@ -143,9 +151,13 @@ class TestR26_19(_Store):
     def test_a_replay(self):
         events = F.g4_events()[:2] + [F.g4_late(), F.g4_events()[2]] + self.central()
         first, _ = self.loaded(events)
+        first_report, first_digest = first.checkpoints(self.COMMITTED), first.state_digest()
+        gapped, _ = self.loaded(F.g4_events() + self.central())
+        self.assertEqual(gapped.checkpoints(self.COMMITTED)["bihar"]["missing"], [42])
         again, _ = self.loaded(events)
-        self.assertEqual(again.checkpoints(self.COMMITTED), first.checkpoints(self.COMMITTED))
-        self.assertEqual(again.state_digest(), first.state_digest())
+        self.assertEqual(again.checkpoints(self.COMMITTED), first_report)
+        self.assertEqual(first_report["bihar"], {"committed": 43, "contiguous": 43, "missing": []})
+        self.assertEqual(again.state_digest(), first_digest)
 
 
 class TestR26_20(_Store):
@@ -171,6 +183,7 @@ class TestR26_20(_Store):
     def test_a_replay(self):
         first, _ = self.loaded()
         first.reconcile(F.g4_events())
+        self.test_b_changed()
         again, _ = self.loaded()
         self.assertEqual(again.reconcile(F.g4_events()), {"checked": 2, "rebuilt": []})
         self.assertEqual(again.state_digest(), first.state_digest())

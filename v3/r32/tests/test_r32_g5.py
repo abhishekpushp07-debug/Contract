@@ -192,7 +192,7 @@ class TestR32_24(Bench):
 
 
 class TestR32_25(Bench):
-    """R32.25 Replaying an unchanged permitted packet adds no extractions and reports work saved."""
+    """R32.25 A repeat of the same authorised packet runs no parser and totals the measured work it skipped."""
 
     PACKET = [("nit", pdf_parser(), {}), ("boq", workbook_parser(), {}), ("nit-mirror", pdf_parser(), {})]
 
