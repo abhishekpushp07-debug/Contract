@@ -140,11 +140,11 @@ class Replay(f.Offline):
         code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW + timedelta(seconds=600)))
         self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
 
-    def test_a_state_from_the_future_is_too_soon_too(self):
+    def test_a_state_from_the_future_does_not_block_the_round(self):
         f.run(self.state, clock=f.Clock(f.NOW + timedelta(hours=2)))
-        before = f.quiet(self.dir)
-        self.assertEqual(f.run(self.state)[1]["status"], "too-soon")
-        self.assertEqual(f.quiet(self.dir), before)
+        code, summary, opener, _ = f.run(self.state)
+        self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
+        self.assertEqual(ef.load_state(self.state / "bihar.json")["fetched_at"], "2026-12-20T06:00:00Z")
 
     def test_the_same_rows_eleven_minutes_later_replace_only_the_fetch_instant(self):
         f.run(self.state)
@@ -634,6 +634,17 @@ class Attempts(f.Offline):
         # so ten minutes after the FIRST attempt a round is allowed, though the last request was 1 minute ago
         self.assertEqual(f.run(self.state, clock=self.later(minutes=10))[1]["status"], "written")
         self.assertEqual((self.state / "bihar.attempt").read_bytes(), b"2026-12-20T06:10:00Z")
+
+    def test_an_attempt_from_the_future_does_not_block_the_round(self):
+        for name, future in (("day", b"2026-12-21T06:00:00Z"), ("year", b"2027-12-20T06:00:00Z")):
+            with self.subTest(name):
+                fresh = self.dir / name
+                fresh.mkdir()
+                (fresh / "bihar.attempt").write_bytes(future)
+                code, summary, opener, _ = f.run(fresh)
+                self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
+                self.assertEqual((fresh / "bihar.attempt").read_bytes(), b"2026-12-20T06:00:00Z")
+                self.assertEqual(f.run(fresh)[1]["status"], "too-soon")  # and it paces normally from now
 
     def test_a_missing_or_damaged_attempt_file_never_blocks_a_round(self):
         for junk in (b"", b"x", b"2026-12-20", b"\xff\xfe", b"2026-12-20T06:00:00+00:00", b"9999-12-31T00:00:00Z"[:10]):

@@ -426,8 +426,8 @@ def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lam
             return 3, summary | {"status": "io-error"}
         now = clock()
         last = _attempt(root / ATTEMPT)
-        if ((old is not None and now - ex._instant(old["fetched_at"]) < MIN_INTERVAL)  # also a state from the future
-                or (last is not None and now - last < MIN_INTERVAL)):
+        recent = lambda t: t is not None and timedelta(0) <= now - t < MIN_INTERVAL  # a future instant blocks nothing
+        if recent(ex._instant(old["fetched_at"]) if old is not None else None) or recent(last):
             return 0, summary | {"status": "too-soon", "rows": len(old["rows"]) if old else 0,
                                  "refused": old["refused"] if old else {}, "departments": len(old["departments"]) if old else 0}
         try:
