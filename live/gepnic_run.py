@@ -479,14 +479,15 @@ def _backfill(run, code, again=False):
     stored detail: newest published first, ties by tender id, rows without published last.
     L10.05 A row with a miss younger than MISS_HOLD is left out; the portal's misses are pruned here to the
     candidates still within the hold (a stamp from the future counts as now).
-    L10.12 With `again`, then, in the same order, the rows whose stored detail was read before L10.12 (no
-    worksite_read), so a second read stores their PIN code and location: every row without a detail comes first.
+    L10.12 With `again`, then, in the same order, the rows whose stored detail was read by an older reader
+    (L10.23: no detail_version, or one below g.DETAIL_VERSION; a row with only worksite_read is version 1), so a second
+    read stores what the newer reader adds (PIN code and location, the documents): every row without a detail comes first.
     Misses are pruned against both groups whatever `again` is, so a held second read stays held."""
     now, rows = run.now(), []
     for tender_id, entry in run.store.get(code, {}).items():
         fields = entry["fields"]
         f = fields.get("detail", {}) | fields.get("page", {})
-        if fields.get("detail", {}).get("worksite_read") or entry["not_listed_since"] is not None or not f.get("work_item_id"):
+        if fields.get("detail", {}).get("detail_version", 0) >= g.DETAIL_VERSION or entry["not_listed_since"] is not None or not f.get("work_item_id"):
             continue
         if not (isinstance(f.get("closing"), str) and f["closing"] > now):
             continue
@@ -561,12 +562,12 @@ def _feed(run, rep, service, key, code, prefix):
 
 def _backfill_rows(run, rep, service, key, code, limit, again=False):
     """Read the details of up to `limit` rows of a fresh _backfill list; L10.05 a miss is recorded only when a request went out.
-    L10.12 A read counts only when this row's own entry now holds a detail marked worksite_read: an answer stored
+    L10.12 A read counts only when this row's own entry now holds a detail at g.DETAIL_VERSION: an answer stored
     under another tender id, or with none, leaves the row a candidate, so it is held as a miss like a refusal."""
     for tender_id, work_item_id in (_backfill(run, code, again)[:limit] if limit else ()):
         sent = run.ex.count
         if (_read_detail(run, rep, service, key, code, work_item_id, "backfilled")
-                and run.store.get(code, {}).get(tender_id, {}).get("fields", {}).get("detail", {}).get("worksite_read")):
+                and run.store.get(code, {}).get(tender_id, {}).get("fields", {}).get("detail", {}).get("detail_version", 0) >= g.DETAIL_VERSION):
             run.misses.get(code, {}).pop(tender_id, None)
         elif run.ex.count > sent:  # L10.05 only a request that went out can miss
             run.misses.setdefault(code, {})[tender_id] = run.now()

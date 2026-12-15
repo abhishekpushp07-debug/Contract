@@ -113,6 +113,8 @@ PIN_DISTRICT_NOTE = "District {0}: from the work item's PIN code {1} (PIN areas 
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal."
 ESTIMATE_NOTE = "Estimated value as published on the portal."
 FEES_NOTE = "{}, as published on the portal."
+GEPNIC_DOCS_NOTE = "Documents published with this tender on the portal: {}. Download them from the tender's page on the portal."
+DOCS_BLOCKED = " The portal restricts downloading these documents."  # L10.23
 ORG_STATE_NOTE = "Listed under {}: issued by {}."
 DISTRICT_TITLE_NOTE = "District {}: named in the tender title."  # L10.18 (live/eproc2_export.py imports both)
 DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
@@ -331,6 +333,23 @@ def values(lot, f):
         lot["notes"].append(exempt.strip())
 
 
+def documents(lot, f):
+    """L10.23: from the stored detail's fields `f`, the one documents note (last, after the fee notes) listing each stored
+    document as "{description} ({name}, {EXT}, {size})", in stored order; names and sizes only, never a link. EXT is the
+    upper-case extension of the name (left out when it has none), the size as eproc2_export.size_text words it, from
+    KB. A stored detail without documents adds nothing."""
+    from live.eproc2_export import size_text  # here: that module imports this one
+    docs = f.get("documents")
+    if not docs:
+        return
+    parts = []
+    for kind, description, name, size in docs:
+        ext = name.rsplit(".", 1)[1].upper() if re.fullmatch(r".*\.[A-Za-z0-9]{1,5}", name) else None
+        detail = ", ".join([name] + ([ext] if ext else []) + [size_text(None if size is None else round(size * 1024))])
+        parts.append(f"{description} ({detail})" if description else detail)
+    lot["notes"].append(GEPNIC_DOCS_NOTE.format("; ".join(parts)) + (DOCS_BLOCKED if f.get("documents_blocked") is True else ""))
+
+
 def to_tender(code, origin, tender_id, entry):
     """One stored row as a Tender record (lib/catalogue.ts). It never carries a city; the state is the
     issuing state (L10.01), else the state of the detail's PIN code, and the district is the PIN's (L10.13),
@@ -349,6 +368,7 @@ def to_tender(code, origin, tender_id, entry):
     detail = entry["fields"].get("detail", {})
     worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"))
     values(lot, detail)
+    documents(lot, detail)
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
     return record

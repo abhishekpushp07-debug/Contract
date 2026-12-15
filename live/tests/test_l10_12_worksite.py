@@ -172,7 +172,7 @@ class Harness(s.Offline):
         stored = None
         if detail:
             stored = f.detail(100000 + k, work_item_id=l2.work_id(k), closing=self.CLOSE,
-                              **({"worksite_read": True, "pincode": "400001"} if detail == "read" else {}))
+                              **({"worksite_read": True, "detail_version": 2, "pincode": "400001"} if detail == "read" else {}))
         return f.entry(page, stored, seen="2027-01-14T08:00:00Z", absent=absent)
 
     def portal(self, clock=None):
@@ -293,7 +293,7 @@ class FirstSight(s.Offline):
     def old_store(self, raw):
         store = st.put({}, read(raw), self.T1)
         entry = store[l2.TENANT][l2.tender_id(1)]
-        for key in WORKSITE:
+        for key in WORKSITE + ("documents", "documents_blocked", "detail_version"):
             entry["fields"]["detail"].pop(key, None)
         return store
 
@@ -353,7 +353,7 @@ class Misdirected(Harness):
         fabric = self.run_with(lambda n: {"tenderId": l2.tender_id(n + 40)})
         self.assertEqual(self.numbers(fabric), [1])
         self.assertIn(l2.tender_id(1), st.load(self.dir / "misses.json", "misses")["demo"])
-        self.assertNotIn("worksite_read", self.stored()[l2.tender_id(1)]["fields"]["detail"])
+        self.assertNotIn("detail_version", self.stored()[l2.tender_id(1)]["fields"]["detail"])
         r, fabric = self.go(1, budget=5)  # held: not asked again in this run
         self.assertEqual(self.numbers(fabric), [])
 

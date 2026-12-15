@@ -87,6 +87,20 @@ def _validate(kind, data):
                 datetime.strptime(item, "%Y-%m-%dT%H:%M:%SZ")
 
 
+def _doc_text_ok(value, empty=False):
+    return (isinstance(value, str) and (empty or value != "") and len(value) <= g.DOC_TEXT and value == " ".join(value.split())
+            and not g._BAD.search(value))
+
+
+def _documents_ok(value):
+    """L10.23 A stored list of 1..DOC_LIMIT [kind, description, name, size] entries: kind and name non-empty, description
+    possibly empty, each clean one-spaced text of at most DOC_TEXT characters; size None or a finite number >= 0."""
+    def one(doc):
+        return (isinstance(doc, list) and len(doc) == 4 and _doc_text_ok(doc[0]) and _doc_text_ok(doc[1], True)
+                and _doc_text_ok(doc[2]) and (doc[3] is None or g._doc_size(doc[3]) is not None and type(doc[3]) in (int, float)))
+    return isinstance(value, list) and 1 <= len(value) <= g.DOC_LIMIT and all(map(one, value))
+
+
 def _kind(key, value):
     """A stored field is text, except the L10.03 values: whole rupees (bool is not a number) and
     the exemption flag. Entries written before L10.03 simply lack them. L10.12: a PIN code is six digits,
@@ -94,8 +108,12 @@ def _kind(key, value):
     entries written before L10.12 lack all three."""
     if key == "emd_exempt":
         return type(value) is bool
-    if key == "worksite_read":
+    if key in ("worksite_read", "documents_blocked"):
         return value is True
+    if key == "detail_version":
+        return type(value) is int and 1 <= value <= g.DETAIL_VERSION
+    if key == "documents":
+        return _documents_ok(value)
     if key == "pincode":
         return isinstance(value, str) and g._PIN.fullmatch(value) is not None
     if key == "location":
@@ -212,19 +230,25 @@ def coverage(registry, code):
 
 FIELDS = ("work_item_id", "tender_id", "reference", "title", "published", "closing", "opening",
           "org_chain", "status", "stage", "estimate", "emd", "emd_exempt", "fee", "processing",
-          "pincode", "location", "worksite_read")  # L10.12 the last three, detail scope only
+          "pincode", "location", "worksite_read",  # L10.12 these three, detail scope only
+          "documents", "documents_blocked", "detail_version")  # L10.23 the last three, detail scope only
 RUPEES = ("estimate", "emd", "fee", "processing")  # L10.03: whole rupees, detail scope only
 
 
 WORKSITE = ("pincode", "location", "worksite_read")  # L10.12
 
 
+DOCUMENTS = ("documents", "documents_blocked", "detail_version")  # L10.23
+
+
 def _worksite_only(old, new):
-    """L10.12 A detail stored before L10.12, read again: it gains only the worksite fields. That is the first sight
-    of those fields, not a change of the tender, so `previous` and `last_changed` stay as they were."""
-    if old is None or "worksite_read" in old or not new.get("worksite_read"):
+    """L10.12/L10.23 A detail stored before this reader's version, read again: it gains only the fields its version adds
+    (the worksite fields when it has no worksite_read, and the document fields). That is the first sight of those fields,
+    not a change of the tender, so `previous` and `last_changed` stay as they were."""
+    if old is None or old.get("detail_version", 0) >= g.DETAIL_VERSION or new.get("detail_version") != g.DETAIL_VERSION:
         return False
-    return {k: v for k, v in old.items() if k not in WORKSITE} == {k: v for k, v in new.items() if k not in WORKSITE}
+    skip = DOCUMENTS + (() if "worksite_read" in old else WORKSITE)
+    return {k: v for k, v in old.items() if k not in skip} == {k: v for k, v in new.items() if k not in skip}
 
 
 def put(store, outcome, now):
@@ -239,7 +263,7 @@ def put(store, outcome, now):
     for row in outcome.rows:
         if row.tender_id is None:
             continue
-        fields = {k: list(v) if k == "org_chain" else v for k in FIELDS
+        fields = {k: [list(d) for d in v] if k == "documents" else list(v) if k == "org_chain" else v for k in FIELDS
                   if (v := getattr(row, k)) is not None}
         entry = _copy(entries[row.tender_id]) if row.tender_id in entries else {
             "first_seen": now, "last_seen": now, "last_changed": now, "digest": {}, "fields": {},
