@@ -17,7 +17,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 872576cd..., ledger b08-01 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 63deda80..., ledger b08-02 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 65fc7e56..., ledger b08-03 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest a526ba30..., ledger b08-04 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 8c7fa410..., ledger b08-05 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest b59fa7f2..., ledger b08-06 returns duplicate, one receipt"
    },
    "evidence_need": "Task asks to verify one real direct NHAI record and one real separately attributed IHMCL package: needs a real NHAI NIT and a real IHMCL package with their issuing signatures (private captures E10-E12, E32), observed through a permitted route. Offline proof is on synthetic signatures only.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 53e197f6..., ledger b08-07 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 019a6ed7..., ledger b08-08 returns duplicate, one receipt"
    },
    "evidence_need": "The Pass line names the evidenced Delhi-Dehradun spans and the real JK-01/JK-02 packages: needs the real cited span schedule and both real JK package notices (private NHAI captures E10-E12, E32). Spans here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest c5cae492..., ledger b08-09 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest d7a61999..., ledger b08-10 returns duplicate, one receipt"
    },
    "evidence_need": "Needs the real DL-05 RFP clause 6.7(b) text and a real IHMCL clause change observed on its board (private captures E10-E12, E32). Clause wording here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest bed7e36c..., ledger b08-11 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 931b7f7e..., ledger b08-12 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 83b16e7b..., ledger b08-13 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B08.13 docstring reworded"
   },
   {
    "id": "B08.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 72127324..., ledger b08-14 returns duplicate, one receipt"
    },
    "evidence_need": "Needs the real issuer archive record showing the 13 August 2025 close and the 20 August 2025 annulment of 2025_NHAI_244273_1 (private NHAI captures E10-E12, E32). Clarification and clause-revision dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 60b6b2aa..., ledger b08-15 returns duplicate, one receipt"
    },
    "evidence_need": "Needs the real 2026_NHAI_295749_1 portal record and the real IHMCL Corrigendum 1 (private captures E10-E12, E32); the 10 Dec original time of 17:00 and the package label are synthetic assumptions. No live observation was made.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 4e802f39..., ledger b08-16 returns duplicate, one receipt"
    },
    "evidence_need": "Task asks to verify the real AAI board and an airport operator's own board: needs dated records from both real boards, observed through a permitted route.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest d5d89f9f..., ledger b08-17 returns duplicate, one receipt"
    },
    "evidence_need": "Needs the real 2026_AAI_270815_1 notice with its official work description and a real location citation, read under a real permission grant. Notice text and schedule here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 56024491..., ledger b08-18 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 75d61711..., ledger b08-19 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 50c77961..., ledger b08-20 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest ea96dc6b..., ledger b08-21 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest d658bd1b..., ledger b08-22 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 93f86818..., ledger b08-23 returns duplicate, one receipt"
    },
    "evidence_need": "Task asks to collect a real second transport issuer example: needs a real dated notice, reference and issuing clause from a second legal issuer, independently traced to its official site.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08.24",
@@ -422,16 +422,16 @@
    "test": "v3.b08.tests.test_b08_g5.TestB08_24",
    "predict": {
     "A": "IHMCL Addendum 1 and NHAI Corrigendum 1 deadline-only, mirrored on the portal",
-    "B": "IHMCL Addendum 2 alters clause 4.1 with deadline unchanged: recorded clause-only, agency-only",
+    "B": "IHMCL Addendum 2 alters clause 4.1 with deadline unchanged: clause-only; agency-only with no later portal row carrying it, mirrored once a later DL-05 portal row names Addendum 2 or its clause digest",
     "A2": "same digest, one receipt"
    },
    "observed": {
     "A": "IHMCL/DL-05 [Addendum 1 deadline-only mirrored]; NHAI/AN-III [Corrigendum 1 deadline-only mirrored]",
-    "B": "Addendum 2 clause-only, changed [4.1], deadline 2026-12-08T15:00, portal agency-only; earlier rows and NHAI identical",
+    "B": "Addendum 2 clause-only, changed [4.1], deadline 2026-12-08T15:00, portal agency-only; adding a 2026-11-21 DL-05 portal row labelled Addendum 2 (or carrying its clause digest) gives mirrored; rows dated before the addendum, for AN-III, labelled Addendum 1 or with only the deadline stay agency-only; earlier rows and NHAI identical in every run",
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 3acd2ee2..., ledger b08-24 returns duplicate, one receipt"
    },
    "evidence_need": "The Pass line names IHMCL's real clause revision that left the deadline unchanged: needs the real IHMCL revision and the matching bidding-portal record (private captures E10-E12, E32). Clause texts here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: unmoved revisions now matched to portal rows; docstrings reworded"
   },
   {
    "id": "B08.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 4f78dbc7..., ledger b08-25 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b08.tests.test_b08_g1.TestGroupB08_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08-2",
    "status": "offline-pass",
    "test": "v3.b08.tests.test_b08_g2.TestGroupB08_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08-3",
    "status": "offline-pass",
    "test": "v3.b08.tests.test_b08_g3.TestGroupB08_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08-4",
    "status": "offline-pass",
    "test": "v3.b08.tests.test_b08_g4.TestGroupB08_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B08-5",
    "status": "offline-pass",
    "test": "v3.b08.tests.test_b08_g5.TestGroupB08_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b08.tests.test_b08_exit.TestExitB08",
   "evidence_need": "Offline on synthetic inputs: direct NHAI chain PIU Agra>RO Lucknow>HQ joined to detail 2026_NHAI_900301_1; IHMCL case attributed by its own signature with amendments on its own board; 2026_NHAI_295749_1 moved 10 to 17 Dec 2026 17:00 by IHMCL Corrigendum 1 while portal copies stayed unchanged; 2025_NHAI_244273_1 annulled 20 Aug 2025 after its 13 Aug close; AAI accepted as the other authority via 2026_AAI_270815_1; an unsigned IHMCL file, a missing district citation or a short archive window withholds the channel or geography claim. Field: a real direct NHAI invitation and event, a real separate IHMCL record, the real IHMCL corrigendum and issuer-archive annulment for the named IDs, and a real AAI notice with location evidence (private captures E10-E12, E32), observed through permitted routes; the mandated V3 reviewer has not reviewed this.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

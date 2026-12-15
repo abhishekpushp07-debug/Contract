@@ -162,7 +162,9 @@ def apply_event(register, eoi, correction, extracted_fields, probe):
     if any(e["correction"] == correction["id"] for e in register["events"]):
         return register
     current = linked["current"]
-    return {"terms": {eoi["ref"]: current},
+    terms = dict(register["terms"])
+    terms[eoi["ref"]] = current
+    return {"terms": terms,
             "events": register["events"] + [{"correction": correction["id"],
                                              "fields": [r["field"] for r in linked["revisions"]]}],
             "probe": {"at": probe, "open": at(probe) < at(current["closing"]),

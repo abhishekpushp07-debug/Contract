@@ -16,8 +16,8 @@
     "B": "J-BR-new-1130 held source-disabled; J-GEM-new-1130 identical to A; files job still queued; again []",
     "A2": "digest dce82bcd... equal on fresh state; ledger duplicate; 2 dispatched, no second dispatch"
    },
-   "evidence_need": "Offline the durable store is reopened by a separate runner connection after the queuing session closes; no persistent service, timer or schedule was started. Field: an owner-authorised persistent worker on the real host observed triggering a due check after the interactive session has ended.",
-   "review": ""
+   "evidence_need": "Offline the durable store is reopened by a separate runner connection after the queuing session closes; no persistent service, timer or schedule was started. Field: an owner-authorised persistent worker on the real host observed starting a job that falls due once the interactive login has closed.",
+   "review": "claude-review fixed: wake docstring reworded"
   },
   {
    "id": "B04.02",
@@ -35,7 +35,7 @@
     "A2": "digest 660eb1cc... equal; duplicate; 4 overdue"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.03",
@@ -53,7 +53,7 @@
     "A2": "digest e2b4bb29... equal; duplicate; created True on fresh state"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.04",
@@ -71,7 +71,7 @@
     "A2": "digest fe2f20ec... equal; duplicate; 2 steps"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.05",
@@ -89,7 +89,7 @@
     "A2": "digest d38a5813... equal; duplicate; owner runner-a"
    },
    "evidence_need": "Restart simulated here by closing and reopening the SQLite store. Field: a restart of the authorised runner during an abandoned window on the real host, showing a single replacement after lease expiry.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.06",
@@ -107,7 +107,7 @@
     "A2": "digest 078bf559... equal; duplicate; 5 spends"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.07",
@@ -125,7 +125,7 @@
     "A2": "digest 233e3d9a... equal; duplicate; spent 4"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.08",
@@ -143,7 +143,7 @@
     "A2": "digest 031d8015... equal; duplicate; 3 enqueued"
    },
    "evidence_need": "Logic proven on a synthetic change register. Field: a real source whose shared change list is permitted under a rights review (grant) and a real dated change list compared with its unchanged tender packets.",
-   "review": ""
+   "review": "claude-review fixed: change_list_plan docstring reworded"
   },
   {
    "id": "B04.09",
@@ -161,7 +161,7 @@
     "A2": "digest e44997e0... equal; duplicate; total 112"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.10",
@@ -179,7 +179,7 @@
     "A2": "digest 564ecb97... equal; duplicate; left 14"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.11",
@@ -197,7 +197,7 @@
     "A2": "digest f42952da... equal; duplicate"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.12",
@@ -215,7 +215,7 @@
     "A2": "digest 2667c50b... equal; duplicate; reused"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.13",
@@ -233,7 +233,7 @@
     "A2": "digest 4c40c389... equal; duplicate; queue []"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.14",
@@ -251,7 +251,7 @@
     "A2": "digest 2e11f962... equal; duplicate; 2 units"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.15",
@@ -269,7 +269,7 @@
     "A2": "digest 0a02ca7b... equal; duplicate; saved 239300"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.16",
@@ -287,7 +287,7 @@
     "A2": "digest a046f2d5... equal; duplicate"
    },
    "evidence_need": "Retry-After parsing reuses retry.response.retry_after; restart simulated here by closing and reopening the SQLite store. Field: a restart of the authorised scheduler during a real publisher Retry-After delay, and real publisher Retry-After headers (seconds and HTTP date) observed under permitted access.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.17",
@@ -305,7 +305,7 @@
     "A2": "digest 5ec234fb... equal; duplicate; done"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.18",
@@ -323,7 +323,7 @@
     "A2": "digest 0b7548f5... equal; duplicate; failed"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: dispatch_attempt docstring reworded"
   },
   {
    "id": "B04.19",
@@ -341,7 +341,7 @@
     "A2": "digest e0ce2fd6... equal; duplicate; occurrences 1"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.20",
@@ -359,7 +359,7 @@
     "A2": "digest b4f9a786... equal; duplicate"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.21",
@@ -377,7 +377,7 @@
     "A2": "digest b623c611... equal; duplicate; searchable None"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.22",
@@ -395,7 +395,7 @@
     "A2": "digest 5e3f0aa2... equal; duplicate"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.23",
@@ -412,8 +412,8 @@
     "B": "complete 3, span 23.0, missed [2026-06-14T18:00:00Z], last window open, qualifies False; GEM equal A",
     "A2": "digest 0170b071... equal; duplicate"
    },
-   "evidence_need": "Measurement logic proven on synthetic windows. Field: three complete scheduled windows spanning at least 24 hours per real source from the authorised runner, with real misses preserved.",
-   "review": ""
+   "evidence_need": "Measurement logic proven on synthetic windows. Field: for each real source, runs from the authorised runner showing at least 3 finished planned windows that together cover a day or more, with any skipped windows kept on record.",
+   "review": "claude-review fixed: coverage docstring and evidence_need reworded"
   },
   {
    "id": "B04.24",
@@ -431,7 +431,7 @@
     "A2": "digest 3cbb3832... equal; duplicate; outbox 4"
    },
    "evidence_need": "Restart simulated here by closing and reopening the SQLite store after a synthetic stop point. Field: a restart of the authorised runner between checkpoint and acknowledgement on the real host, with public change emission observed once.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04.25",
@@ -449,7 +449,7 @@
     "A2": "digest e1bc29a4... equal; duplicate; margin 75.0"
    },
    "evidence_need": "Synthetic replica only. Field: the real Bihar late-extension evidence (BR01-02, E19-24) giving its publication time, prior close and first sighting by the authorised runner, plus that route's real request and missed-window counts.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,42 +458,42 @@
    "status": "offline-pass",
    "test": "v3.b04.tests.test_b04_g1.TestGroupB04_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04-2",
    "status": "offline-pass",
    "test": "v3.b04.tests.test_b04_g2.TestGroupB04_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04-3",
    "status": "offline-pass",
    "test": "v3.b04.tests.test_b04_g3.TestGroupB04_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04-4",
    "status": "offline-pass",
    "test": "v3.b04.tests.test_b04_g4.TestGroupB04_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B04-5",
    "status": "field-pending",
    "test": "v3.b04.tests.test_b04_g5.TestGroupB04_5",
    "evidence_need": "Offline an injected clock jump over the 12:00Z window records it missed with gap, last success and catch-up. Field: the authorised runner's machine actually asleep across a real scheduled window, with the missed run recorded.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "B04-exit",
   "status": "field-pending",
   "test": "v3.b04.tests.test_b04_exit.TestExitB04",
-  "evidence_need": "Offline on synthetic routes with an injected clock: BR 3 complete windows over 24 h with a mid-window restart recovered after lease expiry, GEM 3 complete over 36 h with one missed window and a restart between windows, source delay 8.667 min per window, search timing null pending R27/R29, rollback holds the paused queue and keeps checkpoint page-3. Field: private schedule, restart and lag evidence from the authorised runner per real route (three scheduled windows across at least 24 h and one restart each), source-side delay and missed windows; end-to-end search timing awaits R27 and R29.",
-  "review": ""
+  "evidence_need": "Offline on synthetic routes with an injected clock: BR 3 complete windows over 24 h with a mid-window restart recovered after lease expiry, GEM 3 complete over 36 h with one missed window and a restart between windows, source delay 8.667 min per window, search timing null pending R27/R29, rollback holds the paused queue and keeps checkpoint page-3. Field: the private schedule, restart and lag records from the authorised runner for each real route (at least 3 planned windows covering a day or more, plus one runner restart), with the publisher-side delay and any skipped windows measured; search latency from source to result stays open until R27 and R29 land.",
+  "review": "claude-review fixed: rollback docstring and evidence_need reworded"
  }
 }

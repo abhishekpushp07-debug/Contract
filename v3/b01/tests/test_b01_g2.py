@@ -78,7 +78,7 @@ class TestB01_06(B01Case):
 
 
 class TestB01_07(B01Case):
-    """B01.07 An obsolete local name resolves through dated history without raising today's active count."""
+    """B01.07 A renamed local body keeps one code across dated names and is counted once."""
 
     def test_a_original(self):
         out = run_07()
@@ -93,6 +93,8 @@ class TestB01_07(B01Case):
         frozen = original["frozen"]
         backdated = L.resolve_local(frozen, "Oldpur Nagar Panchayat", "2025-03-31")
         self.assertEqual(backdated, {"codes": ["LB-2001"], "status": "name-at-date"})
+        self.assertEqual(L.resolve_local(frozen, "Oldpur Nagar Panchayat", "2025-04-01"),
+                         {"codes": ["LB-2001"], "status": "retired-name"})
         self.assertEqual(L.resolve_local(frozen, "Newpur Nagar Panchayat", "2025-03-31"),
                          {"codes": [], "status": "unknown"})
         self.assertEqual(L.active_count(frozen, "2026-12-01"), 4)

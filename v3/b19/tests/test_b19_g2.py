@@ -126,7 +126,7 @@ class TestB19_08(B19Case):
 
 
 class TestB19_09(B19Case):
-    """B19.09 Kakdwip keeps its WBSEDCL PDF, GePNIC destination, memo /1780, NIT /14 and full tender ID."""
+    """B19.09 Division NIT keeps its own PDF hash, memo, NIT and one full GePNIC ID; a swapped memo/NIT pair is held."""
 
     def test_a_original(self):
         out = run_09()

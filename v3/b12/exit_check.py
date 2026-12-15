@@ -8,7 +8,7 @@ from v3.b12 import packages as K
 
 
 def exit_register(resolved, central, local, route, export, listing, revision, matrix, rechecks, archive, plan):
-    """B12-exit Account for every department, delegated unit and unresolved route, listing each exception once."""
+    """B12-exit Build one register over departments, consignees, offices and routes; each exception appears once."""
     register = [{"kind": "department", "id": d, "status": "covered"} for d in resolved["covered"]]
     register += [{"kind": "budget-row", "id": u["row"], "status": u["reason"]} for u in resolved["unmatched"]]
     register += [{"kind": "delegated-unit", "id": c, "status": "consignee:" + rc["agent"]}
@@ -42,8 +42,10 @@ def exit_register(resolved, central, local, route, export, listing, revision, ma
             "register": register, "exceptions": exceptions, "verdict": verdict}
 
 
-def run(drop_direct=False, login=False):
+def run(drop_direct=False, login=False, confirmations=None, copies=None):
     """B12-exit Wire the synthetic fixtures through every group control and build the exit register."""
+    confirmations = F.CONFIRMATIONS if confirmations is None else confirmations
+    copies = F.KRISHNA_COPIES if copies is None else copies
     volume = O.expand_headings(F.volume())
     resolved = O.resolve_departments(volume["rows"], F.allocation(), F.EXPORT, F.ON)
     central = O.central_purchases(F.rate_contracts(), F.DELEGATIONS)
@@ -55,6 +57,6 @@ def run(drop_direct=False, login=False):
     matrix = H.evidence_matrix(F.MATRIX_BUYERS, F.portal_evidence(drop_direct), F.PORTAL_EVENTS, F.LOCAL_CHECKS,
                                F.MANIFESTS)
     plan = H.accept_draw(H.draw_holdout(F.REGISTERS, F.DEVELOPMENT, F.SEED), F.REGISTERS, F.DEVELOPMENT)
-    rechecks = H.recheck(plan["accepted"], F.REGISTERS, F.state_entries(), F.PROJECT_ENTRIES, F.CONFIRMATIONS)
-    archive = Fi.reconcile_archive(F.KNOWN_KRISHNA, F.krishna_current(), F.krishna_pages(), F.KRISHNA_COPIES)
+    rechecks = H.recheck(plan["accepted"], F.REGISTERS, F.state_entries(), F.PROJECT_ENTRIES, confirmations)
+    archive = Fi.reconcile_archive(F.KNOWN_KRISHNA, F.krishna_current(), F.krishna_pages(), copies)
     return exit_register(resolved, central, local, route, export, listing, revision, matrix, rechecks, archive, plan)

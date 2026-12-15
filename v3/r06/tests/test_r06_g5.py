@@ -22,8 +22,8 @@ MANIFEST = {"/page": "/", "/coverage/page": "/coverage", "/api/v1/tenders/route"
 ENV = {"node": "22.23.5", "global_bins": ["next", "rimraf"]}
 
 
-def fetched_tree(root, package=PACKAGE):
-    write_files(root, {"package.json": json.dumps(package, indent=2), "package-lock.json": json.dumps(LOCK, indent=2),
+def fetched_tree(root, package=PACKAGE, lock=LOCK):
+    write_files(root, {"package.json": json.dumps(package, indent=2), "package-lock.json": json.dumps(lock, indent=2),
                        "app/page.tsx": "// synthetic\n", "app/coverage/page.tsx": "// synthetic\n",
                        "app/api/v1/tenders/route.ts": "// synthetic\n", "app/icon.svg": "<svg/>"})
     return Path(root)
@@ -57,6 +57,21 @@ class TestR06_21(_Tmp):
         helper = dict(PACKAGE, scripts={"build": "rimraf .next && next build"})
         other = S.plan_isolated_build(fetched_tree(self.fresh(), helper), ENV)
         self.assertEqual((other["decision"], other["problems"]), ("blocked", ["unlocked-helper:rimraf"]))
+        old_node = S.plan_isolated_build(tree, {"node": "20.11.0", "global_bins": []})
+        self.assertEqual((old_node["decision"], old_node["problems"]), ("blocked", ["runtime-mismatch"]))
+        ranged = dict(PACKAGE, dependencies={"next": "^16.5.1"})
+        self.assertEqual(S.plan_isolated_build(fetched_tree(self.fresh(), ranged), ENV)["problems"], ["unpinned:next"])
+        drifted = copy.deepcopy(LOCK)
+        drifted["packages"]["node_modules/next"]["version"] = "16.5.0"  # lockfile disagrees with the exact pin
+        self.assertEqual(S.plan_isolated_build(fetched_tree(self.fresh(), lock=drifted), ENV)["problems"],
+                         ["unpinned:next"])
+        exact = dict(PACKAGE, engines={"node": "22.23.5"})  # an exact runtime pin is accepted when it matches
+        self.assertEqual(S.plan_isolated_build(fetched_tree(self.fresh(), exact), ENV)["problems"], [])
+        self.assertEqual(S.plan_isolated_build(fetched_tree(self.fresh(), exact), {"node": "22.23.6"})["problems"],
+                         ["runtime-mismatch"])
+        manifest = {k: v for k, v in MANIFEST.items() if v != "/coverage"}
+        self.assertEqual(S.inspect_routes(tree, manifest), {"decision": "mismatch", "missing": ["/coverage"],
+                                                            "unexpected": [], "routes": 3})
 
     def test_a_replay(self):
         tree = fetched_tree(self.fresh())
@@ -209,15 +224,17 @@ class TestGroupR06_5(_Tmp):
         self.assertEqual(clone["decision"], "reproduced")
         self.assertEqual(S.plan_isolated_build(root / "clone", ENV)["decision"], "isolated-plan")
         risks = S.backup_risk(copies("vol-a"))["risks"]
-        public_only = S.recovery_label(True, S.verify_private_recovery([PUBLIC_LOG], RESTRICTED, "CKPT-SYN-7"), risks)
+        reproduced = clone["decision"] == "reproduced"
+        public_only = S.recovery_label(reproduced, S.verify_private_recovery([PUBLIC_LOG], RESTRICTED, "CKPT-SYN-7"),
+                                       risks)
         self.assertEqual(public_only["label"], "public-only")
         self.assertEqual(public_only["reason"], "no-private-receipt")
-        full = S.recovery_label(True, S.verify_private_recovery([PUBLIC_LOG, receipt()], RESTRICTED, "CKPT-SYN-7"),
-                                risks)
+        full = S.recovery_label(reproduced, S.verify_private_recovery([PUBLIC_LOG, receipt()], RESTRICTED,
+                                                                      "CKPT-SYN-7"), risks)
         self.assertEqual(full["label"], "full-private-recovery")
         self.assertEqual(len(full["risks"]), 1)  # the single-location risk stays visible
-        self.assertEqual(S.recovery_label(True, S.verify_private_recovery([PUBLIC_LOG], RESTRICTED, "CKPT-SYN-7"),
-                                          risks), public_only)
+        self.assertEqual(S.recovery_label(reproduced, S.verify_private_recovery([PUBLIC_LOG], RESTRICTED,
+                                                                                "CKPT-SYN-7"), risks), public_only)
         self.assertEqual(git(upstream, "rev-list", "--count", "HEAD").stdout.strip(), "1")
 
 

@@ -5,7 +5,7 @@ from v3.b18 import omissions as O
 from v3.b18.common import digest
 from v3.b18.tests.base import B18Case
 
-D21 = "f548042d202529e6a6405cf3ba514c97914d163b25d185ab598b5336eacb7158"
+D21 = "1062e58f4adfdef27dc78a7c3b9600d93713a482b18ad8f2de6b2a9f778c78e1"
 D22 = "2a4d365db6459cd3f9e64ad0c678ebd7dccf5b0a7b4d95e37d9b153675857b0a"
 D23 = "da6adfd79a5a40c3542c6dd696267bdcc9f5ad12276899216875f1859ea8c940"
 D24 = "0f4dee333314ba449e8228fbbcff73dacd8e81689068b52f0732211344de12c2"
@@ -23,9 +23,9 @@ def tracked():
                                  F.DESTINATION_ISSUERS)["tracked"]
 
 
-def run_21(drop_empty=False):
+def run_21(drop_empty=False, unchecked=()):
     return O.coverage_register(headings(), F.imported_tabs(drop_empty), F.english_links(), tracked(),
-                               F.coverage_evidence(), F.OWNER)
+                               F.coverage_evidence(), F.OWNER, F.route_checks(unchecked))
 
 
 def run_22(footer=False):
@@ -53,17 +53,20 @@ def run_g5(resolutions=None):
 
 
 class TestB18_21(B18Case):
-    """B18.21 All 40 headings carry office counts, checked routes, evidence date, owner and gaps; a missing one is flagged."""
+    """B18.21 All 40 headings carry office counts, distinct and checked routes, evidence date, owner and gaps."""
 
     def test_a_original(self):
         out = run_21()
-        self.assertEqual((out["headings"], out["missing_headings"], out["unknown_imported"], out["open_gaps"]),
-                         (40, [], [], 23))
+        self.assertEqual((out["headings"], out["missing_headings"], out["unknown_imported"], out["open_gaps"],
+                          out["unchecked_routes"]), (40, [], [], 23, 0))
         self.assertEqual(out["rows"]["dept348"], {
             "en": "Parliamentary Affairs and Legislation", "kn": "ಸಂಸದೀಯ ವ್ಯವಹಾರಗಳು ಮತ್ತು ಶಾಸನ ರಚನೆ ಇಲಾಖೆ",
-            "offices": 0, "routes_checked": 0, "last_evidence": "2026-12-01", "owner": "data-owner role",
+            "offices": 0, "routes": 0, "routes_checked": 0, "last_evidence": "2026-12-01", "owner": "data-owner role",
             "gaps": ["no-child-offices"], "flags": []})
-        self.assertEqual((out["rows"]["dept313"]["offices"], out["rows"]["dept313"]["routes_checked"]), (31, 33))
+        commerce = out["rows"]["dept313"]
+        self.assertEqual((commerce["offices"], commerce["routes"], commerce["routes_checked"]), (31, 31, 31))
+        self.assertEqual((out["rows"]["dept316"]["routes"], out["rows"]["dept343"]["routes_checked"]), (19, 10))
+        self.assertEqual(sum(r["routes"] for r in out["rows"].values()), 470)
         self.assertEqual(out["rows"]["dept336"]["gaps"], ["blank-link:12"])
         self.assertTrue(all(r["owner"] and r["last_evidence"] and not r["flags"] for r in out["rows"].values()))
         self.assertEqual(digest(out), D21)
@@ -76,10 +79,21 @@ class TestB18_21(B18Case):
         self.assertEqual({t: r for t, r in out["rows"].items() if t != "dept348"},
                          {t: r for t, r in original["rows"].items() if t != "dept348"})
         stray = O.coverage_register(headings(), F.imported_tabs() + ["dept777"], F.english_links(), tracked(),
-                                    F.coverage_evidence(), F.OWNER)
+                                    F.coverage_evidence(), F.OWNER, F.route_checks())
         self.assertEqual(stray["unknown_imported"], ["dept777"])
-        undated = O.coverage_register(headings(), F.imported_tabs(), F.english_links(), tracked(), {}, F.OWNER)
+        undated = O.coverage_register(headings(), F.imported_tabs(), F.english_links(), tracked(), {}, F.OWNER,
+                                      F.route_checks())
         self.assertEqual(undated["rows"]["dept310"]["flags"], ["missing-last_evidence"])
+        smart = run_21(unchecked=(F.SMART_CITY_URL,))
+        ud = smart["rows"]["dept343"]
+        self.assertEqual((ud["routes"], ud["routes_checked"], ud["gaps"]),
+                         (10, 9, ["unchecked-route:" + F.SMART_CITY_URL]))
+        self.assertEqual((smart["unchecked_routes"], smart["open_gaps"]), (1, 24))
+        self.assertEqual({t: r for t, r in smart["rows"].items() if t != "dept343"},
+                         {t: r for t, r in original["rows"].items() if t != "dept343"})
+        unchecked = O.coverage_register(headings(), F.imported_tabs(), F.english_links(), tracked(),
+                                        F.coverage_evidence(), F.OWNER, {})
+        self.assertEqual((unchecked["unchecked_routes"], unchecked["rows"]["dept313"]["routes_checked"]), (470, 0))
 
     def test_a_replay(self):
         again = self.assert_replay("b18-21", run_21, D21)

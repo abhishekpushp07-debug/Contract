@@ -119,6 +119,9 @@ class TestB15_18(B15Case):
         late = run_18([F.ABACUS[0], F.ABACUS[2], F.ABACUS[1]])
         self.assertEqual((late["status"], late["log"][-1]["status"], late["extension"]["deadline"]),
                          ("cancelled", "cancelled", "2023-04-18"))
+        foreign = dict(F.ABACUS[2], file="SYN-PEC687-CAN.pdf", body=b"%PDF SYN cancellation PEC/687", ref="PEC/687")
+        other = run_18([F.ABACUS[0], F.ABACUS[1], foreign])
+        self.assertEqual((other["status"], other["cancellation"], other["unlinked"]), ("open", None, ["SYN-PEC687-CAN.pdf"]))
         self.assertEqual(digest(out), D18)
 
     def test_b_changed(self):

@@ -83,7 +83,7 @@ def fetch_register(conn, route, register, pages, now):
 
 # B04.08 ---------------------------------------------------------------------------------------------------------
 def change_list_plan(pages, permitted, window_id, read_windows, active_ids):
-    """B04.08 Read a permitted change register once per window and queue each distinct changed notice once."""
+    """B04.08 One pass over an allowed change list per window; each changed notice is queued at most once."""
     if not permitted:
         raise Rejected("change-list-not-permitted", window=window_id)
     if window_id in read_windows:

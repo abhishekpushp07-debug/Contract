@@ -17,7 +17,7 @@
     "A2": "digest 2161bd93... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The dated official Cabinet index scan with all 94 entry numbers and its amending orders are not in this repository; the fixture roster is synthetic, so one-entry-per-ministry on the real dated roster is unconfirmed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.02",
@@ -35,7 +35,7 @@
     "A2": "digest 1a543cf0... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.03",
@@ -53,7 +53,7 @@
     "A2": "digest ecfa4d70... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.04",
@@ -71,7 +71,7 @@
     "A2": "digest 052a32aa... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.05",
@@ -89,7 +89,7 @@
     "A2": "digest 5b77a8c1... equal; 2 IDs; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Telangana: the dated official rename order and its effective date are also needed; the fixture is the guide's synthetic teaching input.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.06",
@@ -107,7 +107,7 @@
     "A2": "digest 3006eb42... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The official dated state/UT code edition is not here; names are real but codes and edition ID are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.07",
@@ -121,11 +121,11 @@
    },
    "observed": {
     "A": "Oldpur after 2025-04-01 retired-name LB-2001; Newpur name-at-date; active today 4 (closed VP-3003 excluded)",
-    "B": "Oldpur on 2025-03-31 name-at-date LB-2001; Newpur unknown that day; active 4; Riverton unchanged; frozen digest unchanged",
+    "B": "Oldpur on 2025-03-31 name-at-date LB-2001; Newpur unknown that day; active 4; Riverton unchanged; frozen digest unchanged; Oldpur on 2025-04-01 already retired-name (half-open boundary)",
     "A2": "digest 81d6690e... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real dated LGD snapshot and change records for local bodies are not here; the fixture history is synthetic.",
-   "review": ""
+   "review": "claude-review fixed: own docstring; pinned 2025-04-01 boundary"
   },
   {
    "id": "B01.08",
@@ -143,7 +143,7 @@
     "A2": "digest a99023c9... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Tamil Nadu: real department, board and public-company rosters with effective periods, the utility restructuring dates, and confirmation of the original comparison's Chennai exclusion are also needed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.09",
@@ -161,7 +161,7 @@
     "A2": "digest 650f0ef9... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.10",
@@ -179,7 +179,7 @@
     "A2": "digest 23e910a1... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.11",
@@ -197,7 +197,7 @@
     "A2": "digest c902e8de... equal; countdown still false; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Assam and Odisha: real issuer, service-site and transaction-portal observations are also needed; the 06/PR/BSPGCL/2026 16:00 versus 17:00 conflict is kept open until the authoritative effective event is identified.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.12",
@@ -215,7 +215,7 @@
     "A2": "digest 629696b6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.13",
@@ -233,7 +233,7 @@
     "A2": "digest b57bdd67... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Wave 14 is unrecovered: the original input, source stop, review and final readback for this comparison are inaccessible (guide F06, F14), so status is capped at field-pending until they are recovered under separate permission. Andhra Pradesh: the first runner's entry point was incomplete; dated reuse terms for AP listings and exports, direct NHAI terms and local source terms are needed. The directory review records zero grants.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.14",
@@ -251,7 +251,7 @@
     "A2": "digest c97763b1... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.15",
@@ -269,7 +269,7 @@
     "A2": "digest bec3749b... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.16",
@@ -287,7 +287,7 @@
     "A2": "digest dc2748d6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.17",
@@ -305,7 +305,7 @@
     "A2": "digest ab90bf9c... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: own-words docstring"
   },
   {
    "id": "B01.18",
@@ -323,7 +323,7 @@
     "A2": "digest c92780f6... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.19",
@@ -341,7 +341,7 @@
     "A2": "digest f383f551... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.20",
@@ -359,7 +359,7 @@
     "A2": "digest 410eea65... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.21",
@@ -377,7 +377,7 @@
     "A2": "digest d205bd85... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.22",
@@ -395,7 +395,7 @@
     "A2": "digest db2e3864... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.23",
@@ -413,7 +413,7 @@
     "A2": "digest 52d295ff... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Owner designation of real investigators and review dates for each ambiguous office and route; the fixture uses synthetic desk IDs, not named people.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.24",
@@ -431,7 +431,7 @@
     "A2": "digest 7fe7915e... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The dated Priority sheet's original-six and seven-addition cohort tags are not here (the fixture split is a synthetic placeholder); the owner-dated manifest is needed before scoring.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01.25",
@@ -449,7 +449,7 @@
     "A2": "digest 6bb32ed4... equal; untouched original replayed on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real distinct upstream IDs, independent checks and dated, permitted fallback terms for each of the 13 priority buyers (private evidence such as E06-E35, BR01-02, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11); the directory review records zero grants.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,42 +458,42 @@
    "status": "field-pending",
    "test": "v3.b01.tests.test_b01_g1.TestGroupB01_1",
    "evidence_need": "Prior review asks to confirm legal identity across real portals; offline: 7 publications on 6 portals -> 3 buyers, reused-name notice left unresolved, replay digest equal.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01-2",
    "status": "field-pending",
    "test": "v3.b01.tests.test_b01_g2.TestGroupB01_2",
    "evidence_need": "Separate local evidence per local authority is required and two district leads remain open (prior review); offline: GP-301, GP-302, TC-201 stay open, state-portal-only GP-301 and TC-201.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01-3",
    "status": "field-pending",
    "test": "v3.b01.tests.test_b01_g3.TestGroupB01_3",
    "evidence_need": "The print edition needs direct proof (prior review); offline: buyer page, two mirrors and one clipping give 1 opportunity with 4 citations; mirrors fail the independent check.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01-4",
    "status": "offline-pass",
    "test": "v3.b01.tests.test_b01_g4.TestGroupB01_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B01-5",
    "status": "field-pending",
    "test": "v3.b01.tests.test_b01_g5.TestGroupB01_5",
    "evidence_need": "Independent source checks remain open (prior review; B01.25 field-pending); offline: 82 measured, at least 100 known, unknown department retained, percentage withheld.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "B01-exit",
   "status": "field-pending",
   "test": "v3.b01.tests.test_b01_exit.TestExitB01",
-  "evidence_need": "Offline reconcile passes on synthetic inputs (28 states, 8 UTs, 94 central entries, 13 routes each with alternative, gap owner and amendment test; a missing owner is detected). Field needs: the official state/UT edition, real central rosters, real independent channels and permitted fallbacks, owner-assigned gap owners, real amendment-coverage tests per priority route, and the Wave 14 originals for B01.05, B01.08, B01.11 and B01.13.",
-  "review": ""
+  "evidence_need": "Offline reconcile passes on synthetic inputs (28 states, 8 UTs, 94 central entries, 13 routes each with alternative, gap owner and amendment test; a missing gap owner, a lapsed AP fallback and a missing MP amendment test are each detected). Field needs: the official state/UT edition, real central rosters, real independent channels and permitted fallbacks, owner-assigned gap owners, real amendment-coverage tests per priority route, and the Wave 14 originals for B01.05, B01.08, B01.11 and B01.13.",
+  "review": "claude-review fixed: alternative and amendment guards now tested"
  }
 }

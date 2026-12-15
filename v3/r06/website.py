@@ -131,7 +131,7 @@ def scan_public_assets(build, markers=None):
 
 
 def signoff(layouts, keyboard, timings, timeouts, scan):
-    """R06-2 A blank slow-network loader or any inaccessible control blocks website sign-off."""
+    """R06-2 Combine timing, layout, keyboard, timeout and asset-scan results; any problem holds sign-off."""
     reasons = []
     for obs in timings:
         sample = timing_sample(obs)

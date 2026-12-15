@@ -77,8 +77,14 @@ def accept_second_example(first, candidate, hosts):
                       "clause": candidate["issuing_clause"]}, "first_issuer": first["issuer"]}
 
 
+def _carries(row, rev):
+    """B08.24 A portal row carries an agency revision when it names the same rev label or the same clause digest."""
+    named = bool(row.get("rev")) and comparison(row["rev"]) == comparison(rev["rev"])
+    return named or row.get("clauses_sha256") == digest(rev["clauses"])
+
+
 def compare_channels(agency_revisions, portal_revisions):
-    """B08.24 Compare agency and portal revisions by package, clause text and date; a clause-only change is recorded."""
+    """B08.24 Each agency board revision is classified and checked against later bidding-portal rows of its package."""
     out = {}
     groups = {}
     for r in sorted(agency_revisions, key=lambda r: (r["agency"], r["package"], r["date"])):
@@ -91,9 +97,11 @@ def compare_channels(agency_revisions, portal_revisions):
             moved = before["deadline"] != after["deadline"]
             kind = "deadline+clause" if moved and clauses else "deadline-only" if moved else \
                 "clause-only" if clauses else "no-change"
-            mirrored = [p for p in portal_revisions if p["package"] == after["package"] and p["date"] >= after["date"]
-                        and p["deadline"] == after["deadline"]]
-            portal = ("mirrored" if mirrored else "portal-lagging") if moved else "agency-only"
+            later = [p for p in portal_revisions if p["package"] == after["package"] and p["date"] >= after["date"]]
+            if moved:
+                portal = "mirrored" if any(p["deadline"] == after["deadline"] for p in later) else "portal-lagging"
+            else:
+                portal = "mirrored" if any(_carries(p, after) for p in later) else "agency-only"
             rows.append({"rev": after["rev"], "date": after["date"], "kind": kind, "changed_clauses": clauses,
                          "deadline": after["deadline"], "portal": portal})
         out[key] = rows

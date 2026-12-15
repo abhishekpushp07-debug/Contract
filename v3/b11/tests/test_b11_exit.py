@@ -1,4 +1,4 @@
-"""B11 exit (offline): direct eProc2 chain, utility, district and municipal cross-checks and the exception register."""
+"""B11-exit Tests for the offline exit register built from synthetic fixtures."""
 from v3.b11 import exit_check as X
 from v3.b11 import fixtures as F
 from v3.b11.common import digest
@@ -8,7 +8,7 @@ DX = "7c7d627043a25f44227b227dadef60620daa791b4a6941714ef8ce0e03fa318f"
 
 
 class TestExitB11(B11Case):
-    """B11-exit Every department, delegated unit and unresolved route is accounted for; a district-only chain is limited."""
+    """B11-exit The register covers all synthetic offices once; losing the direct link downgrades the verdict."""
 
     def test_exit(self):
         out = X.run()

@@ -67,7 +67,7 @@ class TestB06_21(B06Case):
 
 
 class TestB06_22(B06Case):
-    """B06.22 A local buyer's GeM notice reconciles to the issuing authority on its own register."""
+    """B06.22 A municipal GeM notice is matched only through that council's own dated register."""
 
     def test_a_original(self):
         out = run_22()
@@ -119,7 +119,7 @@ class TestB06_23(B06Case):
 
 
 class TestB06_24(B06Case):
-    """B06.24 Matching NPL control times raise no conflict and cannot resolve the two disputes."""
+    """B06.24 NPL control bids that agree stay quiet, and their agreement settles neither open dispute."""
 
     def test_a_original(self):
         out = run_24()
@@ -182,7 +182,7 @@ def run_g5():
 
 
 class TestGroupB06_5(B06Case):
-    """B06-5 Two matching date controls cannot resolve the two disputed NPL bid times."""
+    """B06-5 Agreement on the control bids is no evidence for settling the disputed NPL times."""
 
     def test_group_check(self):
         out = run_g5()

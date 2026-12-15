@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9319fc95..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "AP01 (private capture) with the real 17 Volume III funding headings and the functions each names. Only Law and Home sharing a line is stated by the spec; the other 15 headings, their grouping and the source IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ddfa6b78..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The current dated AP business-allocation order, the budget appendices with any treasury lines, and an authorised buyer-code export. Order SYN-GO-ALLOC-2026-01, export SYN-BUYER-EXPORT-2026-11 and all 20 buyer codes are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6d8fe2db..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8bbd0a65..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5aff41de..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 44021045..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "AP02 (private) with a real dated observation of the AP eProcurement public listing or authorised export and the portal's actual usage terms. The guide states the initial login handoff leaves register access unverified; responses, the terms snapshot and rules here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0d287988..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted capture of real AP eProcurement categories with enabled buyer, district, stage and pagination controls, and an independent dated list observed in the same window (live observation). Categories, IDs and windows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bce20427..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a0bac126..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "AP07 (private) 1007468 schedule with its real labels and year. The spec states 11 am on 14 December is a download time and 6 pm the bid close; the label wording, the year 2025 and the other rows are synthetic, so the label map must be confirmed against the real capture.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 345e173f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 73671f02..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 18e0a1eb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a45cf59e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real APCRDA notifications page (private capture) with its nearest headings, column labels and the 32-row successful-bidder table; headings, columns and rows here are synthetic, so the classifier needs confirming against the real table structure.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e5af18cb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 85bec284..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real signed October 2024 sand service request (private) with its recipient, sealed delivery wording and cutoff; only its month and year are stated by the spec, so the text pattern and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 36f236d6..., ledger returns duplicate, one receipt; re-applying REV-993206-1 returns the same register"
    },
    "evidence_need": "The real signed APGENCO 993206 original and its amendment (private) with the named controlling portal and quoted prior close, paired with the AP eProcurement reference. Portal names, references and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 49964c5b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e1f23db4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 399cab48..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5c09f462..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 655deb6b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real AP department registers outside the APGENCO training examples, a frozen blind draw and checks of the drawn non-energy and local notices in an audit window. Registers, seed and IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest daba03cb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f85e8a09..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a4c87bbb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A controlled restart of the authorised AP worker on a permitted overlapping date interval and inspection of the next real run's version order and emitted events. Notices, revisions and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 21ec4a0a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real direct AP eProcurement invitation linked to a verified change event (e.g. the 993206 amendment) observed through a permitted route, plus real local checks and file manifests per buyer. Buyers, evidence and events here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,42 +458,42 @@
    "status": "offline-pass",
    "test": "v3.b12.tests.test_b12_g1.TestGroupB12_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12-2",
    "status": "offline-pass",
    "test": "v3.b12.tests.test_b12_g2.TestGroupB12_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12-3",
    "status": "offline-pass",
    "test": "v3.b12.tests.test_b12_g3.TestGroupB12_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12-4",
    "status": "offline-pass",
    "test": "v3.b12.tests.test_b12_g4.TestGroupB12_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B12-5",
    "status": "field-pending",
    "test": "v3.b12.tests.test_b12_g5.TestGroupB12_5",
    "evidence_need": "Offline scenario: of four accepted non-energy picks only SYN-WR-2026-11 is confirmed through a second route (project-office entry PO-1 via confirmation XREF-SYN-1); the health and local picks have no second route; with no confirmation nothing is confirmed. Field: a real non-energy AP notice from the blind draw rechecked through a second real route (state register or project-office list) in an audit window.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "B12-exit",
   "status": "field-pending",
   "test": "v3.b12.tests.test_b12_exit.TestExitB12",
-  "evidence_need": "Offline on synthetic inputs: direct chain for APGENCO (verified public listing, 993206 revision applied, portal invitation linked to verified event REV-993206-1), non-energy SYN-WR-2026-11 confirmed through a second route, a local comparison (Krishna archive copies 012 and 031 matched in window, four local offices by dated jurisdiction), and a register of 17 departments, 2 unmatched budget rows, 4 delegated consignees and 4 local offices with 9 exceptions each listed once; a login handoff or issuer-only APGENCO evidence makes the verdict limited. Field: a real direct AP invitation and change event through a permitted route, a real non-energy procurement and local comparison, the dated AP office map (AP01-AP10, E33), and the mandated V3 reviewer.",
-  "review": ""
+  "evidence_need": "Offline on synthetic inputs: direct chain for APGENCO (verified public listing, 993206 revision applied, portal invitation linked to verified event REV-993206-1), non-energy SYN-WR-2026-11 confirmed through a second route, a local comparison (Krishna archive copies 012 and 031 matched in window, four local offices by dated jurisdiction), and a register of 17 departments, 2 unmatched budget rows, 4 delegated consignees and 4 local offices with 9 exceptions each listed once; a login handoff, issuer-only APGENCO evidence, no second-route confirmation (SYN-WR-2026-11 listed as no-second-route) or no in-window archive copy (local leg not ok) each makes the verdict limited. Field: a real direct AP invitation and change event through a permitted route, a real non-energy procurement and local comparison, the dated AP office map (AP01-AP10, E33), and the mandated V3 reviewer.",
+  "review": "claude-review fixed: non-energy and local legs tested"
  }
 }

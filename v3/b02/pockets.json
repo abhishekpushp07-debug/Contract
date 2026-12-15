@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 650ea8c0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8b0c1810..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 020de6e5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f3052285..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: meter docstring reworded"
   },
   {
    "id": "B02.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 069eac60..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f2217fbc..., ledger returns duplicate, one receipt; same observation again returns duplicate, still one observation"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 250ae91b..., ledger returns duplicate, one receipt; restaging the complete attempt returns unchanged"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: class and test docstrings reworded"
   },
   {
    "id": "B02.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 58ec1fd5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9aea7c1b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6dd96cf2..., ledger returns duplicate, one receipt; re-adding the 4 Dec observation returns duplicate, still 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 40f006a6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: expired_page docstring reworded"
   },
   {
    "id": "B02.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fcbef0b5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest da48ecc7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 055c4fb1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ce4fb8ec..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9c358adf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c4a37571..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test and trade_terms docstrings reworded"
   },
   {
    "id": "B02.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c90c0a12..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8ac94482..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ba0397bc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5beb6c9b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real central invitation and a real state notice, each with dated issuer evidence and its matching bidding-portal transaction record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 681b5a1f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs real notices with signature blocks and the dated official office directory to confirm contracting office versus host and agent.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B02.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f2006644..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs the real issuer document and bidding record with printed references and lot labels for both traced cases.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B02.24",
@@ -430,8 +430,8 @@
     "B": "deadline unchanged, listing_end 2026-12-25, flags [listing-end-after-cutoff], countdown false; D-046 unchanged",
     "A2": "untouched original replayed on fresh state: equal digest 882ac702..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real invitation submission clause and the real district display page for the same notice (the guide's private Bihar capture E19 records a district display end beyond the bid deadline).",
-   "review": ""
+   "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs a real invitation submission clause and the real district display page for the same notice.",
+   "review": "claude-review fixed: private E19 content removed from evidence_need"
   },
   {
    "id": "B02.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fd22640c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Evidence only: the offline control passes on synthetic records; real dated issuer and bidding records are private or not yet observed (tracker: 13 records compared, no bid portal match confirmed). Needs dated real evidence per step for all 13 targets (CPWD, NHAI, Railways incl. IREPS units, GeM, Bihar eProc2, AP, UP, MP, Delhi, Maharashtra, Gujarat, Karnataka, West Bengal); the private captures (BR01, E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11, IN01-03) are not in this repository and the fixture's evidence pattern is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,7 +458,7 @@
    "status": "offline-pass",
    "test": "v3.b02.tests.test_b02_g1.TestGroupB02_1",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review fixed: group test docstring reworded",
    "note": "Synthetic: original retrieves in 2 requests (digest a9df4451...); interval 15 < 60 stops at cadence/rate_limit with 0 requests; missing retrieve grant stops at access/no_grant with 0 requests; redirect to a third-party host stops after 1 request; replay equal."
   },
   {
@@ -466,7 +466,7 @@
    "status": "offline-pass",
    "test": "v3.b02.tests.test_b02_g2.TestGroupB02_2",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review fixed: group test docstring reworded",
    "note": "Synthetic: next-day truncated response with new ETag and no publication time is staged-only; current representation, capture digest, publisher time and first-seen stay from the complete observation; 2 observation IDs on one publication; replay equal (93793b9b...)."
   },
   {
@@ -474,7 +474,7 @@
    "status": "offline-pass",
    "test": "v3.b02.tests.test_b02_g3.TestGroupB02_3",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review fixed: group test docstring reworded",
    "note": "Synthetic: marker page with known-ID control proves zero (ce4fb8ec...); 200 login page and expired-session page give claim unknown; page 1 of 2 alone gives pagination-incomplete; replay equal."
   },
   {
@@ -482,7 +482,7 @@
    "status": "offline-pass",
    "test": "v3.b02.tests.test_b02_g4.TestGroupB02_4",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review fixed: group test docstring reworded",
    "note": "Synthetic feed: invitations [W1,G1,S1]; award letter with the original NIT attached and a result notice stay awards; Hindi work-order heading adds none; replay equal (1a9fa311...)."
   },
   {
@@ -490,7 +490,7 @@
    "status": "field-pending",
    "test": "v3.b02.tests.test_b02_g5.TestGroupB02_5",
    "evidence_need": "Group 5 is evidence only: the check needs a real dated invitation and district display pair. Offline: deadline stays 2026-12-18T15:00+05:30 while the listing ends 2026-12-25; with no submission clause the deadline is null, never the listing end; a listing-side 'Bid submission end date' does not override the invitation.",
-   "review": ""
+   "review": "claude-review fixed: group test docstring reworded"
   }
  ],
  "exit": {
@@ -498,6 +498,6 @@
   "status": "field-pending",
   "test": "v3.b02.tests.test_b02_exit.TestExitB02",
   "evidence_need": "Trace a real national and a real state notice along a permitted route (issuer site to bidding portal) and build the 13 target files from real dated evidence; live observation is a separate later step. Offline: synthetic central and state pairs link, 13 separate files are written, B03 readiness is per target (fixture-only: CPWD, NHAI, UP, Karnataka proceed) and dropping the Railways unit citation changes only Railways.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

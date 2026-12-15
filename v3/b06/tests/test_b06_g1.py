@@ -43,7 +43,7 @@ def run_05(extra=()):
 
 
 class TestB06_01(B06Case):
-    """B06.01 A public search result shows visibility only for the observed bid on that route."""
+    """B06.01 One public search hit proves only that this bid was seen on this route."""
 
     def test_a_original(self):
         out = run_01()
@@ -143,7 +143,7 @@ class TestB06_03(B06Case):
 
 
 class TestB06_04(B06Case):
-    """B06.04 A public document link gives no authority to retain or redistribute the file."""
+    """B06.04 Link permission on a public PDF does not extend to keeping or republishing it."""
 
     def test_a_original(self):
         out = run_04()

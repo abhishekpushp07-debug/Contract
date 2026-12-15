@@ -114,7 +114,7 @@ class TestB08_23(B08Case):
 
 
 class TestB08_24(B08Case):
-    """B08.24 An IHMCL qualification-clause revision with every deadline unchanged is still recorded as agency-only."""
+    """B08.24 A clause-only IHMCL addendum at a fixed cutoff counts as mirrored only when a later portal row carries it."""
 
     def test_a_original(self):
         out = run_24()
@@ -131,6 +131,19 @@ class TestB08_24(B08Case):
                          ("Addendum 2", "clause-only", ["4.1"], "2026-12-08T15:00", "agency-only"))
         self.assertEqual(out["IHMCL/DL-05"][0], original["IHMCL/DL-05"][0])
         self.assertEqual(out["NHAI/AN-III"], original["NHAI/AN-III"])
+        posted = {"package": "DL-05", "date": "2026-11-21", "deadline": "2026-12-08T15:00", "rev": "Addendum 2"}
+        by_digest = dict(posted, rev=None, clauses_sha256=digest(F.agency_revisions(True)[-1]["clauses"]))
+        for row in (posted, by_digest):
+            seen = U.compare_channels(F.agency_revisions(True), F.PORTAL_REVISIONS + [row])
+            self.assertEqual((seen["IHMCL/DL-05"][-1]["rev"], seen["IHMCL/DL-05"][-1]["portal"]),
+                             ("Addendum 2", "mirrored"))
+            self.assertEqual(seen["IHMCL/DL-05"][0], original["IHMCL/DL-05"][0])
+            self.assertEqual(seen["NHAI/AN-III"], original["NHAI/AN-III"])
+        stale = [dict(posted, date="2026-11-19"), dict(posted, package="AN-III"), dict(posted, rev="Addendum 1"),
+                 {"package": "DL-05", "date": "2026-11-21", "deadline": "2026-12-08T15:00"}]
+        for row in stale:
+            seen = U.compare_channels(F.agency_revisions(True), F.PORTAL_REVISIONS + [row])
+            self.assertEqual(seen["IHMCL/DL-05"][-1]["portal"], "agency-only", row)
 
     def test_a_replay(self):
         self.assert_replay("b08-24", run_24, D24, changed=lambda: run_24(change=True))

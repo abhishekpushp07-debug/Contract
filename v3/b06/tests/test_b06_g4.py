@@ -63,7 +63,7 @@ class TestB06_16(B06Case):
 
 
 class TestB06_17(B06Case):
-    """B06.17 An explicitly linked auction adds a lifecycle stage without a second invitation."""
+    """B06.17 A reverse auction counts as a later stage of its parent, not a new tender."""
 
     def test_a_original(self):
         out = run_17()
@@ -87,7 +87,7 @@ class TestB06_17(B06Case):
 
 
 class TestB06_18(B06Case):
-    """B06.18 A conditional extension clause leaves the deadline unchanged until a dated revision confirms it."""
+    """B06.18 An if-then extension rule moves no end date until a dated revision shows it took effect."""
 
     def test_a_original(self):
         out = run_18()
@@ -141,7 +141,7 @@ class TestB06_19(B06Case):
 
 
 class TestB06_20(B06Case):
-    """B06.20 A corrigendum naming another bid cannot alter the current bid's terms or deadline."""
+    """B06.20 A corrigendum PDF filed under the wrong row changes nothing on that row."""
 
     def test_a_original(self):
         out = run_20()

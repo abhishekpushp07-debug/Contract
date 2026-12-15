@@ -5,7 +5,7 @@ from v3.b20 import fixtures as F
 from v3.b20.common import digest
 from v3.b20.tests.base import B20Case
 
-DEXIT = "bc6351d88919621ed9288fba95fbf30b4a0278fae15e2ade0678eb9eccd0145f"
+DEXIT = "71d525c2cbcf05297cc1ff6fec29b3dd03d8d1f6a62247bf7a744d34cce2715f"
 
 
 class TestExitB20(B20Case):
@@ -27,6 +27,7 @@ class TestExitB20(B20Case):
         self.assertEqual(out["bsptcl"]["nit46_deadline"], "2026-12-21T15:00")
         self.assertEqual((out["up_outside_state"], out["mp_records"], out["cg_route_gaps"]),
                          (["LDA/EE-5/2026-27/121"], 2, []))
+        self.assertEqual(out["cg_repost_buyers"], {"NPNB/PWD/2026/112": "Municipal Corporation Bilaspur"})
         self.assertEqual(out["withheld"], ["district:Sheohar:archive:unavailable"])
         self.assertEqual(digest(out), DEXIT)
 
@@ -42,8 +43,53 @@ class TestExitB20(B20Case):
         self.assertEqual(out["available_districts"], original["available_districts"])
         self.assertEqual(len(out["available_districts"]), 38)
         self.assertEqual(out["eproc2"]["change_coverage"], "unproven")
-        for key in ("bsptcl", "up_outside_state", "mp_records", "cg_route_gaps", "local_omissions"):
+        for key in ("bsptcl", "up_outside_state", "mp_records", "cg_route_gaps", "cg_repost_buyers",
+                    "local_omissions"):
             self.assertEqual(out[key], original[key])
+
+    def failed(self, edit):
+        """Run the exit on original parts after one edit; return the output and the set of checks that went False."""
+        parts = F.exit_parts()
+        edit(parts)
+        out, _ = X.exit_check(parts, self.ledger())
+        return out, {k for k, v in out["checks"].items() if not v}
+
+    def test_exit_each_check_can_fail(self):
+        original, _ = self.run_exit()
+        madhubani = next(d["key"] for d in F.bihar_roster() if d["label"] == "Madhubani")
+        chain = {"notice": F.EPROC2_CHAIN["notice"], "change": dict(F.EPROC2_CHAIN["change"], id="AMD-09")}
+        district_copy = [n for n in F.cg_notices("2026-12-03") if n["host"] != "district-site"]
+        cases = {
+            "bihar_38_districts": lambda p: p["bihar"].update(observations=[
+                o for o in p["bihar"]["observations"] if (o["district"], o["kind"]) != (madhubani, "archive")]),
+            "direct_eproc2_chain": lambda p: p["bihar"].update(chain=chain),
+            "bsptcl_case+buyer_site_not_eproc2_coverage": lambda p: p["bihar"].update(
+                events=[e for e in F.bsptcl_events() if e["id"] != "EV-46-EXT"]),
+            "up_registers_audited": lambda p: p["up"]["registers"].pop("state"),
+            "mp_registers_audited": lambda p: p["mp"]["inventory"].update(queries=F.mp_queries("MP-WRD")),
+            "cg_registers_audited": lambda p: p["cg"]["copies"].update(notices=district_copy),
+            "cg_registers_audited+undated": lambda p: p["cg"]["route"].update(start="2026-12"),
+        }
+        outs = {}
+        for name, edit in cases.items():
+            with self.subTest(name):
+                out, failed = self.failed(edit)
+                self.assertEqual(failed, set(name.split("+")) - {"undated"})
+                self.assertFalse(out["offline_pass"])
+                self.assertEqual(out["available_districts"], original["available_districts"])
+                outs[name] = out
+        self.assertIn("district:Madhubani:archive:not-observed", outs["bihar_38_districts"]["withheld"])
+        self.assertEqual(outs["direct_eproc2_chain"]["withheld"],
+                         ["district:Sheohar:archive:unavailable", "eproc2:direct-chain"])
+        self.assertEqual(outs["direct_eproc2_chain"]["eproc2"], original["eproc2"])
+        self.assertEqual(outs["bsptcl_case+buyer_site_not_eproc2_coverage"]["bsptcl"]["nit46_deadline"],
+                         "2026-12-10T15:00")
+        self.assertEqual(outs["up_registers_audited"]["up_outside_state"], [])
+        self.assertEqual(outs["mp_registers_audited"]["mp_records"], 2)
+        self.assertEqual(outs["cg_registers_audited"]["cg_repost_buyers"], {})
+        self.assertEqual(outs["cg_registers_audited"]["cg_route_gaps"], original["cg_route_gaps"])
+        again, _ = self.run_exit()
+        self.assertEqual(digest(again), DEXIT)
 
     def test_exit_replay(self):
         ledger = self.ledger()

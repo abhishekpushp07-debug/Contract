@@ -59,7 +59,7 @@ class TestB01_16(B01Case):
 
 
 class TestB01_17(B01Case):
-    """B01.17 A qualification round linked to a later RFP keeps its own stage and eligibility rules."""
+    """B01.17 Each solicitation stage keeps its own eligibility when a later stage changes."""
 
     def test_a_original(self):
         out = run_17()

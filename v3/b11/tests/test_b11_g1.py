@@ -92,6 +92,10 @@ class TestB11_02(B11Case):
                                             "reason": "no-succession-order"}])
         self.assertEqual(out["entries"]["ORG-13"], original["entries"]["ORG-13"])
         self.assertEqual(out["cited"], 58)
+        board_seen = F.BOARDS + [{"record": "SYN-BOARD-12", "name": "SYN Matsya Vikas Nigam", "date": "2026-11-01"}]
+        proof_only = C.mandates(F.org_entries(True), F.purchase_orders(), F.SUCCESSIONS, F.SPENDING, board_seen)
+        self.assertIsNone(proof_only["entries"]["ORG-12"]["successor"])
+        self.assertEqual(proof_only["unlinked"], out["unlinked"])
 
     def test_a_replay(self):
         again = self.assert_replay("b11-02", run_02, D02)

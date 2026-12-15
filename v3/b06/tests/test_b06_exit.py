@@ -1,4 +1,4 @@
-"""B06 exit (offline): bid and buyer comparisons apart, NPL disputes open, a change, an auction link and public-only limits."""
+"""B06 exit (offline): separate bid and buyer checks, open NPL disputes, one change, one auction link, public-only use."""
 from v3.b06 import channel as C
 from v3.b06 import exit_check as E
 from v3.b06 import fixtures as F

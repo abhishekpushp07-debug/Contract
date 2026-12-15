@@ -91,7 +91,7 @@ class TestB02_06(B02Case):
 
 
 class TestB02_07(B02Case):
-    """B02.07 A truncated response with new validators cannot supersede the last complete representation."""
+    """B02.07 A short body with fresh validators stays staged; v1 remains current."""
 
     def test_a_original(self):
         out = run_07()
@@ -228,7 +228,7 @@ def run_g2(partial=False):
 
 
 class TestGroupB02_2(B02Case):
-    """B02-2 A partial response cannot replace a complete earlier observation."""
+    """B02-2 A later short response leaves the earlier full observation in place."""
 
     def test_group(self):
         original = run_g2()

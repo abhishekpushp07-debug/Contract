@@ -144,7 +144,7 @@ class TestB19_18(B19Case):
 
 
 class TestB19_19(B19Case):
-    """B19.19 WBSEDCL /706 cancels /644 and /705 cancels /643; replaying an earlier extension leaves both cancelled."""
+    """B19.19 A cancellation closes the NIT it cites in any listing order; replayed extensions never reopen it."""
 
     def test_a_original(self):
         out = run_19()

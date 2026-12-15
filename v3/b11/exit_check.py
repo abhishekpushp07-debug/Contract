@@ -1,4 +1,4 @@
-"""B11 exit (offline): direct eProc2 chain, utility, district and municipal cross-checks and the all-office exception register."""
+"""B11-exit Offline exit wiring: one register over all group controls with every open exception."""
 from v3.b11 import boards as Bd
 from v3.b11 import census as C
 from v3.b11 import eproc2 as E
@@ -8,7 +8,7 @@ from v3.b11 import records as R
 
 
 def exit_register(menu, mandate, table, entry, extension, checklist, local):
-    """B11-exit Account for every department, delegated unit and unresolved route; list each exception once."""
+    """B11-exit Offline exit register: every department, unit and open route with each exception once."""
     register = [{"kind": "department", "id": d, "status": r["status"], "flags": r["flags"]}
                 for d, r in sorted(table["rows"].items())]
     register += [{"kind": "unit", "id": u, "status": r["mandate"], "successor": (r["successor"] or {}).get("name")}
@@ -31,7 +31,7 @@ def exit_register(menu, mandate, table, entry, extension, checklist, local):
             "district": dict(checklist["counts"], total=checklist["total"]),
             "municipal": sorted("%s:%s" % (v["kind"], k) for k, v in local["authorities"].items()),
             "accounted": {"departments": len(table["rows"]), "units": len(mandate["entries"]),
-                          "routes": checklist["total"] + 1},
+                          "routes": checklist["total"] + len({c["route"] for c in entry["checks"]})},
             "register": register, "exceptions": exceptions,
             "verdict": "chain-and-cross-checks" if chain else "limited"}
 

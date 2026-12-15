@@ -101,7 +101,7 @@ def record_success(conn, route, run_id, checkpoint, now):
 
 
 def dispatch_attempt(conn, window_id, route, max_attempts):
-    """B04.18 Increment the window's attempt count durably before dispatch; refuse sealed or exhausted windows."""
+    """B04.18 Count the attempt in the store before sending it; refuse windows already sealed or out of attempts."""
     with tx(conn):
         conn.execute("INSERT OR IGNORE INTO attempts(window_id, route, count, max_attempts) VALUES (?, ?, 0, ?)",
                      (window_id, route, max_attempts))

@@ -172,7 +172,7 @@ def run_g3(first=None):
 
 
 class TestGroupB02_3(B02Case):
-    """B02-3 A 200 login page or expired session is a failed observation and cannot prove zero results."""
+    """B02-3 Login or timed-out pages served with 200 never yield a zero count."""
 
     def test_group(self):
         original = run_g3()

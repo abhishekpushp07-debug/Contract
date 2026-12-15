@@ -63,7 +63,7 @@ class TestB02_16(B02Case):
 
 
 class TestB02_17(B02Case):
-    """B02.17 A sale to the highest bidder stays outside the buyer's purchase register."""
+    """B02.17 Auction sales of office assets go to disposals, never to purchases."""
 
     def test_a_original(self):
         out = run_17()
@@ -159,7 +159,7 @@ def run_g4(docs=None):
 
 
 class TestGroupB02_4(B02Case):
-    """B02-4 An award letter must not appear as a fresh invitation."""
+    """B02-4 Award and result notices never count as new invitations."""
 
     def test_group(self):
         out = run_g4()

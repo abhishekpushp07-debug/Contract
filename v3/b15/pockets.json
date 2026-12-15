@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6d82c595..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "DL01 (private) real capture of all four GNCTD directory pages with outbound links, to reproduce 182 labels on 180 hosts on the reference capture. The 182/180 counts and 4 pages are encoded only as a synthetic reference; filler labels and hosts are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2fd18ea8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "DL07 (private) signed NIT text that states the Jal Board's statutory status, and the real charters or signed notices for Transport Department and DTC. Charter rows, parents and directory headings here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6aa4259e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real DL01 DSCI labels, academy names and hosts, or the legal-identity documents behind each pair (synthetic references).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 780d7539..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "DL02 (private) both 2026-27 budget demand pages with the real D-1..D-36 units, the DL06 education issuers and the real DL01 join. Demand titles and units here are synthetic; only the 36-code range and the DoE case come from the spec.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e64037ae..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the contents of DL07, DL09 and DL10; the evidence rows are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2be797a4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real DL03 organisation view or its expiry wording; table rows are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 4d3da9ae..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A dated public organisation list or an authorised export of the Delhi eProcurement portal (needs a rights grant), with full office paths. Until then completeness stays undeclared. Portal rows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9fa5b63d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted live lookup of 2026_DJB_298986_1 and 2025_DE_281261_1 on the Delhi eProcurement portal, and the DL07/DL06 issuer texts. The lookup results here are synthetic replicas of the spec's IDs.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f821eb9e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL06 education copy or the real GeM revision for GEM/2022/B/2059577 (synthetic replica on a .invalid host).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.10",
@@ -174,12 +174,12 @@
     "A2": "same digest, no duplicate receipt"
    },
    "observed": {
-    "A": "merged, issuer Municipal Corporation of Delhi, tender 2026_MCD_SYN_88213_1, checks all true, 7/7 facilities, routes [DL09, eprocure.syn.invalid]; different buyer chain -> held buyer-mismatch with issuer MCD",
+    "A": "merged, issuer Municipal Corporation of Delhi, tender 2026_MCD_SYN_88213_1, checks all true, 7/7 facilities, routes [DL09, eprocure.syn.invalid]; different buyer chain -> held buyer-mismatch with issuer MCD; reference .../2026/02 -> held reference-mismatch, tender_id None",
     "B": "held, reasons [facilities-mismatch], missing [Najafgarh Zone], extra [Keshav Puram Zone], tender_id None; buyer and reference true; notice facilities unchanged",
     "A2": "untouched original replayed on fresh state: equal digest ee578ac1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL09 PPP reference, its seven facility names and the real central listing; all synthetic.",
-   "review": ""
+   "review": "claude-review fixed: reference-mismatch now tested"
   },
   {
    "id": "B15.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6021d201..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real DL03 board snapshot (current and archive lists) observed through a permitted route, to recover the 12 May EOI and 16 March CEO notice or record their migration. Items here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 00fe2ce3..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted observation of DL03's low-value link (final URL, access status, latest dated notice) and the current threshold order. Hops, notices and orders here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6406c173..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL06 branch PDFs and RFQ texts; synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 99d32445..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL08 D/2024 quotation text and the real 2026_NDMC_301903_1 record; clauses are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d31659fe..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL05/DL03 attachments or the CEO document's signature block; synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2c2942d1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL07 signed NIT itself; the three references are the spec's values used as synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a3eccc34..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real DL07 schedule; rows are synthetic with the spec's date and times.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.18",
@@ -318,12 +318,12 @@
     "A2": "same digest, no duplicate receipt"
    },
    "observed": {
-    "A": "status cancelled, deadline 2023-04-18, 3 events, log open/open/cancelled; extension {EXT, 2023-04-18}; cancellation {CAN, PEC/686}; files seen EOI, CAN, EXT -> still cancelled with extension 2023-04-18",
+    "A": "status cancelled, deadline 2023-04-18, 3 events, log open/open/cancelled; extension {EXT, 2023-04-18}; cancellation {CAN, PEC/686}; files seen EOI, CAN, EXT -> still cancelled with extension 2023-04-18; cancellation citing PEC/687 -> unlinked, PEC/686 stays open, cancellation None",
     "B": "status cancelled, events 3, last log {EXT, duplicate}; first three log rows, extension and cancellation identical",
     "A2": "untouched original replayed on fresh state: equal digest bac778dd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL06 Abacus files; effective dates other than 18 April 2023 are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: PEC/686 cancellation link now tested"
   },
   {
    "id": "B15.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 4085588b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real DL05 entries; synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 93b70d77..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the DL09 transition record and DL08 council record; the 22 May 2022 date is taken from the spec.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d61fac3d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real dated tender sample for Guru Teg Bahadur Hospital and both DL01 DSCI labels from their own publications, plus the observed health board link. Evidence rows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 562b1de9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated own-publication notices for DIET Keshav Puram, ITI Pusa, Directorate of Higher Education and sampled schools. Sample rows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 83b3d1ce..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated office-specific notices for PWD, Irrigation and Flood Control, DJB, Transport Department and DTC. Check rows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3003fb46..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The current, dated Revenue Department district list and the real DL01 district office labels. District codes and editions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3f024160..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: a published real coverage report; the portal roster date and route checks are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b15.tests.test_b15_g1.TestGroupB15_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15-2",
    "status": "offline-pass",
    "test": "v3.b15.tests.test_b15_g2.TestGroupB15_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15-3",
    "status": "offline-pass",
    "test": "v3.b15.tests.test_b15_g3.TestGroupB15_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15-4",
    "status": "offline-pass",
    "test": "v3.b15.tests.test_b15_g4.TestGroupB15_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B15-5",
    "status": "offline-pass",
    "test": "v3.b15.tests.test_b15_g5.TestGroupB15_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b15.tests.test_b15_exit.TestExitB15",
   "evidence_need": "Offline on synthetic inputs: a direct DJB chain (directory label -> statutory-body via signed NIT 05 (2026-27) -> GNCTD -> 2026_DJB_298986_1 with confirmed issuer -> 15:00 receipt / 15:30 technical opening); the DJB multi-reference join (NIT, DJB/IT-RFP/2026-27/03, portal ID; 3 listings); the D/2024 physical council quotation kept apart from 2026_NDMC_301903_1; Union worksite filters independent (Delhi Police in the Union group whatever the worksite); 182 directory bodies by type with 3 unclassified, delegated units (3 health, 5 education, 3 district offices, 3 RFQ branches), 9 buyers by group and 23 unresolved routes each listed once. An unsigned NIT, an online-only quotation or an unlinked police record turns the verdict limited. Field: a real direct Delhi eProcurement invitation and change observed through a permitted route, the real DJB NIT/RFP/portal join, a real NDMC council quotation, the dated office map (DL01, DL02, DL07, DL09, DL10), local comparison and gaps with retest dates, and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

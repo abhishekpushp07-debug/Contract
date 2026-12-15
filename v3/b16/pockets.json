@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 46335b53..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH01 (private capture) to confirm the real 46 visible headings, their Marathi text and the commented Energy copy; heading text, order and English labels here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 409a67e2..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH01 link table (private) with the real 170 links, the three repeated URLs and the real exclusion reasons per site; URLs and kinds here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 65e13c02..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH02 resolutions selector (private) with the real code 10 end date and the 52/53/54 successor start dates and labels; codes, labels and notices here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest b7af75d9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH07 corporation directory (private) with the real 28 legal names and corporate IDs and MH01's real MIDC placements; the IDs here are synthetic placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 42cb7b0d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Dated MH03 district, MH04 rural office and MH05 corporation registers and the real overview text (private); names come from public geography but counts and dates here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bed12838..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH08 (private) with the real MahaTenders expiry wording and a real organisation table or authorised export with capture time and page totals; rows and counts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2a1da3cd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7ca30260..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted MahaTenders observation of the real ICT Cell/A/E-Tender/08/2026 record (list, detail, files, corrigendum) and the MH14 MHADA scan (private); the tender ID and hashes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9cc2214b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real timestamped manual sample per reachable MahaTenders route and stage (active, closed, amended) taken in a permitted window; every sample item here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.10",
@@ -170,16 +170,16 @@
    "test": "v3.b16.tests.test_b16_g2.TestB16_10",
    "predict": {
     "A": "4 pages, 40 IDs, no duplicates",
-    "B": "expiry after page 2 is an interruption, not empty; resume dedupes the repeated page and ends with the same 40 IDs",
+    "B": "expiry after page 2 is an interruption, not empty; resume dedupes the repeated page and ends with the same 40 IDs; a resume or scan that skips a page is interrupted as a page gap",
     "A2": "same digest"
    },
    "observed": {
     "A": "listed, 40 IDs, last 2026_MH_500040_1 on page 4, no interruptions",
-    "B": "session 1 interrupted with 20 IDs and resume_after 500020/page 2; resumed run repeats page 2, skips 10 duplicates, ids and edges equal A; a cold expiry page gives interrupted with no IDs",
+    "B": "session 1 interrupted with 20 IDs and resume_after 500020/page 2; resumed run repeats page 2, skips 10 duplicates, ids and edges equal A; a cold expiry page gives interrupted with no IDs; resuming at page 4 (skipping page 3) or a fresh scan of pages 1, 2, 4 gives interrupted with 20 IDs, reason page-gap",
     "A2": "untouched original replayed on fresh state: equal digest 28570f2a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: page gap on resume now interrupts"
   },
   {
    "id": "B16.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 54d1c642..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH09 (private) with the real MyBMC iView failure and real observed tender rows for each civic office; offices, rows and error text here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fc31a8d1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Pune's real July 2025 stationery tender and the MH12 transaction terms in the real district archive (private); dates, IDs and texts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c05b6f8a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH13 (private) with the real nine MHADA menu labels and signed offices and the two real 8 December MHADB quotations; signers, scopes and hashes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 87560d27..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH10 (real MAHATRANSCO RFx 7000042411 and end date) and MH11 (real MSEDCL bidding link) private captures; office text and hosts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6c03e78a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 562d1c6a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real MH14 scan of ICT Cell/A/E-Tender/08/2026 reviewed by a person for the EMD and download cutoff with page numbers (private); pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e3f3c7b8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real MH15 corrigendum 1 and MH14 original rows (private); the original 4 Dec submission and 7 Dec opening values here are synthetic placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f27b88ef..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real MH11 MSEDCL extension notice and its cited references for 2026-27 (private); office and hashes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a0b57e2c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH10 (private) with the real RFx 7000042399 eighth call, its mirror and any printed prior reference; calls here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest af5cff15..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH10 (private) with the real Nagpur RFx 7000042403 issuing office, zone and title; titles here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7612992e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH01 headings and real per-route office checks (inaccessible, unresolved, inactive) from permitted observation (private); route states here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c55982fc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH06 (private) with the real 395 rows across eight pages and the real Ashti entries; all other local names here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.23",
@@ -404,16 +404,16 @@
    "test": "v3.b16.tests.test_b16_g5.TestB16_23",
    "predict": {
     "A": "34 rural links verified against destination district codes; missing lower-tier lists unresolved",
-    "B": "Yavtmal label verified as an alias by its destination code; lower tiers unchanged",
+    "B": "Yavtmal label verified as an alias by its destination code; lower tiers unchanged; an unrelated label on a valid destination is held for review, not aliased",
     "A2": "same digest"
    },
    "observed": {
     "A": "verified 34; aliases {}; 65 lower-tier registers unresolved (Gadchiroli both, Wardha villages)",
-    "B": "verified 33 + verified-alias 1, aliases {Yavatmal: [Yavtmal]}; other links and lower tiers equal A; a label naming another district is a mismatch",
+    "B": "verified 33 + verified-alias 1, aliases {Yavatmal: [Yavtmal]}; other links and lower tiers equal A; a label naming another district is a mismatch; an unrelated label on the Yavatmal link gives label-unmatched-review with no alias",
     "A2": "untouched original replayed on fresh state: equal digest 2f580805..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MH04 (private) with the real rural link labels, destination offices and district codes, and real Panchayat Samiti and village registers; codes here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: alias needs close spelling of destination"
   },
   {
    "id": "B16.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 81391610..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9041f365..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The owner's assignment of named retest owners (roles here are placeholders) and the real MH08 access gap, MH09 failures and local count differences; items here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b16.tests.test_b16_g1.TestGroupB16_1",
    "observed": "23 June 44 headings vs 24 June 46: code 10 retired 2026-06-23, successors 52/53/54 from 2026-06-24 explain all 4 changes, 43 unchanged, unexplained []; a stray heading shows as unexplained; diff kept as a private pending-review receipt, replay duplicate (digest 44470deb...)",
    "evidence_need": "The real dated 23 and 24 June 2026 organisation versions (MH01/MH02, private) and the mandated private review of the diff; versions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16-2",
@@ -467,7 +467,7 @@
    "test": "v3.b16.tests.test_b16_g2.TestGroupB16_2",
    "observed": "clean list verifies 37 organisations at T1; an expired page at T2 keeps the roster and verified_at T1 and logs gap stale_session page 1; a changed final page adds 2026_MH_500041_1 once, re-reading it adds nothing; replay digest 7d61f1fc...",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16-3",
@@ -475,7 +475,7 @@
    "test": "v3.b16.tests.test_b16_g3.TestGroupB16_3",
    "observed": "notice printed 'जि. बीड' places Ashti in Beed (SYN-LB-BED-ASHTI), own route usable, purchase terms, independent True; without the district it stays ambiguous between Beed and Wardha; an iView page makes it not independent; replay digest f75ed089...",
    "evidence_need": "A real independent Ashti (Beed) civic invitation observed on its own page in a permitted window, with the real local register entries; all values here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16-4",
@@ -483,7 +483,7 @@
    "test": "v3.b16.tests.test_b16_g4.TestGroupB16_4",
    "observed": "reviewed download close plus Corrigendum 1: submission and opening changed as separate fields; probes 10 Dec open/pending, 12 Dec closed/pending, 14 Dec 15:30 due; a later opening-only notice leaves submission at 11 Dec 15:00; replay digest fc7fc04a...",
    "evidence_need": "The real MH14 MHADA tender and MH15 Corrigendum 1 (private) to confirm the separate submission and opening changes; the second notice here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B16-5",
@@ -491,7 +491,7 @@
    "test": "v3.b16.tests.test_b16_g5.TestGroupB16_5",
    "observed": "local count items for rural 34/33, corporations 29/28 and 65 unresolved lower-tier registers withhold municipal coverage; after portal, MyBMC and corporation items close, the statewide claim stays withheld on EX-COUNT-LOWER-TIER and EX-COUNT-RURAL; replay digest e54b9d85...",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b16.tests.test_b16_exit.TestExitB16",
   "observed": "offline_pass true on synthetic inputs (digest b00a8a60...): direct MahaTenders change on 2026_MHADA_1234567_1, MAHATRANSCO recall 1.0 on a 3-RFx sample with Karad end 2026-12-19T15:00, local comparison 396 rows over 8 pages with distinct Ashti; unexplained: portal-only MT-ORG-090, 42 departments without portal orgs, unit U-NHADB; 46 departments, 7 units, 6 portal orgs and 2 unresolved routes accounted with owned exceptions; statewide claim withheld. Missing portal detail disables only mahatenders-direct with retest 2026-12-28; a missed RFx drops recall to 0.75 and disables only the utility channel.",
   "evidence_need": "Field: a real permitted MahaTenders direct change (MH14/MH15), a real MAHATRANSCO/MSEDCL recall sample in an audit window (MH10/MH11), real local registers and pages (MH03-MH06), the dated office map (MH01/MH02/MH07), the MH08/MH09 gaps with owner-assigned retest dates, and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

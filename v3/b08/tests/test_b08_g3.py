@@ -95,7 +95,7 @@ class TestB08_12(B08Case):
 
 
 class TestB08_13(B08Case):
-    """B08.13 A notice quoting only a fee and bid security leaves project value unknown, however large the security."""
+    """B08.13 Fee and EMD amounts never fill the project value, even when the EMD exceeds a sibling estimate."""
 
     def test_a_original(self):
         hw1, hw2 = run_13()

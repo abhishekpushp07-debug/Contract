@@ -1,4 +1,5 @@
 """B07 exit (offline): works and supply routes, a unit-first check, the Byculla event and the eligible-only extension."""
+from v3.b07 import bulletins as B
 from v3.b07 import exit_check as X
 from v3.b07 import fixtures as F
 from v3.b07.tests.base import B07Case
@@ -43,3 +44,18 @@ class TestExitB07(B07Case):
         self.assertFalse(out["checks"]["byculla_event"])
         self.assertEqual(len(out["byculla"]), 2)
         self.assertFalse(out["offline_pass"])
+
+    def test_exit_recheck_rejects_ineligible_extension(self):
+        tenders = F.outage_tenders(True)
+        honest = B.apply_outage_extension(F.BULLETIN, tenders)
+        self.assertEqual(sorted(honest["moved"]), ["BB-ENGG-01-2026", "BCT-ENGG-03-2026", "PA-SIG-07-2026"])
+        self.assertTrue(X._extension_ok(F.BULLETIN, tenders, honest))
+        opened = {"moved": dict(honest["moved"], **{"SUR-STR-02-2026": {
+            "from": "2026-12-02T13:20:00+05:30", "to": "2026-12-03T13:20:00+05:30", "bulletin": F.BULLETIN["id"]}}),
+            "kept": {t: v for t, v in honest["kept"].items() if t != "SUR-STR-02-2026"}}
+        self.assertFalse(X._extension_ok(F.BULLETIN, tenders, opened))
+        held = {"moved": {t: v for t, v in honest["moved"].items() if t != "PA-SIG-07-2026"},
+                "kept": dict(honest["kept"], **{"PA-SIG-07-2026": {"closing": "2026-12-02T13:20:00+05:30",
+                                                                    "reason": "outside-window"}})}
+        self.assertFalse(X._extension_ok(F.BULLETIN, tenders, held))
+        self.assertFalse(X._extension_ok(F.BULLETIN, tenders, {"moved": {}, "kept": {}}))

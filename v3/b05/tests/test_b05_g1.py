@@ -156,6 +156,9 @@ class TestB05_04(B05Case):
         cyclic = F.office_links() + [{"child": "MIN-HUA", "parent": "DIV-EAST", "level": "ministry",
                                       "from": "2000-01-01", "to": None}]
         self.assertEqual(self.rejected(D.resolve_chain, cyclic, "DIV-EAST", "2026-07-14", F.LEVELS).reason, "cycle")
+        cut = [l for l in F.office_links() if l["child"] != "OFF-CPWD"]
+        top = D.resolve_chain(cut, "DIV-EAST", "2026-07-14", F.LEVELS)
+        self.assertEqual((top["chain"][-1], top["ministry"], top["missing_levels"]), ("OFF-CPWD", None, ["ministry"]))
 
     def test_a_replay(self):
         self.assert_replay("b05-04", run_04, D04)
@@ -188,7 +191,7 @@ class TestB05_05(B05Case):
 
 
 class TestGroupB05_1(B05Case):
-    """B05-1 The hosting portal is never assigned as the issuing ministry."""
+    """B05-1 A CPPP-hosted notice gets its issuer's ministry or none; the portal never fills that slot."""
 
     def test_group(self):
         out = run_g1()
@@ -196,13 +199,19 @@ class TestGroupB05_1(B05Case):
         self.assertEqual(out["CDA/EE/12/2026-27"], {"ministry": "MIN-HUA", "hosted_on": "CPPP", "status": "assigned"})
         self.assertEqual(out["PORTAL/NOTICE/7"], {"ministry": None, "hosted_on": "CPPP", "status": "unresolved-issuer"})
         self.assertNotIn("CPPP", {v["ministry"] for v in out.values()})
-        bad = F.office_links() + [{"child": "DIV-X", "parent": "CPPP", "level": "division", "from": "2000-01-01",
-                                   "to": None}]
+        directory = D.enumerate_ministries(F.directories((1, 2, 3)), F.PLATFORMS)
+        under_div = F.office_links() + [{"child": "DIV-X", "parent": "CPPP", "level": "division", "from": "2000-01-01",
+                                         "to": None}]
         notices = F.HOSTED_NOTICES + [{"ref": "9/EE/DIV-X/2026-27", "office": "DIV-X", "date": "2026-07-14",
                                        "url": F.CPPP + "/app/tender/9"}]
-        directory = D.enumerate_ministries(F.directories((1, 2, 3)), F.PLATFORMS)
-        err = self.rejected(D.assign_ministries, notices, directory, bad, F.LEVELS, F.bodies(), F.oversight(),
+        out = D.assign_ministries(notices, directory, under_div, F.LEVELS, F.bodies(), F.oversight(), F.PLATFORMS)
+        self.assertEqual(out["9/EE/DIV-X/2026-27"], {"ministry": None, "hosted_on": "CPPP", "status": "unresolved-issuer"})
+        as_ministry = F.office_links() + [{"child": "OFF-X", "parent": "CPPP", "level": "department",
+                                           "from": "2000-01-01", "to": None}]
+        notices = F.HOSTED_NOTICES + [{"ref": "9/EE/OFF-X/2026-27", "office": "OFF-X", "date": "2026-07-14",
+                                       "url": F.CPPP + "/app/tender/9"}]
+        err = self.rejected(D.assign_ministries, notices, directory, as_ministry, F.LEVELS, F.bodies(), F.oversight(),
                             F.PLATFORMS)
         self.assertEqual((err.reason, err.detail), ("ministry-not-in-directory",
-                                                    {"ref": "9/EE/DIV-X/2026-27", "ministry": "CPPP"}))
+                                                    {"ref": "9/EE/OFF-X/2026-27", "ministry": "CPPP"}))
         self.assert_replay("b05-g1", run_g1, DG1)

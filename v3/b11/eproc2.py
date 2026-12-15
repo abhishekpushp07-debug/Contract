@@ -52,7 +52,7 @@ def read_list(window, pages, export):
 
 
 def key_details(rows, details):
-    """B11.08 Match list and detail IDs, then key each bid by authority, PR number, financial year, package and round."""
+    """B11.08 Check each detail page against its list row and key the bid with its issuing authority."""
     listed = {r["notice_id"]: r for r in rows}
     bids = {}
     for detail in details:

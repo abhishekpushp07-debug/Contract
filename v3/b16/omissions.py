@@ -1,9 +1,11 @@
 """B16 group 5 controls: department coverage, municipal pagination, rural aliases, file history and exceptions."""
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from v3.b16.common import Ledger, Rejected, after_days, fold, host, sha
 
 BLOCKING = ("portal-register", "blocked-route", "local-count")
+ALIAS_RATIO = 0.8  # B16.23 a label counts as an alias only when it is a close spelling of the destination district
 
 
 def coverage(heading_texts, checks, routes, events):
@@ -66,9 +68,11 @@ def check_rural_links(links, districts, lower_tier):
             verdict = "mismatch"
         elif named == district:
             verdict = "verified"
-        else:
+        elif SequenceMatcher(None, fold(label), fold(district)).ratio() >= ALIAS_RATIO:
             verdict = "verified-alias"
             aliases.setdefault(district, []).append(label)
+        else:
+            verdict = "label-unmatched-review"
         out[district or label] = {"label": link["label"], "destination": dest, "verdict": verdict}
     tiers = {}
     for name in sorted(out):

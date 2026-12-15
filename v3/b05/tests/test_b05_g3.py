@@ -167,7 +167,7 @@ class TestB05_15(B05Case):
 
 
 class TestGroupB05_3(B05Case):
-    """B05-3 A notice published for information cannot imply online submission."""
+    """B05-3 An information-only CPPP copy never turns a physical bid into an online one."""
 
     def test_group(self):
         out = run_g3()

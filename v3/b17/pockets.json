@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fe553ba8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "GJ (private) real 2024-25 appropriation pages to confirm the 26 department headings, the legislature secretariat, grants 1-108 and the printed order that places 93 after 95. Heading-to-grant mapping, pages and positions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 17598a4e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The current dated Gujarat allocation-of-business orders with paragraph numbers and the current General Administration directory (GJ, private). Orders, paragraphs, dates and successor IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0f4f397f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated organisation charts (or confirmed absence) for each department and the GUVNL group structure (GJ, private). Chart URLs, dates and the non-GUVNL subsidiaries' parents here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0ce1533c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real public works (VLC) and forest office code registers giving 158 and 70 codes, and the real offices behind 001, GO-1, D-54 and D-89 (GJ, private). Office names, divisions and jurisdictions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 99152608..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real dated district notice pages, archives and office lists, and the SMIMER and Surat issuer pages (GJ, private). The six-district subset, local bodies and URLs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c210a68a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real current bid instructions naming each nProcure host and a permitted dated observation of each host's response (GJ, private; live observation not done here). Hostnames use .invalid replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest b70166e2..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A rights grant or published terms permitting extraction of each tenant's organisation list, and the real lists retrieved under it (GJ, private). Office trees and terms here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ed92a60b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Verified channel records (nProcure, GeM, own sites) for the real department and buyer rosters (GJ, private). Rows, agents and IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e5db0110..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted live trace of one real public notice on each verified nProcure host with its files and amendments (GJ, private). Search and detail pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 44245ff8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real GMDC FMS III Corrigendum III text confirming online price and physical technical submission both closing 18:00 on 12 Jan 2027 (GJ, private). The spec's values are used as a synthetic replica; addresses are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8fcca206..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real GMDC company notice page for GMDC/CO/IT/FMS/01/2026-27 and its RFP and corrigenda I-III files (GJ, private). File bytes and URLs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 52742d09..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real GSECL listing URL showing compcode=90 and the real Wind XII publication and submission pages (GJ, private; permitted observation). URLs here are .invalid replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7ad94417..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real DREBP item and Wind XI/XII notice texts (GJ, private); titles and clauses here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 14fb28f2..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real Surat municipal notice or scan (Gujarati and English) carrying work 3 and SMIMER quotation 6793, to confirm 18 Dec 2026 postal receipt with no time (GJ, private). The Gujarati lines here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d097a1bb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real Ahmedabad district current list, archive and attachments; pages and PDFs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ab7e586c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real Surat notices for works 3, 4 and 5 and the re-attempt; references here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bd9ad9f5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real issuer and portal copies or signed notices; tender IDs and signatures here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest b7d90eac..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real GMDC corrigenda I-III (GJ, private) to confirm the 11 Dec and 12 Jan bid dates and the 13 Jan opening; the RFP dates, prebid change and opening times of day here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e3241c91..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real Wind XII amendment wording and GUVNL page with its 2028 listing end (GJ, private), to confirm the phrase-to-milestone mapping; wording and prior RfS dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 20ba3c4d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: a sample of real notices with revisions, cancellations and awards; fetches here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 80758c32..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated department, buyer, local body and channel registers and their real check results (GJ, private). Registers, checks and exceptions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest cb4acd89..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real official listing captures by window; pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1aa5886e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real quiet-department audits against real archives and delegated buyers; pairs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e2441178..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Gujarat portal outage and recovery on the authorised runner with a restart and a persistent alert ledger (not done here). Events, records and times here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 556ab6fa..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The owner's signed exception register with named owners and a recurring review schedule, and the real current directory and route checks (owner decision; GJ, private). Owners here are role placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b17.tests.test_b17_g1.TestGroupB17_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17-2",
    "status": "offline-pass",
    "test": "v3.b17.tests.test_b17_g2.TestGroupB17_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17-3",
    "status": "field-pending",
    "test": "v3.b17.tests.test_b17_g3.TestGroupB17_3",
    "evidence_need": "Offline the utility listings (GUVNL, GSECL with compcode=90, Wind XII via Bharat Electronic Tender, GMDC FMS III via nProcure) and the postal SMIMER quotation 6793 stay separate channels, the postal one date-only. Field: the real utility listings and the real SMIMER postal request (GJ, private) to compare.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17-4",
    "status": "offline-pass",
    "test": "v3.b17.tests.test_b17_g4.TestGroupB17_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B17-5",
    "status": "offline-pass",
    "test": "v3.b17.tests.test_b17_g5.TestGroupB17_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: positive control no longer over-claims; pending departments, buyers, local body and channel withhold"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b17.tests.test_b17_exit.TestExitB17",
   "evidence_need": "Offline on synthetic inputs: the direct GMDC chain (gmdctender trace bound to GMDC/CO/IT/FMS/01/2026-27 with files and amendments I-III, company manifest resolved, schedule 12 Jan 2027 18:00 / opening 13 Jan); state (tender) and municipal (smctender) tenant checks qualified on their own hosts; Wind XII 17/19/21 Dec 2026 with the 2028 list end excluded and GMDC online price / physical technical rows; 28 current department rows, the GUVNL group of six, SMIMER and 9 forest circles, and 32 unresolved items each listed once; the all-departments claim is withheld. A Surat 503 or a merged GMDC envelope turns the verdict limited. Field: a real direct Gujarat invitation and change observed through a permitted route, real state and Surat tenant checks, the dated office map, local comparison and gaps with retest dates (GJ01-15), and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

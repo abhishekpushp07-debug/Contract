@@ -262,6 +262,24 @@ def search_output():
     return ["LED-01", "LED-02", "LED-03", "LED-05", "LED-06", "LED-08"]
 
 
+def first_page_items():
+    """Ten synthetic notice IDs from page 1 of a portal listing (the frame is one page, not the state)."""
+    return [{"id": f"SYN-P1-{n:02d}", "seen_at": f"2026-03-{n + 10:02d}T09:00"} for n in range(1, 11)]
+
+
+def roster_items():
+    """A synthetic 100-notice draw from a statewide buyer roster, each tied to a portal reference."""
+    return [{"id": f"SYN-ROS-{n:03d}", "portal_ref": f"SYN-RP-{n:03d}", "seen_at": "2026-03-20T10:00"}
+            for n in range(1, 101)]
+
+
+def sample_output():
+    """Synthetic search output: all of page 1, and 96 of the 100 roster notices."""
+    missed = {"SYN-RP-011", "SYN-RP-042", "SYN-RP-067", "SYN-RP-093"}
+    return ([i["id"] for i in first_page_items()]
+            + [i["portal_ref"] for i in roster_items() if i["portal_ref"] not in missed])
+
+
 def aai_rows():
     """145 synthetic AAI-style IDs for March 2026 (format modelled on public IDs; not real tenders)."""
     return [{"id": f"2026_AAI_9{n:05d}_1", "published": f"2026-03-{1 + n % 31:02d}"} for n in range(145)]

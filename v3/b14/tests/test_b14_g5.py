@@ -1,5 +1,6 @@
 """B14 group 5 (MP omissions): A, B and A-prime runs on synthetic link audits, dates, dashboards and archives."""
 from v3.b14 import fixtures as F
+from v3.b14 import mptenders as M
 from v3.b14 import omissions as O
 from v3.b14 import sectors as S
 from v3.b14.common import digest
@@ -9,7 +10,7 @@ D21 = "83bd457004cd697bc016b473825262c133da7834b52082ca41b56747adf5f57c"
 D22 = "ac165456f5912c104e426fd1458cf99106fc99aabfcae76080c268049dce06a2"
 D23 = "a6c92bb6f9077b1b5387bec823006c80787fda89d9399c6cae69afd61b3592d8"
 D24 = "024262df15af0df40d67bdf1f023425899323591ff54844589ff03c8393a9783"
-D25 = "b9c355858899bbc8737870a80bd31d5563e1ba431527268c062a0f3c30b3d105"
+D25 = "a236f5e2d0ac9674cdc3db9824693ed8a0851334c6007b647f349f10fc3bc409"
 DG5 = "a4ea7a3ccac2a53b0f0cfebc490405c1b8a7f9e94a26c3768295151f1ded63ef"
 DEPTS = S.inventory_departments(F.panels())["departments"]
 
@@ -30,10 +31,19 @@ def run_24(gap_month=False, samples=None):
     return O.archive_coverage(samples or F.archive_samples(gap_month))
 
 
-def run_25(extra_buyer=False, owners=None):
+def roster_source(expired=True):
+    """B14.25 The MP Tenders roster register from the B14-2 refresh controls: clean a week ago, then the 200 screen."""
+    empty = {"organisations": {}, "verified_at": None, "gaps": []}
+    first = M.refresh_roster(empty, M.read_org_table(F.org_pages()["view"]), "2026-12-07T10:00")
+    second = M.refresh_roster(first, M.read_org_table(F.org_pages(expired)["view"]), "2026-12-14T10:00")
+    return {"id": "mp-tenders-org-roster", "verified_at": second["verified_at"], "gaps": second["gaps"],
+            "period_end": "2026-12-14"}
+
+
+def run_25(extra_buyer=False, owners=None, expired=True):
     audit = O.audit_links(DEPTS, F.link_observations())
     return O.exceptions(DEPTS, F.ROUTES, F.portal_orgs(extra_buyer), F.ALIASES, audit, F.ATTACHMENT_STATES,
-                        owners or F.OWNERS, "2026-12-14")
+                        owners or F.OWNERS, "2026-12-14", stale=[roster_source(expired)])
 
 
 def run_g5(fixed=()):
@@ -63,6 +73,12 @@ class TestB14_21(B14Case):
                          {k: v for k, v in original["links"].items() if k != "tourism"})
         unseen = O.audit_links(DEPTS, {})
         self.assertEqual(unseen["counts"], {"unobserved": 47})
+        label = DEPTS["tourism"]["label"]
+        quiet = dict(F.link_observations(), **{DEPTS["tourism"]["href"]: {
+            "final_url": F.PORTAL + "/Errors", "status": 200, "title": label, "body": label + " (synthetic page)"}})
+        redirected = O.audit_links(DEPTS, quiet)
+        self.assertEqual(redirected["links"]["tourism"]["verdict"], "error-destination")
+        self.assertIn("tourism", redirected["failed"])
 
     def test_a_replay(self):
         again = self.assert_replay("b14-21", run_21, D21)
@@ -156,7 +172,14 @@ class TestB14_25(B14Case):
 
     def test_a_original(self):
         out = run_25()
-        self.assertEqual(out["counts"], {"route-gap": 2, "unmatched-department": 3, "unresolved-attachment": 1})
+        self.assertEqual(out["counts"], {"route-gap": 2, "stale-source": 1, "unmatched-department": 3,
+                                         "unresolved-attachment": 1})
+        stale = [e for e in out["exceptions"] if e["kind"] == "stale-source"]
+        self.assertEqual(stale, [{"kind": "stale-source", "id": "mp-tenders-org-roster",
+                                  "note": "verified 2026-12-07; stale-session", "owner": "mp-source-owner",
+                                  "state": "open", "retest": "2026-12-28"}])
+        clean = run_25(expired=False)
+        self.assertEqual([e for e in clean["exceptions"] if e["kind"] == "stale-source"], [])
         self.assertEqual(out["exceptions"][0], {"kind": "unmatched-department", "id": "gas",
                                                 "note": "भोपाल गैस त्रासदी राहत एवं पुनर्वास विभाग",
                                                 "owner": "mp-roster-owner", "state": "open", "retest": "2026-12-28"})
@@ -177,7 +200,7 @@ class TestB14_25(B14Case):
 
     def test_a_replay(self):
         again = self.assert_replay("b14-25", run_25, D25)
-        self.assertEqual(len(again["exceptions"]), 6)
+        self.assertEqual(len(again["exceptions"]), 7)
 
 
 class TestGroupB14_5(B14Case):

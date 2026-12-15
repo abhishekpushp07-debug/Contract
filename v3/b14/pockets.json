@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ceae4d18..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP01 (private capture) with the real nine sector panels, their Hindi labels and the 47 department links; labels, codes and per-sector split here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 66f6574b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The current dated MP business-allocation order and its clause for the Scheduled Castes department, plus the real MP01 Hindi label and SC/ST link (private); order IDs and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c674fa12..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real delegation orders for medical education, public health and AYUSH and the MPPHSCL mandate (private, dated); recipient hospital lists. Order IDs and entities here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a3ea68d8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real unit records linking the Birsinghpur, Khandwa and Sarni stations and sites to the generating company's corporate ID (private); the CINs here are synthetic placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7ce229af..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real MP municipal, development-authority, panchayat and district office registers and their dated delegation/parent orders (private); every entry and order here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9d13f156..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP03 public organisation table or a permitted export and the MP04 legacy expiry page (private captures) to confirm their real wording, headers and any access restriction; text and counts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1bf7eadb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 559b6c04..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5619eca0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 29caa6b2..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f366ed85..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP05 (private capture) with the real MPPHSCL sections and attachment links for T-957 to T-959; URLs and file names here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2ea163f8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The permitted MP06 MPPGCL attachment (private) with its real calendar quantity, units, page numbers and the printed 7 Dec 2026 receipt time; quantity, hour and pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a2c16e52..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 69742e88..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP08 (private capture) with the real Hindi and English Tourism Board headings, the cancellation of 02/MPTB/TRG/2020 and the job listings; headings here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a9606fbc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP10 and MP11 (private captures) of Bhopal's active view and dated archive files with the real 2024 vehicle hire request; dates and texts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3ce854e4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP07 page 1 (private signed scan) visually checked against the real 20 May EOI: the real reference, 9 Jul closing time and the exact clause 19(i) deposit text; reference and amounts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest db858f45..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP05 attachments for T-874, T-938 and T-902 (private) with their real wording; file texts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3ce11bb9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2e71b408..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c25c952b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.21",
@@ -373,11 +373,11 @@
    },
    "observed": {
     "A": "energy error-destination (final .../Errors, title Error, 200); counts error 1, missing-content 1, ok 45",
-    "B": "tourism error-destination at 200; failed [aviation, energy, tourism]; all other 46 rows identical; no observations -> 47 unobserved",
+    "B": "tourism error-destination at 200; failed [aviation, energy, tourism]; all other 46 rows identical; tourism redirected to /Errors with its own label as title and body still error-destination and failed; no observations -> 47 unobserved",
     "A2": "untouched original replayed on fresh state: equal digest 83bd4570..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "MP01 and MP02 (private captures) with the real final URL, title and status of the energy department link and every other department link; observations here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: /Errors with normal title tested"
   },
   {
    "id": "B14.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ac165456..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a6c92bb6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 024262df..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real dated sample of another district's archive and a municipal buyer's archive with page bounds and empty messages per month (private, live observation); buyers and months here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B14.25",
@@ -439,17 +439,17 @@
    "control": "v3/b14/omissions.py:exceptions",
    "test": "v3.b14.tests.test_b14_g5.TestB14_25",
    "predict": {
-    "A": "3 unmatched departments, 2 route gaps, 1 unresolved attachment, each with an owner and 2026-12-28 retest",
+    "A": "3 unmatched departments, 2 route gaps, 1 stale source (roster kept after a 200 expiry screen), 1 unresolved attachment, each with an owner and 2026-12-28 retest",
     "B": "a portal buyer absent from the official list adds one owned portal-only exception",
     "A2": "same digest, no duplicate receipt"
    },
    "observed": {
-    "A": "counts route-gap 2, unmatched-department 3, unresolved-attachment 1; first row gas -> mp-roster-owner, retest 2026-12-28",
-    "B": "one added row portal-only-buyer SYN State Skill Mission Board; all six earlier rows identical; missing owner rejected no-owner",
-    "A2": "untouched original replayed on fresh state: equal digest b9c35585..., ledger returns duplicate, one receipt"
+    "A": "counts route-gap 2, stale-source 1, unmatched-department 3, unresolved-attachment 1; first row gas -> mp-roster-owner, retest 2026-12-28; roster from the B14-2 refresh controls (clean 2026-12-07, stale-session 200 at 2026-12-14) -> stale-source 'verified 2026-12-07; stale-session', mp-source-owner, open; clean refresh -> no stale row",
+    "B": "one added row portal-only-buyer SYN State Skill Mission Board; all seven earlier rows identical; missing owner rejected no-owner",
+    "A2": "untouched original replayed on fresh state: equal digest a236f5e2..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "The real MP roster, route checks and file lists, and the owner's assignment of named retest owners (roles here are placeholders); unmatched sets here are synthetic.",
-   "review": ""
+   "evidence_need": "The real MP roster, route checks, source refresh dates and file lists, and the owner's assignment of named retest owners (roles here are placeholders); unmatched sets and the stale roster here are synthetic.",
+   "review": "claude-review fixed: stale-source category added"
   }
  ],
  "checks": [
@@ -458,7 +458,7 @@
    "status": "offline-pass",
    "test": "v3.b14.tests.test_b14_g1.TestGroupB14_1",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review ok",
    "observed": "roster 60 (47 department links + agencies + energy parents by CIN + local entries); tab S4 renamed to the energy department's label leaves the roster identical, count 60, review [energy]; replay digest 1579f51e..."
   },
   {
@@ -466,7 +466,7 @@
    "status": "offline-pass",
    "test": "v3.b14.tests.test_b14_g2.TestGroupB14_2",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review ok",
    "observed": "clean view verifies the roster at T1; a later HTTP 200 expiry page keeps verified_at T1 and organisations, logs gap stale-session 200, and the next period's join returns stale-roster; replay digest 2d0eed1f..."
   },
   {
@@ -474,7 +474,7 @@
    "status": "offline-pass",
    "test": "v3.b14.tests.test_b14_g3.TestGroupB14_3",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review ok",
    "observed": "one or two MP05 captures both give health 3 (T-957..T-959), total 8; rows seen 5 vs 13 and provenance grows; replay digest 0915f2d8..."
   },
   {
@@ -482,15 +482,15 @@
    "status": "field-pending",
    "test": "v3.b14.tests.test_b14_g4.TestGroupB14_4",
    "evidence_need": "Offline on synthetic replicas: one event MP07-SYN-P1 sets closing 2026-07-09T15:00 and clause 19(i) together, a 20 Jun probe is open under the new security term, a deadline-only extraction is rejected partial-event with the register untouched, and re-applying is a no-op. Field: the MP07 page 1 visual check against the real 20 May Birsinghpur EOI and the real 19(i) text.",
-   "review": "",
-   "observed": "as stated; replay digest 772a9d5a..."
+   "review": "claude-review fixed: sibling terms preserved",
+   "observed": "as stated; a second reference's terms seeded in the register are byte-identical after the event and after re-applying it; replay digest 772a9d5a..."
   },
   {
    "id": "B14-5",
    "status": "offline-pass",
    "test": "v3.b14.tests.test_b14_g5.TestGroupB14_5",
    "evidence_need": "",
-   "review": "",
+   "review": "claude-review ok",
    "observed": "energy /Errors 200 yields route-gap 'ऊर्जा विभाग: error-destination', owner mp-route-owner, open, retest 2026-12-28; fixing energy leaves only aviation; replay digest a4ea7a3c..."
   }
  ],
@@ -499,7 +499,7 @@
   "status": "field-pending",
   "test": "v3.b14.tests.test_b14_exit.TestExitB14",
   "evidence_need": "Offline on synthetic inputs: direct chain (clean organisation view, Finance RFP traced to 2026_FIN_412345_1 in the same-period location view), the Birsinghpur term change applied as one event (closing and clause 19(i)), T-957..T-959 reconciled open against dated milestones, and 47 departments (5 with exceptions), 9 delegated units (2 missing parents) and 2 owned route gaps all accounted; an expired view or a deadline-only extraction disables only that channel with a retest date. Field: a real direct MP Tenders chain through a permitted route, the real MP07/EOI term change, a real health or civic case reconciled independently, the dated MP office map (MP01-MP11), and the mandated V3 reviewer.",
-  "review": "",
+  "review": "claude-review ok",
   "observed": "offline_pass true; replay digest 5d456099...; failure variants verified"
  }
 }

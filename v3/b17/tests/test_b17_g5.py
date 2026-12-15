@@ -13,7 +13,7 @@ D22 = "cb4acd89dcc2c73b1556e415628c849d6be094948ee40ccae67bc57b2d5a5d5f"
 D23 = "1aa5886ee08c742973de7ba945fdf084bf8b7f68f7c998841e7a506e2348d5db"
 D24 = "e2441178217080efb60459cb56aef019a1362c9e1aac3286532891bd5750f9a1"
 D25 = "556ab6fa5c5fb66a838f0bf75cf71769cc0b84140fc9b9a6600cb426be3065a9"
-DG5 = "158a4ed0105f795e48e9d24a466b151feedf89569c3a32ba6301753c3ed9c338"
+DG5 = "ad88d5c006a9ba27765cf021c3be57badf5b9441465abdc2ed72d3f7a95fbe5c"
 ON = "2026-12-14"
 
 
@@ -46,12 +46,17 @@ def run_g5(drop_circle=None):
     offices = A.register_offices(F.office_rows(), F.OFFICE_BASELINE)
     circles = sorted(k.split(":", 1)[1] for k in offices["offices"] if k.startswith("FOREST:CIR-"))
     cov = M.coverage(F.COVERAGE_REGISTERS, F.coverage_checks(drop_circle=drop_circle), F.COVERAGE_EXCEPTIONS)
+    totals = M.statewide_totals(cov)
     routes = [{"id": "RT-FC-" + c, "status": "covered" if cov["buyer"]["rows"]["FC-" + c]["state"] == "evidence"
                else "gap"} for c in circles]
-    return {"circles": circles, "totals": M.statewide_totals(cov),
+    # Every other pending row also blocks: departments as directory rows (as exit_check does), the rest as gap routes.
+    routes += [{"id": "RT-" + i, "status": "gap"} for dim in ("buyer", "local_body", "channel")
+               for i in totals[dim]["pending"] if not i.startswith("FC-")]
+    directory = dict(F.DIRECTORY_STATE, unresolved_rows=totals["department"]["pending"])
+    return {"circles": circles, "totals": totals,
             "forest_department": cov["department"]["rows"]["GJ-H-07"]["state"],
             "forest_quiet": M.quiet_audit(F.quiet_pairs())["GJ-H-07"]["decision"],
-            "approval": M.approve(routes, {}, F.DIRECTORY_STATE, ON)}
+            "approval": M.approve(routes, {}, directory, ON)}
 
 
 class TestB17_21(B17Case):
@@ -224,11 +229,17 @@ class TestGroupB17_5(B17Case):
         self.assertEqual(out["approval"]["routes"]["RT-FC-CIR-07"], {"state": "unresolved",
                                                                      "missing": ["signed", "owner", "next_review",
                                                                                  "evidence"]})
+        others = ["directory-row-unresolved:GJ-H-11", "directory-row-unresolved:GJ-H-24",
+                  "route-unresolved:RT-B-GCRI", "route-unresolved:RT-B-GMDC", "route-unresolved:RT-ISS-VMC",
+                  "route-unresolved:RT-smctender"]
         self.assertEqual((out["approval"]["claim"], out["approval"]["withheld"]),
-                         (None, ["route-unresolved:RT-FC-CIR-07"]))
+                         (None, others[:2] + ["route-unresolved:RT-FC-CIR-07"] + others[2:]))
         every = run_g5(drop_circle="none")
         self.assertEqual((every["approval"]["claim"], every["totals"]["buyer"]["pending"]),
-                         ("all-departments", ["B-GCRI", "B-GMDC"]))
+                         (None, ["B-GCRI", "B-GMDC"]))
+        self.assertNotIn("route-unresolved:RT-FC-CIR-07", every["approval"]["withheld"])
+        self.assertEqual(every["approval"]["withheld"], others)
+        self.assertEqual(every["approval"]["routes"]["RT-FC-CIR-07"], {"state": "covered"})
         self.assertEqual(digest(out), DG5)
         ledger = Ledger(self.tmpdir() / "g5.jsonl")
         self.assertEqual(ledger.put("b17-g5", out), "written")

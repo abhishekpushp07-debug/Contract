@@ -6,18 +6,19 @@ from values import normalize  # reuse the repository's stated-currency amount re
 from v3.b18.common import PageReader, Rejected, destination, digits, fold, ist_date, ref
 from v3.b18.directory import role
 
-REQUIRED = ("offices", "routes_checked", "last_evidence", "owner")
+REQUIRED = ("last_evidence", "owner")
 
 
-def coverage_register(headings, imported, en_links, tracked, evidence, owner):
-    """B18.21 Left join from the 40 heading IDs: offices, checked routes, evidence date, owner and open gaps."""
+def coverage_register(headings, imported, en_links, tracked, evidence, owner, checked):
+    """B18.21 Left join from the 40 heading IDs: offices, distinct and checked routes, evidence date, owner, gaps."""
     offices, routes = {}, {}
     for link in en_links:
         kind, _ = role(link["label"], link["url"])
+        dest = destination(link["url"])[1]
         if kind == "issuer":
-            offices.setdefault(link["tab"], set()).add(destination(link["url"])[1])
+            offices.setdefault(link["tab"], set()).add(dest)
         if kind in ("issuer", "service", "review"):
-            routes[link["tab"]] = routes.get(link["tab"], 0) + 1
+            routes.setdefault(link["tab"], OrderedDict())[dest] = None
     gaps = {}
     for key, row in tracked.items():
         lang, t, slot = key.split(":")
@@ -27,10 +28,14 @@ def coverage_register(headings, imported, en_links, tracked, evidence, owner):
     rows = OrderedDict()
     for h in headings:
         t = h["tab"]
-        row = {"en": h["en"], "kn": h["kn"], "offices": len(offices.get(t, ())), "routes_checked": routes.get(t, 0),
-               "last_evidence": evidence.get(t), "owner": owner, "gaps": list(gaps.get(t, [])), "flags": []}
+        mine = list(routes.get(t, ()))
+        done = [d for d in mine if d in checked]
+        row = {"en": h["en"], "kn": h["kn"], "offices": len(offices.get(t, ())), "routes": len(mine),
+               "routes_checked": len(done), "last_evidence": evidence.get(t), "owner": owner,
+               "gaps": list(gaps.get(t, [])), "flags": []}
         if not row["offices"]:
             row["gaps"].append("no-child-offices")
+        row["gaps"] += ["unchecked-route:" + d for d in mine if d not in checked]
         if t not in present:
             row["flags"].append("missing-from-import")
         row["flags"] += ["missing-" + f for f in REQUIRED if row[f] is None]
@@ -38,7 +43,8 @@ def coverage_register(headings, imported, en_links, tracked, evidence, owner):
     extra = sorted(present - set(rows))
     return {"rows": dict(rows), "headings": len(rows), "missing_headings": [t for t, r in rows.items()
                                                                            if "missing-from-import" in r["flags"]],
-            "unknown_imported": extra, "open_gaps": sum(len(r["gaps"]) for r in rows.values())}
+            "unknown_imported": extra, "open_gaps": sum(len(r["gaps"]) for r in rows.values()),
+            "unchecked_routes": sum(r["routes"] - r["routes_checked"] for r in rows.values())}
 
 
 def submission_channels(notices, portal_index):

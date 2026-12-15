@@ -204,4 +204,12 @@ class TestGroupB14_4(B14Case):
         self.assertEqual((err.reason, err.detail["missing"]), ("partial-event", ["19(i)"]))
         self.assertEqual(canon(empty), before)
         self.assertEqual(run_g4(register=deepcopy(out)), out)
+        sibling = {"closing": "2026-08-01T15:00", "clauses": {"19(i)": "SYN other deposit"}}
+        seeded = {"terms": {"SYN/OTHER/REF": deepcopy(sibling)}, "events": []}
+        first = run_g4(register=seeded)
+        self.assertEqual(canon(first["terms"]["SYN/OTHER/REF"]), canon(sibling))
+        self.assertEqual(first["terms"][F.EOI_REF], out["terms"][F.EOI_REF])
+        again = run_g4(register=deepcopy(first))
+        self.assertEqual(canon(again["terms"]["SYN/OTHER/REF"]), canon(sibling))
+        self.assertEqual(again, first)
         self.assert_replay("b14-g4", run_g4, DG4)

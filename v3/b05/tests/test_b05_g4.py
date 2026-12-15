@@ -72,7 +72,7 @@ class TestB05_16(B05Case):
 
 
 class TestB05_17(B05Case):
-    """B05.17 A working homepage alone verifies none of the listing, NIT or corrigendum routes."""
+    """B05.17 Each CPWD route needs its own evidence row; a reachable home page proves none of them."""
 
     def test_a_original(self):
         out = run_17()
@@ -125,7 +125,7 @@ class TestB05_18(B05Case):
 
 
 class TestB05_19(B05Case):
-    """B05.19 A GeM goods order at the same site cannot establish coverage of a CPWD works package."""
+    """B05.19 A goods buy at a works site's address stays outside CPWD works coverage."""
 
     def test_a_original(self):
         out = run_19()
@@ -137,7 +137,7 @@ class TestB05_19(B05Case):
         original = run_19()
         out = run_19(goods=True)
         self.assertEqual(out["coverage"], original["coverage"])
-        self.assertEqual(out["non_qualifying"], [{"source": "gem", "office": "DIV-SJHD", "reference": "GEM/2026/B/7987573",
+        self.assertEqual(out["non_qualifying"], [{"source": "gem", "office": "DIV-SJHD", "reference": "GEM/2026/B/SYN-0065",
                                                   "reasons": ["goods-scope", "no-package"], "same_site_as": KEY}])
         gem_only = O.group_copies([r for r in F.site_records(goods=True) if r["source"] == "gem"])
         self.assertEqual(gem_only["coverage"], {})
@@ -147,7 +147,7 @@ class TestB05_19(B05Case):
 
 
 class TestB05_20(B05Case):
-    """B05.20 A recalled work keeps its original notice and links a fresh call as a separate round."""
+    """B05.20 A recall leaves round 1 as it was; the reissued call becomes its own linked round."""
 
     def test_a_original(self):
         out = run_20()
@@ -175,7 +175,7 @@ class TestB05_20(B05Case):
 
 
 class TestGroupB05_4(B05Case):
-    """B05-4 A third-party reference or GeM goods purchase alone cannot verify CPWD works coverage."""
+    """B05-4 CPWD works coverage needs the official NIT; GeM goods or outside references never suffice."""
 
     def test_group(self):
         out = run_g4()

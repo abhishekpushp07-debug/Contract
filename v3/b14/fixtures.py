@@ -486,4 +486,4 @@ ATTACHMENT_STATES = [{"id": "T-959/T959-corr1.pdf", "state": "resolved"},
                      {"id": "SYN-MPPGCL-diary-2027.pdf", "state": "resolved"}]
 OWNERS = {"unmatched-department": "mp-roster-owner", "portal-only-buyer": "mp-roster-owner",
           "route-gap": "mp-route-owner", "unresolved-attachment": "mp-files-owner",
-          "unmatched-local-unit": "mp-local-owner"}
+          "unmatched-local-unit": "mp-local-owner", "stale-source": "mp-source-owner"}

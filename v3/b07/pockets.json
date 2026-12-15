@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 491c7de7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d2c53a5d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real dated zonal organisation charts (private unit roster) are not in this repository; division codes, chart IDs and dates are synthetic, so the actual division enumeration per zone is unconfirmed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 93cf47c7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 64f036bd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ca094c4e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Probing real zonal, hospital, workshop and unit boards and the matching IREPS search intervals needs a permitted live observation (separate later step); leads, windows and the IREPS index here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 419bd539..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The applicable CRIS terms and any CRIS decision on facts, links, document redistribution and a feed are a rights grant not in this repository (private rights evidence); every clause, date and path here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 34bd4576..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Needs a real dated railway unit register and real IREPS works, stores and services samples per unit (private unit roster and sample); register, units and samples here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 448b9893..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 75d695da..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1deb18e9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Tracing a real official document handoff and a lead for a real unrepresented rail unit needs a permitted live observation; the unit, notice, URLs and resolutions here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 04cb62bf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The task asks to collect a real railway civil works example; the notice, section and kilometre limits here are synthetic, so a real works notice (private works and supply evidence) is still needed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ae165841..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 154e18db..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 66632c91..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d336b735..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0c5c2eac..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d79bc983..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 25187b7c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fca80720..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7738b77f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5e465255..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9c3b9f5c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real IREPS 2 December bulletin (ID, exact wording, window and conditions) is private evidence not in this repository; the bulletin ID, bids and statuses here are synthetic replicas of the facts the spec states.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c4122222..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2852c8a5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real Central Railway and IREPS copies of Byculla 71265093, the meeting date and any minutes (private event sample) are not in this repository; copies, unit code, date and digests here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a1ec441f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Auditing every real zone needs the real dated division roster and verified route evidence per division (private unit roster and route observations); zones, office codes and route cells here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b07.tests.test_b07_g1.TestGroupB07_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07-2",
    "status": "offline-pass",
    "test": "v3.b07.tests.test_b07_g2.TestGroupB07_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07-3",
    "status": "offline-pass",
    "test": "v3.b07.tests.test_b07_g3.TestGroupB07_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07-4",
    "status": "offline-pass",
    "test": "v3.b07.tests.test_b07_g4.TestGroupB07_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B07-5",
    "status": "offline-pass",
    "test": "v3.b07.tests.test_b07_g5.TestGroupB07_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b07.tests.test_b07_exit.TestExitB07",
   "evidence_need": "Offline on synthetic inputs: works notice BSL-ENGG-W-31-2026 located on Jalgaon-Bhadli Km 412/0-419/6 with a working works route, supply in distinct units DIV-CR-BB and WS-CR-PL, unit-first leads L-HOSP and L-WS, one Byculla event CR-BY|71265093|2026-11-26 from CR and IREPS copies, and only unopened 13:10-13:30 bids moved (opened 13:20 and 13:31 kept); a failed stores route disables only ireps-stores, and DIV-CR-NEW (never observed) is reported as missing data while DIV-CR-SUR is zero tenders. Field: real rail works and supply routes and a separate unit check observed through a permitted route, the real Byculla 71265093 copies and minutes, the real 2 December IREPS bulletin, the private unit roster and a CRIS rights decision.",
-  "review": ""
+  "review": "claude-review fixed: recheck tested in failing direction"
  }
 }

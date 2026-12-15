@@ -292,7 +292,7 @@ def shell_page():
 
 
 def expired_page():
-    """B02.11 A stale results table beneath an expired-session banner, still served with HTTP 200."""
+    """B02.11 Old rows still shown under a session-timeout notice, served as HTTP 200."""
     return listing_page(banner="Your session has expired. Please start again from the home page.")
 
 

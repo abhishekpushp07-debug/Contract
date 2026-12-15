@@ -117,8 +117,20 @@ def archive_coverage(samples, home="Bhopal"):
     return out
 
 
-def exceptions(departments, routes, portal_orgs, aliases, audit, attachments, owners, today, local=None, days=14):
-    """B14.25 One owned, dated exception per unmatched department, portal-only buyer, failed route and loose file."""
+def _stale(source):
+    """B14.25 A source is stale with a gap after its last clean verification or no verification by its period end."""
+    verified = source["verified_at"]
+    open_gaps = [g for g in source["gaps"] if verified is None or g["at"] > verified]
+    end = source.get("period_end")
+    if not open_gaps and not (end and (verified is None or verified[:10] < end)):
+        return None
+    reason = open_gaps[-1]["reason"] if open_gaps else "not verified by %s" % end
+    return "verified %s; %s" % (verified[:10] if verified else "never", reason)
+
+
+def exceptions(departments, routes, portal_orgs, aliases, audit, attachments, owners, today, local=None, days=14,
+               stale=None):
+    """B14.25 Each unmatched department, portal-only buyer, route gap, stale source and loose file gets an owner."""
     rows = []
     for code in sorted(departments):
         if not routes.get(code):
@@ -128,6 +140,10 @@ def exceptions(departments, routes, portal_orgs, aliases, audit, attachments, ow
             rows.append(("portal-only-buyer", org, org))
     for code in audit["failed"]:
         rows.append(("route-gap", code, "%s: %s" % (departments[code]["label"], audit["links"][code]["verdict"])))
+    for source in sorted(stale or (), key=lambda s: s["id"]):
+        note = _stale(source)
+        if note:
+            rows.append(("stale-source", source["id"], note))
     for item in sorted(attachments, key=lambda a: a["id"]):
         if item["state"] != "resolved":
             rows.append(("unresolved-attachment", item["id"], item["state"]))

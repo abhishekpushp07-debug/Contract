@@ -1,7 +1,7 @@
 """B18 synthetic fixtures modelled on the phase spec's examples; nothing here was observed on a real site."""
 from copy import deepcopy
 
-from v3.b18.common import SYNTHETIC  # noqa: F401  (every fixture in this module is synthetic)
+from v3.b18.common import SYNTHETIC, destination  # noqa: F401  (every fixture in this module is synthetic)
 
 KN = str.maketrans("0123456789", "೦೧೨೩೪೫೬೭೮೯")
 
@@ -656,6 +656,16 @@ def imported_tabs(drop_empty=False):
 
 def coverage_evidence():
     return {tab(p): EVIDENCE_DAY for p in range(1, 41)}
+
+
+def route_checks(unchecked=()):
+    """Synthetic dated check record per distinct English child route; routes named in `unchecked` were not checked."""
+    out = {}
+    for link in english_links():
+        kind, dest = destination(link["url"])
+        if kind == "url" and dest not in unchecked:
+            out.setdefault(dest, EVIDENCE_DAY)
+    return out
 
 
 SUBMISSION_NOTICES = [

@@ -178,6 +178,15 @@ class TestB18_20(B18Case):
         self.assertEqual(out["rounds"][F.LINE_R], original["rounds"][F.LINE_R])
         self.assertEqual(out["rounds"][F.GIS9], original["rounds"][F.GIS9])
         self.assertEqual(out["awards"], original["awards"])
+        recapture = dict(F.ROUND_EVENTS[0], seq=6, doc="SYN-DOC-LINE-INV-RECAPTURE", received="2024-05-18T09:00+05:30")
+        held = C.round_states(F.round_events() + [recapture], F.ROUNDS_AS_OF)
+        line = held["rounds"][F.LINE]
+        self.assertEqual((line["state"], line["deadline"], line["log"][-1]["effect"]),
+                         ("cancelled", original["rounds"][F.LINE]["deadline"], "after-cancellation-held"))
+        self.assertEqual(line["deadline"], "2024-05-20T16:00+05:30")
+        self.assertNotIn("SYN-DOC-LINE-INV-RECAPTURE", line["docs"])
+        self.assertEqual(held["open"], [F.LINE_R])
+        self.assertEqual(held["rounds"][F.LINE_R], original["rounds"][F.LINE_R])
 
     def test_a_replay(self):
         again = self.assert_replay("b18-20", run_20, D20)

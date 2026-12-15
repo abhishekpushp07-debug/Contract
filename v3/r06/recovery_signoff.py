@@ -33,6 +33,9 @@ def plan_isolated_build(tree, env):
     runtime = pkg.get("engines", {}).get("node", "")
     if not runtime:
         problems.append("no-runtime")
+    elif EXACT.match(runtime):
+        if env["node"] != runtime:
+            problems.append("runtime-mismatch")
     elif not runtime.startswith(">=") or _version(env["node"]) < _version(runtime):
         problems.append("runtime-mismatch")
     bins = {b: f'{path.split("node_modules/")[-1]}@{meta.get("version")}'
@@ -139,7 +142,7 @@ def handover(revision, inventory, next_owner, rollback):
 
 
 def recovery_label(public_reproduced, private_result, risks):
-    """R06-5 A public-only clone is never labelled a full private recovery."""
+    """R06-5 Call a recovery full only once a restricted receipt verifies; otherwise it stays public-only."""
     if not public_reproduced:
         return {"label": "not-recovered", "risks": risks}
     if private_result.get("decision") != "private-recovery-verified":

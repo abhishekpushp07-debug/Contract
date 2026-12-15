@@ -49,7 +49,7 @@ BUYER = r"\b(supply of|purchase of|procurement of|lowest (bid|bidder|rate)|l1)\b
 
 
 def trade_terms(doc):
-    """B02.17 Read the asset owner and payment direction from the terms, not from the office or item."""
+    """B02.17 Decide buyer or seller side from who pays whom in the notice terms."""
     text = (doc["heading"] + " " + doc.get("body", "")).casefold()
     seller, buyer = re.search(SELLER, text), re.search(BUYER, text)
     if seller and not buyer:

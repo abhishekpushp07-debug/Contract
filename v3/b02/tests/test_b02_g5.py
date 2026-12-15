@@ -82,7 +82,7 @@ class TestB02_22(B02Case):
 
 
 class TestB02_23(B02Case):
-    """B02.23 A matching title with a different lot label fails the reference match."""
+    """B02.23 Equal titles do not rescue a pair whose printed lot labels differ."""
 
     def test_a_original(self):
         out = run_23()
@@ -164,7 +164,7 @@ def run_g5(variant=None):
 
 
 class TestGroupB02_5(B02Case):
-    """B02-5 A listing end date cannot substitute for a bid deadline."""
+    """B02-5 The bid deadline comes from the invitation, never from a listing display end."""
 
     def test_group(self):
         original = run_g5()

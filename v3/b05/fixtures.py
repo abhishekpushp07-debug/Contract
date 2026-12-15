@@ -399,7 +399,7 @@ def site_records(goods=False):
              "package": "Package 1", "site": "Campus roads, Synthetic Institute, Bengaluru 560001",
              "scope": "road resurfacing"}]
     if goods:
-        rows.append({"source": "gem", "kind": "goods", "office": "DIV-SJHD", "reference": "GEM/2026/B/7987573",
+        rows.append({"source": "gem", "kind": "goods", "office": "DIV-SJHD", "reference": "GEM/2026/B/SYN-0065",
                      "package": None, "site": SITE, "scope": "supply of LED light fittings"})
     return rows
 

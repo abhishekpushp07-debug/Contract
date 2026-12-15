@@ -194,6 +194,13 @@ class TestB16_10(B16Case):
         self.assertEqual(resumed["edges"], original["edges"])
         cold = M.scan(M.new_scan(), [F.expired_listing_page(1)])
         self.assertEqual((cold["result"], cold["ids"]), ("interrupted", []))
+        skipped = M.scan(first, F.full_listing()[3:])
+        self.assertEqual((skipped["result"], len(skipped["ids"])), ("interrupted", 20))
+        self.assertEqual(skipped["interruptions"][-1], {"page": 4, "reason": "page-gap",
+                                                        "resume_after": {"id": "2026_MH_500020_1", "page": 2}})
+        holed = M.scan(M.new_scan(), [F.full_listing()[i] for i in (0, 1, 3)])
+        self.assertEqual((holed["result"], len(holed["ids"]), holed["interruptions"][-1]["reason"]),
+                         ("interrupted", 20, "page-gap"))
 
     def test_a_replay(self):
         again = self.assert_replay("b16-10", run_10, D10)

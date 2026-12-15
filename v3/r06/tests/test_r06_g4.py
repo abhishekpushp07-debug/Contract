@@ -67,6 +67,15 @@ class TestR06_16(_Tmp):
         self.assertEqual(rev(w.local, "HEAD"), w.candidate)  # sibling: candidate unchanged
         self.assertEqual(M.check_publication(None, w.candidate, "main", BASE, NOW)["reasons"],
                          ["no-release-authority"])
+        gate = lambda rec, cand=w.candidate, branch="main": M.check_publication(rec, cand, branch, BASE, NOW)
+        self.assertEqual(gate(dict(w.record, authority=""))["reasons"], ["no-release-authority"])
+        self.assertEqual(gate(dict(w.record, valid_until="2026-12-13T00:00:00Z"))["reasons"],
+                         ["authority-not-valid-now"])
+        self.assertEqual(gate(dict(w.record, valid_from="2026-12-15T00:00:00Z"))["reasons"],
+                         ["authority-not-valid-now"])
+        self.assertEqual(gate(w.record, branch="release")["reasons"], ["scope-branch-mismatch"])
+        self.assertEqual(gate(w.record, cand=w.base)["reasons"], ["candidate-mismatch"])
+        self.assertEqual(gate(w.record)["decision"], "may-propose")  # the reviewed tip with the real record
 
     def test_a_replay(self):
         w = self.world()

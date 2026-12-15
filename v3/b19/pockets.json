@@ -17,7 +17,7 @@
     "A2": "replay digest d2879e70... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "WB01-11 (private): a dated capture of the real WB department directory with its 54 native option values and exact labels, including Agriculture and Agricultural Marketing. Values 101-154 and the labels here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.02",
@@ -35,7 +35,7 @@
     "A2": "replay digest a18a6d6c... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "A dated capture of the real WBTenders department filter (WB, private) to show the real 54 matches against the directory; filter order and labels here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.03",
@@ -53,7 +53,7 @@
     "A2": "replay digest 33a99716... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "A dated capture of the real alternate government directory showing the combined Planning, Statistics and Programme Monitoring link (WB, private); entries and URLs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.04",
@@ -71,7 +71,7 @@
     "A2": "replay digest 569cd9d6... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "Real per-department notice and submission evidence (WB, private) and the owner's named reviewer and recheck dates (a role placeholder here); evidence URLs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.05",
@@ -89,7 +89,7 @@
     "A2": "replay digest 0bfb826a... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "Real dated affiliation documents for WB boards, universities, directorates, local bodies and utilities (WB, private); documents, dates and the synthetic bodies here are placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.06",
@@ -107,7 +107,7 @@
     "A2": "replay digest d7d6ff9e... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "Real WBTenders and WB-SDC responses observed in a permitted window, the real session-expiry wording, and the portal's real terms and robots to document permitted methods (WB, private). No live fetch was made here.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.07",
@@ -125,7 +125,7 @@
     "A2": "replay digest 819369e2... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "A permitted real WB organisation view or export with dated page ranges and totals, and the right to use it (WB, private); offices and counts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.08",
@@ -143,7 +143,7 @@
     "A2": "replay digest 82415bb2... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real WB portal buyer chains and cited office records; chains, codes and records here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.09",
@@ -161,7 +161,7 @@
     "A2": "replay digest 83999ed1... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real Kakdwip WBSEDCL NIT PDF and its GePNIC listing (WB, private) to confirm memo /1780, NIT /14 and the real full tender ID; the ID 2026_WBSED_1029014_1 and the PDF bytes here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: reworded docstring off Pass text"
   },
   {
    "id": "B19.10",
@@ -179,7 +179,7 @@
     "A2": "replay digest 38e2aa18... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real bid instructions, quotation pages and award documents per WB buyer; documents and the GeM number here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.11",
@@ -197,7 +197,7 @@
     "A2": "replay digest 6aeeac28... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real paged WB state tender bulletin sample with its 20 first-page rows, files and stale footer (WB, private); rows and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.12",
@@ -215,7 +215,7 @@
     "A2": "replay digest 235790ad... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real 30 Nov State Vigilance Commission sealed quotation with its 4 Dec receipt clause and its real parent mapping to Home and Hill Affairs (WB, private); memo, text and IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: reworded docstring off Pass text"
   },
   {
    "id": "B19.13",
@@ -233,7 +233,7 @@
     "A2": "replay digest 32aeb783... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "Real requested and final URLs and destination pages for the 23 WB district links and their language variants, observed in a permitted window, including Kolkata's real destination (WB, private); hosts here are .invalid.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.14",
@@ -251,7 +251,7 @@
     "A2": "replay digest 145f4238... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real Birbhum archive rows for the two Gorsha memos, Rampurhat call four and Patharchapuri 457/PDA (WB, private); memo numbers other than 457/PDA, dates and subjects here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: reworded docstring off Pass text"
   },
   {
    "id": "B19.15",
@@ -269,7 +269,7 @@
     "A2": "replay digest d3cc1027... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real WBSEDCL tender rows for /643 and /644 with their nested extension and cancellation files (WB, private); schedules and file texts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.16",
@@ -287,7 +287,7 @@
     "A2": "replay digest 1a302711... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real NSTIAM NIT dated 21 Jul and its 24 Jul bulletin listing with the 13 Aug 18:00 deadline (WB, private); the opening time and texts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.17",
@@ -305,7 +305,7 @@
     "A2": "replay digest 6e5cf78a... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real corrigendum for 2026_WBSMB_1033580_1 confirming 31 Aug 18:00 and 2 Sep 12:00 with the original values (WB, private); annexure text here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.18",
@@ -323,7 +323,7 @@
     "A2": "replay digest 8b98da75... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real near-identical amendments for 2026_WBSMB_1034792_1 and 2026_WBSMB_1033580_1 (WB, private); texts here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.19",
@@ -341,7 +341,7 @@
     "A2": "replay digest a2d1b0fe... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The real WBSEDCL /705 and /706 cancellation files and the /643 and /644 extensions (WB, private) to confirm which NIT each cancels; texts here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: reworded docstring off Pass text"
   },
   {
    "id": "B19.20",
@@ -359,7 +359,7 @@
     "A2": "replay digest 2413b5d3... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real repeated publications across bulletin, portal and district sites; references and URLs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.21",
@@ -377,7 +377,7 @@
     "A2": "replay digest 6cc5bc3f... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "Real dated WB department roster, portal buyer list, district links and route check results (WB, private); counts here (55 buyers, 50 verified routes) are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.22",
@@ -395,7 +395,7 @@
     "A2": "replay digest 35afcf6f... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real WB captures with stale footers, broken attachments or repeated pages; captures here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.23",
@@ -413,7 +413,7 @@
     "A2": "replay digest 8adbeb1f... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "A frozen independent sample of real official WB records per publication type, amended bids included, drawn in an audit window (WB, private); sample items here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.24",
@@ -431,7 +431,7 @@
     "A2": "replay digest 23075465... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real UD&MA rename dates and links; the former name and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19.25",
@@ -449,7 +449,7 @@
     "A2": "replay digest 8bb4dd66... equal, ledger duplicate, 1 receipt"
    },
    "evidence_need": "The owner's named owners and review dates for each WB exception, and real blocked and successful checks with dates (owner decision; WB private); roles, routes and attempts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b19.tests.test_b19_g1.TestGroupB19_1",
    "observed": "scenario passes; digest 00f21483..., replay duplicate",
    "evidence_need": "None for the offline check (54 keys, planning offices separate under a combined link, diff kept, replay duplicate). Not claimed: real directory captures; the mandated private review of the diff is pending.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19-2",
@@ -467,7 +467,7 @@
    "test": "v3.b19.tests.test_b19_g2.TestGroupB19_2",
    "observed": "scenario passes; digest 6618a7aa..., replay duplicate",
    "evidence_need": "Offline: each host classified on its own (WB-SDC JavaScript shell unverified), only the authority named in a dated notice moves, a co-listed buyer without a notice stays unverified. Field: real WBTenders, WB-SDC and bulletin checks in a permitted window and the real dated transition notice (WB, private).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19-3",
@@ -475,7 +475,7 @@
    "test": "v3.b19.tests.test_b19_g3.TestGroupB19_3",
    "observed": "scenario passes; digest 58d01608..., replay duplicate",
    "evidence_need": "Offline: three archive pages walked against 'Page n of 3', five events beyond the state register, a missing page leaves the walk unverified. Field: real Birbhum and other district archive pagination observed in a permitted window (WB, private).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19-4",
@@ -483,7 +483,7 @@
    "test": "v3.b19.tests.test_b19_g4.TestGroupB19_4",
    "observed": "scenario passes; digest 5a830d7c..., replay duplicate",
    "evidence_need": "None for the offline check. Not claimed: the real training NITs and same-day corrigenda for 2026_WBSMB_1033580_1 and 2026_WBSMB_1034792_1 (WB, private).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B19-5",
@@ -491,7 +491,7 @@
    "test": "v3.b19.tests.test_b19_g5.TestGroupB19_5",
    "observed": "scenario passes; digest ade99e98..., replay duplicate",
    "evidence_need": "None for the offline check (a key missing from the filter join is held and the claim withheld). Not claimed: the real 54-key reconciliation (WB01-11, private).",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b19.tests.test_b19_exit.TestExitB19",
   "observed": "offline-complete on synthetic inputs, digest 413d3604...; Kolkata municipal redirect -> limited [district_check]; undocumented co-listed buyer -> limited [transition_scope]; replay duplicate",
   "evidence_need": "Offline on synthetic inputs: the direct Kakdwip chain (WBSEDCL PDF, memo /1780, NIT /14, GePNIC full ID, corrigendum by full ID with the original kept), both training IDs kept apart under one schedule, separate departmental (54 rows), district (23 districts) and utility (/643 and /644 files and cancellations) checks, transition scope limited to the notice-named authority, and 15 unresolved items each listed once. Field: a real direct WB invitation and change observed through a permitted route, real departmental, district and utility checks, the dated office map, local comparison and gaps with retest dates (WB01-11), the real transition scope, and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

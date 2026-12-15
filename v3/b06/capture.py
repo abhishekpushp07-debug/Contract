@@ -20,10 +20,15 @@ def _nearby_reference(lines, at):
     return None
 
 
+_WHOLE_SERIAL = 7  # a line-end serial this long is already a full GeM number, not a cut fragment
+
+
 def _joined(line, nxt):
     """B06.11 A GeM number cut at a line end and continued on the next line, or None."""
     cut, head = _CUT.search(line), _HEAD.match(nxt)
     if not (cut and head):
+        return None
+    if _FIND.fullmatch(cut.group(0)) and len(cut.group(0).rsplit("/", 1)[1]) >= _WHOLE_SERIAL:
         return None
     whole = _FIND.match(cut.group(0) + head.group(0))
     if not whole or len(whole.group(0)) <= len(cut.group(0)):
@@ -32,7 +37,7 @@ def _joined(line, nxt):
 
 
 def scan_pdf(doc):
-    """B06.11 Read a permitted buyer PDF page by page; keep the exact GeM token, page, line and nearby reference."""
+    """B06.11 Scan each page of an allowed buyer PDF and record every GeM token with its page, line and reference."""
     if not doc.get("permitted"):
         raise Rejected("document-not-permitted", doc=doc["doc_id"])
     found = []
@@ -60,7 +65,7 @@ _SELLER = re.compile(r"\b(?:register|registration|onboard(?:ing)?|vendor\s+asses
 
 
 def classify_notice(doc):
-    """B06.12 Parse item, category, buyer and audience apart; only an explicit invitation to bid makes an event."""
+    """B06.12 Split out item, category, buyer and audience; a notice becomes an event only if it invites bids."""
     out = {"id": doc["id"]}
     for key, label in _LABELS.items():
         out[key] = next((l.split(":", 1)[1].strip() for l in doc["lines"] if l.startswith(label + ":")), None)

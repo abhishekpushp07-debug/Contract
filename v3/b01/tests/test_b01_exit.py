@@ -9,14 +9,14 @@ from v3.b01.tests.base import B01Case
 DEXIT = "f6568db926c7532749151f8ce8077496fc6eb139adb09ce037d3960d43f722de"
 
 
-def run_exit(issues=None):
+def run_exit(issues=None, expire=None, matrix=None):
     jurisdictions = L.load_jurisdictions(F.jurisdictions())
     cabinet = N.freeze_cabinet_index(F.cabinet_scan(), F.cabinet_amendments())
     priority = C.freeze_priority(F.priority_manifest())
-    panel, targets = F.rehearsal()
+    panel, targets = F.rehearsal(expire)
     rehearsal = C.rehearse_outage(panel, targets, F.OUTAGE_AT)
     queue = C.investigation_queue(issues or F.issues(), F.TODAY)
-    matrix = G.amendment_matrix(*F.exit_matrix())
+    matrix = G.amendment_matrix(*(matrix or F.exit_matrix()))
     return C.exit_reconcile(jurisdictions, cabinet, priority, rehearsal, queue, matrix)
 
 
@@ -39,4 +39,21 @@ class TestExitB01(B01Case):
         out = run_exit(issues)
         self.assertEqual(out["incomplete"], ["UP"])
         self.assertEqual(out["routes"]["UP"]["missing"], ["gap-owner"])
+        self.assertEqual(len(out["complete"]), 12)
+
+    def test_exit_alternative_lapsed(self):
+        out = run_exit(expire="AP")
+        self.assertEqual(out["incomplete"], ["AP"])
+        self.assertEqual(out["routes"]["AP"]["missing"], ["alternative-channel"])
+        self.assertEqual(out["routes"]["AP"]["gap_owner"], "desk:ap")
+        self.assertEqual(out["routes"]["CPWD"]["missing"], [])
+        self.assertEqual(len(out["complete"]), 12)
+
+    def test_exit_amendment_test_missing(self):
+        buyers, routes = F.exit_matrix()
+        out = run_exit(matrix=([b for b in buyers if b["buyer"] != "MP"], routes))
+        self.assertEqual(out["incomplete"], ["MP"])
+        self.assertEqual(out["routes"]["MP"]["missing"], ["amendment-test"])
+        self.assertIsNone(out["routes"]["MP"]["amendment"])
+        self.assertEqual(out["routes"]["MP"]["alternative"], "mp:independent")
         self.assertEqual(len(out["complete"]), 12)

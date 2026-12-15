@@ -1,5 +1,5 @@
-"""B18 exit (offline): a direct KPPP chain, one alert for a repeated deadline, a college and district check, and
-full accounting of departments, delegated units and unresolved routes with owned gaps."""
+"""B18 exit (offline): runs the KPPP, alert, VTU and Vijayanagara parts, then counts headings, units and open
+route gaps, each gap with an owner and a retest date."""
 from v3.b18 import calls as C
 from v3.b18 import directory as D
 from v3.b18 import kppp as K
@@ -58,7 +58,7 @@ def _district(p):
 
 
 def exit_check(parts, today, ledger, owner="data-owner role"):
-    """B18-exit Each part runs its own control; every department, unit and unresolved route is accounted for."""
+    """B18-exit Run each part through its own control, then reconcile heading, unit and open-route counts."""
     kppp_ok, kppp = _kppp(parts["kppp"])
     dedup_ok, dedup = _dedup(parts["dedup"], ledger)
     college_ok, college = _college(parts["college"])
@@ -66,7 +66,8 @@ def exit_check(parts, today, ledger, owner="data-owner role"):
     r = parts["roster"]
     heads = D.register_headings(r["en_html"], r["kn_html"])
     blanks = D.review_placeholders(r["en_links"] + r["kn_links"], r["candidates"], r["issuers"])
-    cover = O.coverage_register(heads["headings"], r["imported"], r["en_links"], blanks["tracked"], r["evidence"], owner)
+    cover = O.coverage_register(heads["headings"], r["imported"], r["en_links"], blanks["tracked"], r["evidence"], owner,
+                                r["checked"])
     base = O.snapshot(r["en_links"], r["kn_links"])
     diff = O.refresh_diff(base, base, [])
     claim = O.roster_claim(cover, diff, r["resolutions"])
@@ -84,6 +85,10 @@ def exit_check(parts, today, ledger, owner="data-owner role"):
     for t, row in cover["rows"].items():
         if "no-child-offices" in row["gaps"]:
             item("EX-EMPTY-" + t.upper(), "empty-department", "KA01")
+        for gap in row["gaps"]:
+            if gap.startswith("unchecked-route:"):
+                host = gap.split("//", 1)[1].split(".")[0].upper()
+                item("EX-UNCHECKED-%s-%s" % (t.upper(), host), "unchecked-route", "KA01-KA02")
     for link in kppp["unavailable"]:
         item("EX-LEGACY-" + link, "unavailable-legacy-link", "KA03")
     for u in gem["unresolved"]:
@@ -102,7 +107,7 @@ def exit_check(parts, today, ledger, owner="data-owner role"):
         kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
     expected_routes = (blanks["counts"].get("en:open-gap", 0) + len(kppp["unavailable"]) + len(gem["unresolved"])
                        + sum(1 for v in results["pages"].values() if v["state"] not in ("listed", "confirmed-empty"))
-                       + len(district["unverified_routes"]))
+                       + len(district["unverified_routes"]) + cover["unchecked_routes"])
     route_kinds = sum(n for k, n in kinds.items() if k not in ("empty-department", "unresolved-kannada-name"))
     named = [k for k, v in base.items() if v["en"]]
     checks = {
@@ -121,6 +126,7 @@ def exit_check(parts, today, ledger, owner="data-owner role"):
     return {"checks": checks, "offline_pass": all(checks.values()), "kppp": kppp, "dedup": dedup,
             "college": college, "district": district,
             "accounting": {"departments": cover["headings"], "units": len(base), "unit_gaps": unit_gaps,
-                           "unresolved_routes": route_kinds, "exceptions": len(ids), "exception_kinds": kinds},
+                           "unresolved_routes": route_kinds, "exceptions": len(ids), "exception_kinds": kinds,
+                           "exception_ids": ids},
             "claim": {"complete_roster": claim["complete"], "blocking": claim["blocking"]},
             "rollback": rollback(channels, today)}

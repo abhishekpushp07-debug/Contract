@@ -105,9 +105,15 @@ def resolve_chain(links, office, as_of, levels):
         seen.add(current)
         chain.append(current)
     depth = {lvl: i for i, lvl in enumerate(levels)}
-    found = [next((l["level"] for l in links if l["child"] == c and _active(l, as_of)), levels[0]) for c in chain]
-    expected = levels[: depth[found[0]] + 1][::-1]
-    missing = [lvl for lvl in expected if lvl not in found]
+    found = [next((l["level"] for l in links if l["child"] == c and _active(l, as_of)), None) for c in chain]
+    # The top office has no parent link, so its level is one above the office below it (or its own children).
+    below = found[-2] if len(chain) > 1 else next(
+        (l["level"] for l in links if l["parent"] == office and _active(l, as_of)), None)
+    found[-1] = levels[depth[below] - 1] if below is not None and depth[below] > 0 else None
+    if found[0] is None:
+        missing = ["unknown-level"]
+    else:
+        missing = [lvl for lvl in levels[: depth[found[0]] + 1][::-1] if lvl not in found]
     return {"office": office, "as_of": as_of, "chain": chain, "ministry": chain[-1] if found[-1] == levels[0] else None,
             "missing_levels": missing}
 

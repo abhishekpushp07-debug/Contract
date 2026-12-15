@@ -70,7 +70,7 @@ def inspect_staged(repo, reviewed):
 
 
 def second_review(artifact, reuse_record):
-    """R06.13 Rescan the assembled artifact for secrets and join each asset hash to the current reuse record."""
+    """R06.13 Second pass: flag secrets and any media file whose hash has no reuse grant."""
     artifact = Path(artifact)
     secrets, assets, unrecorded = [], [], []
     compiled = {k: re.compile(v.encode()) for k, v in SECRET_PATTERNS.items()}

@@ -67,7 +67,7 @@ class TestB19_11(B19Case):
 
 
 class TestB19_12(B19Case):
-    """B19.12 The 30 Nov vigilance commission notice stays under Home and Hill Affairs with its 4 Dec receipt date."""
+    """B19.12 Vigilance quotation maps to its parent department and own receipt date; a receipt not after issue is held."""
 
     def test_a_original(self):
         out = run_12()
@@ -132,7 +132,7 @@ class TestB19_13(B19Case):
 
 
 class TestB19_14(B19Case):
-    """B19.14 Birbhum yields both Gorsha memos, Rampurhat call four and Patharchapuri quotation 457/PDA separately."""
+    """B19.14 Archive rows key on issuer, memo and call, so same-subject memos and a fourth call stay distinct events."""
 
     def test_a_original(self):
         out = run_14()

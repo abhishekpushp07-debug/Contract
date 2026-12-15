@@ -40,7 +40,7 @@ def enqueue(conn, job_id, source, function, due):
 
 
 def wake(conn, worker, now):
-    """B04.01 On wake read due jobs and recheck each source switch and access policy before dispatch."""
+    """B04.01 Dispatch due jobs only for an authorised worker whose source is still switched on and access-allowed."""
     if conn.execute("SELECT 1 FROM workers WHERE worker=?", (worker,)).fetchone() is None:
         raise Rejected("worker-not-authorised", worker=worker)
     out = []

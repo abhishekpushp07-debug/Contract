@@ -41,7 +41,7 @@ def run_15(extra=()):
 
 
 class TestB06_11(B06Case):
-    """B06.11 A GeM number printed only in a buyer PDF carries its page citation and original reference."""
+    """B06.11 A bid number found only inside a buyer PDF is kept with its page and nearby buyer reference."""
 
     def test_a_original(self):
         out = run_11()
@@ -56,6 +56,10 @@ class TestB06_11(B06Case):
                                            "raw": "GEM/2026/B/99\n00311", "joined": True, "status": "needs-review",
                                            "near": REF}])
         self.assertNotIn("GEM/2026/B/99", [t["token"] for t in broken["main"]])
+        whole = {"doc_id": "SYN-WHOLE-AT-EOL", "permitted": True, "synthetic": True,
+                 "pages": [["bid " + F.PDF_BID, "2. Delivery within 30 days"]]}
+        self.assertEqual([(t["token"], t["joined"], t["status"]) for t in K.scan_pdf(whole)],
+                         [(F.PDF_BID, False, "exact")])
         self.assertEqual(broken["other"], original["other"])
         closed = dict(F.buyer_pdf(), permitted=False)
         with self.assertRaises(Rejected) as caught:
@@ -67,7 +71,7 @@ class TestB06_11(B06Case):
 
 
 class TestB06_12(B06Case):
-    """B06.12 A seller registration announcement creates no bid even when its category resembles a procured item."""
+    """B06.12 A vendor-onboarding notice listing products is never indexed as a bid."""
 
     def test_a_original(self):
         bid, seller = run_12()
@@ -91,7 +95,7 @@ class TestB06_12(B06Case):
 
 
 class TestB06_13(B06Case):
-    """B06.13 A revised closing time cannot replace the original publication timestamp."""
+    """B06.13 Close-time reissues append history; the first publication time never moves."""
 
     def test_a_original(self):
         out = run_13()
@@ -118,7 +122,7 @@ class TestB06_13(B06Case):
 
 
 class TestB06_14(B06Case):
-    """B06.14 A custom services bid keeps its procurement subject and its distinct solicitation format."""
+    """B06.14 Switching to a custom form changes the format field only, not what is being bought."""
 
     def test_a_original(self):
         out = run_14()

@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3048704f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9d321d15..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 66c4c152..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.04",
@@ -67,11 +67,11 @@
    },
    "observed": {
     "A": "41/EE chain DIV-EAST>CIR-3>ZONE-N>OFF-CPWD>MIN-HUA; 18/EE via CIR-7; 02/EE missing_levels ['circle']",
-    "B": "41/EE (2026-07-14) unchanged; 57/EE (2026-09-20) via CIR-9>ZONE-S; DIV-WEST unchanged; overlapping links rejected [CIR-3, CIR-9]; cycle rejected",
+    "B": "41/EE (2026-07-14) unchanged; 57/EE (2026-09-20) via CIR-9>ZONE-S; DIV-WEST unchanged; overlapping links rejected [CIR-3, CIR-9]; cycle rejected; chain cut above OFF-CPWD -> ministry None, missing_levels ['ministry']",
     "A2": "untouched original replayed on fresh state: equal digest 85ce8105..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: top office level taken from child link, not defaulted to ministry"
   },
   {
    "id": "B05.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2809e2e6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 17de92ec..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The CPPP route inventory needs the real dated CPPP terms and help pages cited per view, filter, export and feed path; the terms, paths and methods here are synthetic, so which real routes are authorised is unconfirmed.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7909637f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Collecting a permitted current CPPP listing needs a permitted live observation (separate later step) and a real session-expired page sample; the HTML here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c7d1ccde..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e11a9204..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0321db91..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7523a86d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bdbda45f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2cc33f37..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2843ab63..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 94a7a4e7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 668d0c8f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest b21f9e78..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Needs a permitted live observation of the real CPWD eTender register, an NIT file and the correction/recall list with independent check times (private evidence E06-E09); route paths and facts here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B05.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest b1c8ca74..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real lead for 65/EE/SJHD/2026-27 and its official CPWD NIT (date, work, packages) are private evidence (CPWD NIT and change, E06-E09) not in this repository; the fixture NIT is a synthetic replica, so the real lead remains unverified.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.19",
@@ -337,11 +337,11 @@
    },
    "observed": {
     "A": "coverage 65/EE/SJHD#Package 2 sources [cppp, cpwd] verified; BCD-II#Package 1 [cpwd]; non_qualifying []",
-    "B": "coverage identical; GeM GEM/2026/B/7987573 non-qualifying [goods-scope, no-package] same_site_as the SJHD package; GeM alone gives no coverage",
+    "B": "coverage identical; GeM GEM/2026/B/SYN-0065 non-qualifying [goods-scope, no-package] same_site_as the SJHD package; GeM alone gives no coverage",
     "A2": "untouched original replayed on fresh state: equal digest 48dae530..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; GeM ID now synthetic SYN-0065"
   },
   {
    "id": "B05.20",
@@ -358,8 +358,8 @@
     "B": "2 rounds; round 1 identical to A; round 2 call 2026-08-20 follows round 1 key, own key; uncited reissue unlinked; reissue before recall rejected; other work untouched",
     "A2": "untouched original replayed on fresh state: equal digest 88de7b69..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "Task asks to follow a real CPWD correction, recall or retender through the authoritative office and portal; the recall order, reissue and notice digests here are synthetic (private evidence: CPWD NIT and change).",
-   "review": ""
+   "evidence_need": "Needs a real CPWD recall or retender order seen on the official correction route (private: CPWD NIT and change, E06-E09); every order, reissue and digest here is synthetic.",
+   "review": "claude-review fixed: evidence_need and docstring reworded"
   },
   {
    "id": "B05.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 293f69e7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 368b0630..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 716a71a5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Two real dated official CPWD office lists from divisions in different states are not in this repository; division IDs, lists and dates are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ec07917c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1a830e29..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real list of unverified CPWD offices and their missing periods is private evidence (office gaps) not in this repository; office codes and months are synthetic, and any sending of the request needs an owner decision.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b05.tests.test_b05_g1.TestGroupB05_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; portal-under-division case unresolved, portal-in-ministry-slot rejected"
   },
   {
    "id": "B05-2",
    "status": "offline-pass",
    "test": "v3.b05.tests.test_b05_g2.TestGroupB05_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B05-3",
    "status": "offline-pass",
    "test": "v3.b05.tests.test_b05_g3.TestGroupB05_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B05-4",
    "status": "offline-pass",
    "test": "v3.b05.tests.test_b05_g4.TestGroupB05_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B05-5",
    "status": "offline-pass",
    "test": "v3.b05.tests.test_b05_g5.TestGroupB05_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b05.tests.test_b05_exit.TestExitB05",
   "evidence_need": "Offline on synthetic inputs: direct work 65/EE/SJHD/2026-27 verified to DIV-SJHD/DCC-3 Package 2 from a verified NIT route, recall from the verified correction route, second division DIV-BCD2 (Karnataka) reconciled on its own list, one CPPP copy 2026_CPWD_812065_1, GeM order ignored; an empty correction shell or a GeM-only record fails and pauses the cpwd-works channel while keeping issuer links. Field: a real direct CPWD work NIT with its official change (private CPWD NIT and change, E06-E09, E30), a real second division's dated office list in another state and the real CPPP publication, observed through a permitted route.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

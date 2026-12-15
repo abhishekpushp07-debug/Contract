@@ -182,6 +182,20 @@ class TestR06_14(unittest.TestCase):
         out = C.resolve_findings(findings(OTHER), CAND, FIXTURES)
         self.assertEqual((out["decision"], out["problems"]), ("blocked", ["retest-candidate-mismatch:F2"]))
         self.assertEqual(out["findings"][0], {"id": "F1", "resolved": True})  # sibling finding unaffected
+        undisposed = findings()
+        del undisposed[1]["disposition"]
+        self.assertEqual(C.resolve_findings(undisposed, CAND, FIXTURES)["problems"], ["no-disposition:F2"])
+        misreported = findings()
+        misreported[1]["retest"]["result"] = "fail"  # recorded result disagrees with the rerun
+        self.assertEqual(C.resolve_findings(misreported, CAND, FIXTURES)["problems"],
+                         ["retest-result-mismatch:F2"])
+        still_failing = findings()
+        still_failing[1]["retest"]["result"] = "fail"  # honestly recorded, but a "fixed" finding still fails
+        broken = dict(FIXTURES, **{"fx-date": lambda cand: "fail"})
+        self.assertEqual(C.resolve_findings(still_failing, CAND, broken)["problems"], ["retest-result-mismatch:F2"])
+        elsewhere = findings()
+        elsewhere[1]["retest"]["fixture"] = "fx-lot"  # a retest of some other fixture
+        self.assertEqual(C.resolve_findings(elsewhere, CAND, FIXTURES)["problems"], ["retest-fixture-mismatch:F2"])
 
     def test_a_replay(self):
         first = C.resolve_findings(findings(), CAND, FIXTURES)

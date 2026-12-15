@@ -48,7 +48,7 @@ def finish_run(state, run, now):
 
 # B04.23 ---------------------------------------------------------------------------------------------------------
 def coverage(source, starts, interval_s, runs, as_of, needed=3, span_hours=24):
-    """B04.23 Join expected windows to complete runs; require three complete windows spanning 24 hours."""
+    """B04.23 Match planned windows with finished runs; qualify only when 3 full windows cover a day or more, keeping misses."""
     windows, done_times = [], []
     for text in starts:
         start = at(text)

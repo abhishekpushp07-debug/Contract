@@ -54,7 +54,7 @@ ALLOWED_VALIDATORS = ("etag", "last_modified")
 
 
 class Representations:
-    """B02.07 Stage every attempt; promote allowed validators only after a complete, valid body."""
+    """B02.07 Record each attempt; only a full, length-matching body becomes current."""
 
     def __init__(self):
         self.current = None

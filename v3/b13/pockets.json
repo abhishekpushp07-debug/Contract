@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bd96ef27..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "UP01 (private capture) with the current dated UP business-allocation and portfolio orders for cabinet, independent-charge and state ministers, with working links. Portfolio rows, order IDs SYN-ALLOC-2026-03/07 and their dates are synthetic; whether the real three categories reconcile is not checked.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7fe9c115..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "UP02 (private) capture of the Information Department advertising filter to reproduce the real 141 nonblank options, 137 labels and four duplicate pairs. The option IDs and labels here are synthetic and were built to the spec's counts, so the real reproduction is not shown.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 88700427..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP03 (private) real grant wording for 094/096 and the allocation-order citations; descriptions, mappings and order here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 92f496ae..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "UP04 (private) six real logo links with their legal mastheads and a dated official directory citing each authority's parent department. Hosts, legal names and the directory edition are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0e6fb007..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP02 labels joined to real dated official rosters by verified name and tier; roster and labels here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 105b3a3d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real UP05 organisation view or authorised export, the real UP06 expiry wording (matched here by the reused nic session-expiry rule) and the portal's real empty-state wording; all page text here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 004fc84b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP10 (private) real Vindhya Expressway EOI issuer, scope and reference and the official UP eTender record; values here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 4f7fd621..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP08 page 1 (private) and the real GeM record; GEM/2026/B/8355364 is the spec's reference used as a synthetic replica and the office text is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1dbe6dc8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real BDL 67145 signed authority and submission instructions; issuer codes and hosts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest aadcfab5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: a real dated purchasing-office roster; offices here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f88a399c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real UP02 advertisement text and its submission-clause wording; ads here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 04bf009f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted real observation of the six UP04 authority homepages, archive links and one permitted notice each with its submission instructions (the later live-observation step, after a rights check). All statuses and destinations here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 74b85e75..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "UP07 (private) Invest UP listing for the 2026 trade show with its cited solicitation number and RFP, pre-bid response and notice attachments. Listing, files and number are synthetic and built to the spec's description.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest dc52cc45..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "UP12 (private) Lucknow archive attachments with their real signature blocks and the dated municipal, district and block register entries. Signer designations and the register are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2de17156..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A dated official UP local-body register and real signed notices for a municipal corporation, town body, block and district panchayat (a sample of real notices). Bodies and notices are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 87159a80..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the real August 2024 Second Call and the July municipal file; references, titles and work IDs are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 718617c9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP07 (private) real call issue dates and references; values here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a57c5049..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP09 (private) committee response sheet and corrigendum decision; questions, clauses and terms are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2b490f30..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP08 (private) published versions; the 14 Dec 21:00 close and 15 Dec 21:00 opening are the spec's stated values used as synthetic replicas (year 2026 assumed).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest baa29bb5..., ledger returns duplicate, one receipt; feeding the event list twice gives the same result (sequence de-duplicated)"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real UP05 event lists for a multi-lot tender; tender, lots and events are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest da5f34af..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: UP10/UP11 (private) real UPEIDA homepage links and current and archive indexes.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.22",
@@ -395,11 +395,11 @@
     "A2": "untouched original replayed on fresh state: equal digest 98ffb10c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: the dated official list of UP district codes (the fixture holds a six-district subset with synthetic codes).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.23",
-   "status": "offline-pass",
+   "status": "field-pending",
    "control": "v3/b13/omissions.py:link_aliases",
    "test": "v3.b13.tests.test_b13_g5.TestB13_23",
    "predict": {
@@ -412,8 +412,8 @@
     "B": "V-IUP linked IIDD, office SYN-OFF-IUP-LKO, label_en 'SYN Infrastucture & Industrial Devlopment Deptt.' kept; V-GEM, V-PWD, V-X and PWD identical",
     "A2": "untouched original replayed on fresh state: equal digest 42435599..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "None for the offline Pass. Not claimed: the real UP08 office and a matching official department record; labels and offices are synthetic.",
-   "review": ""
+   "evidence_need": "The real UP08 office on the industrial department's GeM and Invest UP buyer variants, and a dated official department record listing that office under the industrial department. The offline linking logic passes on synthetic SYN-DEPARTMENT-RECORDS (2026-09-15); a fixture proves the code, not the source.",
+   "review": "claude-review fixed: downgraded to field-pending, real UP08 office and department record needed"
   },
   {
    "id": "B13.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1dee6bbb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: dated sector orders and real tested publication channels; offices and routes are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 301efde7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real UP01, UP02, UP03 and portal rows; all rows here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b13.tests.test_b13_g1.TestGroupB13_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13-2",
    "status": "offline-pass",
    "test": "v3.b13.tests.test_b13_g2.TestGroupB13_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13-3",
    "status": "offline-pass",
    "test": "v3.b13.tests.test_b13_g3.TestGroupB13_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13-4",
    "status": "offline-pass",
    "test": "v3.b13.tests.test_b13_g4.TestGroupB13_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B13-5",
    "status": "offline-pass",
    "test": "v3.b13.tests.test_b13_g5.TestGroupB13_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b13.tests.test_b13_exit.TestExitB13",
   "evidence_need": "Offline on synthetic inputs: direct UP eTender tender 2026_SYN_UPPWD_88001_1 with a dated corrigendum on both lots; an ad-first audit from AD-SYN-0101 to NOIDA (parent IIDD) and eTender record 2026_SYN_NOIDA_700077_1 with a consistent close; a physical bid control (AD-SYN-0102 to the sealed queue); a register of 12 departments, 6 authorities, 8 local bodies and 27 routes with 26 exceptions each listed once (2 channel gaps, the homepage-only Vindhya EOI, 1 dated sector exception, 20 unresolved ad filters, grant 096, 1 unmapped portal organisation). Dropping the change or making the physical ad online-only turns the verdict limited. Field: a real direct UP eTender invitation and change observed through a permitted route, an independent real ad-first audit (UP02), a real physical-bid notice, the dated office map and roster differences (UP01-UP04, UP12), local comparison and gaps with retest dates, and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

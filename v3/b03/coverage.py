@@ -4,16 +4,20 @@ from collections import Counter
 from v3.b03.common import Rejected, digest
 
 SET_KINDS = ("official-ledger", "buyer-first")
+STATEWIDE_FRAME = "statewide-roster"
+FRAMES = ("first-page", "ledger-export", "district-board", STATEWIDE_FRAME)
 
 
-def freeze_set(kind, items, cutoff, frozen_at, selector):
-    """B03.21 Freeze one audit list with its cutoff, selector and hash before any output is viewed."""
+def freeze_set(kind, items, cutoff, frozen_at, selector, frame):
+    """B03.21 Freeze one audit list with its cutoff, selector, sampling frame and hash before any output is viewed."""
     if kind not in SET_KINDS:
         raise Rejected("unknown-set-kind", kind=kind)
+    if frame not in FRAMES:
+        raise Rejected("unknown-frame", frame=frame)
     late = sorted(i["id"] for i in items if i["seen_at"] > cutoff)
     if late:
         raise Rejected("after-cutoff", ids=late, cutoff=cutoff)
-    body = {"kind": kind, "cutoff": cutoff, "frozen_at": frozen_at, "selector": selector,
+    body = {"kind": kind, "cutoff": cutoff, "frozen_at": frozen_at, "selector": selector, "frame": frame,
             "items": sorted(items, key=lambda i: i["id"])}
     return dict(body, digest=digest(body))
 
@@ -153,12 +157,15 @@ def report(records, original_misses):
             "per_invitation": dict(sorted(per_invitation.items()))}
 
 
-def describe_claim(sample, requested_scope):
-    """B03-5 Label a recall figure by its actual frame; a first-page sample cannot become statewide recall."""
-    label = f"{sample['frame']} of {sample['source']}: {sample['found']}/{sample['size']}"
-    if requested_scope == "statewide" and sample["frame"] != "frozen statewide frame":
-        raise Rejected("scope-overclaim", frame=sample["frame"], allowed=label)
-    if sample["size"] == 0:
-        return {"label": label, "scope": sample["frame"], "rate": None}
-    return {"label": label, "scope": sample["frame"] if requested_scope != "statewide" else "statewide",
-            "rate": f"{sample['found']}/{sample['size']}"}
+def describe_claim(frozen, score, requested_scope):
+    """B03-5 Word a recall figure by the frame sealed into its frozen set; only a frozen roster frame reads statewide."""
+    if not _intact(frozen):
+        raise Rejected("set-altered", kind=frozen["kind"])
+    if score["digest"] != frozen["digest"] or score["size"] != len(frozen["items"]):
+        raise Rejected("score-not-from-set", kind=frozen["kind"])
+    frame = frozen["frame"]
+    label = f"{frame} of {frozen['selector']}: {score['found']}/{score['size']}"
+    if requested_scope == "statewide" and frame != STATEWIDE_FRAME:
+        raise Rejected("scope-overclaim", frame=frame, allowed=label)
+    return {"label": label, "scope": "statewide" if requested_scope == "statewide" else frame,
+            "rate": f"{score['found']}/{score['size']}" if score["size"] else None}

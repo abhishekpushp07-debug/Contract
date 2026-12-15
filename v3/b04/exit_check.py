@@ -60,7 +60,7 @@ def run_route(folder, source, starts, skip=(), restart_between=None, restart_wit
 
 
 def rollback(folder, source, due):
-    """Rollback: pause the source queue, keep the checkpoint and show the last successful check."""
+    """B04-exit rollback: switch the source off, leave its checkpoint intact and report the last good run."""
     jobs, events = _open(folder, source)
     R.set_source(jobs, source, enabled=False)
     R.enqueue(jobs, f"J-{source}-paused", source, "changes", due)

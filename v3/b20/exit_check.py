@@ -1,8 +1,19 @@
 """B20 exit (offline): 38 Bihar district starts, a direct eProc2 notice and change, BSPTCL and Muzaffarpur cases,
 and state/local register audits for UP, MP and Chhattisgarh, with failed channels withheld."""
+from datetime import date
+
 from v3.b20 import bihar, chhattisgarh, madhya, regional, uttar
 
 REQUIRED_EPROC2 = ("list", "detail", "amendments")
+UNCHECKED = ("not-observed", "outside-window")
+CG_REPOST_HOSTS = {"municipal-site", "district-site"}
+
+
+def _dated(text):
+    try:
+        return date.fromisoformat(text).isoformat() == text
+    except (TypeError, ValueError):
+        return False
 
 
 def _eproc2_chain(q, chain):
@@ -44,12 +55,17 @@ def exit_check(parts, ledger):
     mp_rec = madhya.mp_records(parts["mp"]["notices"])
     cg_route = chhattisgarh.amendment_route(**parts["cg"]["route"])
     cg_copies = chhattisgarh.link_copies(**parts["cg"]["copies"])
+    cg_reposts = {t["ref"]: t["buyer"] for t in cg_copies.values()
+                  if {p["host"] for p in t["publications"]} >= CG_REPOST_HOSTS}
+    cg_start, cg_end = parts["cg"]["route"]["start"], parts["cg"]["route"]["end"]
+    no_site = bihar.change_coverage(q, {"index": {}})
 
     checks = {
-        "bihar_38_districts": districts["districts"] == 38 and districts["checks"] == 76 and all(
-            set(r) == {"current", "archive"} for r in districts["outcomes"].values()),
+        "bihar_38_districts": districts["districts"] == 38 and all(
+            r[k]["outcome"] not in UNCHECKED for r in districts["outcomes"].values() for k in ("current", "archive")),
         "direct_eproc2_chain": chain_ok,
-        "buyer_site_not_eproc2_coverage": coverage["buyer_site_counts_toward_eproc2"] is False,
+        "buyer_site_not_eproc2_coverage": bool(nit46["events"]) and all(
+            coverage[k] == no_site[k] for k in ("eproc2_change_coverage", "complete_claim_allowed")),
         "bsptcl_case": (nit46["deadline"] == br["chain"]["change"]["new_deadline"]
                         and idx["index"]["BSPTCL|2026-27|NIT|35"]["status"] == "cancelled"
                         and [k for k, v in idx["index"].items() if k.startswith("GEM|") and v["status"] == "cancelled"]
@@ -58,8 +74,7 @@ def exit_check(parts, ledger):
         and not any(o.startswith("DRDA Muzaffarpur|") for o in local["omitted"]),
         "up_registers_audited": "state" in up["dated"] and bool(up["outside"]["state"]),
         "mp_registers_audited": not mp_inv["undated"] and mp_rec["count"] == parts["mp"]["expected_records"],
-        "cg_registers_audited": all(len(t["publications"]) >= 1 for t in cg_copies.values())
-        and cg_route["window"] == [parts["cg"]["route"]["start"], parts["cg"]["route"]["end"]],
+        "cg_registers_audited": bool(cg_reposts) and _dated(cg_start) and _dated(cg_end) and cg_start <= cg_end,
     }
     result = {
         "checks": checks, "offline_pass": all(checks.values()),
@@ -70,8 +85,8 @@ def exit_check(parts, ledger):
         "bsptcl": {"nit46_deadline": nit46["deadline"], "controls": idx["controls"],
                    "unseen_sample": idx["unseen_sample"]},
         "local_omissions": local["omitted"],
-        "up_outside_state": up["outside"]["state"], "mp_records": mp_rec["count"],
-        "cg_route_gaps": [g["amendment"] for g in cg_route["gaps"]],
+        "up_outside_state": up["outside"].get("state", []), "mp_records": mp_rec["count"],
+        "cg_route_gaps": [g["amendment"] for g in cg_route["gaps"]], "cg_repost_buyers": cg_reposts,
         "withheld": sorted(withheld), "available_districts": sorted(available),
     }
     return result, ledger.put("b20-exit", result)

@@ -74,6 +74,12 @@ class TestR06_06(unittest.TestCase):
         pushed = hindi_phone()
         pushed["actions"][1]["x"] = 300  # a wrap that pushes Save past the 320 px edge must block
         self.assertEqual(W.layout_decision(pushed)["problems"], ["offscreen:bsbccl-nit04-2026:save"])
+        covered = hindi_phone()
+        covered["actions"][0]["hit"] = False  # another element sits on top of the wrapped Open action
+        self.assertEqual(W.layout_decision(covered)["problems"], ["covered:bsbccl-nit04-2026:open"])
+        tiny = hindi_phone()
+        tiny["actions"][1]["h"] = 20  # Save shrinks below the 24 px target minimum
+        self.assertEqual(W.layout_decision(tiny)["problems"], ["small-target:bsbccl-nit04-2026:save"])
         self.assertEqual(W.layout_decision(layout_obs(1280)), desktop)  # sibling viewport unchanged
 
     def test_a_replay(self):
@@ -94,6 +100,12 @@ class TestR06_07(unittest.TestCase):
         self.assertEqual((out["decision"], out["start_index"], out["tender"]), ("pass", 3, "iitk-boundary-38"))
         lost = W.keyboard_decision(keyboard_obs(3, CARDS[2], restored=False))
         self.assertEqual((lost["decision"], lost["problems"]), ("blocked", ["focus-not-restored"]))
+        wrong = keyboard_obs(3, CARDS[2])
+        wrong["opened_tender"] = CARDS[1]  # Enter opened the neighbouring notice
+        self.assertEqual(W.keyboard_decision(wrong)["problems"], ["opened-wrong-notice"])
+        mouse = keyboard_obs(3, CARDS[2])
+        mouse["mouse_used"] = True  # the journey is no longer keyboard-only
+        self.assertEqual(W.keyboard_decision(mouse)["problems"], ["mouse-used"])
         self.assertEqual(W.keyboard_decision(keyboard_obs(1, CARDS[0]))["decision"], "pass")  # sibling
 
     def test_a_replay(self):
@@ -136,6 +148,12 @@ class TestR06_09(unittest.TestCase):
         self.assertEqual((out["decision"], out["query"]), ("pass", {"district": ["Darbhanga"], "q": ["भवन"]}))
         dropped = W.timeout_decision(timeout_obs(HI_QUERY, "भवन", retry="/api/v1/tenders?q=%E0%A4%AD%E0%A4%B5%E0%A4%A8"))
         self.assertEqual((dropped["decision"], dropped["problems"]), ("blocked", ["query-changed:district"]))
+        bare = timeout_obs(HI_QUERY, "भवन")
+        bare["shown"]["recovery"] = []  # timeout message without a Try again action
+        self.assertEqual(W.timeout_decision(bare)["problems"], ["no-recovery-option"])
+        moved = timeout_obs(HI_QUERY, "भवन")
+        moved["after"]["address"] = "?q=x"  # the address bar lost the Hindi query and district
+        self.assertEqual(W.timeout_decision(moved)["problems"], ["address-changed"])
         self.assertEqual(W.timeout_decision(timeout_obs("q=building", "building"))["decision"], "pass")
 
     def test_a_replay(self):

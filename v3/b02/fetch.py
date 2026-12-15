@@ -110,7 +110,7 @@ class Worker:
 
 
 def meter(chunks, *, max_bytes, max_ms, stall_ms, declared_length=None):
-    """B02.04 Count streamed bytes and elapsed time against hard caps and stop at the first breach."""
+    """B02.04 Stop a streamed body at the first byte, stall or duration breach."""
     kept, last = bytearray(), 0
 
     def stop(reason, at_ms):

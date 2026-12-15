@@ -166,6 +166,10 @@ class TestB16_23(B16Case):
         wrong[-1]["label"] = "Wardha Zilla Parishad"
         self.assertEqual(O.check_rural_links(wrong, F.local_registers()["districts"]["rows"],
                                              F.LOWER_TIER)["links"]["Yavatmal"]["verdict"], "mismatch")
+        unrelated = F.rural_links()
+        unrelated[-1]["label"] = "Totally Unrelated Zilla Parishad"
+        loose = O.check_rural_links(unrelated, F.local_registers()["districts"]["rows"], F.LOWER_TIER)
+        self.assertEqual((loose["links"]["Yavatmal"]["verdict"], loose["aliases"]), ("label-unmatched-review", {}))
 
     def test_a_replay(self):
         again = self.assert_replay("b16-23", run_23, D23)

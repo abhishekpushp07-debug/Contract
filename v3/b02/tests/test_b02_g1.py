@@ -233,7 +233,7 @@ def run_g1(terms=None, interval=60, table=None):
 
 
 class TestGroupB02_1(B02Case):
-    """B02-1 An unapproved interval, a missing rights decision or an unexpected redirect stops retrieval."""
+    """B02-1 Rate, rights or redirect refusals each halt retrieval before a disallowed request."""
 
     def test_group(self):
         original = run_g1()

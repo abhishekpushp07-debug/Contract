@@ -178,6 +178,8 @@ class TestB15_10(B15Case):
         central = run_10(listing=dict(F.central_listing(), org_chain="SYN Central Health Agency||Procurement"))
         self.assertEqual((central["state"], central["reasons"], central["issuer"]),
                          ("held", ["buyer-mismatch"], "Municipal Corporation of Delhi"))
+        other = run_10(listing=dict(F.central_listing(), reference="SYN-MCD/PHD/PPP-DIALYSIS/2026/02"))
+        self.assertEqual((other["state"], other["reasons"], other["tender_id"]), ("held", ["reference-mismatch"], None))
         self.assertEqual(digest(out), D10)
 
     def test_b_changed(self):

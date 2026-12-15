@@ -166,7 +166,7 @@ class TestB05_25(B05Case):
 
 
 class TestGroupB05_5(B05Case):
-    """B05-5 An unobserved department remains a named gap."""
+    """B05-5 Departments nobody observed are listed by ID as gaps, never dropped from the count."""
 
     def test_group(self):
         out = run_g5()

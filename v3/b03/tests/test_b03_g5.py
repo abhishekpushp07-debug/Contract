@@ -4,17 +4,19 @@ from v3.b03 import fixtures as F
 from v3.b03.common import Rejected, digest
 from v3.b03.tests.base import B03Case
 
-D21 = "1f3b89cdfda15a9ef8b1cbd5257ca8e60b1b689868fd8c775b90d68ee880f3ac"
+D21 = "161983ad81ed7ce19578f4c7e38d946351bdc32251a369e01a364ffad4e8575e"
 D22 = "268abf75af0785fc7539cbbfae324ffcf667bdad13133a896db7bdd9505ce304"
 D23 = "f68c3f8a93a3e16196b02c694c2ce197b6412e382e9740aeacbf9b534ac0431c"
 D24 = "4ccbbf047f68bc9d38fc8ba1a137eb65b07e2406841875d9ecd4c54abf966d43"
 D25 = "64e83d99465cb1ec59721d697453456a961440e39c380bd278426df32aa2ea87"
-DG5 = "e174cb06506759ff98f74b15ee5d4adb3cfc2b486c4d6bb3e622d4a39d343e06"
+DG5 = "2ecf78079e4289aacf2134257ee6501838abebe0e2a9c86ef8d5f6f4c23604b7"
 
 
 def frozen_sets():
-    return (C.freeze_set("official-ledger", F.ledger_items(), F.CUTOFF, F.FROZEN_AT, "synthetic ledger export, desk L"),
-            C.freeze_set("buyer-first", F.buyer_items(), F.CUTOFF, F.FROZEN_AT, "synthetic district board walk, desk B"))
+    return (C.freeze_set("official-ledger", F.ledger_items(), F.CUTOFF, F.FROZEN_AT, "synthetic ledger export, desk L",
+                         "ledger-export"),
+            C.freeze_set("buyer-first", F.buyer_items(), F.CUTOFF, F.FROZEN_AT, "synthetic district board walk, desk B",
+                         "district-board"))
 
 
 def run_21(later=()):
@@ -57,7 +59,8 @@ class TestB03_21(B03Case):
         original = run_21()
         late = F.late_district_notice()
         with self.assertRaises(Rejected) as caught:
-            C.freeze_set("buyer-first", F.buyer_items() + [late], F.CUTOFF, F.FROZEN_AT, "synthetic district board walk, desk B")
+            C.freeze_set("buyer-first", F.buyer_items() + [late], F.CUTOFF, F.FROZEN_AT, "synthetic district board walk, desk B",
+                         "district-board")
         self.assertEqual(caught.exception.detail, {"ids": ["DIST-B-09"], "cutoff": F.CUTOFF})
         out = run_21([late])
         self.assertEqual(out["post_cutoff"], ["DIST-B-09"])
@@ -68,7 +71,8 @@ class TestB03_21(B03Case):
         with self.assertRaises(Rejected) as viewed:
             C.audit(ledger, dict(buyer, frozen_at="2026-04-03T00:00"), F.search_output(), F.VIEWED_AT)
         self.assertEqual(viewed.exception.reason, "set-altered")
-        refrozen = C.freeze_set("buyer-first", F.buyer_items(), F.CUTOFF, "2026-04-03T00:00", "synthetic district board walk, desk B")
+        refrozen = C.freeze_set("buyer-first", F.buyer_items(), F.CUTOFF, "2026-04-03T00:00", "synthetic district board walk, desk B",
+                                "district-board")
         with self.assertRaises(Rejected) as after:
             C.audit(ledger, refrozen, F.search_output(), F.VIEWED_AT)
         self.assertEqual(after.exception.reason, "frozen-after-viewing")
@@ -182,24 +186,48 @@ class TestB03_25(B03Case):
         self.assert_replay("b03-25", run_25, D25)
 
 
+def g5_sets():
+    page = C.freeze_set("official-ledger", F.first_page_items(), F.CUTOFF, F.FROZEN_AT, "synthetic SYN-STATE listing, page 1",
+                        "first-page")
+    roster = C.freeze_set("buyer-first", F.roster_items(), F.CUTOFF, F.FROZEN_AT, "synthetic SYN-STATE buyer roster draw",
+                          "statewide-roster")
+    return page, roster
+
+
 def run_g5():
-    first_page = {"frame": "first page", "source": "SYN-STATE portal listing", "found": 10, "size": 10}
-    return {"allowed": C.describe_claim(first_page, "first page"),
-            "statewide": C.describe_claim({"frame": "frozen statewide frame", "source": "SYN-STATE buyer roster",
-                                           "found": 96, "size": 100}, "statewide")}
+    page, roster = g5_sets()
+    scores = C.audit(page, roster, F.sample_output(), F.VIEWED_AT)
+    return {"allowed": C.describe_claim(page, scores["ledger"], "first-page"),
+            "statewide": C.describe_claim(roster, scores["buyer_first"], "statewide")}
 
 
 class TestGroupB03_5(B03Case):
-    """B03-5 A first-page sample cannot be described as statewide recall."""
+    """B03-5 A recall figure from a frozen page-1 set keeps its page-1 wording, however the caller asks."""
 
     def test_group_check(self):
         out = run_g5()
-        self.assertEqual(out["allowed"], {"label": "first page of SYN-STATE portal listing: 10/10", "scope": "first page",
-                                          "rate": "10/10"})
+        page_label = "first-page of synthetic SYN-STATE listing, page 1: 10/10"
+        self.assertEqual(out["allowed"], {"label": page_label, "scope": "first-page", "rate": "10/10"})
+        self.assertEqual(out["statewide"], {"label": "statewide-roster of synthetic SYN-STATE buyer roster draw: 96/100",
+                                            "scope": "statewide", "rate": "96/100"})
+        page, roster = g5_sets()
+        scores = C.audit(page, roster, F.sample_output(), F.VIEWED_AT)
         with self.assertRaises(Rejected) as caught:
-            C.describe_claim({"frame": "first page", "source": "SYN-STATE portal listing", "found": 10, "size": 10},
-                             "statewide")
-        self.assertEqual(caught.exception.reason, "scope-overclaim")
-        self.assertEqual(caught.exception.detail["allowed"], "first page of SYN-STATE portal listing: 10/10")
-        self.assertEqual(out["statewide"]["scope"], "statewide")
+            C.describe_claim(page, scores["ledger"], "statewide")
+        self.assertEqual((caught.exception.reason, caught.exception.detail),
+                         ("scope-overclaim", {"frame": "first-page", "allowed": page_label}))
+        relabelled = dict(page, frame="statewide-roster")
+        with self.assertRaises(Rejected) as edited:
+            C.describe_claim(relabelled, scores["ledger"], "statewide")
+        self.assertEqual(edited.exception.reason, "set-altered")
+        with self.assertRaises(Rejected) as audited:
+            C.audit(relabelled, roster, F.sample_output(), F.VIEWED_AT)
+        self.assertEqual(audited.exception.reason, "set-altered")
+        with self.assertRaises(Rejected) as borrowed:
+            C.describe_claim(page, scores["buyer_first"], "statewide")
+        self.assertEqual(borrowed.exception.reason, "score-not-from-set")
+        with self.assertRaises(Rejected) as unknown:
+            C.freeze_set("official-ledger", F.first_page_items(), F.CUTOFF, F.FROZEN_AT, "x", "frozen statewide frame")
+        self.assertEqual(unknown.exception.reason, "unknown-frame")
+        self.assertEqual(C.describe_claim(roster, scores["buyer_first"], "statewide"), out["statewide"])
         self.assert_replay("b03-g5", run_g5, DG5)

@@ -35,7 +35,7 @@ def run_10(notices=None):
 
 
 class TestB06_06(B06Case):
-    """B06.06 A state purchaser keeps state affiliation when GeM hosts the transaction centrally."""
+    """B06.06 Central marketplace hosting does not turn a state buyer into a central one."""
 
     def test_a_original(self):
         out = run_06()
@@ -88,7 +88,7 @@ class TestB06_07(B06Case):
 
 
 class TestB06_08(B06Case):
-    """B06.08 A consignee at a remote facility cannot relocate the purchasing office."""
+    """B06.08 Moving a delivery site to another state leaves the buyer office where it was."""
 
     def test_a_original(self):
         out = run_08()
@@ -173,7 +173,7 @@ def run_g2():
 
 
 class TestGroupB06_2(B06Case):
-    """B06-2 A state department buying on GeM stays a state department."""
+    """B06-2 Hosting on the central marketplace never re-labels a state buyer as central."""
 
     def test_group_check(self):
         out = run_g2()

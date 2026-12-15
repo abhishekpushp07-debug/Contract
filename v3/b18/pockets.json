@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c96c4f9d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "KA01 (private dated office map) to confirm the real 40 numbered headings, both language labels and that item 32 targets dept341; menu HTML, tab IDs other than dept341 and Kannada labels here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 24b56b14..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "KA01/KA02 (private captures) for the real 495 English entries, the 19 e-Governance entries and each link's function; labels, URLs and per-tab counts other than those totals are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 63debded..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "KA01/KA02 for the real Kannada menu, the actual reason for 33 vs 31 Commerce entries and the missing Smart City link; the repeat-occurrence explanation here is a synthetic model of it.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2dc8c52b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Current Karnataka government orders (number, effective period, mandate) for DPAR, e-Governance and Prajaseva; all orders and contacts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 5c7ed6df..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "KA01/KA02 for the real 23 English '#' links and observed destination issuers for any replacement; positions, candidates and issuer labels here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 81d73568..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real dated KPPP public search observation or a dated authorised export (KA03/KA04, rights grant); the page shapes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a7602d6d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real KPPP organisation list and the Karnataka office directory with published codes (KA03/KA05); entities and codes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 53aa4f3c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real recorded KPPP sample per available type with auction terms (KA04); queries and terms here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest cf9074cc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real KPPP date windows and result pages with displayed totals (KA04); references and totals here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest afa87d64..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Observed original URLs, redirect chains and final pages from the Urban Development directory (KA03), within a permitted observation; links here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0fd6794c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real district directory targets and destination notices for 31 districts and their branches (KA07); office names and hosts here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 36419a1b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Observed final issuer labels and tender pages for each board and the real GBA rename order and domain (KA05); orders, URLs and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest df5d1aa8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real KPTCL notices listing four GeM IDs and the corresponding GeM bid pages (KA06); IDs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 33220631..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real VTU third-call PDF and listing page (KA08/KA09) to confirm T-752 and the Kalaburgi campus; PDF text here is a synthetic replica.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bf85d9e0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Vijayanagara current and archive listings with the health EOI and Nirmithi Kendra quotation (KA07/KA08); entries here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 4aa4ffb0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real VTU schedule rows (KA08) to confirm 10 December 2026 14:30; schedule text here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 14ec63ad..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real VTU third-call notice and any earlier call notices (KA09); call references T-698/T-611 here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bbe12998..., ledger returns duplicate, one receipt; alert written once"
    },
    "evidence_need": "The real KPTCL bundled corrigenda with amendments 3 and 4 (KA06) and the mandated review; page texts here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 37d0c32d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real KPTCL issuer copies and GeM records for the two GIS purchases (KA06); buyer ID and records here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.20",
@@ -355,11 +355,11 @@
    },
    "observed": {
     "A": "LINE-08#1 cancelled 2024-05-15 replaced by LINE-08R#1 (open, deadline 2024-06-10 16:00 IST); GIS-09#1 awarded with separate award evidence",
-    "B": "LINE-08#1 still cancelled, last log effect stale-replay-ignored, deadline not reopened; replacement round, awarded round and awards equal A",
+    "B": "LINE-08#1 still cancelled, last log effect stale-replay-ignored, deadline not reopened; a re-captured older invitation with a new doc ID is held (after-cancellation-held), deadline unchanged, open stays [LINE-08R#1]; replacement round, awarded round and awards equal A",
     "A2": "untouched original replayed on fresh state: equal digest b6939b62..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: recaptured older notice test"
   },
   {
    "id": "B18.21",
@@ -367,17 +367,17 @@
    "control": "v3/b18/omissions.py:coverage_register",
    "test": "v3.b18.tests.test_b18_g5.TestB18_21",
    "predict": {
-    "A": "left join from 40 heading IDs with office counts, checked routes, evidence date, owner and gaps; missing heading flagged",
+    "A": "left join from 40 heading IDs with office counts, distinct routes, routes checked against an explicit dated check record, evidence date, owner and gaps; missing heading flagged",
     "B": "deleting the empty department from the import keeps its row and flags it missing",
     "A2": "same digest, no duplicate receipt"
    },
    "observed": {
-    "A": "40 rows; empty department dept348 with 0 offices and gap no-child-offices; 23 open gaps (22 blank links + 1 empty); every row has owner and evidence date",
-    "B": "40 rows, missing [dept348] flagged missing-from-import; other 39 rows equal A; unknown imported IDs and missing evidence dates are flagged",
-    "A2": "untouched original replayed on fresh state: equal digest f548042d..., ledger returns duplicate, one receipt"
+    "A": "40 rows; Commerce 31 offices, 31 distinct routes (33 links incl. 2 repeats), 31 checked; 470 distinct routes per tab, 0 unchecked; empty department dept348 with 0 offices and gap no-child-offices; 23 open gaps (22 blank links + 1 empty); every row has owner and evidence date",
+    "B": "40 rows, missing [dept348] flagged missing-from-import; other 39 rows equal A; unknown imported IDs and missing evidence dates are flagged; leaving Smart City unchecked gives dept343 10 routes, 9 checked and an unchecked-route gap with other rows equal A; an empty check record leaves 470 unchecked",
+    "A2": "untouched original replayed on fresh state: equal digest 1062e58f..., ledger returns duplicate, one receipt"
    },
-   "evidence_need": "Owner assignment and real last-evidence dates per department (owner decision, KA01/KA10); office and route counts here come from synthetic menus.",
-   "review": ""
+   "evidence_need": "Owner assignment, real last-evidence dates and a real dated route-check record per department (owner decision, KA01/KA10); office, route and check counts here come from synthetic menus and checks.",
+   "review": "claude-review fixed: distinct and checked route counts"
   },
   {
    "id": "B18.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2a4d365d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real KPTCL email EOI and VTU portal tender (KA06/KA08) and a KPPP detail observation; clauses and detail ID here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest da6adfd7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real rendered originals and reviewed page crops for Kannada attachments (KA10); extracted text and crops here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0f4dee33..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Vijayanagara archive capture containing a known record and real district result pages (KA07/KA08); pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 978f5d12..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real successive bilingual directory snapshots over refreshes (KA01/KA02/KA10); snapshots here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b18.tests.test_b18_g1.TestGroupB18_1",
    "observed": "40 tabs paired; 495 English / 493 Kannada children reconcile with no unexplained tab; 23 blank links per language isolated and all tracked; diff kept for Commerce repeats, Kannada-only unit and Smart City as a private pending-review record; moved service surfaces as dept316/dept318 differences; replay duplicate (digest 9347a7a1...)",
    "evidence_need": "Real bilingual department menus and children (KA01/KA02) and the mandated private review of the diff; menus here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18-2",
@@ -467,7 +467,7 @@
    "test": "v3.b18.tests.test_b18_g2.TestGroupB18_2",
    "observed": "shell search with zero windows: claim unverified (search-not-proven:shell-only); rendered empty search contradicted by legacy links joining current rows; empty-register-proven only with rendered empty search, reconciled zero windows and no live joins; not-empty when windows list notices; replay duplicate (digest 98f7a9e1...)",
    "evidence_need": "A real KPPP rendered empty-result observation or authorised export and the private review record (KA03/KA04); pages here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18-3",
@@ -475,7 +475,7 @@
    "test": "v3.b18.tests.test_b18_g3.TestGroupB18_3",
    "observed": "Vijayanagara office verified via its own board; the shared Ballari link did not name Vijayanagara; own-board notices recovered (health EOI open), history closed; without the own-board route Vijayanagara is unverified while Ballari stays verified; replay duplicate (digest f23f9746...)",
    "evidence_need": "Real Vijayanagara board and Ballari directory observations (KA07) and the mandated review; routes here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18-4",
@@ -483,7 +483,7 @@
    "test": "v3.b18.tests.test_b18_g4.TestGroupB18_4",
    "observed": "two corrigenda files (amendments 1-3 and amendment 4) give amendments [1,2,3,4], restated [4] and one alert 2024-06-15T16:00+05:30; replay writes duplicate with ledger bytes unchanged; document order does not change the alert (digest 5fe5f9ef...)",
    "evidence_need": "The real KPTCL corrigenda documents (KA06) and the private review record; documents here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B18-5",
@@ -491,15 +491,15 @@
    "test": "v3.b18.tests.test_b18_g5.TestGroupB18_5",
    "observed": "roster incomplete, blocked only by the Kannada-only unit; English-only Smart City is a non-blocking translation gap; a dated English identity (synthetic order) completes it; a missing heading blocks; replay duplicate (digest dfd1aa1c...)",
    "evidence_need": "Real Kannada-only units and an owner-approved resolution with a dated order (KA10) plus the mandated review; units here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "B18-exit",
   "status": "field-pending",
   "test": "v3.b18.tests.test_b18_exit.TestExitB18",
-  "observed": "offline_pass true on synthetic inputs (digest 943c9809...): KPPP rendered search, 35 references over reconciled windows, UD-L1/UD-L4 joined on common references, VTU T-752 listed (detail 55120); one alert 2024-06-15 16:00 with amendment 4 restated and a duplicate replay; VTU T-752 third call at Kalaburgi with deadline 2026-12-10 14:30 IST; Vijayanagara verified via its own board over 93 routes; 40 departments, 448 delegated units (1 Kannada-only unit unresolved and owned) and 25 unresolved routes in 27 owned exceptions with retest 2026-12-28; roster claim withheld. A KPPP shell disables only the kppp-direct channel with a retest date; a resolved Kannada name completes the roster.",
+  "observed": "offline_pass true on synthetic inputs (digest 83d189bc...): KPPP rendered search, 35 references over reconciled windows, UD-L1/UD-L4 joined on common references, VTU T-752 listed (detail 55120); one alert 2024-06-15 16:00 with amendment 4 restated and a duplicate replay; VTU T-752 third call at Kalaburgi with deadline 2026-12-10 14:30 IST; Vijayanagara verified via its own board over 93 routes; 40 departments, 448 delegated units (1 Kannada-only unit unresolved and owned) and 25 unresolved routes in 27 owned exceptions with retest 2026-12-28; roster claim withheld. A KPPP shell disables only the kppp-direct channel with a retest date; a resolved Kannada name completes the roster. Negative variants: a different amendment-4 deadline fails only repeat_event_dedup and rolls back only alerts-dedup; a letterhead-only campus fails only college_check; no own-board route fails only district_check; each with retest 2026-12-28. A transposed GeM ID (EX-GEM-4901573) and an unchecked department route (EX-UNCHECKED-DEPT343-SMARTCITY) are counted as owned route gaps (26) with routes_accounted true; colliding exception IDs make routes_accounted false.",
   "evidence_need": "Field: a real permitted KPPP direct chain (KA03/KA04), the real KPTCL amendments 3 and 4 (KA06), real VTU and Vijayanagara observations (KA07-KA09), the dated office map and Kannada-only units with owner-assigned retest dates (KA01/KA02/KA10), and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review fixed: negative variant per gate"
  }
 }

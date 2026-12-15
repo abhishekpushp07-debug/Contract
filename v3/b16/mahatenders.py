@@ -145,9 +145,14 @@ def scan(state, responses):
     state = {**state, "ids": list(state["ids"]), "edges": dict(state["edges"]),
              "interruptions": list(state["interruptions"]), "resumes": list(state["resumes"])}
     seen = set(state["ids"])
+    expected = state["last"]["page"] + 1 if state["last"] else 1
     if state["interruptions"] and responses:
         state["resumes"].append({"from": state["last"], "first_page": responses[0]["page"]})
     for page in responses:
+        if page["page"] > expected:  # a skipped page would silently lose its records
+            state["interruptions"].append({"page": page["page"], "reason": "page-gap", "resume_after": state["last"]})
+            return {**state, "result": "interrupted"}
+        expected = max(expected, page["page"] + 1)
         prompt = _prompt([page.get("text", "")])
         if prompt or page["status"] != 200:
             state["interruptions"].append({"page": page["page"], "reason": prompt or "http-%d" % page["status"],

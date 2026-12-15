@@ -17,7 +17,7 @@
     "A2": "digest adb1f3cc... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted live observation of the official GeM bid search (real listing URL, search parameters, result ID and observation time) for a named bid and route. The URL, page and result IDs here are synthetic (.invalid).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.02",
@@ -35,7 +35,7 @@
     "A2": "digest 3998ba8c... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "An authorised GeM feed or export (rights grant) and a real permitted feed row with the matching buyer document and CPPP copy. No feed is authorised here; the grant ID and rows are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.03",
@@ -53,7 +53,7 @@
     "A2": "digest 01ff1322... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.04",
@@ -71,7 +71,7 @@
     "A2": "digest 376d9eba... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real dated GeM terms of use and data-use conditions per asset (bid PDF, listing) with citation and observation date, and an owner rights review. The terms here are a synthetic snapshot evaluated with rights.evaluate.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.05",
@@ -89,7 +89,7 @@
     "A2": "digest 8f7306fe... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The cited IREL OSCOM buyer entry (private capture, not in this repository) confirming the reference and printed GEM/2026/B/8292996, and a permitted GeM bid-detail observation for marketplace verification. The reference string here is invented.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.06",
@@ -107,7 +107,7 @@
     "A2": "digest 792db105... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.07",
@@ -125,7 +125,7 @@
     "A2": "digest 4d464818... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.08",
@@ -143,7 +143,7 @@
     "A2": "digest 445b90fa... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.09",
@@ -161,7 +161,7 @@
     "A2": "digest 27adf35b... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.10",
@@ -179,7 +179,7 @@
     "A2": "digest 57826a66... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.11",
@@ -188,16 +188,16 @@
    "test": "v3.b06.tests.test_b06_g3.TestB06_11",
    "predict": {
     "A": "token on page 2 line 4 with nearby buyer reference",
-    "B": "split token rejoined across lines 4-5 and marked needs-review; truncated number never emitted",
+    "B": "split token rejoined across lines 4-5 and marked needs-review; truncated number never emitted; a whole 7-digit number at a line end is not joined to a digit on the next line",
     "A2": "same digest, no second receipt"
    },
    "observed": {
     "A": "digest 8760a783...; GEM/2026/B/9900311 exact, page 2 line 4, reference SYN/BUYER/STORES/2026/118 at line 2; second PDF separate",
-    "B": "token GEM/2026/B/9900311 lines [4,5], raw keeps the line break, status needs-review, same reference; no GEM/2026/B/99 record; other PDF unchanged; unpermitted PDF rejected. Input is pre-extracted page text (PDF/OCR extraction belongs to R31-R35)",
+    "B": "token GEM/2026/B/9900311 lines [4,5], raw keeps the line break, status needs-review, same reference; no GEM/2026/B/99 record; other PDF unchanged; unpermitted PDF rejected; probe with GEM/2026/B/9900311 at a line end and '2. Delivery...' next gives one exact token, no joined token. Input is pre-extracted page text (PDF/OCR extraction belongs to R31-R35)",
     "A2": "digest 8760a783... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: no join after whole number; B probe added; docstring reworded"
   },
   {
    "id": "B06.12",
@@ -215,7 +215,7 @@
     "A2": "digest 3eec67a9... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.13",
@@ -233,7 +233,7 @@
     "A2": "digest d7bb3afe... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.14",
@@ -251,7 +251,7 @@
     "A2": "digest 0e1e3038... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.15",
@@ -269,7 +269,7 @@
     "A2": "digest 27ce0fce... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.16",
@@ -287,7 +287,7 @@
     "A2": "digest 7b562c7f... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.17",
@@ -305,7 +305,7 @@
     "A2": "digest bc615a62... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.18",
@@ -323,7 +323,7 @@
     "A2": "digest f23b5d7e... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.19",
@@ -341,7 +341,7 @@
     "A2": "digest a55509e3... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real BSPTCL issuer-board cancellation of GEM/2026/B/7987573 (private capture, E22 in the guide) with its publication date, and a permitted marketplace status observation. Dates and notice IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.20",
@@ -359,7 +359,7 @@
     "A2": "digest fd67acf3... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.21",
@@ -377,7 +377,7 @@
     "A2": "digest afc7f3bd... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real NPL list and bid-PDF readings for 8360694 and 8362372 (private captures). Which time is the list and which the PDF, and the GEM/2026/B/ prefix, follow the spec's wording and are unconfirmed. Primary verification is needed before any resolution.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.22",
@@ -395,7 +395,7 @@
     "A2": "digest c860a103... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real local buyer's GeM notice and the issuing authority's own dated register entry and authority code. Authorities, codes and registers here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06.23",
@@ -413,7 +413,7 @@
     "A2": "digest 5da5e6b7... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real permitted GeM bid with consignee lines in districts other than the buyer office, and a dated official PIN-to-district edition. The three-entry PIN map here is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.24",
@@ -431,7 +431,7 @@
     "A2": "digest 2f9fef2f... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real NPL list and PDF readings for 8267508 and 8106306 (private captures). The spec says only that each pair matches; the dates and times here are invented placeholders.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06.25",
@@ -449,7 +449,7 @@
     "A2": "digest 02a69085... equal; replayed untouched original on fresh state: equal digest, ledger returns duplicate, one receipt"
    },
    "evidence_need": "The expected GeM category list and real permitted, dated checks of each category on the bid and RA routes. Categories, checks and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b06.tests.test_b06_g1.TestGroupB06_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06-2",
    "status": "offline-pass",
    "test": "v3.b06.tests.test_b06_g2.TestGroupB06_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B06-3",
    "status": "offline-pass",
    "test": "v3.b06.tests.test_b06_g3.TestGroupB06_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06-4",
    "status": "offline-pass",
    "test": "v3.b06.tests.test_b06_g4.TestGroupB06_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B06-5",
    "status": "field-pending",
    "test": "v3.b06.tests.test_b06_g5.TestGroupB06_5",
    "evidence_need": "Offline: with PDF-first ingestion and a 12-hour control time, 8267508 and 8106306 agree, 8360694 and 8362372 stay disputed and all four borrowed or control resolutions are refused (not-primary-verification). Field: the real NPL list and PDF captures for all four bids and primary verification of the two disputed times (B06.21, B06.24 field-pending).",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b06.tests.test_b06_exit.TestExitB06",
   "evidence_need": "Offline on synthetic inputs (digest 598cd0c5...): bid copy comparison (closes_at disputed, CPPP inherited) and buyer comparison (IREL OSCOM pair, local register SYN-ULB-0412) run separately; both NPL disputes stay open and only a same-bid primary verification settles one; three corrigendum changes applied while a met auto-extension condition leaves the deadline unchanged; RA linked as a stage with 2 unique invitations; PDF link allowed but retention, reuse and bulk listing/mirroring not; rollback stops the expired or unauthorised route and keeps its last verified public metadata. Field: live permitted GeM bid and buyer comparisons, primary verification of the two NPL times, a real observed change and auction link, the real dated GeM terms, and the private captures named in B06.01-05, 19, 21-25.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }
