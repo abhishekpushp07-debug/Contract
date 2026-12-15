@@ -23,6 +23,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 from live import gepnic as g
+from live import gepnic_seeds as sd
 from live import gepnic_store as st
 
 TIMEOUT = 30.0  # seconds for one request, and for reading all of its body
@@ -287,15 +288,18 @@ class Stop(Exception):
 
 
 class Run:
-    def __init__(self, state_dir, executor, *, budget, wall, details=3):
+    def __init__(self, state_dir, executor, *, budget, wall, details=3, seeds=None):
         self.dir, self.ex, self.budget, self.wall, self.details = Path(state_dir), executor, budget, wall, details
         self.t0 = executor.mono()
-        for name in ("registry", "cursor", "store", "portals", "hosts"):
-            setattr(self, {"portals": "meta"}.get(name, name), st.load(self.dir / f"{name}.json", name))
+        self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
+        for name in ("registry", "cursor", "store", "portals", "hosts", "seeds"):  # seeds.json: L07.01 last tries
+            setattr(self, {"portals": "meta", "seeds": "tries"}.get(name, name),
+                    st.load(self.dir / f"{name}.json", name))
         if not (self.dir / "hosts.json").exists() and any(
-                (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals")):
+                (self.dir / f"{n}.json").exists() for n in ("registry", "cursor", "store", "portals", "seeds")):
             raise OldFormat("hosts.json is missing while other state exists; refusing to start fresh")
         now = executor.clock()
+        self.tries = sd.clamp(self.tries, st.utc(math.ceil(now)))
         for entry in self.hosts.values():  # a saved clock or back-off must never lock a host out for long
             entry["last"], entry["until"] = min(entry["last"], now), min(entry["until"], now + BACKOFF_CAP)
             entry["strikes"] = max(0, min(entry["strikes"], STRIKES))
@@ -336,7 +340,7 @@ class Run:
 
     def save(self):
         for name, data in (("registry", self.registry), ("cursor", self.cursor), ("store", self.store),
-                           ("portals", self.meta), ("hosts", self.hosts)):
+                           ("portals", self.meta), ("hosts", self.hosts), ("seeds", self.tries)):
             self._write(name, data)
 
 
@@ -469,8 +473,56 @@ def _portal(run, rep, name, origin, path):
                 run.registry = st.record_org(run.registry, out, run.now())
             except st.Refused:
                 rep["reasons"].append("detail-without-organisation")
+    _seeds(run, rep, service, key, code)
     _orgs(run, rep, service, key, code, cur)
     return rep
+
+
+def _seeds(run, rep, service, key, code):
+    """L07.01 Before the round-robin: at most one pinned seed of this portal per run (see
+    gepnic_seeds), and only with COST + RESERVE requests left in the run's budget, so the known
+    organisations keep at least one. The try is kept once a request went out for it or the attempt
+    ended without one (robots); a Stop or HostDown before its first request keeps nothing. Anything
+    but a confirmation counts as unconfirmed."""
+    if not run.pinned.get(code):
+        return
+    counts = rep["seeds"] = dict(tried=0, confirmed=0, unconfirmed=0)
+    now = run.ex.clock()
+    due = [seed for seed in run.pinned[code]
+           if seed not in run.registry.get(code, {}) and sd.due(run.tries, code, seed, now)]
+    if not due or run.budget - run.ex.count < sd.COST + sd.RESERVE:
+        return
+    seed, sent, confirmed = due[0], run.ex.count, None
+    try:
+        confirmed = _seed(run, service, key, code, seed)
+    finally:
+        if confirmed is not None or run.ex.count > sent:
+            run.tries = sd.tried(run.tries, code, seed, st.utc(math.ceil(run.ex.clock())))
+            counts["tried"] += 1
+            counts["confirmed" if confirmed else "unconfirmed"] += 1
+            rep["reasons"] += [] if confirmed else [sd.UNCONFIRMED]
+
+
+def _seed(run, service, key, code, seed):
+    """The seed's orgwise page 1, then ONE detail of the first row listed under the seed. True
+    only when record_org learns the seed from that detail, its orgChain[0] being the seed exactly.
+    Nothing but that detail (stored as a feed detail would be) and the registry entry is kept."""
+    request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "orgwise", now=now, org=seed))
+    page = None if reply.refusal else g.read_page(request, reply.status, reply.body, source_key=key, tenant=code)
+    row = None if page is None else next((r for r in page.rows if r.org_chain and r.org_chain[0] == seed), None)
+    if row is None:
+        return False
+    request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "detail", now=now,
+                                                  workItemId=row.work_item_id))
+    out = None if reply.refusal else g.read_detail(request, reply.status, reply.body, source_key=key, tenant=code)
+    if out is None or out.coverage != "rows" or not out.rows[0].org_chain or out.rows[0].org_chain[0] != seed:
+        return False
+    try:
+        registry = st.record_org(run.registry, out, run.now())
+    except st.Refused:
+        return False
+    run.registry, run.store = registry, st.put(run.store, out, run.now())
+    return True
 
 
 def _orgs(run, rep, service, key, code, cur):

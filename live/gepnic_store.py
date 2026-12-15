@@ -77,6 +77,8 @@ def _validate(kind, data):
                       and all(map(_stamp, item.values())))
             elif kind == "store":
                 _need(g._is(key, g._TENDER_ID) and isinstance(item, dict) and _entry(item))
+            elif kind == "seeds":  # L07.01 {portal code: {seed: last try}}
+                _need(g._org(key) and _stamp(item))
 
 
 def _entry(item):
