@@ -23,19 +23,23 @@ const allowed = new Set(['format', 'scope', 'state', 'city', 'district', 'catego
   'estimateMin', 'estimateMax', 'emdMin', 'emdMax', 'startFrom', 'startTo', 'closingFrom', 'closingTo', 'issuedFrom', 'issuedTo',
   'estimateUnknown', 'emdUnknown', 'deadline', 'publication', 'documents', 'lotStatus', 'lots', 'trace']);
 
-export function parseExport(params: URLSearchParams): { format: Format; query: Query; canonical: string } {
+/** The shared reading of a public selection: refusals, one format from `formats`, the query and its canonical form. */
+export function parseSelection<F extends string>(params: URLSearchParams, formats: readonly F[], choose: string): { format: F; query: Query; canonical: string } {
   for (const name of params.keys()) {
     if (personal.includes(name)) throw new QueryError('Search text and saved selections are not exported');
     if (name === 'cursor') throw new QueryError('Exports are not paged');
   }
   for (const name of params.keys()) if (!allowed.has(name)) throw new QueryError('Unexpected or repeated search parameter');
-  const formats = params.getAll('format');
-  if (formats.length !== 1 || (formats[0] !== 'csv' && formats[0] !== 'ndjson')) throw new QueryError('Choose format csv or ndjson');
+  const given = params.getAll('format');
+  const format = formats.find(f => f === given[0]);
+  if (given.length !== 1 || format === undefined) throw new QueryError(choose);
   const rest = new URLSearchParams([...params].filter(([name]) => name !== 'format'));
   const query = parseQuery(rest);
-  const canonical = formats[0] + '?' + new URLSearchParams([...rest].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)).toString();
-  return { format: formats[0], query, canonical };
+  const canonical = format + '?' + new URLSearchParams([...rest].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)).toString();
+  return { format, query, canonical };
 }
+
+export const parseExport = (params: URLSearchParams) => parseSelection<Format>(params, ['csv', 'ndjson'], 'Choose format csv or ndjson');
 
 export function rowsFor(search: Search, query: Query, limit = limits.rows) {
   const rows: Row[] = [];

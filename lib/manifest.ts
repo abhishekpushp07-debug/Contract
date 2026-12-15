@@ -20,6 +20,7 @@ export const endpoints = [
   { path: '/api/v1/states', description: 'States with at least one tender and their counts.' },
   { path: '/api/v1/districts', description: 'Districts of one state (?state=) with their tender counts.' },
   { path: '/api/v1/export', description: 'Download the filtered tenders, one row per lot, as CSV or NDJSON (?format=).' },
+  { path: '/api/v1/feed', description: 'Atom feed of the 50 newest tenders for the same filters as the export (?format=atom), for subscribing.' },
   { path: '/api/v1/manifest', description: 'This document: schema location, edition, counts, id rules and attribution.' },
 ] as const;
 
