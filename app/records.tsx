@@ -241,7 +241,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         {route && <section>
           <h3>Bidding route</h3>
           <p className={styles.access}>The issuer directed bidders to {route.destination} for forms and submission.
-            {" "}This link opens the portal listing. {live ? "This site" : "The archive"} cannot confirm a submission link or current bidding status.</p>
+            {" "}{live ? "This link opens the portal listing. This site cannot confirm a submission link or current bidding status." : "This link opens the portal listing. The archive cannot confirm a submission link or current bidding status."}</p>
           <div className={styles.routes}>
             <a href={route.listingUrl} target="_blank" rel="noopener noreferrer">
               {route.destination} listing <ArrowUpRight size={15} aria-hidden="true"/>
@@ -267,8 +267,8 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
               <small className={styles.file}>Source only{e.filename && " · " + e.filename}</small>
               {e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17} aria-hidden="true"/>
           </a>)}
-          {!detail.documents.length && <p>No document was confirmed {live ? "for this lot" : "in this archive"}.</p>}
-          <p className="archive-note"><Clock3 size={16}/>{live ? "This listing" : "The archive"} may omit later changes or files. Check the issuer’s site before relying on these terms.</p>
+          {!detail.documents.length && <p>{live ? "No document was confirmed for this lot." : "No document was confirmed in this archive."}</p>}
+          <p className="archive-note"><Clock3 size={16}/>{live ? "This listing may omit later changes or files. Check the issuer’s site before relying on these terms." : "The archive may omit later changes or files. Check the issuer’s site before relying on these terms."}</p>
         </section>
       </div>}
     </div>

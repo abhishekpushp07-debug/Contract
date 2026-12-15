@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Tender } from "../lib/catalogue.ts";
 import { parseQuery, search } from "../lib/search.ts";
-import { checkArchive, compareArchive, readWatches, watchQuery } from "../lib/watches.ts";
+import { checkArchive, StaleEdition, compareArchive, readWatches, watchQuery } from "../lib/watches.ts";
 
 const query = watchQuery({ q: "museum", district: "Saharsa", state: "Bihar", category: "Building works",
   estimateMin: "1", estimateUnknown: "include", emdUnknown: "exclude", sort: "value" });
@@ -242,7 +242,7 @@ test("a watch check accepts live pages and refuses an unknown, mixed or stale mo
   assert.ok(await read([one("archive")]));
   await assert.rejects(read([one("other")]));
   await assert.rejects(read([one(undefined)]));
-  await assert.rejects(read([one("live", { stale: true })]));
+  await assert.rejects(read([one("live", { stale: true })]), StaleEdition);
   const first = { ...one("live"), total: 2, next: "page2" };
   const second = { mode: "archive", items: [other], total: 2, asOf: "2026-12-11", next: null };
   assert.ok(await read([first, { ...second, mode: "live" }]));

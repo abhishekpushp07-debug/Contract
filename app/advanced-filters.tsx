@@ -156,14 +156,14 @@ export default function AdvancedFilters({ initial, hasSubmissionStarts, onApply 
       </section>
       <section {...panel(2)}>
         <h3><Files size={17}/>Lots and evidence</h3>
-        <p>{live ? "This listing" : "The archive"} may omit later changes. A missing withdrawal or cancellation does not mean bidding is open.</p>
+        <p>{live ? "This listing may omit later changes. A missing withdrawal or cancellation does not mean bidding is open." : "The archive may omit later changes. A missing withdrawal or cancellation does not mean bidding is open."}</p>
         <div className="range-pair">
           {select("lotStatus", "Lot status", "Any status")}
           {select("lots", "Lots per tender", "Any number")}
           {select("documents", "Official documents", "With or without links")}
           {select("trace", "Bidding instructions and corrections", "Any")}
         </div>
-        <p className="filter-note">{live ? "A linked document is a reference to the issuer’s file." : "A linked document is a reference in this archive."} Check the issuer’s site for current files and amendments.</p>
+        <p className="filter-note">{live ? "A linked document is a reference to the issuer’s file. Check the issuer’s site for current files and amendments." : "A linked document is a reference in this archive. Check the issuer’s site for current files and amendments."}</p>
       </section>
     </div>
     {problem && <p className="range-error" id="range-error" role="alert">{problem.message}</p>}

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { about, discover, note, portals, status, text, within } from './support/render.mts';
-import { liveStatus } from '../lib/banner.ts';
-import { makeCatalogue, search, statePaths } from '../lib/search.ts';
+import { archivePages, about, discover, note, portals, status, text, within } from './support/render.mts';
+import { liveStatus, lapseDelay, pageStatus, visible } from '../lib/banner.ts';
+import { coverage, makeCatalogue, search, statePaths } from '../lib/search.ts';
 import type { Tender } from '../lib/catalogue.ts';
 
 const records = JSON.parse(readFileSync('data/sample.json', 'utf8')) as Tender[];
@@ -68,4 +68,67 @@ test('the portals directory stops saying there are no live listings in live mode
   assert.doesNotMatch(live, /No live listings/);
   assert.match(live, /Directory · 12 Dec 2026 · Reviewed separately from live listings/);
   assert.equal(text(note(true)).trim(), 'This partial directory is dated 12 Dec 2026. Counts refer to links. Live listings on the Discover page come from public portal pages. This directory is reviewed separately and does not show whether a portal is available.');
+});
+
+test('archive-mode HTML is byte-identical to the pages rendered at 8e93efd', async () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/archive-render-8e93efd.json', 'utf8'));
+  const now = await archivePages();
+  for (const name of Object.keys(fixture)) assert.equal(now[name as keyof typeof now], fixture[name], name);
+});
+
+test('the Coverage section keeps its archive sentence and has a true live one', () => {
+  const props = { records: coverage.records, asOf: coverage.asOf, preload: coverage };
+  const archive = text(within(false, 'coverage', 'default', props)), live = text(within(true, 'coverage', 'default', props));
+  assert.match(archive, /A dash means this sample has no identified worksite there\. Other tenders may exist\./);
+  assert.match(archive, /aria-label|Worksite/);
+  assert.match(text(within(false, 'coverage', 'default', { ...props, preload: undefined })), /Checking the archive…/);
+  assert.match(live, /A dash means no record has an identified worksite there\. Other tenders may exist\./);
+  assert.doesNotMatch(live, /sample|archive/i);
+  assert.match(text(within(true, 'coverage', 'default', { ...props, preload: undefined })), /Checking coverage…/);
+  assert.match(within(true, 'coverage', 'default', props), /aria-label="Records by known worksite"/);
+  assert.match(within(false, 'coverage', 'default', props), /aria-label="Archived records by known worksite"/);
+});
+
+test('a stale page never serves a cached page: first page, landing page or timer', () => {
+  // Cached cards exist in every one of these. The page is stale, so none may show and no count may be claimed.
+  assert.ok(liveResults.items.length > 0 && liveResults.total > 0);
+  for (const props of [
+    { initial: liveResults, live: stale },                                          // cleared search or Saved to Discover reuse initial
+    { initial: liveResults, live: stale, landing: { place: { state: 'Bihar' }, results: liveResults } }, // landing page
+    { initial: liveResults, live: { ...fresh, stale: true, text: stale.text } },    // lapsed at load
+  ]) {
+    const html = discover({ statePaths, ...props });
+    const page = text(html);
+    assert.match(page, /Live listings unavailable The last edition has expired, so no listings are shown\./);
+    assert.match(page, /Unavailable/);
+    assert.doesNotMatch(page, /\d+ tenders?\b/);
+    assert.doesNotMatch(html, /class="card/);
+    assert.doesNotMatch(page, /Live public listings|updated/);
+  }
+});
+
+test('staleness is sticky and clock-driven', () => {
+  const now = Date.parse('2026-12-15T09:00:00Z');
+  // A search body that said stale keeps the page stale even when the cached page is fresh again.
+  assert.equal(pageStatus(fresh, true, undefined, now).unavailable, true);
+  assert.equal(pageStatus(fresh, false, true, now).unavailable, true);
+  assert.equal(pageStatus(fresh, false, undefined, now).unavailable, false);
+  assert.equal(pageStatus(undefined, true, true, now).live, undefined);
+  // Cached items and counts are withheld while stale, and kept otherwise.
+  assert.deepEqual([visible(liveResults, true).items.length, visible(liveResults, true).total, visible(liveResults, true).next], [0, 0, null]);
+  assert.equal(visible(liveResults, false), liveResults);
+  // stale_after already past at load, a future one, and one too far to time.
+  const at = (staleAt: number | undefined) => ({ ...fresh, staleAt });
+  assert.equal(lapseDelay(at(now - 1), now), 0);
+  assert.equal(lapseDelay(at(now), now), 0);
+  assert.equal(lapseDelay(at(now + 5000), now), 5000);
+  assert.equal(lapseDelay(at(now + 2 ** 31), now), undefined);
+  assert.equal(lapseDelay(at(undefined), now), undefined);
+  assert.equal(lapseDelay(undefined, now), undefined);
+});
+
+test('an expired-since time that is still ahead is not shown', () => {
+  const ahead = { ...fresh, staleAt: Date.parse('2026-12-15T14:02:30Z'), expiredAt: '15 Dec 2026, 19:32 IST' };
+  assert.equal(pageStatus(ahead, true, undefined, Date.parse('2026-12-15T09:00:00Z')).live?.expiredAt, undefined);
+  assert.equal(pageStatus(ahead, true, undefined, Date.parse('2026-12-15T14:02:30Z')).live?.expiredAt, '15 Dec 2026, 19:32 IST');
 });

@@ -256,6 +256,9 @@ export function compareArchive(query: string, items: Tender[], checked: string, 
     ...(unresolved && { unresolved: true }) };
 }
 
+// The live edition has expired: its listings are withheld, so there is nothing to compare.
+export class StaleEdition extends Error {}
+
 // Explicit visitor action only. Run the site's own same-lot matcher, including every page.
 export async function checkArchive(query: string, signal: AbortSignal, previous?: Watch) {
   const params = new URLSearchParams(query);
@@ -286,7 +289,8 @@ export async function checkArchive(query: string, signal: AbortSignal, previous?
     }
     const page: Results = JSON.parse(body + decoder.decode());
     first ??= page;
-    check((page.mode === "archive" || page.mode === "live") && page.mode === first.mode && !page.stale && page.asOf === first.asOf && page.total === first.total &&
+    if (page.stale) throw new StaleEdition();
+    check((page.mode === "archive" || page.mode === "live") && page.mode === first.mode && page.asOf === first.asOf && page.total === first.total &&
       Number.isSafeInteger(page.total) && page.total <= maxTenders && Array.isArray(page.items));
     check(page.items.length <= maxTenders);
     items.push(...page.items);

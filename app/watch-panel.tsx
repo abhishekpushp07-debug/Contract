@@ -4,7 +4,7 @@ import { Bell, ChevronDown, Pause, Play, Trash2 } from "lucide-react";
 import type { Tender } from "../lib/catalogue";
 import { issuerTime, lotPath } from "../lib/cards";
 import { filterKeys } from "../lib/filters";
-import { changeId, checkArchive, maxWatches, readWatches, watchKey, watchQuery, type Watch } from "../lib/watches";
+import { changeId, checkArchive, maxWatches, StaleEdition, readWatches, watchKey, watchQuery, type Watch } from "../lib/watches";
 import { date } from "./records";
 import { LiveContext } from "./live-context";
 import { filterLabel } from "./advanced-filters";
@@ -105,8 +105,8 @@ export function WatchPanel({ criteria, items, inSaved }: {
       save(next, !previous ? "Watch saved. Past changes appear under " + (live ? "History." : "Archive history.") :
         previous.paused ? (live ? "Resumed from this edition." : "Resumed from this archive edition.") :
         count ? count + (count === 1 ? " new alert." : " new alerts.") : "No new alerts in this edition.");
-    } catch {
-      if (!ctrl.signal.aborted) setMessage((live ? "Could not check all listings." : "Could not check the full archive.") + " Try again or narrow your search to 100 tenders.");
+    } catch (error) {
+      if (!ctrl.signal.aborted) setMessage(error instanceof StaleEdition ? "Live listings are unavailable. Try again later." : (live ? "Could not check all listings." : "Could not check the full archive.") + " Try again or narrow your search to 100 tenders.");
     } finally {
       if (!ctrl.signal.aborted) setBusy(false);
     }
@@ -121,7 +121,7 @@ export function WatchPanel({ criteria, items, inSaved }: {
   const duplicate = watches.some(w => w.query === query);
   const full = watches.length === maxWatches;
   return <div className={styles.body}>
-    <p>Check {live ? "listings" : "the archive"} here for new notices, closing changes and cancellations. Watches stay in this browser. No background checks or messages.</p>
+    <p>{live ? "Check listings here for new notices, closing changes and cancellations. Watches stay in this browser. No background checks or messages." : "Check the archive here for new notices, closing changes and cancellations. Watches stay in this browser. No background checks or messages."}</p>
     <div className={styles.create}>
       <label>What to watch
         <span className={styles.select}>
@@ -153,7 +153,7 @@ export function WatchPanel({ criteria, items, inSaved }: {
           <summary>Search criteria</summary>
           <p>{describe(w.query, live)}</p>
         </details>}
-        <p>{w.paused ? "Paused · " : ""}{w.count} {w.count === 1 ? "match" : "matches"} · {live ? "Edition of" : "Archive of"} {date(w.checked)}</p>
+        <p>{w.paused ? "Paused · " : ""}{w.count} {w.count === 1 ? "match" : "matches"}{live ? " · Edition of " : " · Archive of "}{date(w.checked)}</p>
         {w.unresolved && <p>Some closing changes lack a verified issuer order. Check the lot history before relying on these alerts.</p>}
         <Changes items={w.alerts} label="Alerts"/>
         <Changes items={w.history} label={live ? "History" : "Archive history"}/>

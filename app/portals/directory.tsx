@@ -130,7 +130,7 @@ export default function Directory({ live = false }: { live?: boolean }) {
       <div className="hero">
         <div className="wrap">
           <h1>Tender portals</h1>
-          <p><BookOpen size={16}/>Directory · {date(asOf)} · {live ? "Reviewed separately from live listings" : "No live listings"}</p>
+          <p><BookOpen size={16}/>Directory · {date(asOf)}{live ? " · Reviewed separately from live listings" : " · No live listings"}</p>
           <form role="search" className="search-box" onSubmit={event => {
             event.preventDefault();
             update({ q: q.trim() });

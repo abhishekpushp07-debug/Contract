@@ -44,10 +44,30 @@ export function liveStatus(edition?: Edition, now = Date.now()): LiveStatus | un
 }
 
 // The same edition after its stale_after instant has passed in an open page.
-export const asStale = (live: LiveStatus): LiveStatus => {
-  const { staleAt: _, ...rest } = live;
-  return { ...rest, stale: true, text: staleText };
+// An "expired since" time is only kept once it is in the past.
+export const asStale = (live: LiveStatus, now = Date.now()): LiveStatus => {
+  const { staleAt, expiredAt, ...rest } = live;
+  return { ...rest, stale: true, text: staleText, ...(expiredAt && (staleAt === undefined || now >= staleAt) && { expiredAt }) };
 };
+
+// What a page shows: stale once the server said so, a search body said so, or the clock passed stale_after.
+// Staleness never reverts, so a cached first page cannot bring the listings back.
+export function pageStatus(served: LiveStatus | undefined, lapsed: boolean, bodyStale?: boolean, now = Date.now()) {
+  const live = served && (served.stale || lapsed || bodyStale) ? asStale(served, now) : served;
+  return { live, unavailable: !!live?.stale };
+}
+
+// Listings withheld by a stale edition are not shown from a cache, and their count is not claimed.
+export function visible<T extends { items: unknown[]; total: number; next: string | null }>(results: T, unavailable: boolean): T {
+  return unavailable ? { ...results, items: [], total: 0, next: null } : results;
+}
+
+// Milliseconds until stale_after: 0 if already reached, undefined if there is no limit or it is too far to time.
+export function lapseDelay(live: LiveStatus | undefined, now = Date.now()) {
+  if (live?.staleAt === undefined) return undefined;
+  const wait = live.staleAt - now;
+  return wait <= 0 ? 0 : wait > 2 ** 31 - 1 ? undefined : wait;
+}
 
 // Expired when the search body says so or the page clock has reached stale_after.
 export const expired = (live: LiveStatus | undefined, flagged: boolean | undefined, now = Date.now()) =>

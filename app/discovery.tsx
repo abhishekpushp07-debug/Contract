@@ -7,7 +7,7 @@ import {
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
-import { aboutText, asStale, type LiveStatus } from "../lib/banner";
+import { aboutText, lapseDelay, pageStatus, visible, type LiveStatus } from "../lib/banner";
 import { LiveContext } from "./live-context";
 import { getDiscovery as get, InvalidSearch } from "../lib/discovery-read";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
@@ -208,18 +208,19 @@ export default function Discovery({ initial, statePaths, landing, live: served }
   const searchValues = { ...criteria, ids: inSaved ? saved.join(",") : "" };
   const key = query({ ...searchValues, cursor });
   const loading = !savedEmpty && data.key !== key && failed?.key !== key;
-  const results = data.results;
   // Staleness arrives with each search body, and from the clock when stale_after passes in an open page.
-  const live = served && (served.stale || results.stale || lapsed) ? asStale(served) : served;
-  const unavailable = !!live?.stale;
+  const { live, unavailable } = pageStatus(served, lapsed, data.results.stale);
+  // Once stale, no cached page (first page, landing page or earlier search) shows listings or a count.
+  const results = visible(data.results, unavailable);
+  useEffect(() => { if (data.results.stale) setLapsed(true); }, [data.results.stale]);
   useEffect(() => {
-    if (served?.staleAt === undefined) return;
-    const wait = served.staleAt - Date.now();
-    if (wait <= 0) { setLapsed(true); return; }
-    if (wait > 2 ** 31 - 1) return;
-    const timer = window.setTimeout(() => setLapsed(true), wait);
-    return () => window.clearTimeout(timer);
-  }, [served?.staleAt]);
+    const check = () => { if (lapseDelay(served) === 0) setLapsed(true); };
+    check();
+    const wait = lapseDelay(served);
+    const timer = wait ? window.setTimeout(check, wait) : undefined;
+    document.addEventListener("visibilitychange", check);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", check); };
+  }, [served]);
   // A deep link with no explicit lot needs the matching lot even beyond page one.
   // Never show the first lot from stale, unfiltered results while resolving it.
   const detailSearch = tender && (buyer || scope || extraCount || (!lot && (selections || q || sort))) ? query({ ...criteria, ids:tender }) : "";
@@ -577,7 +578,7 @@ export default function Discovery({ initial, statePaths, landing, live: served }
     </main>
     <footer className="wrap">
       <span>contract</span>
-      <span>{live ? "Public notices" : "Archived public notices"} · Issuer local times</span>
+      <span>{live ? "Public notices · Issuer local times" : "Archived public notices · Issuer local times"}</span>
       <button className="text-link" onClick={inform}>About data</button>
     </footer>
     {watching && <Modal title="Search watches" onDismiss={() => setWatching(false)} small>
