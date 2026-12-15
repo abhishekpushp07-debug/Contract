@@ -59,6 +59,10 @@ For the optional browser tests, install Playwright in an isolated Python environ
 
 For a tender with `hasSourceTrace`, open **Bidding instructions and corrections**. The website requests `GET /api/v1/tenders/{id}/sources` on demand. The three [archived examples](sources/trace.md) include the Bihar museum and two university projects. The Bihar issuer kept corrections on a separate board. Only lot 02 received the two deadline extensions. Confirm all current deadlines and submission routes on the official publication.
 
+### Reuse from another website
+
+Public reads send `Access-Control-Allow-Origin: *` and expose `ETag`, `X-Edition`, `X-Edition-Source` and `X-Edition-Refresh`, so a page on another site can `fetch` them directly. This covers `200`, `304` and error replies. Queries with `ids` or `q` are private (`no-store`) and carry no CORS headers. No credentials are allowed and no preflight is served. `GET /api/v1/states` lists each state with at least one tender and its count, for example `{"asOf":"2026-12-11","states":[{"state":"Bihar","open":4}]}`, ordered by count and then name. `GET /api/v1/districts?state=Bihar` lists that state's districts the same way. Both counts equal `total` from `GET /api/v1/tenders` with the same `state` and `district`. An unknown state gives an empty list. A missing or repeated `state` is refused.
+
 ### Collection and reuse
 
 Every endpoint in this edition requires a terms review. The [offline permissions module](rights/README.md) evaluates one action at a time against dated rules for the owner, origin, path and document class. A link grant cannot authorize retrieval, retention or local delivery. A missing grant leaves the action blocked. The website continues to use archived records. Neither this check nor a directory entry activates a collector.

@@ -2,7 +2,12 @@ openapi: 3.1.0
 info:
   title: contract public tender archive
   version: 0.4.0
-  description: Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
+  description: >-
+    Read-only historical records. Clocks follow the issuing authority. Missing fields are unknown.
+    Public reads (every response except those with ids or q, which are private) send
+    Access-Control-Allow-Origin: * and expose ETag, X-Edition, X-Edition-Source and X-Edition-Refresh,
+    so any web page may read them with a plain GET, including the 304 for If-None-Match and error text.
+    Private replies carry no CORS headers. No credentials are accepted and no OPTIONS preflight is served.
 servers:
   - url: /api/v1
 paths:
@@ -145,6 +150,67 @@ paths:
                         name: {type: string, minLength: 1, maxLength: 256}
                         count: {type: integer, minimum: 0, description: Archived tenders under this exact name. Zero is possible only for National choices.}
         '304': {description: Unchanged public page.}
+        '400': {$ref: '#/components/responses/Problem'}
+  /states:
+    get:
+      operationId: listStates
+      description: >-
+        Worksite states and union territories with at least one tender in the current edition, with
+        the number of tenders each, equal to total from /tenders?state=. Ordered by descending count
+        and then by name. Takes no parameters. Public, with CORS.
+      responses:
+        '200':
+          description: States with counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, states]
+                properties:
+                  asOf: {type: string, format: date}
+                  states:
+                    type: array
+                    items:
+                      type: object
+                      required: [state, open]
+                      properties:
+                        state: {type: string, description: Exact value for the state filter on /tenders.}
+                        open: {type: integer, minimum: 1}
+        '304': {description: Unchanged public list.}
+        '400': {$ref: '#/components/responses/Problem'}
+  /districts:
+    get:
+      operationId: listDistricts
+      description: >-
+        Recorded worksite districts of one state with tender counts, equal to total from
+        /tenders?state=&district= and listed as in the districts facet of /tenders?state=.
+        An unknown state returns an empty list. Public, with CORS.
+      parameters:
+        - in: query
+          name: state
+          required: true
+          schema: {type: string, maxLength: 100}
+          description: Exact worksite state or union territory, as listed by /states. Send it once.
+      responses:
+        '200':
+          description: Districts with counts, ordered by district name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, state, districts]
+                properties:
+                  asOf: {type: string, format: date}
+                  state: {type: string}
+                  districts:
+                    type: array
+                    items:
+                      type: object
+                      required: [district, open]
+                      properties:
+                        district: {type: string}
+                        open: {type: integer, minimum: 1}
+        '304': {description: Unchanged public list.}
         '400': {$ref: '#/components/responses/Problem'}
   /tenders:
     get:
