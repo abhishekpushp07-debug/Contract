@@ -71,7 +71,7 @@ def group_civic(notices, registry):
 
 
 def procurement_history(projects, registry):
-    """B22.14 History keyed by department and division code; a shared site is a separate relation, never a merge."""
+    """B22.14 Group rows per parent|division; co-located projects go to a side list instead of merging."""
     history, sites = {}, {}
     for p in sorted(projects, key=lambda p: p["id"]):
         division = registry[p["division"]]
@@ -89,7 +89,7 @@ _FIELDS = {"quantity": "qty", "rate": "rate", "description": "desc"}
 
 
 def parse_correction(text):
-    """B22.15 Split a correction into schedule ID, item number and revised field; no schedule means no change."""
+    """B22.15 Read schedule letter, item and target field from corrigendum text; refuse text with no schedule."""
     m = _CORRECTION.search(text)
     if not m:
         if re.search(r"\bitem\s+\d", text, re.I):

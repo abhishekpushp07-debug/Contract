@@ -98,7 +98,7 @@ class TestB21_02(B21Case):
 
 
 class TestB21_03(B21Case):
-    """B21.03 A mandi board contract keeps the named board when the agriculture department republishes it."""
+    """B21.03 Agriculture republication or banner never displaces the board named in the clause."""
 
     def test_a_original(self):
         mandi, agri = run_03()
@@ -159,7 +159,7 @@ class TestB21_04(B21Case):
 
 
 class TestB21_05(B21Case):
-    """B21.05 A Punjab corrigendum links to its original competition despite a renamed document file."""
+    """B21.05 A corrigendum resolves through its cited NIT, office and year, whatever the file is called."""
 
     def test_a_original(self):
         out = run_05()
@@ -187,7 +187,7 @@ class TestB21_05(B21Case):
 
 
 class TestGroupB21_1(B21Case):
-    """B21-1 A mandi board tender remains linked to the correct board."""
+    """B21-1 Banner, district copy and renamed corrigendum all keep the mandi notice with its board."""
 
     def test_group_check(self):
         out = run_g1()

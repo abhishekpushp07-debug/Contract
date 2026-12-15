@@ -125,7 +125,7 @@ class TestB22_13(B22Case):
 
 
 class TestB22_14(B22Case):
-    """B22.14 A power division keeps its own history when a water project shares its site."""
+    """B22.14 JSD-P1 moving onto PDD-P1's coordinates leaves the ED-II record untouched."""
 
     def test_a_original(self):
         out = run_14()

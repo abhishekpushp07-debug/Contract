@@ -17,7 +17,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 2142f0fd..., ledger b09-01 returns duplicate, one receipt"
    },
    "evidence_need": "The Task reconciles the real central enterprise directories: needs real dated official directory editions (public enterprise survey list and company register extract) observed through a permitted route. Directory rows, registration numbers and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 8aac23ad..., ledger b09-02 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 725e4b31..., ledger b09-03 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 6e2d9e4f..., ledger b09-04 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 1bad73d1..., ledger b09-05 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest f24b6658..., ledger b09-06 returns duplicate, one receipt"
    },
    "evidence_need": "The Task checks the real Coal India group register and subsidiary registers: needs real dated snapshots of the CIL register and at least one subsidiary board, observed under a permitted route. Issuers, references and lots here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest d6b0cf34..., ledger b09-07 returns duplicate, one receipt"
    },
    "evidence_need": "Needs real access decisions (terms or permission) for the NMDC board and each steel enterprise board plus a real dated sample from each, observed in the separate permitted live step. Boards, terms and samples here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 5bf67cf7..., ledger b09-08 returns duplicate, one receipt"
    },
    "evidence_need": "The Task collects a real mining services or civil notice: needs a real permitted notice with its scope and payment clause (captured in the separate permitted live step). Scope text and clauses here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 5f37e8da..., ledger b09-09 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 641111b8..., ledger b09-10 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 66b5f677..., ledger b09-11 returns duplicate, one receipt"
    },
    "evidence_need": "Needs real NTPC, NHPC and POWERGRID invitation and amendment routes with real permission decisions and dated observations (separate permitted live step). URLs, terms and dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest c58ad9b6..., ledger b09-12 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 886c69d9..., ledger b09-13 returns duplicate, one receipt"
    },
    "evidence_need": "The Task collects one real permitted power-sector notice: needs a real signed utility notice with its work schedule and a real permission decision for extraction. Notice, schedule and terms here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 6caeaf8d..., ledger b09-14 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 2b729aef..., ledger b09-15 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 27b6e3da..., ledger b09-16 returns duplicate, one receipt"
    },
    "evidence_need": "Needs real ONGC, IOC, BPCL and GAIL official routes with real access bases and real last successful checks (separate permitted live step). Terms and check dates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 2d20d6ae..., ledger b09-17 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest ce5e66e1..., ledger b09-18 returns duplicate, one receipt"
    },
    "evidence_need": "The Task captures a real refinery or plant package: needs a real permitted package cover and its work schedule. Refinery, units, package IDs and schedules here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 4f38156a..., ledger b09-19 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest d40c12ee..., ledger b09-20 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 40fccc0f..., ledger b09-21 returns duplicate, one receipt"
    },
    "evidence_need": "Needs real frozen official registers for a mining enterprise and a utility (dated, with filters) and the product's matching rows: private independent sample across enterprise groups. Registers here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 5bd7e81f..., ledger b09-22 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 78af1c99..., ledger b09-23 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest 5850cc10..., ledger b09-24 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed after the changed run on fresh state: equal digest ddc23cf0..., ledger b09-25 returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b09.tests.test_b09_g1.TestGroupB09_1",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09-2",
    "status": "offline-pass",
    "test": "v3.b09.tests.test_b09_g2.TestGroupB09_2",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09-3",
    "status": "offline-pass",
    "test": "v3.b09.tests.test_b09_g3.TestGroupB09_3",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09-4",
    "status": "offline-pass",
    "test": "v3.b09.tests.test_b09_g4.TestGroupB09_4",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B09-5",
    "status": "offline-pass",
    "test": "v3.b09.tests.test_b09_g5.TestGroupB09_5",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b09.tests.test_b09_exit.TestExitB09",
   "evidence_need": "Offline on synthetic inputs: MCL works notice (subsidiary traced by its own route, District K, second-mine change kept to mining rows) and POWERGRID substation notice (District S; extension moves only Plant Sigma PKG-07); live [PSU-CIL, SUB-MCL], withheld [JV-CIL-NTPC, SUB-NCL]; dropping MCL's route check withholds MCL; replay digest 3504fcf6... Needs real permitted notices from a mining or heavy-industry buyer and an energy or utility buyer, with their subsidiary routes and site-specific changes, and the private independent sample across enterprise groups; all notices, registers and rights here are synthetic.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

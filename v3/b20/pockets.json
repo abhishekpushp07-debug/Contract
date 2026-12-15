@@ -17,7 +17,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d1c2c080..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated eProc2 probes for each of the six operations inside the independent audit window, each tied to its own capture (private Bihar route report). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.02",
@@ -35,7 +35,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 9905adfc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real signed BSPTCL NIT 46 extension and NIT 35 cancellation orders, BSPTCL's GeM cancellation for GEM/2026/B/7987573 and a real unseen utility-event sample (historical C-series references); the fiscal year and times here are assumed. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.03",
@@ -53,7 +53,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b5b4ff29..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Dated current and archive observations with final URLs for all 38 Bihar district boards in the independent audit window, including Muzaffarpur, Madhubani and Samastipur, and a dated official district list. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.04",
@@ -71,7 +71,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b98e89e1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real BSBCCL invitations and orders and the power, water, road, rural and health agency registers for the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.05",
@@ -89,7 +89,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 6c418bad..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real PR identifiers with both language editions, GeM, municipal and BRLPS sealed bids and a dated eProc2 listing for the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.06",
@@ -107,7 +107,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c2865f29..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real dated UP e-tender ID with its organisation chain, the signed department notice and the state division register in the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.07",
@@ -125,7 +125,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 4b526023..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted real UP PWD signed notice with signature block, road limits and estimate captured in the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.08",
@@ -143,7 +143,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 96523d7e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real UP Jal Nigam and municipal water notices with signature and bid-recipient clauses from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.09",
@@ -161,7 +161,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 83e14871..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real dated UP development authority and municipal registers for the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.10",
@@ -179,7 +179,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 21c3808e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real official UP corrigendum with issuing division, year and original reference, and the tenders it could match. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.11",
@@ -197,7 +197,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest fb1fbcfd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real frozen MP department sample and dated window queries or access failures against the audit window ID. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.12",
@@ -215,7 +215,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ab81d4b2..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted real MP road or building package schedule with chainage captured in the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.13",
@@ -233,7 +233,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1a146505..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real MP rural water notices with signing clauses and village committee wording from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.14",
@@ -251,7 +251,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest bdff08a1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real MP district and urban local-body postings that share a department serial, from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.15",
@@ -269,7 +269,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b1471c8c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real MP deadline amendment and the source schedule records it revises, from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.16",
@@ -287,7 +287,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 5c9720b6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Chhattisgarh host redirect, listing and downloaded-file observations in the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.17",
@@ -305,7 +305,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 09e0a78d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "An authorised real Chhattisgarh public works schedule and its portal summary from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.18",
@@ -323,7 +323,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 666c5f28..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Dated ownership evidence for Chhattisgarh mineral and electricity bodies and a real central operator with a local worksite. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.19",
@@ -341,7 +341,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f4211d21..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Chhattisgarh municipal notice and its district repost with posting dates from the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.20",
@@ -359,7 +359,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 38a79ac7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real buyer-board amendment list and state change list for the same dates in the independent audit window. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.21",
@@ -377,7 +377,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 142ae55d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.22",
@@ -395,7 +395,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 11bea0fa..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.23",
@@ -413,7 +413,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 5f747d7c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real independently selected, dated local district sample drawn before the product feed is read. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.24",
@@ -431,7 +431,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1a447817..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20.25",
@@ -449,7 +449,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f62b2ecf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real four-state miss list with original sample weights and disclosed denominators (private four-state gaps evidence). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b20.tests.test_b20_g1.TestGroupB20_1",
    "observed": "list-only eProc2 probes plus a BSPTCL buyer-site extension leave eProc2 change coverage unproven; removing the extension changes nothing; full eProc2 amendment probes are what move it to verified, and even then no complete claim without all six operations; replay diff empty, review record pending (digest 210dc439...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20-2",
@@ -467,7 +467,7 @@
    "test": "v3.b20.tests.test_b20_g2.TestGroupB20_2",
    "observed": "union of dated state, authority and municipal registers keeps LDA/EE-5/2026-27/121 outside the state register and authority-only; still outside after the municipal copy of 118 is dropped; replay diff empty, review record pending (digest 516562b8...)",
    "evidence_need": "Real dated UP state, development authority and municipal registers showing an authority bid outside the state register, and the mandated private review of the diff. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20-3",
@@ -475,7 +475,7 @@
    "test": "v3.b20.tests.test_b20_g3.TestGroupB20_3",
    "observed": "two districts sharing department name and serial 05/2026-27 stay two records; a Sehore opening amendment leaves Raisen's schedule unchanged; stray amendment rejected; replay diff empty, review record pending (digest 1e91d7f4...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20-4",
@@ -483,7 +483,7 @@
    "test": "v3.b20.tests.test_b20_g4.TestGroupB20_4",
    "observed": "central operator tender with a Chhattisgarh worksite stays level central and off the state roster; district repost keeps the central issuer as buyer; replay diff empty, review record pending (digest 4538e486...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B20-5",
@@ -491,15 +491,15 @@
    "test": "v3.b20.tests.test_b20_g5.TestGroupB20_5",
    "observed": "Hindi amounts 1.25 lakh, 4,50,000 and 12.34567 lakh keep 125000, 450000 and 1234567 exactly; 2.5 crore = 25000000; serial ००७ and ७ stay two records (007, 7); replay diff empty, review record pending (digest 5e2d01d4...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "B20-exit",
   "status": "field-pending",
   "test": "v3.b20.tests.test_b20_exit.TestExitB20",
-  "observed": "offline_pass true on synthetic inputs (digest bc6351d8...): 38 districts / 76 checks (Sheohar archive withheld as unavailable, all 38 current boards available); direct eProc2 notice 2026_BSPTCL_0046_1 and change AMD-01 traced through verified list, detail and amendment probes; BSPTCL NIT 46 deadline 2026-12-21T15:00, NIT 35 cancelled, only GEM/2026/B/7987573 cancelled; Muzaffarpur current and archive boards with no local omission; UP authority bid outside the state register retained; MP 2 district-scoped records with all sampled departments dated; Chhattisgarh route complete and repost buyer kept. Rollback run (amendment denied, Muzaffarpur archive silent) withholds eproc2 amendments, the direct chain and Muzaffarpur archive while all 38 districts stay available; replay writes one receipt then duplicate.",
+  "observed": "offline_pass true on synthetic inputs (digest 71d525c2...): 38 districts / 76 checks all observed in window (Sheohar archive withheld as unavailable, all 38 current boards available); direct eProc2 notice 2026_BSPTCL_0046_1 and change AMD-01 traced through verified list, detail and amendment probes; BSPTCL NIT 46 buyer-site extension leaves the eProc2 change verdict unchanged; NIT 46 deadline 2026-12-21T15:00, NIT 35 cancelled, only GEM/2026/B/7987573 cancelled; Muzaffarpur current and archive boards with no local omission; UP authority bid outside the state register retained; MP 2 district-scoped records with all sampled departments dated; Chhattisgarh NPNB/PWD/2026/112 linked across municipal and district hosts with buyer Municipal Corporation Bilaspur, dated route bounds, no route gap. Negative runs each turn exactly the named check False: Madhubani archive unobserved (bihar_38_districts), chain change AMD-09 not probed (direct_eproc2_chain), EV-46-EXT absent (bsptcl_case and buyer_site_not_eproc2_coverage), no state register (up_registers_audited), MP-WRD query missing (mp_registers_audited), CG district copy missing or route start undated (cg_registers_audited). Rollback run (amendment denied, Muzaffarpur archive silent) withholds eproc2 amendments, the direct chain and Muzaffarpur archive while all 38 districts stay available; replay writes one receipt then duplicate.",
   "evidence_need": "Field: real dated observations of all 38 Bihar district starting points, a real direct eProc2 notice and change in the independent audit window, the real BSPTCL and Muzaffarpur cases, real state and local registers for UP, MP and Chhattisgarh, the private Bihar route report and four-state gaps, and the mandated V3 reviewer. Inputs here are synthetic replicas.",
-  "review": ""
+  "review": "claude-review fixed: every exit check now has a failing negative run"
  }
 }

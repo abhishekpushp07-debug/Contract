@@ -38,7 +38,7 @@ def run_g1():
 
 
 class TestB22_01(B22Case):
-    """B22.01 A central ministry with a Delhi pin code stays outside the Delhi government buyer count."""
+    """B22.01 Pin 110001 on a ministry notice leaves the GNCTD buyer set at three."""
 
     def test_a_original(self):
         out = run_01()
@@ -129,7 +129,7 @@ class TestB22_03(B22Case):
 
 
 class TestB22_04(B22Case):
-    """B22.04 A transit operator buying electricity stays the buyer when a utility hosts the notice."""
+    """B22.04 Rehosting PWR-1 on the power company's domain leaves dl:transit as purchaser."""
 
     def test_a_original(self):
         out = run_04()

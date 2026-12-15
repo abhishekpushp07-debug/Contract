@@ -38,7 +38,7 @@ def run_g4():
 
 
 class TestB22_16(B22Case):
-    """B22.16 A legacy regional link alone cannot establish current Ladakh coverage."""
+    """B22.16 With the PWD bid gone, la:pwd reads uncovered and the old link survives only as a lead."""
 
     def test_a_original(self):
         out = run_16()

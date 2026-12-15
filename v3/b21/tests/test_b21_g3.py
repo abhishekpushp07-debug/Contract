@@ -39,7 +39,7 @@ def run_g3():
 
 
 class TestB21_11(B21Case):
-    """B21.11 An invitation available only through the Himachal PWD remains a state portal omission."""
+    """B21.11 A PWD reference missing from the same-date state extract is logged as an omission."""
 
     def test_a_original(self):
         out = run_11()
@@ -71,7 +71,7 @@ class TestB21_11(B21Case):
 
 
 class TestB21_12(B21Case):
-    """B21.12 Road chainage and named endpoints establish the hill section independently of a nearby town."""
+    """B21.12 The section is fixed by road, chainage and landmarks; the nearby town is context only."""
 
     def test_a_original(self):
         out = run_12()
@@ -102,7 +102,7 @@ class TestB21_12(B21Case):
 
 
 class TestB21_13(B21Case):
-    """B21.13 A hydropower purchaser stays distinct from the water agency on the same river."""
+    """B21.13 Tender histories follow the contracting entity, not the shared river."""
 
     def test_a_original(self):
         out = run_13()
@@ -129,7 +129,7 @@ class TestB21_13(B21Case):
 
 
 class TestB21_14(B21Case):
-    """B21.14 A rural board notice hosted by a district keeps the board's issuing office."""
+    """B21.14 District hosting and page headings do not change the signing board."""
 
     def test_a_original(self):
         rural, dc = run_14()
@@ -159,7 +159,7 @@ class TestB21_14(B21Case):
 
 
 class TestB21_15(B21Case):
-    """B21.15 A superseded Himachal revision stays traceable when a later notice changes the terms again."""
+    """B21.15 Earlier revisions stay in the chain; a repeated delivery is noted, not re-applied."""
 
     def test_a_original(self):
         out = run_15()
@@ -187,7 +187,7 @@ class TestB21_15(B21Case):
 
 
 class TestGroupB21_3(B21Case):
-    """B21-3 A road section passing a town is not necessarily in that town."""
+    """B21-3 Chainage, not the town on or near the road, places the hill section."""
 
     def test_group_check(self):
         out = run_g3()

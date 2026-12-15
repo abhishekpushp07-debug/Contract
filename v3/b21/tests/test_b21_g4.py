@@ -40,7 +40,7 @@ def run_g4():
 
 
 class TestB21_16(B21Case):
-    """B21.16 An Uttarakhand department absent from the portal directory stays in the buyer roster."""
+    """B21.16 Portal directory gaps queue a department; they never drop it from the roster."""
 
     def test_a_original(self):
         out = run_16()
@@ -70,7 +70,7 @@ class TestB21_16(B21Case):
 
 
 class TestB21_17(B21Case):
-    """B21.17 A bridge name without location evidence leaves its district unresolved."""
+    """B21.17 Without a site line in the schedule, a bridge gets no district, only name candidates."""
 
     def test_a_original(self):
         bridge, water = run_17()
@@ -132,7 +132,7 @@ class TestB21_18(B21Case):
 
 
 class TestB21_19(B21Case):
-    """B21.19 A district copy of a municipal invitation keeps the municipality's reference and date."""
+    """B21.19 The enclosure's reference and issue date survive a late district upload."""
 
     def test_a_original(self):
         out = run_19()
@@ -159,7 +159,7 @@ class TestB21_19(B21Case):
 
 
 class TestB21_20(B21Case):
-    """B21.20 An amendment with a conflicting tender number stays unmatched despite the same project title."""
+    """B21.20 A different cited tender ID blocks the match even when titles agree."""
 
     def test_a_original(self):
         main, sibling = run_20()
@@ -184,7 +184,7 @@ class TestB21_20(B21Case):
 
 
 class TestGroupB21_4(B21Case):
-    """B21-4 A project name alone cannot prove its district."""
+    """B21-4 Only a schedule site line assigns a district; names in titles do not."""
 
     def test_group_check(self):
         out = run_g4()

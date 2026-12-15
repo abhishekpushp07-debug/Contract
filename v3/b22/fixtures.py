@@ -95,7 +95,7 @@ def registry():
 
 # ---------------------------------------------------------------- group 1: Delhi
 def delhi_notices(add_ministry=False):
-    """B22.01 In-window Delhi notices; the change adds a central ministry notice carrying a Delhi pin code."""
+    """B22.01 Five DJB/PWD/DoE notices; the variant appends DL-N6 from in:moc at pin 110001."""
     rows = [
         {"id": "DL-N1", "ref": "2026_DJB_298986_1", "office": "dl:djb", "pin": "110005", "published": "2026-12-02"},
         {"id": "DL-N2", "ref": "2026_DJB_299010_1", "office": "dl:djb", "pin": "110005", "published": "2026-12-03"},
@@ -227,7 +227,7 @@ UT_OFFICES = [
 
 
 def ut_invitations(drop_department=False):
-    """B22.07 Signed UT invitations; the change keeps the Chandigarh address but removes the signing department."""
+    """B22.07 Two signed UT invitations; the variant drops CH-T1's department line."""
     rows = [
         {"id": "CH-T1", "address": "Construction Division No. 1, Sector 9, Chandigarh 160009",
          "signature": {"officer": "Executive Engineer",
@@ -343,7 +343,7 @@ def jk_civic(one_heading=False):
 
 
 def jk_projects(shared=False):
-    """B22.14 Power and water projects; the change gives the water project the power division's site coordinates."""
+    """B22.14 Two PDD-ED2 jobs and one JSD-WD04 job; the variant puts JSD-P1 at PDD-P1's lat/lon."""
     power_site = {"lat": "32.7301", "lon": "74.8605"}
     return [
         {"id": "PDD-P0", "division": "jk:pdd-ed2", "ref": "PDD/ED-II/2026-27/03", "site": {"lat": "32.7105", "lon": "74.8502"}},
@@ -396,7 +396,7 @@ def la_channels(drop_bid=False):
 
 
 def la_invitations(legacy_prefix=False):
-    """B22.17 Signed Ladakh works invitations; the change inserts an older regional prefix into the Leh reference."""
+    """B22.17 Two signed Ladakh works invitations; the variant prepends JK/ to LA-W1."""
     return [
         {"id": "LA-W1", "reference": ("JK/" if legacy_prefix else "") + "UTL/PWD/LEH/2026-27/112",
          "signature": "Executive Engineer, PWD Division Leh"},
@@ -415,7 +415,7 @@ def la_district_notices(same_serial=False):
 
 
 def la_council_purchases(district_banner=False):
-    """B22.19 Council purchases; the change publishes the Leh purchase under the district office banner."""
+    """B22.19 Two council purchases; the variant shows LC-1 under the Deputy Commissioner's heading."""
     return [
         {"id": "LC-1", "ref": "LAHDC/L/W/2026-27/19", "signing_clause": "Signed for Executive Councillor Works LAHDC Leh",
          "banner": "Office of the Deputy Commissioner Leh" if district_banner else "Executive Councillor Works LAHDC Leh"},
@@ -466,7 +466,7 @@ def office_directory(same_name=False):
 
 
 def board_postings(repost=False):
-    """B22.22 Verified postings across UT boards; the change reposts the national invitation on a second UT board."""
+    """B22.22 Verified postings on four UT boards; the variant adds P6, a dl-board copy of the CPWD invitation."""
     rows = [
         {"id": "P1", "invitation": "CPWD/CHD/2026-27/14", "office": "in:cpwd-chd", "board": "ch-board", "verified": True},
         {"id": "P2", "invitation": "CD1/2026-27/88", "office": "ch:eng-cd1", "board": "ch-board", "verified": True},

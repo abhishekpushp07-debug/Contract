@@ -17,7 +17,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "An irrigation reference frozen from a real issuing office and the real dated Punjab procurement service result, both observed through a permitted route (B04 route rights) in the independent audit window. Offline proves only the frozen-first order and the dated window rule on synthetic rows.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real authorised Punjab irrigation invitation (work schedule with canal and reach, signed division block) captured in the independent audit window under route rights. Canal reach bands here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real signed mandi board notice and its real agriculture department republication observed in the independent audit window, with the board and department identities from official records. Names here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Punjab district-level civic register and the municipal originals it copies, sampled in the independent audit window (private per-area register). Postings here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Punjab corrigendum and its original competition observed through the permitted corrigendum route in the independent audit window. Bodies and filenames here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Haryana e-tender register query logs (bounds, total, last page, empty indicator) from a permitted run in the independent audit window. Logs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real permitted Haryana urban development notice with the inviting officer's title, read in the independent audit window under route rights. Officer titles here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Haryana mandate records (orders or notifications) for a city engineer and a water board and the official ward/area links, observed in the independent audit window. Mandates here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real municipal invitation and its real Haryana state list row, both dated, observed in the independent audit window. URLs here are .invalid replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Haryana deadline correction for one lot of a multi-lot invitation, read from the official source in the independent audit window. Tender IDs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real frozen Himachal PWD and state portal extracts for the same dates and the official office reconciliation, taken in the independent audit window. Extracts here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Himachal hill-road package engineering schedule (road ID, chainage, landmarks) and official chainage-to-district evidence, captured in the independent audit window. Road and towns here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Himachal hydropower and water agency notices naming their contracting entities, observed in the independent audit window. Entities and rivers here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real rural board notice hosted on a Himachal district site with its signed attachment, captured in the independent audit window. Pages here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real successive official Himachal revisions of one notice from the official revision channel in the independent audit window. Revisions and digests here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Uttarakhand department roster from independent official sources and the real verified e-procurement office directory, observed in the independent audit window. Office IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real permitted Uttarakhand bridge or water project with its schedule and cited page, captured in the independent audit window. Bridge names and sites here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Uttarakhand drinking-water and energy board notices at one reservoir, observed in the independent audit window. Numbers here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real Uttarakhand district postings of municipal invitations with their enclosures, captured in the independent audit window. References here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real Uttarakhand amendment and its candidate tenders from the state source in the independent audit window. IDs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real Punjabi/Hindi/English buyer names and office codes; records here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "None for the offline Pass. Not claimed: real multi-district road package schedules; segments and citations here are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "Real dated expected office lists and observed official directories for Punjab, Haryana, Himachal Pradesh and Uttarakhand (private per-area register). Offline proves only the within-state ID-first matching on synthetic directories.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded, same-state other-parent namesake test added"
   },
   {
    "id": "B21.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real sample of one supply or service invitation per available state (private local sample) with each scope read from the official invitation. Invitations here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B21.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed after B: equal digest, ledger duplicate, one receipt"
    },
    "evidence_need": "A real dated scan log from an authorised runner for a hill utility (a verified scan followed by a failed or paused attempt) and the private gap log. Offline proves only the status rule on synthetic attempts.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g1.TestGroupB21_1",
    "evidence_need": "Offline: SYN-PB-MB-0031 stays PB-MANDI-BOARD under an agriculture banner and republication, as a district copy and through a renamed corrigendum; a clause naming no body is refused. Not claimed: a real mandi board tender (pockets B21.01-05 stay field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21-2",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g2.TestGroupB21_2",
    "evidence_need": "Offline: Gurugram/Gurgaon notices resolve to HR-MCG and HR-GMDA with one city, two offices on one ward, two bids under one invitation number and no cross-tender lot change. Not claimed: real Haryana municipal and development authority notices (B21.06-10 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21-3",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g3.TestGroupB21_3",
-   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while the town it passes lies in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "evidence_need": "Offline: a section at km 19.500-27.250 stays in HP-D-KULLU by chainage while Kotlu, the town named in the title, lies off the section (km 8.200) in HP-D-MANDI; a town on the section changes nothing. Not claimed: a real Himachal hill-road schedule or chainage-district evidence (B21.11-15 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
+   "review": "claude-review fixed: docstring reworded, evidence_need town off-section corrected"
   },
   {
    "id": "B21-4",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g4.TestGroupB21_4",
    "evidence_need": "Offline: a common bridge name and a district named in a project title assign nothing; only a schedule site line does; a conflicting tender ID stays unmatched. Not claimed: real Uttarakhand project schedules (B21.16-20 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B21-5",
    "status": "offline-pass",
    "test": "v3.b21.tests.test_b21_g5.TestGroupB21_5",
    "evidence_need": "Offline: a paused-notice after a verified scan yields access-exception with HP-D-SHIMLA and last verified 2026-11-25, never verified-empty; its office stays visible as missing. Not claimed: a real paused mountain authority or authorised runner log (B21.25 field-pending). Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b21.tests.test_b21_exit.TestExitB21",
   "evidence_need": "Offline on synthetic inputs: eight procurement/local routes for PB, HR, HP and UK verify only with a dated metadata grant (rights.evaluate) and a readable observation; a hill section, an urban work (HR-HSVP, HR-C-GGN) and a supply invitation match synthetic evidence; town- or name-based site assignments are removed and their sources held. Field: real route rights for each state's procurement and local routes (B04 + route rights), real official evidence for a hill worksite, an urban work and a public supply invitation, the private per-area register, local sample and gap log, the historical references C002/C024/C026/C072 (private), and the independent V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

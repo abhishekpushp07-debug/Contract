@@ -68,7 +68,7 @@ class TestB21_21(B21Case):
 
 
 class TestB21_22(B21Case):
-    """B21.22 A road package crossing district boundaries counts once and keeps every evidenced district."""
+    """B21.22 A package spanning two districts is one count with a cited link per district."""
 
     def test_a_original(self):
         out = run_22()
@@ -100,7 +100,7 @@ class TestB21_22(B21Case):
 
 
 class TestB21_23(B21Case):
-    """B21.23 A missing office in one state stays visible despite a namesake in another state's directory."""
+    """B21.23 Directory matching stays inside each state, so another state's namesake hides nothing."""
 
     def test_a_original(self):
         out = run_23()
@@ -120,6 +120,10 @@ class TestB21_23(B21Case):
         same_state["PB"].append({"office_id": None, "parent": "PB-WRD", "name": "Bist Doab Canal Division"})
         local = X.directory_reconcile(F.EXPECTED_OFFICES, same_state)
         self.assertEqual((local["PB"]["alias_matched"], local["PB"]["missing"]), (["PB-WRD-DIV-BIST"], []))
+        other_parent = F.observed_offices()
+        other_parent["PB"].append({"office_id": None, "parent": "PB-PWD", "name": "Bist Doab Canal Division"})
+        foreign = X.directory_reconcile(F.EXPECTED_OFFICES, other_parent)
+        self.assertEqual((foreign["PB"]["alias_matched"], foreign["PB"]["missing"]), ([], ["PB-WRD-DIV-BIST"]))
 
     def test_a_replay(self):
         run_23(namesake=True)
@@ -159,7 +163,7 @@ class TestB21_24(B21Case):
 
 
 class TestB21_25(B21Case):
-    """B21.25 A paused mountain utility stays an access exception with its district and last verified date."""
+    """B21.25 A failed scan after a verified one is an exception carrying district and last good date."""
 
     def test_a_original(self):
         out = run_25()
@@ -186,7 +190,7 @@ class TestB21_25(B21Case):
 
 
 class TestGroupB21_5(B21Case):
-    """B21-5 A paused mountain authority cannot be reported as empty."""
+    """B21-5 A paused hill utility is an access exception, never a verified-empty source."""
 
     def test_group_check(self):
         out = run_g5()

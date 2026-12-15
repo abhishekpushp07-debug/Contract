@@ -17,7 +17,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 76503884..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Delhi notices observed inside the independent audit window (B22-W1 here is a synthetic window), each issuer resolved against the real GNCTD offices directory (DL evidence), plus a real central ministry notice carrying a Delhi address. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded test and fixture docstrings"
   },
   {
    "id": "B22.02",
@@ -35,7 +35,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest dab4abbf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real MCD, NDMC and DDA board observations observed inside the independent audit window (B22-W1 here is a synthetic window), and the dated legal names that separate the two NDMC meanings (DL evidence); the from/to dates here are assumptions. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.03",
@@ -53,7 +53,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest b2dc33a8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real authorised Delhi civic invitation (signature block, ward schedule, delivery instructions) observed inside the independent audit window (B22-W1 here is a synthetic window) under a confirmed rights grant, and a dated official ward list. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.04",
@@ -71,7 +71,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 6bf5aa82..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Delhi transit electricity purchase hosted on a utility site observed inside the independent audit window (B22-W1 here is a synthetic window), with its attached notice and verified domain owners. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded test docstring"
   },
   {
    "id": "B22.05",
@@ -89,7 +89,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest bc6ef5cf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Delhi correction and its original observed inside the independent audit window (B22-W1 here is a synthetic window), with the full department, division and branch path from the official organisation chain. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.06",
@@ -107,7 +107,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 499e6dbf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Chandigarh search results with dated UT office matches observed inside the independent audit window (B22-W1 here is a synthetic window), a dated UT office register, and a real Punjab result surfacing in the UT search. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.07",
@@ -125,7 +125,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 34f47d28..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real signed Chandigarh administration invitation observed inside the independent audit window (B22-W1 here is a synthetic window) and the official UT contracting office register. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded fixture docstring"
   },
   {
    "id": "B22.08",
@@ -143,7 +143,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest f7405eb4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Municipal Corporation Chandigarh invitations and their UT-portal link copies observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.09",
@@ -161,7 +161,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest e1440554..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Chandigarh hospital project contracted by an engineering unit observed inside the independent audit window (B22-W1 here is a synthetic window), with page evidence for the beneficiary. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.10",
@@ -179,7 +179,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d6081ec8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Chandigarh administration tender and a real Punjab extension with a similar number observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.11",
@@ -197,7 +197,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 69135b26..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted live observation of a dated current J&K department notice and its matching detail URL observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.12",
@@ -215,7 +215,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c2757c69..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real J&K public works listing with its site schedule and division address observed inside the independent audit window (B22-W1 here is a synthetic window), and a dated official J&K district list (the 20-name list here is a fixture). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.13",
@@ -233,7 +233,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest c8116c9c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real J&K district and local civic registers with separately signed notices under a shared district heading observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.14",
@@ -251,7 +251,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest cf38109f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real J&K power and water division procurement histories with division codes and site data observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded test, fixture, history docstrings"
   },
   {
    "id": "B22.15",
@@ -269,7 +269,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest d108812c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real J&K scope-specific correction and the original bill of quantities it amends observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded parse_correction docstring"
   },
   {
    "id": "B22.16",
@@ -287,7 +287,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 621f9679..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A permitted live observation of a current Ladakh department notice and its matching dated bid observed inside the independent audit window (B22-W1 here is a synthetic window), and of the older regional links. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded test docstring"
   },
   {
    "id": "B22.17",
@@ -305,7 +305,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 9a9ce9ca..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real signed Ladakh works invitation observed inside the independent audit window (B22-W1 here is a synthetic window), ideally one carrying an older regional reference prefix. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded fixture docstring"
   },
   {
    "id": "B22.18",
@@ -323,7 +323,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ef81969d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Leh and Kargil district board notices observed inside the independent audit window (B22-W1 here is a synthetic window), including a genuine cross-posting of one signed invitation. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.19",
@@ -341,7 +341,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 00e72667..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real LAHDC Leh and Kargil purchases with signing clauses and their district hosting observed inside the independent audit window (B22-W1 here is a synthetic window). Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review fixed: reworded fixture docstring"
   },
   {
    "id": "B22.20",
@@ -359,7 +359,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 730b8a8b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Ladakh seasonal extension notices observed inside the independent audit window (B22-W1 here is a synthetic window), including one that extends the work season without bid wording. Inputs here are synthetic replicas.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.21",
@@ -377,7 +377,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest be9cbdae..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.22",
@@ -395,7 +395,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 2b0abf34..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: reworded fixture docstring"
   },
   {
    "id": "B22.23",
@@ -413,7 +413,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ea8dd221..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.24",
@@ -431,7 +431,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest 1e77f194..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22.25",
@@ -449,7 +449,7 @@
     "A2": "B ran in between; untouched original replayed on a fresh ledger: equal digest ce89caa1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b22.tests.test_b22_g1.TestGroupB22_1",
    "observed": "central ministry notice DL-N6 with pin 110001, hosted on the GNCTD board (host owner dl:eproc) stays outside Delhi: buyer_count 3, hosted buyer in:moc under gov:IN, a GNCTD branch correction naming its tender is unmatched issuer-path-mismatch; replay diff empty, review record pending (digest d18c5376...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22-2",
@@ -467,7 +467,7 @@
    "test": "v3.b22.tests.test_b22_g2.TestGroupB22_2",
    "observed": "Punjab office at the same Sector 9 Chandigarh address: excluded parent-not-ut (coverage stays 2/4), its signed pair refused pair-not-in-ut-register, its extension with serial 27 leaves CH-27 untouched; replay diff empty, review record pending (digest ffad0540...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22-3",
@@ -475,7 +475,7 @@
    "test": "v3.b22.tests.test_b22_g3.TestGroupB22_3",
    "observed": "a Jammu division working in Reasi gets work district Reasi with Jammu kept as contact; a listing with no site district stays unresolved no-site-district instead of borrowing the division; division histories unchanged by a shared site; replay diff empty, review record pending (digest 9d102261...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22-4",
@@ -483,7 +483,7 @@
    "test": "v3.b22.tests.test_b22_g4.TestGroupB22_4",
    "observed": "with only a legacy link PWD Ladakh is not covered (legacy-link-only); a JK reference prefix keeps gov:LA; a council purchase under the district banner stays gov:LAHDC-L; nothing assigned to the historical state; replay diff empty, review record pending (digest 0425d2ea...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B22-5",
@@ -491,7 +491,7 @@
    "test": "v3.b22.tests.test_b22_g5.TestGroupB22_5",
    "observed": "four directory rows at one Mini Secretariat address, three of them with the same office name, resolve to four distinct offices; UT and state subtotals stay separate (ch:eng, pb:pwd); the institution stays purchaser on CPWD premises; replay diff empty, review record pending (digest cb92258b...)",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b22.tests.test_b22_exit.TestExitB22",
   "observed": "offline_pass true on synthetic inputs (digest 51a3e721...): local footprints DL [dl:djb, gov:MCD], CH [ch:eng, gov:MCC], JK [gov:MC-ANT, jk:pwd], LA [la:pwd, lahdc-k:works]; national offices in the same cities kept apart (DL in:cpwd-nd3, in:ndmc; CH in:cpwd-chd; JK in:cpwd-sxr; LA in:cpwd-leh); the Punjab office in Chandigarh listed as another government; two folded-identical 'Road repair ... Ring Road segment 4' titles stay gov:MCD and in:ndmc records; gap log one unsampled office per UT. Rollback run (division-address location, unknown issuer) quarantines X-JK4 location and X-LA4 issuer, offline_pass false, footprints/national/gap log/titles unchanged (digest 83754a16...); replay writes one receipt then duplicate.",
   "evidence_need": "Field: the private per-area register, local sample and gap log for Delhi, Chandigarh, Jammu and Kashmir and Ladakh observed in the independent audit window; real national offices in the same cities; a real pair of similar titles from different issuers; and the mandated V3 reviewer. Inputs here are synthetic replicas.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

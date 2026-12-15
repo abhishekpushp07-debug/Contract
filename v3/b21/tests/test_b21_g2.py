@@ -148,7 +148,7 @@ class TestB21_09(B21Case):
 
 
 class TestB21_10(B21Case):
-    """B21.10 An extension for one Haryana lot leaves the other lots' closing times intact."""
+    """B21.10 A single-lot correction moves only that lot's closing time."""
 
     def test_a_original(self):
         out = run_10()
@@ -177,7 +177,7 @@ class TestB21_10(B21Case):
 
 
 class TestGroupB21_2(B21Case):
-    """B21-2 Similar city names cannot merge municipal and development authorities."""
+    """B21-2 Gurugram/Gurgaon spellings never fold MCG and GMDA into one body."""
 
     def test_group_check(self):
         out = run_g2()
