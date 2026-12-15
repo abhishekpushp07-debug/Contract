@@ -39,8 +39,9 @@ def detail(n, **changes):
     return fields(n, **({"status": "Published", "stage": "To_be_Opened"} | changes))
 
 
-def store():
-    """Three open tenders on two portals, and one row for each reason to leave a row out."""
+def store(fetched=STAMP):
+    """Three open tenders on two portals, and one row for each reason to leave a row out. Each portal's
+    newest last_seen is `fetched`, on a row that is closed anyway (so the open records do not change)."""
     demo = {
         A: entry(fields(100001, title="Desilting of Storm Water Drain Reach 1", reference="DWB/SWD/001/2026-27"),
                  detail(100001)),
@@ -53,17 +54,19 @@ def store():
         "2026_DEMO_100007_1": entry(fields(100007, closing=None)),
         "2026_DEMO_100008_1": entry(fields(100008, org_chain=None)),
         "2026_DEMO_100009_1": entry(fields(100009, org_chain=["Demo " * 60 + "Board"])),  # 305 characters
-        "2026_DEMO_100010_1": entry(fields(100010, closing=STAMP)),  # closes at the export instant
+        "2026_DEMO_100010_1": entry(fields(100010, closing=STAMP), seen=fetched),  # closes at the export instant; the newest fetch
     }
     alt = {C: entry(fields(200001, code="ALT", reference="DRD/W4/07/2026", org_chain=[ROADS, "Drains Division"],
                            title="Construction of storm water drain at Ward 4", published="2026-12-16T05:00:00Z",
-                           closing="2026-12-24T05:30:00Z"), seen="2026-12-19T09:15:00Z")}
+                           closing="2026-12-24T05:30:00Z"), seen="2026-12-19T09:15:00Z"),
+           # a closed row: the newest fetch of this portal, so the portal is fresh
+           "2026_ALT_200002_1": entry(fields(200002, code="ALT", closing="2026-12-19T09:30:00Z"), seen=fetched)}
     lost = {"2026_LOST_300001_1": entry(fields(300001, code="LOST"))}  # no portal origin recorded
     return {"demo": demo, "alt": alt, "lost": lost}
 
 
 ORIGINS = {"demo": ORIGIN, "alt": ORIGIN_B}
-EXCLUDED = {"absent": 1, "buyer-invalid": 1, "closed": 2, "missing-buyer": 1, "missing-closing": 1,
+EXCLUDED = {"absent": 1, "buyer-invalid": 1, "closed": 3, "missing-buyer": 1, "missing-closing": 1,
             "missing-title": 1, "no-origin": 1, "withdrawn": 1}
 
 

@@ -15,7 +15,7 @@ SHA = "67f9362a2e2df21b25c3360c15d7db23a37e654850a5d3ac875e750c91315f0c"
 NAME = f"gepnic-{SHA[:16]}.json"
 MANIFEST = ('{"count":3,"edition":"%s","file":"%s","generated_at":"2026-12-20T06:00:00Z",'
             '"stale_after":"2026-12-20T12:00:00Z"}' % (SHA, NAME)).encode()
-SUMMARY = dict(status="written", exported=3, excluded=f.EXCLUDED, edition=SHA, changed=True)
+SUMMARY = dict(status="written", exported=3, excluded=f.EXCLUDED, edition=SHA, changed=True, generated_at=f.STAMP)
 
 
 class Write(f.Offline):

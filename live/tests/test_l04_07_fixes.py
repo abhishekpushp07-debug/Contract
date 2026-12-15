@@ -41,10 +41,10 @@ class Fixes(f.Offline):
         before = f.files(self.dir)
         self.assertEqual(self.main(f.STAMP), (2, REFUSED))
         self.assertEqual(f.files(self.dir), before)
-        f.write_state(self.state)
+        f.write_state(self.state, f.store("9999-12-31T20:00:00Z"))  # a fresh fetch, whose stale_after leaves the calendar
         before = f.files(self.dir)
         self.assertEqual(self.main("9999-12-31T20:00:00Z"), (2, REFUSED.replace('"excluded":{}', (
-            '"excluded":{"absent":1,"closed":7,"missing-buyer":1,"missing-closing":1,"missing-title":1,"withdrawn":1}'))))
+            '"excluded":{"absent":1,"closed":7,"missing-buyer":1,"missing-closing":1,"missing-title":1,"portal-not-recent":1,"withdrawn":1}'))))
         self.assertEqual(self.main("9999-12-31T23:59:00-01:00"), (2, ""))  # argparse refuses it
         self.assertEqual(f.files(self.dir), before)
 

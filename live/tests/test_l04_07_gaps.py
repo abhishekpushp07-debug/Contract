@@ -38,7 +38,7 @@ class Gaps(f.Offline):
             (self.editions / "current.json").write_bytes(st.canon(bad))
             self.assertEqual(self.export(f.NOW + timedelta(minutes=1))[1]["changed"], True, damage)
             self.assertEqual(json.loads((self.editions / "current.json").read_bytes())["stale_after"],
-                             "2026-12-20T12:01:00Z")
+                             "2026-12-20T12:00:00Z")  # generated_at is the fetch, not the export
             self.assertEqual(f.files(self.editions)[NAME], edition)  # the edition itself is not rewritten
         before = f.files(self.dir)
         self.assertEqual(self.export(f.NOW + timedelta(minutes=2))[1]["status"], "unchanged")

@@ -12,26 +12,40 @@ Map: id "gepnic-<portal code>-<tenderId>"; buyer and division are the first and 
 organisation chain; source is the portal origin + "/", because GePNIC has no stable public link
 to one tender; one lot "notice" has the closing time in IST as its deadline. State, district and
 city are never set: an issuer's office is not a worksite.
+Age: a portal's freshness is the newest last_seen among its entries (a stamp after `now` counts as
+`now`), the time of its latest successful read. Individual tenders are never age-filtered, since a
+large portal re-lists a rarely visited organisation only every few days. A portal whose freshness
+is older than PORTAL_MAX_AGE (24 h) before `now` has all its rows excluded as "portal-not-recent"
+(exactly 24 h old is kept, 24 h and 1 s is excluded). A last_seen that is no store stamp refuses the
+export. generated_at of the edition is the newest freshness over all portals, never `now` itself
+(an empty store gives `now`), so a stopped fetcher cannot make old tenders look current.
 Select: a row is exported only when it is still listed, not withdrawn, has a title, a buyer and a
 closing time, was published by `now` and not after it closes, and closes after `now`. Each excluded
-row is counted under its first reason.
+row is counted under its first reason; the order is portal-not-recent (the whole portal, checked
+first), absent, withdrawn, not-published, missing-title, missing-buyer, missing-closing, the
+*-invalid dates, closes-before-published, published-in-future, closed, no-origin, then the record
+refusals id-invalid and buyer-invalid.
 Write: records sorted by (deadline, id) as canonical JSON (sorted keys, no spaces, UTF-8, no final
 newline) in a file named gepnic-<first 16 hex digits of its sha256>.json, so equal content has an
 equal name. With no open row the edition is empty ([], count 0), so closed tenders vanish. The
 edition goes to a temp file in E, is fsynced and renamed, then current.json follows the same way.
-current.json also carries stale_after, generated_at + 6 h. The site drops each lot at its own IST
+current.json also carries generated_at (the newest fetch, see Age) and stale_after, generated_at + 6 h. The site drops each lot at its own IST
 deadline and, from stale_after on, serves no live records (X-Edition-Refresh: stale) until a newer
 manifest arrives, so neither a passed deadline nor a stopped exporter shows a closed tender as open.
-Nothing is written while current.json names the same bytes with a stale_after no later than a
-fresh one and at least 3 h away; with less left, current.json alone is rewritten. After a write
+Nothing is written while current.json names the same edition with the same generated_at and
+stale_after; a changed edition or a newer fetch rewrites it. If stale_after is already at or before
+`now` (the fetcher has stopped) the export is "stale": the edition and current.json are still written
+(once, then unchanged) with the old generated_at and stale_after, never moved forward, so the site
+serves no live records and says stale; exit 0. After a write
 the 3 newest gepnic-*.json files are kept, by modification time and best effort, the one
 current.json names is never deleted, and .gepnic-*.tmp files over an hour old are removed. Run one
 exporter at a time per editions directory.
 
-Exit codes: 0 written or unchanged; 2 refused, with nothing written and the last good edition
+Exit codes: 0 written, unchanged or stale; 2 refused, with nothing written and the last good edition
 kept (a record that fails the checks of validate() in lib/search.ts, a URL that WHATWG would
 reject, an edition over 64 MiB, a date beyond year 9999, E or S missing or not a directory, a
-missing store or corrupt state); 3 I/O error. stdout is one JSON line of counts: status,
+missing store or corrupt state); 3 I/O error. stdout is one JSON line of counts: status
+(written, unchanged, stale, refused or io-error), generated_at (the stamp, absent when refused),
 exported, excluded (by reason), edition (sha256 or null), changed, and the reasons of a refusal.
 It never holds tender text.
 """
@@ -55,6 +69,7 @@ IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
 LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
 KEEP = 3  # edition files kept after a write, the current one included
 CAP = timedelta(hours=6)  # the longest an edition is served without a newer export
+PORTAL_MAX_AGE = timedelta(hours=24)  # a portal not read for longer is not exported
 TMP_AGE = 3600  # seconds after which a leftover temp file is removed
 BUYER_LIMIT = 256  # buyerNameLimit in lib/catalogue.ts, in UTF-16 code units as JS counts
 EDITION = re.compile(r"gepnic-[0-9a-f]{16}\.json")
@@ -67,7 +82,7 @@ _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _LOCAL = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T(?:[01][0-9]|2[0-3]):[0-5][0-9])?")
 _HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 _NUMBER = re.compile(r"[0-9]+|0[xX][0-9a-fA-F]*")  # WHATWG reads such a last label as IPv4
-_STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
@@ -105,6 +120,19 @@ def _instant(stamp):
         return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     except (TypeError, ValueError):
         return None
+
+
+def freshness(store, now):
+    """{portal code: newest last_seen, capped at now} for the portals with an entry. Refused when a
+    last_seen is no store stamp."""
+    fresh = {}
+    for code, rows in store.items():
+        seen = [_instant(entry.get("last_seen") if isinstance(entry, dict) else None) for entry in rows.values()]
+        if None in seen:
+            raise Refused("last-seen-invalid")
+        if seen:
+            fresh[code] = min(max(seen), now)
+    return fresh
 
 
 def merged(entry):
@@ -177,9 +205,11 @@ def exclusion(entry, origin, now):
 def select(store, origins, now):
     """(records sorted by (deadline, id), {reason: count}) for the rows open at `now`."""
     records, excluded = [], Counter()
+    fresh = freshness(store, now)
     for code in sorted(store):
+        old = code in fresh and fresh[code] < now - PORTAL_MAX_AGE
         for tender_id, entry in sorted(store[code].items()):
-            reason = exclusion(entry, origins.get(code), now)
+            reason = "portal-not-recent" if old else exclusion(entry, origins.get(code), now)
             record = None if reason else to_tender(code, origins[code], tender_id, entry)
             reason = reason or _row_refusal(record)
             if reason:
@@ -288,16 +318,14 @@ def stale_after(now):
     return now.replace(microsecond=0) + CAP
 
 
-def _kept(root, digest, name, count, until, now):
-    """True when current.json is a manifest the site accepts that names this edition with a
-    stale_after no later than until and at least half the cap away. Anything else, an older or
-    damaged manifest included, is rewritten."""
+def _kept(root, digest, name, count, generated, until):
+    """True when current.json is a manifest the site accepts that names this edition with exactly
+    this generated_at and stale_after. Anything else, an older or damaged manifest included, is
+    rewritten."""
     try:
         m = json.loads((root / "current.json").read_bytes())
-        old = _instant(m["stale_after"])
         return (set(m) == _MANIFEST_KEYS and (m["edition"], m["file"], m["count"]) == (digest, name, count)
-                and isinstance(m["generated_at"], str) and _STAMP.fullmatch(m["generated_at"]) is not None
-                and old is not None and now + CAP / 2 <= old <= until)
+                and m["generated_at"] == generated.strftime(STAMP) and m["stale_after"] == until.strftime(STAMP))
     except (OSError, ValueError, TypeError, KeyError):
         return False
 
@@ -324,20 +352,20 @@ def prune(root, current):
         pass  # the next write prunes again
 
 
-def publish(root, payload, records, now):
+def publish(root, payload, records, generated):
     """(sha256, changed). Writes the edition unless it is already in place, then current.json,
     unless the manifest can be kept."""
     digest, count = sha256(payload).hexdigest(), len(records)
     name = f"gepnic-{digest[:16]}.json"
-    until = stale_after(now)  # before any write: it can overflow
+    until = stale_after(generated)  # before any write: it can overflow
     in_place = _bytes(root / name) == payload
-    if in_place and _kept(root, digest, name, count, until, now):
+    if in_place and _kept(root, digest, name, count, generated, until):
         return digest, False
     if not in_place:
         write_atomic(root / name, payload)
     write_atomic(root / "current.json", st.canon(
-        {"count": count, "edition": digest, "file": name, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-         "stale_after": until.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+        {"count": count, "edition": digest, "file": name, "generated_at": generated.strftime(STAMP),
+         "stale_after": until.strftime(STAMP)}))
     prune(root, name)
     return digest, True
 
@@ -365,14 +393,18 @@ def export(state_dir, editions_dir, now):
             raise Refused("editions-dir-missing")
         store, origins = _state(state_dir)
         records, summary["excluded"] = select(store, origins, now)
-        summary["edition"], summary["changed"] = publish(root, render(records), records, now)
+        generated = max(freshness(store, now).values(), default=now)
+        summary["edition"], summary["changed"] = publish(root, render(records), records, generated)
+        summary["generated_at"] = generated.strftime(STAMP)
+        stale = stale_after(generated) <= now
     except Refused as refused:
         return 2, summary | {"reasons": [refused.args[0]]}
     except OverflowError:  # a date that leaves the calendar once converted
         return 2, summary | {"reasons": ["date-out-of-range"]}
     except OSError:
         return 3, summary | {"status": "io-error"}
-    return 0, summary | {"status": "written" if summary["changed"] else "unchanged", "exported": len(records)}
+    status = "stale" if stale else "written" if summary["changed"] else "unchanged"
+    return 0, summary | {"status": status, "exported": len(records)}
 
 
 # L04.05 Entry.
