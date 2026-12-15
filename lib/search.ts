@@ -296,6 +296,7 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
   // Counts within one worksite state: each tender counts once if any lot is in that state.
   const stateLabelCache = new Map<string, typeof archiveLabels>();
   const stateLabels = (state: string, national: boolean) => {
+    if (!states.includes(state)) return []; // an unknown state lists nothing and is never cached
     const key = (national ? 'n:' : 'a:') + state;
     let rows = stateLabelCache.get(key);
     if (!rows) {
