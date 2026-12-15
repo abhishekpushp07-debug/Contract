@@ -9,7 +9,12 @@ the details of up to N of its stored rows that are open, still listed and have n
 published first (ties by tender id, rows without published last), through the same budget, spacing, wall
 and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more.
 L10.08 --backfill-more N: after the organisations' lists, up to N more stored open tenders without a detail, while budget and wall last.
-L10.09 --feed-again: after the organisation lists, read the feed once more and detail its new rows, so new organisations are found twice as often."""
+L10.09 --feed-again: after the organisation lists, read the feed once more and detail its new rows, so new organisations are found twice as often.
+L10.21 --no-lists (Run lists=False): a second pass right after the main live job reads only details. After the same discovery and
+origin check it skips the feed, seeds, organisation lists and feed-again, and reads --backfill rows (first sight) and then
+--backfill-more rows (second reads) within the usual budget, wall and spacing. The cursor is left alone; the registry still learns
+each detail's organisation, as in a normal run, so the next list run reads that organisation's list. The portal report carries
+lists=False (a normal run adds no such key); it is refused with --backfill 0 and --backfill-more 0."""
 import argparse
 from collections import namedtuple
 from datetime import datetime, timezone
@@ -297,11 +302,12 @@ class Stop(Exception):
 
 
 class Run:
-    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, backfill_more=0, feed_again=False, seeds=None):
+    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, backfill_more=0, feed_again=False, seeds=None, lists=True):
         self.dir, self.ex, self.budget, self.wall, self.details = Path(state_dir), executor, budget, wall, details
         self.backfill = backfill  # L10.03
         self.backfill_more = backfill_more  # L10.08
         self.feed_again = feed_again  # L10.09
+        self.lists = lists  # L10.21
         self.t0 = executor.mono()
         self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
         for name in ("registry", "cursor", "store", "portals", "hosts", "seeds", "misses"):  # L07.01 last tries; L10.05 misses
@@ -435,6 +441,8 @@ def run_portal(run, name, origin, path="/"):
     """One portal: discover, confirm, feed, a few details, a few backfilled details, then known organisations' lists."""
     rep = run.report[name] = dict(status="skipped", reasons=[], details=0, backfilled=0, pages=0, orgs_known=0,
                                   orgs_complete=0)
+    if not run.lists:
+        rep["lists"] = False  # L10.21
     try:
         _portal(run, rep, name, origin, path)
     except HostDown:
@@ -523,6 +531,10 @@ def _portal(run, rep, name, origin, path):
         return skip("code-held-by-another-origin")
     run.meta = run.meta | {"origins": run.meta.get("origins", {}) | {code: origin}}
     key, rep["status"], rep["code"] = f"gepnic:{code}", "ok", code
+    if not run.lists:  # L10.21 details only: no feed, seeds, lists or feed-again, and the cursor is never touched
+        _backfill_rows(run, rep, service, key, code, run.backfill)
+        _backfill_rows(run, rep, service, key, code, run.backfill_more, again=True)
+        return rep
     cur = run.cursor.setdefault(code, {"idx": 0, "listing": None})
 
     _feed(run, rep, service, key, code, "feed")
@@ -673,12 +685,17 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     ap.add_argument("--feed-again", action="store_true",
                     help="after the organisation lists, read the feed once more and detail its new rows, "
                          "so new organisations are found twice as often")
+    ap.add_argument("--no-lists", action="store_true",
+                    help="read only tender details (--backfill rows, then --backfill-more second reads): no feed, "
+                         "seeds, organisation lists or feed-again; the cursor stays as it is, organisations are still learned from details")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
     if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 or args.backfill < 0 or args.backfill_more < 0 \
             or re.search(r"[^\x20-\x7e]", args.contact) or len(args.contact) > 200:
         ap.error("budget and wall must be positive and finite, details, backfill and backfill-more not negative, contact printable")
+    if args.no_lists and args.backfill == 0 and args.backfill_more == 0:
+        ap.error("--no-lists with --backfill 0 and --backfill-more 0 would read nothing")
     state = Path(args.state_dir)
     if (state / KILL).exists():
         _emit(dict(status="stopped", stopped="kill-switch", requests=0, portals={}))
@@ -712,7 +729,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
             transport = lambda *call: default_transport(*call, opener=opener, agent=agent)  # noqa: E731
         try:
             run = Run(state, Executor(transport, clock, sleep, mono), budget=args.budget, wall=args.wall,
-                      details=args.details, backfill=args.backfill, backfill_more=args.backfill_more, feed_again=args.feed_again)
+                      details=args.details, backfill=args.backfill, backfill_more=args.backfill_more, feed_again=args.feed_again, lists=not args.no_lists)
         except OldFormat:
             _emit(dict(status="refused", reasons=["state-format-old: reset the state dir"]))
             return 3
