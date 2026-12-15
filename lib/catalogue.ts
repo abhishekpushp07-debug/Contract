@@ -39,5 +39,5 @@ export type Results = {
   hasSubmissionStarts: boolean;
   departmentPortal?: { name: string; url: string };
   items: Tender[]; total: number; states: string[]; districts: WorksiteDistrict[]; categories: string[];
-  asOf: string; mode: 'archive' | 'live'; next: string | null;
+  asOf: string; mode: 'archive' | 'live'; stale?: true; next: string | null;
 };

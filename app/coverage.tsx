@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { LiveContext } from "./live-context";
 import { ChevronDown } from "lucide-react";
 
 type CoverageSnapshot = typeof import("../lib/search").coverage;
 
 export default function Coverage({ records, asOf }: { records: number; asOf: string }) {
+  const live = useContext(LiveContext);
   const [snapshot, setSnapshot] = useState<CoverageSnapshot>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -27,12 +29,12 @@ export default function Coverage({ records, asOf }: { records: number; asOf: str
   return <details className="coverage">
     <summary>Coverage by state and union territory <ChevronDown size={16}/></summary>
     {error ? <p role="alert">The breakdown for this edition is unavailable. <button className="text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button></p>
-      : !snapshot ? <p role="status">Checking the archive…</p> :
+      : !snapshot ? <p role="status">{live ? "Checking coverage…" : "Checking the archive…"}</p> :
       <>
-        <p>Records with a known worksite can appear in more than one area. A dash means this sample has no identified worksite there. Other tenders may exist.</p>
+        <p>Records with a known worksite can appear in more than one area. A dash means {live ? "no record has" : "this sample has no"} an identified worksite there. Other tenders may exist.</p>
         <p>Of {snapshot.records} records, {snapshot.recordsWithoutAssignedWorksiteState} lack a confirmed state or territory and {snapshot.recordsWithoutAssignedDistrict} lack a confirmed district. They remain available without location filters.</p>
         <p>As of {snapshot.directory.asOf}, the directory has evidence for {snapshot.directory.verifiedDistricts} of its {snapshot.directory.namedDistricts} listed districts. This is a partial list. Filters show districts with recorded worksites.</p>
-        <table aria-label="Archived records by known worksite">
+        <table aria-label={live ? "Records by known worksite" : "Archived records by known worksite"}>
           <thead><tr><th scope="col">Worksite</th><th scope="col">Records</th></tr></thead>
           <tbody>{snapshot.jurisdictions.map(area =>
             <tr key={area.name}><th scope="row">{area.name}</th><td>{area.recordsWithKnownWorksite || "—"}</td></tr>

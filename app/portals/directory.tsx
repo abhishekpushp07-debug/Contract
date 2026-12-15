@@ -45,7 +45,13 @@ const PortalCard = memo(function PortalCard({ portal }: { portal: Portal }) {
   </article>;
 });
 
-export default function Directory() {
+export function DirectoryNote({ live, asOf }: { live: boolean; asOf: string }) {
+  return <p>This partial directory is dated {date(asOf)}. Counts refer to links. {live
+    ? "Live listings on the Discover page come from public portal pages. This directory is reviewed separately and does not show whether a portal is available."
+    : "We do not monitor availability or collect live notices from these sites."}</p>;
+}
+
+export default function Directory({ live = false }: { live?: boolean }) {
   const [filters, setFilters] = useState(emptyPortalQuery);
   const [invalid, setInvalid] = useState(false);
   const [about, setAbout] = useState(false);
@@ -124,7 +130,7 @@ export default function Directory() {
       <div className="hero">
         <div className="wrap">
           <h1>Tender portals</h1>
-          <p><BookOpen size={16}/>Directory · {date(asOf)} · No live listings</p>
+          <p><BookOpen size={16}/>Directory · {date(asOf)} · {live ? "Reviewed separately from live listings" : "No live listings"}</p>
           <form role="search" className="search-box" onSubmit={event => {
             event.preventDefault();
             update({ q: q.trim() });
@@ -199,7 +205,7 @@ export default function Directory() {
         <h2>Finding a tender</h2>
         <p>Choose India for national portals or select a state or union territory for regional sites. Area describes the portal’s scope. Sector includes topics such as notices and awards.</p>
         <p>Open a portal by selecting its name. A separate Source link points to the reference for that address. “Issuer page” means the portal itself is the reference. External links open in a new tab.</p>
-        <p>This partial directory is dated {date(asOf)}. Counts refer to links. We do not monitor availability or collect live notices from these sites.</p>
+        <DirectoryNote live={live} asOf={asOf}/>
         <p>The issuer may publish changes and accept bids on different sites. Follow the instructions in the notice and check for amendments before submitting.</p>
       </div>
     </Modal>}

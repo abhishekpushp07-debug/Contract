@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Bell, ChevronDown, Pause, Play, Trash2 } from "lucide-react";
 
 import type { Tender } from "../lib/catalogue";
@@ -6,6 +6,7 @@ import { issuerTime, lotPath } from "../lib/cards";
 import { filterKeys } from "../lib/filters";
 import { changeId, checkArchive, maxWatches, readWatches, watchKey, watchQuery, type Watch } from "../lib/watches";
 import { date } from "./records";
+import { LiveContext } from "./live-context";
 import { filterLabel } from "./advanced-filters";
 import styles from "./watch-panel.module.css";
 
@@ -14,10 +15,10 @@ const descriptions: Record<string, string> = {
   city: "City", buyer: "Department", scope: "Authority", sort: "Sort",
 };
 
-function describe(query: string) {
+function describe(query: string, live: boolean) {
   return Array.from(new URLSearchParams(query), ([key, value]) => {
     const field = filterKeys.find(k => k === key);
-    if (field) return filterLabel(field, value);
+    if (field) return filterLabel(field, value, live);
     if (key === "amended") return "Amended only";
     return descriptions[key] + " · " + value;
   }).join("  /  ") || "All tenders";
@@ -45,6 +46,7 @@ export function WatchButton({ onOpen }: { onOpen: () => void }) {
 export function WatchPanel({ criteria, items, inSaved }: {
   criteria?: Record<string, string>; items: Tender[]; inSaved: boolean;
 }) {
+  const live = useContext(LiveContext);
   const [selected, setSelected] = useState("");
   const [watches, setWatches] = useState<Watch[]>([]);
   const [ready, setReady] = useState(false);
@@ -94,17 +96,17 @@ export function WatchPanel({ criteria, items, inSaved }: {
     const ctrl = new AbortController();
     pending.current = ctrl;
     setBusy(true);
-    setMessage("Checking the archive…");
+    setMessage(live ? "Checking listings…" : "Checking the archive…");
     try {
       const watch = await checkArchive(query, ctrl.signal, previous);
       if (ctrl.signal.aborted) return;
       const next = previous ? watches.map(w => w === previous ? watch : w) : [watch, ...watches];
       const count = watch.alerts.length - (previous?.alerts.length ?? 0);
-      save(next, !previous ? "Watch saved. Past changes appear under Archive history." :
-        previous.paused ? "Resumed from this archive edition." :
+      save(next, !previous ? "Watch saved. Past changes appear under " + (live ? "History." : "Archive history.") :
+        previous.paused ? (live ? "Resumed from this edition." : "Resumed from this archive edition.") :
         count ? count + (count === 1 ? " new alert." : " new alerts.") : "No new alerts in this edition.");
     } catch {
-      if (!ctrl.signal.aborted) setMessage("Could not check the full archive. Try again or narrow your search to 100 tenders.");
+      if (!ctrl.signal.aborted) setMessage((live ? "Could not check all listings." : "Could not check the full archive.") + " Try again or narrow your search to 100 tenders.");
     } finally {
       if (!ctrl.signal.aborted) setBusy(false);
     }
@@ -119,7 +121,7 @@ export function WatchPanel({ criteria, items, inSaved }: {
   const duplicate = watches.some(w => w.query === query);
   const full = watches.length === maxWatches;
   return <div className={styles.body}>
-    <p>Check the archive here for new notices, closing changes and cancellations. Watches stay in this browser. No background checks or messages.</p>
+    <p>Check {live ? "listings" : "the archive"} here for new notices, closing changes and cancellations. Watches stay in this browser. No background checks or messages.</p>
     <div className={styles.create}>
       <label>What to watch
         <span className={styles.select}>
@@ -131,7 +133,7 @@ export function WatchPanel({ criteria, items, inSaved }: {
         </span>
       </label>
       {query !== undefined ? <>
-        <p>{describe(query)}</p>
+        <p>{describe(query, live)}</p>
         <button className="primary" disabled={!ready || busy || duplicate || full} onClick={() => check(query)}>
           <Bell size={16}/>{duplicate ? "Already watching" : selected ? "Watch this tender" : "Watch this search"}
         </button>
@@ -149,14 +151,14 @@ export function WatchPanel({ criteria, items, inSaved }: {
         <h3><a href={id ? "/?" + new URLSearchParams({ tender: id }) : "/?" + w.query}>{name}</a></h3>
         {!id && w.query && <details>
           <summary>Search criteria</summary>
-          <p>{describe(w.query)}</p>
+          <p>{describe(w.query, live)}</p>
         </details>}
-        <p>{w.paused ? "Paused · " : ""}{w.count} {w.count === 1 ? "match" : "matches"} · Archive of {date(w.checked)}</p>
+        <p>{w.paused ? "Paused · " : ""}{w.count} {w.count === 1 ? "match" : "matches"} · {live ? "Edition of" : "Archive of"} {date(w.checked)}</p>
         {w.unresolved && <p>Some closing changes lack a verified issuer order. Check the lot history before relying on these alerts.</p>}
         <Changes items={w.alerts} label="Alerts"/>
-        <Changes items={w.history} label="Archive history"/>
+        <Changes items={w.history} label={live ? "History" : "Archive history"}/>
         <div className={styles.actions}>
-          {!w.paused && <button className="text-link" disabled={busy} onClick={() => check(w.query, w)}>Check archive</button>}
+          {!w.paused && <button className="text-link" disabled={busy} onClick={() => check(w.query, w)}>{live ? "Check now" : "Check archive"}</button>}
           <button disabled={busy} onClick={() => w.paused ? check(w.query, w) :
             save(watches.map(current => current === w ? { ...w, paused: true } : current), "Paused. Resume starts from the next check.")}>
             {w.paused ? <><Play size={14}/> Resume</> : <><Pause size={14}/> Pause</>}

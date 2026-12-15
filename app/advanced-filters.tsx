@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { CalendarDays, IndianRupee, Files } from "lucide-react";
 import {
-  amounts, choices, dates, FilterError, parseFilters, readFilters, validDay, type FilterFields,
+  amounts, choices, dates, FilterError, liveTrace, parseFilters, readFilters, validDay, type FilterFields,
 } from "../lib/filters";
+import { LiveContext } from "./live-context";
 import { date } from "./records";
 
 const tabs = ["Amounts", "Dates", "Evidence"];
@@ -21,19 +22,20 @@ function rupeeInput(text: string) {
 
 const money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 
-export function filterLabel(key: keyof FilterFields, value: string) {
+export function filterLabel(key: keyof FilterFields, value: string, live = false) {
   if (key in amounts) {
     const amount = Number(value);
     return amounts[key as keyof typeof amounts] + " ₹" + (Number.isFinite(amount) ? money.format(amount) : value);
   }
   if (key in dates) return dates[key as keyof typeof dates] + " " + (validDay(value) ? date(value) : value);
-  const options: Record<string, string> = choices[key as keyof typeof choices];
+  const options: Record<string, string> = live && key === "trace" ? liveTrace : choices[key as keyof typeof choices];
   return Object.hasOwn(options, value) ? options[value] : key + " · " + value;
 }
 
 export default function AdvancedFilters({ initial, hasSubmissionStarts, onApply }: {
   initial: FilterFields; hasSubmissionStarts: boolean; onApply: (values: FilterFields) => void;
 }) {
+  const live = useContext(LiveContext);
   const [tab, setTab] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   function switchTab(index: number) {
@@ -60,7 +62,7 @@ export default function AdvancedFilters({ initial, hasSubmissionStarts, onApply 
     return <label>{label}
       <select aria-label={label} {...control(key)}>
         <option value="">{all}</option>
-        {Object.entries(choices[key]).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        {Object.entries(live && key === "trace" ? liveTrace : choices[key]).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
     </label>;
   }
@@ -148,19 +150,20 @@ export default function AdvancedFilters({ initial, hasSubmissionStarts, onApply 
           </fieldset>
           <p id="start-note">{hasSubmissionStarts
             ? "Only lots with an explicit submission start can match this range."
-            : "No lot in this archive has a documented submission start. Notice issue and bid opening dates are separate events."}</p>
+            : (live ? "No lot has a documented submission start. Notice issue and bid opening dates are separate events."
+              : "No lot in this archive has a documented submission start. Notice issue and bid opening dates are separate events.")}</p>
         </div>
       </section>
       <section {...panel(2)}>
         <h3><Files size={17}/>Lots and evidence</h3>
-        <p>The archive may omit later changes. A missing withdrawal or cancellation does not mean bidding is open.</p>
+        <p>{live ? "This listing" : "The archive"} may omit later changes. A missing withdrawal or cancellation does not mean bidding is open.</p>
         <div className="range-pair">
           {select("lotStatus", "Lot status", "Any status")}
           {select("lots", "Lots per tender", "Any number")}
           {select("documents", "Official documents", "With or without links")}
           {select("trace", "Bidding instructions and corrections", "Any")}
         </div>
-        <p className="filter-note">A linked document is a reference in this archive. Check the issuer’s site for current files and amendments.</p>
+        <p className="filter-note">{live ? "A linked document is a reference to the issuer’s file." : "A linked document is a reference in this archive."} Check the issuer’s site for current files and amendments.</p>
       </section>
     </div>
     {problem && <p className="range-error" id="range-error" role="alert">{problem.message}</p>}

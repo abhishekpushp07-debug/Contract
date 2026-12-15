@@ -213,7 +213,7 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
   return b.score - a.score;
 }
 
-export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' | 'live' = 'archive') {
+export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' | 'live' = 'archive', stale = false) {
   const revision = digest(JSON.stringify([asOf, records, directory]));
   const byId = new Map<string, Tender>();
   const places = new Set<string>(), types = new Set<string>();
@@ -358,7 +358,7 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     const results = page(matches, cursor, criteria);
     const items = results.items.map(({item, lot}) => ({ ...item, matchedLotId: lot.id }));
     const departmentPortal = buyer ? nationalDepartments.get(buyer)?.portal : undefined;
-    return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode,
+    return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode, ...(stale && { stale: true }),
       ...(departmentPortal && { departmentPortal }) };
   }
   return { revision, search, searchBuyers, findTender: (id: string) => byId.get(id) };
@@ -366,10 +366,10 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
 
 // Every view of one edition is derived together, so a response cannot mix editions.
 // Only an empty edition takes its date from the manifest. A record must carry its own observation.
-function publish(data: Tender[], empty?: string, mode: 'archive' | 'live' = 'archive') {
+function publish(data: Tender[], empty?: string, mode: 'archive' | 'live' = 'archive', stale = false) {
   const snapshot = !data.length ? empty : data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
   if (!snapshot) throw new Error('Archive must have a dated observation');
-  const catalogue = makeCatalogue(data, snapshot, mode);
+  const catalogue = makeCatalogue(data, snapshot, mode, stale);
   const coverage = coverageOf(data, snapshot);
   const statePaths = Object.fromEntries(coverage.jurisdictions.map(
     r => [r.name, '/worksites/' + r.key.toLowerCase()]));
@@ -534,7 +534,7 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
     const until = served.edition.staleAfter, stale = until !== undefined && time >= until;
     const closed = stale ? Infinity : passed(plan.closing, time);
     if (view?.plan !== plan || view.closed !== closed) {
-      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf, 'live') };
+      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf, 'live', stale) };
     }
     if (shown?.view !== view || shown.edition !== served.edition) {
       shown = { view, edition: served.edition, catalogue: { ...view.catalogue, edition: stale ? { ...served.edition, stale: true } : served.edition } };

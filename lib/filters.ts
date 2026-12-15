@@ -13,6 +13,8 @@ export const choices = {
   lots: { single: 'Single lot', multiple: 'Multiple lots' },
   trace: { available: 'Archived instructions available', missing: 'No archived instructions' },
 } as const;
+// Live editions carry no archive. Same keys, wording without it.
+export const liveTrace = { available: 'Instructions available', missing: 'No instructions' } as const;
 export const amounts = {
   estimateMin: 'Minimum estimate', estimateMax: 'Maximum estimate',
   emdMin: 'Minimum EMD', emdMax: 'Maximum EMD',

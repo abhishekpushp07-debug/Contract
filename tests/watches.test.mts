@@ -229,3 +229,22 @@ test("generic captions cannot identify issuer orders across documents or silentl
   assert.equal(verified.unresolved, undefined);
   assert.deepEqual(compareArchive(query, [item], "2026-10-06", verified), verified);
 });
+
+test("a watch check accepts live pages and refuses an unknown, mixed or stale mode", async t => {
+  const other = { ...record, id: "second-record" };
+  const read = async (pages: object[]) => {
+    let n = 0;
+    t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(pages[n++]), { headers: { "Content-Type": "application/json" } }));
+    try { return await checkArchive(query, new AbortController().signal); } finally { t.mock.restoreAll(); }
+  };
+  const one = (mode: unknown, extra: object = {}) => ({ mode, items: [record], total: 1, asOf: "2026-12-11", next: null, ...extra });
+  assert.ok(await read([one("live")]));
+  assert.ok(await read([one("archive")]));
+  await assert.rejects(read([one("other")]));
+  await assert.rejects(read([one(undefined)]));
+  await assert.rejects(read([one("live", { stale: true })]));
+  const first = { ...one("live"), total: 2, next: "page2" };
+  const second = { mode: "archive", items: [other], total: 2, asOf: "2026-12-11", next: null };
+  assert.ok(await read([first, { ...second, mode: "live" }]));
+  await assert.rejects(read([first, second]));
+});

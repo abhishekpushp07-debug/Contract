@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
   Archive, ArrowUpRight, Clock3, Radio, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
-import type { LiveStatus } from "../lib/banner";
+import { aboutText, asStale, type LiveStatus } from "../lib/banner";
+import { LiveContext } from "./live-context";
 import { getDiscovery as get, InvalidSearch } from "../lib/discovery-read";
 import { active, date, Modal, ResultCard, TenderDetail } from "./records";
 import { WatchButton, WatchPanel } from "./watch-panel";
@@ -78,6 +79,7 @@ function FilterField({ label, icon: Icon, value, all, options, onChange }: {
 function DepartmentPicker({ value, scope, onChange }: {
   value: string; scope: string; onChange: (buyer: string, scope: string) => void;
 }) {
+  const live = useContext(LiveContext);
   const [national, setNational] = useState(scope === "national");
   const [term, setTerm] = useState("");
   const [pages, setPages] = useState([""]);
@@ -130,18 +132,18 @@ function DepartmentPicker({ value, scope, onChange }: {
       }}><X size={16}/></button>}
     </div>
     <p>{national
-      ? "Selected Union authorities and institutions. Zero means no archived tenders. Choose a zero-count department for its official portal."
-      : "Names appear as listed in the archive. A name alone cannot verify legal identity."}
+      ? "Selected Union authorities and institutions. Zero means no " + (live ? "listed" : "archived") + " tenders. Choose a zero-count department for its official portal."
+      : (live ? "Names appear as listed in the notices." : "Names appear as listed in the archive.") + " A name alone cannot verify legal identity."}
       {" "}<button className="text-link" onClick={() => {
         setNational(!national);
         setPages([""]);
         input.current?.focus();
-      }}>{national ? "Browse archive names" : "Browse National departments"}</button>
+      }}>{national ? (live ? "Browse names" : "Browse archive names") : "Browse National departments"}</button>
     </p>
     <div className="buyer-heading">
       <span role="status">{data ? data.total + (data.total === 1 ? " name" : " names") : failed ? "Search paused" : "Searching…"}</span>
       {value && <button className="text-link" onClick={() => onChange("", scope)}>Clear department</button>}
-      <span>Archive tenders</span>
+      <span>{live ? "Tenders" : "Archive tenders"}</span>
     </div>
     <div className="buyer-list" ref={list} tabIndex={-1}>
       {failed && <div role="alert">Could not load names. <button className="text-link" onClick={() => {
@@ -149,7 +151,7 @@ function DepartmentPicker({ value, scope, onChange }: {
       }}>Try again</button></div>}
       {data?.total === 0 && <div>No matching department names. Try part of a name.</div>}
       {data?.items.map(({ name, count }) => <button key={name} aria-label={name} aria-pressed={value === name}
-        aria-description={count + (count === 1 ? " archived tender" : " archived tenders")} onClick={() => onChange(name, selectedScope)}>
+        aria-description={count + (count === 1 ? (live ? " tender" : " archived tender") : (live ? " tenders" : " archived tenders"))} onClick={() => onChange(name, selectedScope)}>
         {value === name && <Check size={16}/>}<span>{name}</span><b className="count">{count}</b>
       </button>)}
     </div>
@@ -161,12 +163,26 @@ function DepartmentPicker({ value, scope, onChange }: {
   </div>;
 }
 
-export default function Discovery({ initial, statePaths, landing, live }: {
+// The line under the page title. Archive wording is unchanged; a live edition says so with its own time.
+export function Status({ live, inSaved, asOf }: { live?: LiveStatus; inSaved: boolean; asOf: string }) {
+  return <p>{live ? (live.stale ? <Clock3 size={16}/> : <Radio size={16}/>) : <Archive size={16}/>}{inSaved
+    ? "Saved in this browser · " + (live ? "Current listings only" : "Archived records only")
+    : live ? live.text : "Archived sample · " + date(asOf) + " UTC · No live listings"}</p>;
+}
+
+export function AboutSummary({ live, total, asOf }: { live?: LiveStatus; total: number; asOf: string }) {
+  return live
+    ? <p>{aboutText(live, total)}{!live.stale && " The national share of tenders captured is unknown."}</p>
+    : <p>This archive contains {total} records as of {date(asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>;
+}
+
+export default function Discovery({ initial, statePaths, landing, live: served }: {
   initial: Results; statePaths: StatePaths; landing?: Landing; live?: LiveStatus;
 }) {
   const [params, setParams] = useState<Address>({ ...empty, ...landing?.place });
   const landingKey = landing ? query(landing.place) : "";
   const [saved, setSaved] = useState<string[]>([]);
+  const [lapsed, setLapsed] = useState(false);
   const [data, setData] = useState({ key: landingKey, results: landing?.results ?? initial });
   const [selected, setSelected] = useState<{ item: Tender; search?: string }>();
   const [detailError, setDetailError] = useState("");
@@ -193,6 +209,17 @@ export default function Discovery({ initial, statePaths, landing, live }: {
   const key = query({ ...searchValues, cursor });
   const loading = !savedEmpty && data.key !== key && failed?.key !== key;
   const results = data.results;
+  // Staleness arrives with each search body, and from the clock when stale_after passes in an open page.
+  const live = served && (served.stale || results.stale || lapsed) ? asStale(served) : served;
+  const unavailable = !!live?.stale;
+  useEffect(() => {
+    if (served?.staleAt === undefined) return;
+    const wait = served.staleAt - Date.now();
+    if (wait <= 0) { setLapsed(true); return; }
+    if (wait > 2 ** 31 - 1) return;
+    const timer = window.setTimeout(() => setLapsed(true), wait);
+    return () => window.clearTimeout(timer);
+  }, [served?.staleAt]);
   // A deep link with no explicit lot needs the matching lot even beyond page one.
   // Never show the first lot from stale, unfiltered results while resolving it.
   const detailSearch = tender && (buyer || scope || extraCount || (!lot && (selections || q || sort))) ? query({ ...criteria, ids:tender }) : "";
@@ -378,7 +405,7 @@ export default function Discovery({ initial, statePaths, landing, live }: {
   const atLanding = landing && state === landing.place.state && district === (landing.place.district || "") &&
     city === (landing.place.city || "");
   const region = city ? city + " city, " + state : district ? district + " district, " + state : state;
-  return <>
+  return <LiveContext.Provider value={!!live}>
     <a href="#results" className="skip">Skip to results</a>
     <header className="topbar">
       <div className="wrap nav-row">
@@ -398,9 +425,7 @@ export default function Discovery({ initial, statePaths, landing, live }: {
       <div className="hero">
         <div className="wrap">
           <h1>{inSaved ? "Saved tenders" : atLanding ? "Tenders in " + region : "Discover tenders"}</h1>
-          <p>{live ? (live.stale ? <Clock3 size={16}/> : <Radio size={16}/>) : <Archive size={16}/>}{inSaved
-            ? "Saved in this browser · " + (live ? "Current listings only" : "Archived records only")
-            : live ? live.text : "Archived sample · " + date(initial.asOf) + " UTC · No live listings"}</p>
+          <Status live={live} inSaved={inSaved} asOf={initial.asOf}/>
           <noscript>{live
             ? <p>Showing the first page of live listings. Search opens the JSON API. Enable JavaScript for filters and Saved.</p>
             : <p>Showing the first archive page. Search opens the JSON archive. Enable JavaScript for filters and Saved.</p>}</noscript>
@@ -482,7 +507,7 @@ export default function Discovery({ initial, statePaths, landing, live }: {
         </aside>
         <section className="results" aria-label="Tender results">
           <div className="toolbar">
-            <h2 aria-live="polite" aria-atomic="true">{loading ? "Searching…" : failed?.key === key ? "Search paused" : (savedEmpty ? 0 : results.total) + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</h2>
+            <h2 aria-live="polite" aria-atomic="true">{loading ? "Searching…" : failed?.key === key ? "Search paused" : unavailable && !savedEmpty && !results.total ? "Unavailable" : (savedEmpty ? 0 : results.total) + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</h2>
             <WatchButton onOpen={() => setWatching(true)}/>
             <div className="sort">
               <span>Sort by</span>
@@ -504,7 +529,7 @@ export default function Discovery({ initial, statePaths, landing, live }: {
           {selections > 0 && <div className="chips">
             {[...baseKeys, ...filterKeys].map(field => {
               if (!params[field]) return null;
-              const label = field in ranges ? filterLabel(field as keyof typeof ranges, params[field]) :
+              const label = field in ranges ? filterLabel(field as keyof typeof ranges, params[field], !!live) :
                 field === "amended" ? "Amended only" :
                 field === "scope" && scope === "national" ? "National" :
                 params[field] + (field === "district" ? " district" : field === "city" ? " city" : "");
@@ -521,14 +546,17 @@ export default function Discovery({ initial, statePaths, landing, live }: {
               <button className="primary" onClick={clear}>Clear search and filters</button></div>
             : failed?.key === key ?
             <div className="message"><CircleAlert/><h3>Search is unavailable</h3><button className="primary" onClick={() => setRetry(retry + 1)}>Try again</button></div>
+            : unavailable && !savedEmpty && !results.total && !loading ?
+            <div className="message" role="status"><CircleAlert/><h3>Live listings unavailable</h3>
+              <p>The last edition has expired, so no listings are shown. This does not mean that no tenders match. Try again later.</p></div>
             : !results.total && !loading ?
             <div className="message"><Search/><h3>No matches in this {inSaved ? 'saved list' : live ? 'edition' : 'archive'}</h3>
-              <p>{results.departmentPortal ? "No archived tenders match these filters. Check the official portal for current notices." :
+              <p>{results.departmentPortal ? (live ? "No listed tenders match these filters. Check the official portal for current notices." : "No archived tenders match these filters. Check the official portal for current notices.") :
                 buyer ? "Department names match exactly. Choose another name or remove a filter." :
                 scope ? "National includes selected Union authorities and institutions. Try removing a worksite or another filter." :
                 (ranges.startFrom || ranges.startTo) && !initial.hasSubmissionStarts ?
-                  "No lot in this archive has a documented submission start. Remove the start range to see other tenders." :
-                extraCount ? "This archive is partial. Check your ranges or include records with unknown amounts." :
+                  (live ? "No lot has a documented submission start. Remove the start range to see other tenders." : "No lot in this archive has a documented submission start. Remove the start range to see other tenders.") :
+                extraCount ? (live ? "Check your ranges or include records with unknown amounts." : "This archive is partial. Check your ranges or include records with unknown amounts.") :
                 district ? "Only recorded worksite districts match this filter. Try another district or remove the filter." :
                 "Try a reference, district or work description in English or Hindi."}</p>
               {results.departmentPortal && <a className="text-link portal-link" href={results.departmentPortal.url}
@@ -569,15 +597,12 @@ export default function Discovery({ initial, statePaths, landing, live }: {
       <div className="about-content">
         <h2>Indian public tenders</h2>
         <p>Our goal is to cover all publicly advertised government tenders across India, from Union ministries and public enterprises to state, district and local authorities.</p>
-        {live
-          ? <p>{live.stale ? "The live edition generated " + live.updated + " has expired and is being refreshed. It serves no listings now."
-            : "This live edition was generated " + live.updated + " and lists " + initial.total + " records still open."} The national share of tenders captured is unknown.</p>
-          : <p>This archive contains {initial.total} records as of {date(initial.asOf)} UTC. Live coverage and the national share of tenders captured are unknown.</p>}
+        <AboutSummary live={live} total={initial.total} asOf={initial.asOf}/>
         <p><a href="/coverage" className="text-link">View source coverage</a> to check the last attempt, successful checks and gaps for each department.</p>
         <Coverage records={initial.total} asOf={initial.asOf}/>
-        <p>National includes selected Union departments, institutions and public enterprises. The Department list includes national portals with zero archived tenders. Current availability is unknown.</p>
+        <p>National includes selected Union departments, institutions and public enterprises. The Department list includes national portals with zero {live ? "listed" : "archived"} tenders. Current availability is unknown.</p>
         <p>District filters use recorded worksites for the selected lot. Office addresses and meeting venues alone do not establish a worksite. A notice may list several districts or leave the location unspecified.</p>
-        <p>The Department filter groups tenders by the exact name in this archive. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole archive, including when you filter Saved.</p>
+        <p>The Department filter groups tenders by the exact name in {live ? "the notice" : "this archive"}. An issuing office may appear under its own name. Matching names alone do not establish a shared legal identity. Counts in the picker cover the whole {live ? "edition" : "archive"}, including when you filter Saved.</p>
         <p>Dates, deposits and estimates apply to the displayed lot. Categories may be inferred from the title. “Amended only” finds deadline changes. Deadline times follow the issuer’s local clock. Card checks use Indian Standard Time. Coverage reports use UTC.</p>
         <p>Official links may have changed, and attachments or later orders may be missing. Always confirm current terms with the issuer.</p>
         <p>Saved tenders and search watches stay in this browser. Clearing site data removes both.</p>
@@ -599,5 +624,5 @@ export default function Discovery({ initial, statePaths, landing, live }: {
       {feedback && <div role="status" className="toast">{feedback}</div>}
     </Modal>}
     {!tender && feedback && <div role="status" className="toast">{feedback.startsWith("Saved") || feedback.startsWith("Removed") ? <Check size={17}/> : <CircleAlert size={17}/>}{feedback}</div>}
-  </>;
+  </LiveContext.Provider>;
 }
