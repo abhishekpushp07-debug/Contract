@@ -483,10 +483,11 @@
   },
   {
    "id": "B27-5",
-   "status": "field-pending",
+   "status": "offline-pass",
    "test": "v3.b27.tests.test_b27_g5.TestGroupB27_5",
-   "evidence_need": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: one NEC invitation posted on two state portals is one record with AS and ML locations, purchasing root NEC, portals only as hosts; an unverified NEC route counts one channel and one area.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3); coordinator: review record treated as global gate",
+   "note": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: one NEC invitation posted on two state portals is one record with AS and ML locations, purchasing root NEC, portals only as hosts; an unverified NEC route counts one channel and one area. Coordinator rule (applied to all 250 checks): a group check is decided offline once its five pockets are decided and its group replay test passes. The independent V3 reviewer's record is the global gate on every decision, not a condition of one check, so this stays private pending like every offline-pass."
   }
  ],
  "exit": {

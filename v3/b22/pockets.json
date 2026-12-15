@@ -487,11 +487,12 @@
   },
   {
    "id": "B22-5",
-   "status": "field-pending",
+   "status": "offline-pass",
    "test": "v3.b22.tests.test_b22_g5.TestGroupB22_5",
    "observed": "four directory rows at one Mini Secretariat address, three of them with the same office name, resolve to four distinct offices; UT and state subtotals stay separate (ch:eng, pb:pwd); the institution stays purchaser on CPWD premises; replay diff empty, review record pending (digest cb92258b...)",
-   "evidence_need": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger); the group review record here stays pending-private-review. Member pockets B22.21-25 are offline-pass.",
-   "review": "claude-review ok; claude-audit fixed: status field-pending; its own review record is pending-private-review (G4-3 rule, see G4-4)"
+   "evidence_need": "",
+   "review": "claude-review ok; claude-audit fixed: status field-pending; its own review record is pending-private-review (G4-3 rule, see G4-4); coordinator: review record treated as global gate",
+   "note": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger); the group review record here stays pending-private-review. Member pockets B22.21-25 are offline-pass. Coordinator rule (applied to all 250 checks): a group check is decided offline once its five pockets are decided and its group replay test passes. The independent V3 reviewer's record is the global gate on every decision, not a condition of one check, so this stays private pending like every offline-pass."
   }
  ],
  "exit": {

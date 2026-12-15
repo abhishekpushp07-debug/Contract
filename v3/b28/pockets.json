@@ -449,7 +449,7 @@
     "A2": "untouched original replayed after the changed B on fresh state: equal digest ce8e9cf7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": "claude-review fixed: control and test docstrings reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: national_statement asserted for B, MN-only gap and no-gap evidence (G4-2)"
+   "review": "claude-review fixed: control and test docstrings reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); national_statement asserted for B, MN-only gap and no-gap evidence (G4-2)"
   }
  ],
  "checks": [

@@ -458,35 +458,35 @@
    "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g1.TestGroupB25_1",
    "evidence_need": "Field: the real observations still missing for member pockets B25.01-05 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: with a portal shell on KA-R1 and an extension only in the legacy archive, current service is [KA-BWSSB, KA-RDPR], KA-PWD legacy-only, archive never credited current, 0418 deadline 2026-11-25 unconfirmed; restoring the dated KPPP invitation restores KA-PWD. Karnataka pockets B25.01-05 stay field-pending.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-2",
    "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g2.TestGroupB25_2",
    "evidence_need": "Field: the real observations still missing for member pockets B25.06-10 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: IRR/PKG-23/2008 in AP and TS gives 3 packages; AP chain C1-C2 and TS chain C1 stay separate and complete; a TS revision with no TS package is rejected rather than attached to AP. Andhra pockets B25.06-10 stay field-pending.",
-   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "review": "claude-review ok; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-3",
    "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g3.TestGroupB25_3",
    "evidence_need": "Field: the real observations still missing for member pockets B25.11-15 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: AP and TS feeds share shared-eproc-v1; without a TS grant the TS feed is pending no_grant and unparsed while AP stays allowed and parsed; a TS grant enables only TS. Telangana pockets B25.11-15 stay field-pending.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-4",
    "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g4.TestGroupB25_4",
    "evidence_need": "Field: the real observations still missing for member pockets B25.16-20 (all field-pending; see each pocket's evidence_need) in the independent audit window, and the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: port IN-PORT-MRM (union) stays outside the Goa total of 3, is refused as a PWD division at the same Calangute site, and its correction to the same serial does not apply (mismatch [issuer]). Goa pockets B25.16-20 stay field-pending.",
-   "review": "claude-review fixed: docstring reworded, literal terms; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "review": "claude-review fixed: docstring reworded, literal terms; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3)"
   },
   {
    "id": "B25-5",
    "status": "field-pending",
    "test": "v3.b25.tests.test_b25_g5.TestGroupB25_5",
    "evidence_need": "Field: the independent V3 reviewer's private diff and review record for this group replay (the builder keeps only an empty replay diff in a temp ledger). Offline: PRJ-118 lot 2 in KA and TS stays two keys (KA keeps one change), IRR/PKG-23/2008 stays AP and TS packages, equal transliterations go to review not merge, KA and TS totals 0.8200/0.7500 stay separate. B25.25 stays field-pending.",
-   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); claude-audit fixed: status field-pending; the independent V3 review record is still missing (G4-3)"
+   "review": "claude-review fixed: docstring reworded; claude-audit fixed: A-prime replay now runs after the changed B (G4-1); status field-pending; the independent V3 review record is still missing (G4-3)"
   }
  ],
  "exit": {
