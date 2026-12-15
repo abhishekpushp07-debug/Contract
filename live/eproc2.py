@@ -2,7 +2,7 @@
 
     token(html)            the guest "Authorization" value of the listing page
     org_id(html)           the organisation number the page sets in its script
-    departments(data)      {id: (name, parent id)} from loadAllDeptWithParent
+    departments(data)      ({id: (name, parent id)}, refused counts) from loadAllDeptWithParent
     chain(depts, id)       department names from the root down
     tenders(data)          (rows, {reason: count}) from getTenderList
 
@@ -51,7 +51,6 @@ class Row:
     published: int
     end: int
     status: int
-    kind: int
     cancelled: bool
 
 
@@ -145,22 +144,33 @@ def _ms(value):
 # L06.01 Departments.
 
 def departments(data):
-    """{id: (name, parent id)}; parent 0 marks the root. Anything but a clean, non-empty array
-    of organisations with unique ids is refused whole. Every other field is dropped."""
+    """({id: (name, parent id)}, {reason: count}); parent 0 marks the root. A response that is
+    not a non-empty array, repeats an organisation id or a JSON key, or has no usable
+    organisation is refused whole. One malformed organisation is refused alone and counted as
+    dept-<reason>: a tender of that department then has no chain and is excluded by the exporter.
+    Every field but id, name and parent is dropped."""
     items = _load(data, DEPARTMENTS_LIMIT)
     if not isinstance(items, list) or not items:
         raise Refused("not-array")
-    found = {}
+    ids = [i["organizationId"] for i in items if isinstance(i, dict) and _int(i.get("organizationId"))]
+    if len(set(ids)) != len(ids):
+        raise Refused("duplicate-id")
+    found, refused = {}, Counter()
     for item in items:
         if not isinstance(item, dict):
-            raise Refused("malformed")
+            refused["dept-not-object"] += 1
+            continue
         ident, parent, name = item.get("organizationId"), item.get("parentId"), _text(item.get("organizationName"), NAME_LIMIT)
-        if not _int(ident) or not (type(parent) is int and parent >= 0) or name is None:
-            raise Refused("malformed")
-        if ident in found:
-            raise Refused("duplicate-id")
-        found[ident] = (name, parent)
-    return found
+        for reason, good in (("dept-bad-id", _int(ident)), ("dept-bad-parent", type(parent) is int and parent >= 0),
+                             ("dept-bad-name", name is not None)):
+            if not good:
+                refused[reason] += 1
+                break
+        else:
+            found[ident] = (name, parent)
+    if not found:
+        raise Refused("no-valid-department")
+    return found, dict(sorted(refused.items()))
 
 
 def chain(depts, ident):
@@ -180,8 +190,14 @@ def chain(depts, ident):
 
 # L06.01 Tenders.
 
+CANCEL_KEYS = ("currentTenderCancelDate", "currentTenderCancelReason", "currentTenderCancelAttachment",
+               "currentTenderCancelAttachmentPath")
+
+
 def _row(raw):
-    """(Row, None) or (None, reason) for one element of the array."""
+    """(Row, None) or (None, reason) for one element of the array. Any non-null cancel field, of
+    any type, marks the row cancelled. The deadline is the bid end, or the earlier document
+    submission end when the portal gives a valid one."""
     if not isinstance(raw, dict):
         return None, "not-object"
     ref, title = _text(raw.get("currenttenderrefno"), REF_LIMIT), _text(raw.get("currentdescription"), TITLE_LIMIT)
@@ -189,15 +205,16 @@ def _row(raw):
         ("bad-id", _int(raw.get("currenttenderid"))), ("bad-ref", ref is not None),
         ("bad-title", title is not None), ("bad-dept", _int(raw.get("currentdeptid"))),
         ("bad-published", _ms(raw.get("currentTenderPublishDate"))), ("bad-end", _ms(raw.get("currentbidEndDate"))),
-        ("bad-status", type(raw.get("currentstatus")) is int), ("bad-type", type(raw.get("currenttendertypeid")) is int),
-        ("bad-cancel", raw.get("currentTenderCancelDate") is None or _ms(raw.get("currentTenderCancelDate"))),
-        ("bad-cancel", raw.get("currentTenderCancelReason") is None or isinstance(raw.get("currentTenderCancelReason"), str)))
+        ("bad-status", type(raw.get("currentstatus")) is int))
     for reason, good in checks:
         if not good:
             return None, reason
-    cancelled = raw.get("currentTenderCancelDate") is not None or raw.get("currentTenderCancelReason") is not None
-    return Row(raw["currenttenderid"], ref, title, raw["currentdeptid"], raw["currentTenderPublishDate"],
-               raw["currentbidEndDate"], raw["currentstatus"], raw["currenttendertypeid"], cancelled), None
+    end, docs = raw["currentbidEndDate"], raw.get("currentDocSubmissionEndDate")
+    if _ms(docs):
+        end = min(end, docs)
+    cancelled = any(raw.get(key) is not None for key in CANCEL_KEYS)
+    return Row(raw["currenttenderid"], ref, title, raw["currentdeptid"], raw["currentTenderPublishDate"], end,
+               raw["currentstatus"], cancelled), None
 
 
 def tenders(data):

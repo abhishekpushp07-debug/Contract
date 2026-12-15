@@ -64,7 +64,7 @@ CAP = 16 * 1024 * 1024  # bytes of one response
 ROBOTS_CAP = 512 * 1024
 STATE = "bihar.json"
 KIND = "bihar"
-_FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "kind", "cancelled")
+_FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "cancelled")
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WALL = re.compile(rb"captcha|login|password", re.I)
 
@@ -261,9 +261,9 @@ def round_trip(session, clock):
     headers = {"Content-Type": "application/json;charset=utf-8;", "Authorization": auth, "Referer": PAGE,
                "Accept": "application/json, text/plain, */*"}
     rows, refused = _json(session, "POST", LIST, headers, b'{"orgId":"%s"}' % ORG.encode(), p.tenders, "tenders")
-    depts = _json(session, "POST", TREE, headers, b"", p.departments, "departments")
+    depts, lost = _json(session, "POST", TREE, headers, b"", p.departments, "departments")
     return {"departments": {str(i): [name, parent] for i, (name, parent) in sorted(depts.items())},
-            "fetched_at": _stamp(clock()), "refused": refused,
+            "fetched_at": _stamp(clock()), "refused": dict(sorted((refused | lost).items())),
             "rows": [{k: getattr(r, k) for k in _FIELDS} for r in sorted(rows, key=lambda r: r.id)]}
 
 
@@ -283,7 +283,7 @@ def _valid(data):
             assert set(row) == set(_FIELDS) and whole(row["id"], 1) and whole(row["dept"], 1)
             assert all(isinstance(row[k], str) and row[k] for k in ("ref", "title"))
             assert all(whole(row[k], 1) for k in ("published", "end")) and type(row["cancelled"]) is bool
-            assert type(row["status"]) is int and type(row["kind"]) is int
+            assert type(row["status"]) is int
     except (AssertionError, TypeError, AttributeError):
         raise st.Corrupt("shape") from None
 

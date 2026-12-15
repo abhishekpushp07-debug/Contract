@@ -6,7 +6,7 @@ import _l06_support as f
 from live import eproc2 as p
 
 ROW1 = p.Row(900001, "DWD/DEMO/001/2026-27", "Supply of water pipeline fittings for Demo town", 2,
-             1797309000000, 1798111800000, 3, 101, False)
+             1797309000000, 1798111800000, 3, False)
 IDS = [900001, 900002, 900003, 900004, 900005, 900006, 900007, 900008]
 NAMES = {1: ("Government of Bihar", 0), 2: ("Demo Water Department", 1), 3: ("Demo Roads Department", 1),
          4: ("Demo Roads Division North", 3), 6: ("Demo Health Department", 1)}
@@ -27,20 +27,20 @@ class Fixed(f.Offline):
         self.assertEqual((refused, [r.id for r in rows]), ({}, IDS))
         self.assertEqual(rows[0], ROW1)  # the stray spaces of the title are collapsed
         self.assertEqual(rows[1], p.Row(900002, "DRD/DEMO/NIT-07/2026", "Construction of road at Demo Ward 4", 4,
-                                        1797399000000, 1797933600000, 3, 100, False))
-        self.assertEqual([(r.id, r.cancelled, r.status, r.kind) for r in rows[2:5]],
-                         [(900003, True, 3, 101), (900004, False, 3, 101), (900005, False, 4, 101)])
-        self.assertEqual(rows[7].kind, 120)
+                                        1797399000000, 1797933600000, 3, False))
+        self.assertEqual([(r.id, r.cancelled, r.status) for r in rows[2:5]],
+                         [(900003, True, 3), (900004, False, 3), (900005, False, 4)])
 
     def test_a_row_keeps_only_its_needed_fields_and_is_frozen(self):
         row, = p.tenders(f.dump([f.rows()[0]]))[0]
         self.assertEqual(sorted(row.__slots__), sorted(["id", "ref", "title", "dept", "published", "end",
-                                                        "status", "kind", "cancelled"]))
+                                                        "status", "cancelled"]))
         with self.assertRaises(AttributeError):
             row.id = 1
 
     def test_the_tree_parses_and_drops_every_contact_field(self):
-        depts = p.departments(f.DEPARTMENTS)
+        depts, lost = p.departments(f.DEPARTMENTS)
+        self.assertEqual(lost, {})
         self.assertEqual(depts, NAMES)
         self.assertNotIn("x-contact", repr(depts))
         self.assertEqual(p.chain(depts, 4), ["Government of Bihar", "Demo Roads Department", "Demo Roads Division North"])
@@ -90,9 +90,7 @@ class Refusals(f.Offline):
             ("bad-end", "currentbidEndDate", False), ("bad-end", "currentbidEndDate", -1), ("bad-end", "currentbidEndDate", None),
             ("bad-end", "currentbidEndDate", p.MAX_MS + 1),
             ("bad-status", "currentstatus", True), ("bad-status", "currentstatus", 3.0), ("bad-status", "currentstatus", None),
-            ("bad-type", "currenttendertypeid", True), ("bad-type", "currenttendertypeid", "101"),
-            ("bad-cancel", "currentTenderCancelDate", "yesterday"), ("bad-cancel", "currentTenderCancelDate", 0),
-            ("bad-cancel", "currentTenderCancelReason", 5))
+            )
         for want, key, value in cases:
             with self.subTest(key=key, value=value):
                 data = f.rows()
@@ -100,11 +98,39 @@ class Refusals(f.Offline):
                 rows, refused = p.tenders(f.dump(data))
                 self.assertEqual((len(rows), refused), (7, {want: 1}))
         for key in ("currenttenderid", "currenttenderrefno", "currentdescription", "currentdeptid",
-                    "currentTenderPublishDate", "currentbidEndDate", "currentstatus", "currenttendertypeid"):
+                    "currentTenderPublishDate", "currentbidEndDate", "currentstatus"):
             with self.subTest(missing=key):
                 data = f.rows()
                 del data[0][key]
                 self.assertEqual(p.tenders(f.dump(data))[0][0].id, 900002)
+
+    def test_any_non_null_cancel_field_marks_the_row_cancelled(self):
+        for key, value in (("currentTenderCancelDate", 1797564600000), ("currentTenderCancelReason", "demo"),
+                           ("currentTenderCancelReason", ""), ("currentTenderCancelAttachment", "a.pdf"),
+                           ("currentTenderCancelAttachmentPath", "/x"), ("currentTenderCancelDate", "yesterday"),
+                           ("currentTenderCancelAttachment", 7), ("currentTenderCancelDate", 0)):
+            with self.subTest(key=key, value=value):
+                data = f.rows()
+                data[0][key] = value
+                rows, refused = p.tenders(f.dump(data))
+                self.assertEqual((len(rows), refused, rows[0].cancelled), (8, {}, True))
+                self.assertEqual(sum(r.cancelled for r in rows), 2)
+
+    def test_the_earlier_valid_document_end_is_the_deadline(self):
+        for docs, want in ((1798111800000 - 1000, 1798111800000 - 1000), (1798111800000 + 1000, 1798111800000),
+                           (1798111800000, 1798111800000), (None, 1798111800000), ("x", 1798111800000), (0, 1798111800000),
+                           (True, 1798111800000), (-5, 1798111800000)):
+            with self.subTest(docs=docs):
+                data = f.rows()
+                data[0]["currentDocSubmissionEndDate"] = docs
+                rows, refused = p.tenders(f.dump(data))
+                self.assertEqual((rows[0].end, refused), (want, {}))
+
+    def test_the_type_of_a_tender_is_not_needed(self):
+        data = f.rows()
+        for row in data:
+            del row["currenttendertypeid"]
+        self.assertEqual(p.tenders(f.dump(data))[1], {})
 
     def test_nan_in_a_row_is_refused_alone(self):
         text = f.TENDERS.decode().replace('"currentbidEndDate":1798111800000', '"currentbidEndDate":NaN', 1)
@@ -144,25 +170,43 @@ class Refusals(f.Offline):
 
 
 class Tree(f.Offline):
-    def test_a_malformed_tree_is_refused_whole(self):
-        def broken(index, **change):
-            data = f.tree()
-            data[index].update(change)
-            return f.dump(data)
-        for raw in (b"{}", b"[]", b"[1]", b"null", broken(1, organizationId=True), broken(1, organizationId=0),
-                    broken(1, parentId=-1), broken(1, parentId="1"), broken(1, parentId=None),
-                    broken(1, organizationName=""), broken(1, organizationName=4), broken(1, organizationName="a\x00b"),
-                    broken(1, organizationName="N" * 513)):
-            with self.subTest(raw=raw[:60]):
-                self.assertIn(reason(p.departments, raw), ("not-array", "malformed"))
-        self.assertEqual(reason(p.departments, broken(2, organizationId=2)), "duplicate-id")
+    def broken(self, index, **change):
+        data = f.tree()
+        data[index].update(change)
+        return f.dump(data)
+
+    def test_a_response_that_is_not_a_usable_tree_is_refused_whole(self):
+        for raw in (b"{}", b"[]", b"null", b'"x"'):
+            self.assertEqual(reason(p.departments, raw), "not-array")
+        self.assertEqual(reason(p.departments, self.broken(2, organizationId=2)), "duplicate-id")
         self.assertEqual(reason(p.departments, b'[{"organizationId":1,"organizationId":2}]'), "duplicate-key")
         self.assertEqual(reason(p.departments, b"nope"), "not-json")
+        self.assertEqual(reason(p.departments, b'[1,{"organizationId":0}]'), "no-valid-department")
+
+    def test_one_malformed_organisation_is_refused_alone_and_counted(self):
+        cases = (("dept-bad-id", dict(organizationId=True)), ("dept-bad-id", dict(organizationId=0)),
+                 ("dept-bad-id", dict(organizationId="2")), ("dept-bad-id", dict(organizationId=None)),
+                 ("dept-bad-parent", dict(parentId=-1)), ("dept-bad-parent", dict(parentId="1")),
+                 ("dept-bad-parent", dict(parentId=None)), ("dept-bad-parent", dict(parentId=True)),
+                 ("dept-bad-name", dict(organizationName="")), ("dept-bad-name", dict(organizationName=None)),
+                 ("dept-bad-name", dict(organizationName=4)), ("dept-bad-name", dict(organizationName="a\x00b")),
+                 ("dept-bad-name", dict(organizationName="a\x96b")), ("dept-bad-name", dict(organizationName="N" * 513)))
+        for want, change in cases:
+            with self.subTest(change=change):
+                depts, lost = p.departments(self.broken(3, **change))
+                self.assertEqual((lost, sorted(depts)), ({want: 1}, [1, 2, 3, 6]))
+        depts, lost = p.departments(f.dump(f.tree() + [5, None]))
+        self.assertEqual((lost, len(depts)), ({"dept-not-object": 2}, 5))
+
+    def test_a_tender_of_a_lost_department_has_no_chain_but_the_others_do(self):
+        depts, _ = p.departments(self.broken(3, organizationName=None))
+        self.assertEqual(reason(p.chain, depts, 4), "bad-chain")
+        self.assertEqual(p.chain(depts, 2), ["Government of Bihar", "Demo Water Department"])
 
     def test_names_collapse_and_extra_keys_are_ignored(self):
         data = f.tree()
         data[1]["organizationName"] = " Demo   Water\nDepartment "
-        self.assertEqual(p.departments(f.dump(data))[2], ("Demo Water Department", 1))
+        self.assertEqual(p.departments(f.dump(data))[0][2], ("Demo Water Department", 1))
 
     def test_chain_refuses_a_cycle_a_gap_and_a_long_chain(self):
         for depts, start in (({1: ("A", 2), 2: ("B", 1)}, 1), ({1: ("A", 1)}, 1), ({2: ("B", 1)}, 2),

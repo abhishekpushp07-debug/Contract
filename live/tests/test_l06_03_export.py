@@ -89,7 +89,7 @@ class Map(f.Offline):
 
     def row(self, **change):
         base = dict(id=7, ref="R/7", title="Supply of chairs", dept=2, published=1797309000000, end=1798111800000,
-                    status=3, kind=101, cancelled=False)
+                    status=3, cancelled=False)
         return p.Row(**(base | change))
 
     def test_the_buyer_and_division_follow_the_chain(self):
@@ -116,7 +116,7 @@ class Map(f.Offline):
             ("published-in-future", dict(published=ms(at) + 1, end=ms(at) - 5)),
             ("closes-before-published", dict(published=ms(at) - 10, end=ms(at) - 11)),
             ("closed", dict(end=ms(at))), ("closed", dict(published=ms(at) - 10, end=ms(at) - 10)),
-            (None, dict(published=ms(at), end=ms(at) + 1)), (None, dict(kind=121)), (None, dict(kind=9)))
+            (None, dict(published=ms(at), end=ms(at) + 1)))
         for want, change in cases:
             with self.subTest(change=change):
                 self.assertEqual(ee.exclusion(self.row(**change), self.DEPTS, at), want)

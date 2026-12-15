@@ -36,7 +36,7 @@ class Fixed(f.Offline):
         self.assertEqual(data["departments"]["4"], ["Demo Roads Division North", 3])
         self.assertEqual(sorted(data["departments"]), ["1", "2", "3", "4", "6"])
         self.assertEqual([r["id"] for r in data["rows"]], list(range(900001, 900009)))
-        self.assertEqual(data["rows"][0], {"id": 900001, "ref": "DWD/DEMO/001/2026-27", "dept": 2, "kind": 101,
+        self.assertEqual(data["rows"][0], {"id": 900001, "ref": "DWD/DEMO/001/2026-27", "dept": 2,
                                            "title": "Supply of water pipeline fittings for Demo town",
                                            "published": 1797309000000, "end": 1798111800000, "status": 3, "cancelled": False})
         self.assertEqual(sorted(self.state.iterdir()), [self.state / "bihar.json"])
@@ -104,6 +104,16 @@ class Refusal(f.Offline):
         code, summary, *_ = f.run(self.state, route=f.routes() | {("POST", f.LIST): (200, f.dump(data))})
         self.assertEqual((code, summary), (0, SUMMARY | {"rows": 7, "refused": {"bad-title": 1}}))
         self.assertEqual(ef.load_state(self.state / "bihar.json")["refused"], {"bad-title": 1})
+
+
+class OneBadOrganisation(f.Offline):
+    def test_a_half_configured_department_does_not_stop_the_round(self):
+        tree = f.tree()
+        tree[3]["organizationName"] = None
+        tree.append({"organizationId": 77, "parentId": None, "organizationName": "Demo New Department"})
+        code, summary, *_ = f.run(self.state, route=f.routes() | {("POST", f.TREE): (200, f.dump(tree))})
+        self.assertEqual((code, summary), (0, SUMMARY | {"departments": 4, "refused": {"dept-bad-name": 1, "dept-bad-parent": 1}}))
+        self.assertEqual(sorted(ef.load_state(self.state / "bihar.json")["departments"]), ["1", "2", "3", "6"])
 
 
 class Replay(f.Offline):
@@ -187,7 +197,7 @@ class Stops(f.Offline):
     def test_a_response_the_parser_refuses_stops_with_the_reason(self):
         self.stop("tenders-not-array", f.routes() | {("POST", f.LIST): (200, b"{}")})
         self.stop("departments-not-array", f.routes() | {("POST", f.TREE): (200, b"{}")})
-        self.stop("departments-malformed", f.routes() | {("POST", f.TREE): (200, b"[1]")})
+        self.stop("departments-no-valid-department", f.routes() | {("POST", f.TREE): (200, b"[1]")})
 
     def test_the_body_cap_is_exact(self):
         pad = lambda n: b"[" + b" " * (n - 2) + b"]"  # noqa: E731
