@@ -111,3 +111,8 @@
   .toolbar > div { display: contents; }
   .toolbar p { order: 3; width: 100%; }
 }
+
+/* Glossy black page: the toolbar and the guide sit on the dark background. */
+.toolbar h2 { color: var(--night-text); }
+.toolbar p { color: var(--night-soft); }
+@media (max-width: 880px) { .guide { color: var(--night-soft); } }
