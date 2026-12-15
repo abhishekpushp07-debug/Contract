@@ -42,7 +42,7 @@ class Fixed(f.Offline):
         self.assertEqual(data["rows"][0], {"id": 900001, "ref": "DWD/DEMO/001/2026-27", "dept": 2,
                                            "title": "Supply of water pipeline fittings for Demo town",
                                            "published": 1797309000000, "end": 1798111800000, "status": 3, "cancelled": False})
-        self.assertEqual(sorted(self.state.iterdir()), [self.state / "bihar.json"])
+        self.assertEqual(f.names(self.state), ["bihar.json"])
 
     def test_the_requests_carry_the_exact_headers_and_bodies(self):
         _, _, opener, _ = f.run(self.state)
@@ -90,19 +90,19 @@ class Refusal(f.Offline):
     """One domain mutation: a tender id twice. The round stops and every byte stays."""
     def test_a_duplicate_tender_id_stops_the_round_and_changes_nothing(self):
         f.run(self.state)
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         data = f.rows()
         data[1]["currenttenderid"] = data[0]["currenttenderid"]
         code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW.replace(minute=11)),
                                          route=f.routes() | {("POST", f.LIST): (200, f.dump(data))})
         self.assertEqual((code, summary), (2, stopped("tenders-duplicate-id")))
         self.assertEqual(len(opener.calls), 3)  # the tree is not asked for after a refusal
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.quiet(self.dir), before)
 
     def test_a_refusal_on_a_fresh_directory_writes_nothing_at_all(self):
         code, summary, *_ = f.run(self.state, route=f.routes() | {("POST", f.LIST): (200, b'{"a":1}')})
         self.assertEqual((code, summary), (2, stopped("tenders-not-array")))
-        self.assertEqual(list(self.state.iterdir()), [])
+        self.assertEqual(f.names(self.state), [])
 
     def test_one_bad_row_is_dropped_and_counted_without_stopping(self):
         data = f.rows()
@@ -125,26 +125,26 @@ class OneBadOrganisation(f.Offline):
 class Replay(f.Offline):
     def test_the_same_round_again_makes_no_request_and_writes_nothing(self):
         f.run(self.state)
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         code, summary, opener, _ = f.run(self.state)
         self.assertEqual((code, summary, opener.calls), (0, SUMMARY | {"changed": False, "status": "too-soon"}, []))
-        self.assertEqual(f.files(self.dir), before)  # same bytes, inode and modification time
+        self.assertEqual(f.quiet(self.dir), before)  # same bytes, inode and modification time
 
     def test_a_round_is_too_soon_for_ten_minutes_and_not_after(self):
         f.run(self.state)
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         for seconds in (1, 60, 599):
             code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW + timedelta(seconds=seconds)))
             self.assertEqual((code, summary["status"], opener.calls), (0, "too-soon", []))
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.quiet(self.dir), before)
         code, summary, opener, _ = f.run(self.state, clock=f.Clock(f.NOW + timedelta(seconds=600)))
         self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
 
     def test_a_state_from_the_future_is_too_soon_too(self):
         f.run(self.state, clock=f.Clock(f.NOW + timedelta(hours=2)))
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         self.assertEqual(f.run(self.state)[1]["status"], "too-soon")
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.quiet(self.dir), before)
 
     def test_the_same_rows_eleven_minutes_later_replace_only_the_fetch_instant(self):
         f.run(self.state)
@@ -155,14 +155,14 @@ class Replay(f.Offline):
         second = ef.load_state(self.state / "bihar.json")
         self.assertEqual((second | {"fetched_at": 0}), (first | {"fetched_at": 0}))
         self.assertEqual(second["fetched_at"], "2026-12-20T06:11:00Z")
-        self.assertEqual(len(list(self.state.iterdir())), 1)
+        self.assertEqual(len(f.names(self.state)), 1)
 
     def test_a_state_with_the_same_bytes_is_not_written_again(self):
         f.run(self.state)
         path = self.state / "bihar.json"
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         self.assertFalse(ef.save_state(path, ef.load_state(path)))
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.quiet(self.dir), before)
         self.assertTrue(ef.save_state(path, ef.load_state(path) | {"fetched_at": "2026-12-20T07:00:00Z"}))
 
     def test_the_fetch_instant_is_when_the_tender_list_arrived(self):
@@ -175,16 +175,18 @@ class Replay(f.Offline):
             return f.NOW + timedelta(seconds=len(times))
         code, summary = ef.fetch(self.state, opener=opener, sleep=clock.sleep, mono=clock.mono, clock=stamp)
         self.assertEqual(code, 0)
-        self.assertEqual(times[-1], 1)  # asked right after the first POST, before the tree
-        self.assertIn("2026-12-20T06:00:01Z", (self.state / "bihar.json").read_text())
+        self.assertEqual(times, [0, 1])  # once to stamp the attempt, once right after the first POST
+        self.assertIn("2026-12-20T06:00:02Z", (self.state / "bihar.json").read_text())
 
 
 class Stops(f.Offline):
     def stop(self, reason, route, calls=None, **extra):
-        before = f.files(self.dir)
-        code, summary, opener, _ = f.run(self.state, route=route)
+        self.rounds = getattr(self, "rounds", 0) + 1
+        fresh = self.dir / f"round-{self.rounds}"  # every round in its own state directory
+        fresh.mkdir()
+        code, summary, opener, _ = f.run(fresh, route=route)
         self.assertEqual((code, summary), (2, stopped(reason, **extra)))
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.names(fresh), [])  # only the attempt record is left
         if calls is not None:
             self.assertEqual(len(opener.calls), calls)
         return opener
@@ -254,7 +256,7 @@ class Stops(f.Offline):
     def test_a_response_that_arrives_too_slowly_stops(self):
         code, summary, *_ = f.run(self.state, took=61.0)
         self.assertEqual((code, summary["reasons"]), (2, ["timeout"]))
-        self.assertEqual(list(self.state.iterdir()), [])
+        self.assertEqual(f.names(self.state), [])
 
     def test_network_errors_stop_with_a_fixed_reason(self):
         for error, reason in ((urllib.error.URLError("secret " + f.TOKEN), "network-error"), (TimeoutError("t"), "timeout"),
@@ -281,10 +283,10 @@ class Locks(f.Offline):
         path = self.state / "bihar.json"
         for damage in (lambda b: b.replace(b"Demo", b"Demx", 1), lambda b: b"{}", lambda b: b""):
             path.write_bytes(damage(path.read_bytes()))
-            before = f.files(self.dir)
+            before = f.quiet(self.dir)
             code, summary, opener, _ = f.run(self.state)
             self.assertEqual((code, summary["reasons"], opener.calls), (2, ["state-corrupt"], []))
-            self.assertEqual(f.files(self.dir), before)
+            self.assertEqual(f.quiet(self.dir), before)
 
     def test_a_sealed_state_of_the_wrong_shape_is_corrupt(self):
         f.run(self.state)
@@ -316,15 +318,15 @@ class Locks(f.Offline):
         fcntl.flock(fd, fcntl.LOCK_EX)
         code, summary, opener, _ = f.run(self.state)
         self.assertEqual((code, summary["reasons"], opener.calls), (2, ["already-running"], []))
-        self.assertEqual(list(self.state.iterdir()), [])
+        self.assertEqual(f.names(self.state), [])
 
     def test_a_write_error_is_an_io_error_and_leaves_the_old_file(self):
         f.run(self.state)
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         with patch("live.gepnic_export.write_atomic", side_effect=OSError("disk")):
             code, summary, *_ = f.run(self.state, clock=f.Clock(f.NOW.replace(minute=11)))
         self.assertEqual((code, summary["status"]), (3, "io-error"))
-        self.assertEqual(f.files(self.dir), before)
+        self.assertEqual(f.quiet(self.dir), before)
 
 
 class Secrets(f.Offline):
@@ -482,7 +484,7 @@ class Drip(f.Offline):
 
     def test_a_dripped_round_stops_with_a_fixed_reason_and_changes_nothing(self):
         f.run(self.state)
-        before = f.files(self.dir)
+        before = f.quiet(self.dir)
         gate = threading.Event()
         self.addCleanup(gate.set)
 
@@ -497,7 +499,7 @@ class Drip(f.Offline):
         code, summary = ef.fetch(self.state, opener=Hung(), sleep=clock.sleep, mono=clock.mono, clock=clock.clock, limit=0.3)
         self.assertEqual((code, summary["status"], summary["reasons"], Hung.calls), (2, "stopped", ["timeout"], 1))
         self.assertLess(time.monotonic() - started, 3)
-        self.assertEqual(f.files(self.dir), before)  # the lock is released too
+        self.assertEqual(f.quiet(self.dir), before)  # the lock is released too
         self.assertEqual(f.run(self.state, clock=f.Clock(f.NOW.replace(minute=40)))[1]["status"], "written")
 
 
@@ -550,7 +552,7 @@ class RobotsRules(f.Offline):
     def test_a_crawl_delay_over_two_minutes_stops_the_round_before_any_page(self):
         code, summary, opener, _ = self.run_with("User-agent: *\nCrawl-delay: 120.5\n")
         self.assertEqual((code, summary["reasons"], len(opener.calls)), (2, ["crawl-delay-too-long"], 1))
-        self.assertEqual(list(self.state.iterdir()), [])
+        self.assertEqual(f.names(self.state), [])
         fresh = self.dir / "edge"
         fresh.mkdir()
         code, _, _, clock = f.run(fresh, route=f.routes() | {("GET", f.ROBOTS): (200, b"User-agent: *\nCrawl-delay: 120\n")})
@@ -559,3 +561,148 @@ class RobotsRules(f.Offline):
     def test_our_own_group_decides_the_delay(self):
         code, _, _, clock = self.run_with("User-agent: *\nCrawl-delay: 100\n\nUser-agent: contractprobe\nCrawl-delay: 9\n")
         self.assertEqual((code, clock.slept), (0, [9.0] * 3))
+
+
+class Spy:
+    """Wraps a real response and records which read method is used and when its first bytes arrive."""
+    def __init__(self, real, log, started):
+        self.real, self.log, self.started = real, log, started
+        self.status = real.status
+
+    def __enter__(self):
+        self.real.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        return self.real.__exit__(*exc)
+
+    def read1(self, n):
+        data = self.real.read1(n)
+        self.log.append(("read1", len(data), time.monotonic() - self.started))
+        return data
+
+    def read(self, n):
+        self.log.append(("read", 0, time.monotonic() - self.started))
+        return self.real.read(n)
+
+    def close(self):
+        self.real.close()
+
+
+class Read1(f.Offline):
+    serve = Drip.serve
+
+    def test_the_first_chunk_is_taken_as_it_arrives_not_when_the_buffer_is_full(self):
+        # No Content-Length: the body ends when the server closes, which it never does here.
+        server = self.serve(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + b"y" * 100, b"")
+        real = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        log, started = [], time.monotonic()
+
+        class Opener:
+            def open(self, request, timeout=None):
+                return Spy(real.open(request, timeout=timeout), log, started)
+        with self.assertRaises(ef.Stop):
+            ef.transport(Opener(), urllib.request.Request(server.url), 1.0, ef.CAP)
+        self.assertEqual(log[0][:2], ("read1", 100))
+        self.assertLess(log[0][2], 0.5)  # long before the 1 s limit
+        self.assertNotIn("read", [entry[0] for entry in log])
+
+
+class Attempts(f.Offline):
+    def later(self, **delta):
+        return f.Clock(f.NOW + timedelta(**delta))
+
+    def failed(self, clock=None):
+        return f.run(self.state, clock=clock, route=f.routes() | {("POST", f.LIST): (500, b"")})
+
+    def test_a_failed_round_followed_by_an_immediate_retry_is_too_soon_with_no_request(self):
+        code, summary, opener, _ = self.failed()
+        self.assertEqual((code, summary["reasons"], len(opener.calls)), (2, ["http-500"], 3))
+        self.assertEqual(f.names(self.state), [])  # no state, only the attempt record
+        for seconds in (0, 1, 599):
+            code, summary, opener, _ = f.run(self.state, clock=self.later(seconds=seconds))
+            self.assertEqual((code, summary["status"], opener.calls), (0, "too-soon", []))
+        code, summary, opener, _ = f.run(self.state, clock=self.later(seconds=600))
+        self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
+
+    def test_a_round_that_is_too_soon_does_not_move_the_attempt_time(self):
+        self.failed()
+        record = (self.state / "bihar.attempt").read_bytes()
+        self.assertEqual(record, b"2026-12-20T06:00:00Z")
+        self.assertEqual(f.run(self.state, clock=self.later(minutes=9))[1]["status"], "too-soon")
+        self.assertEqual((self.state / "bihar.attempt").read_bytes(), record)
+        # so ten minutes after the FIRST attempt a round is allowed, though the last request was 1 minute ago
+        self.assertEqual(f.run(self.state, clock=self.later(minutes=10))[1]["status"], "written")
+        self.assertEqual((self.state / "bihar.attempt").read_bytes(), b"2026-12-20T06:10:00Z")
+
+    def test_a_missing_or_damaged_attempt_file_never_blocks_a_round(self):
+        for junk in (b"", b"x", b"2026-12-20", b"\xff\xfe", b"2026-12-20T06:00:00+00:00", b"9999-12-31T00:00:00Z"[:10]):
+            with self.subTest(junk=junk):
+                fresh = self.dir / f"s{abs(hash(junk))}"
+                fresh.mkdir()
+                (fresh / "bihar.attempt").write_bytes(junk)
+                code, summary, opener, _ = f.run(fresh)
+                self.assertEqual((code, summary["status"], len(opener.calls)), (0, "written", 4))
+                self.assertEqual((fresh / "bihar.attempt").read_bytes(), b"2026-12-20T06:00:00Z")
+        fresh = self.dir / "none"
+        fresh.mkdir()
+        self.assertEqual(f.run(fresh)[1]["status"], "written")
+
+    def test_the_attempt_is_recorded_before_the_first_request_and_holds_only_a_time(self):
+        seen = []
+
+        class Peek(f.Opener):
+            def open(inner, request, timeout=None):
+                seen.append((self.state / "bihar.attempt").read_bytes() if (self.state / "bihar.attempt").exists() else None)
+                return super().open(request, timeout)
+        clock = f.Clock()
+        ef.fetch(self.state, opener=Peek(clock, f.routes()), sleep=clock.sleep, mono=clock.mono, clock=clock.clock)
+        self.assertEqual(seen[0], b"2026-12-20T06:00:00Z")
+        self.assertNotIn(b"eyJ", (self.state / "bihar.attempt").read_bytes())
+
+    def test_a_write_error_on_the_attempt_is_an_io_error_and_no_request_is_made(self):
+        with patch("live.gepnic_export.write_atomic", side_effect=OSError("disk")):
+            code, summary, opener, _ = f.run(self.state)
+        self.assertEqual((code, summary["status"], opener.calls), (3, "io-error", []))
+        self.assertEqual(f.names(self.state), [])
+
+    def test_a_refusal_before_the_round_does_not_leave_an_attempt(self):
+        f.run(self.state)
+        (self.state / "bihar.json").write_bytes(b"{}")
+        (self.state / "bihar.attempt").unlink()
+        self.assertEqual(f.run(self.state, clock=self.later(hours=1))[1]["reasons"], ["state-corrupt"])
+        self.assertFalse((self.state / "bihar.attempt").exists())
+
+
+class LoopbackGuard(f.Offline):
+    """allow_loopback opens exactly one address; everything else still trips."""
+    def test_only_the_one_port_on_127_0_0_1_gets_through(self):
+        import asyncio
+        import socket
+        server = f.Slow(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", b"")
+        self.addCleanup(server.close)
+        other = socket.socket()
+        other.bind(("127.0.0.1", 0))
+        other.listen(1)
+        self.addCleanup(other.close)
+        port = other.getsockname()[1]
+        f.allow_loopback(self, server.port)
+        attempts = {
+            "create_connection, another port": lambda: socket.create_connection(("127.0.0.1", port), 1),
+            "connect, another port": lambda: socket.socket().connect(("127.0.0.1", port)),
+            "connect_ex, the allowed port": lambda: socket.socket().connect_ex(("127.0.0.1", server.port)),
+            "sendto, the allowed port": lambda: socket.socket(type=socket.SOCK_DGRAM).sendto(b"x", ("127.0.0.1", server.port)),
+            "a name for the allowed port": lambda: socket.create_connection(("localhost", server.port), 1),
+            "getaddrinfo, a public name": lambda: socket.getaddrinfo("example.com", 443),
+            "getaddrinfo, localhost": lambda: socket.getaddrinfo("localhost", server.port),
+            "asyncio": lambda: asyncio.run(asyncio.open_connection("127.0.0.1", port)),
+        }
+        for label, call in attempts.items():
+            with self.subTest(label), self.assertRaises(AssertionError):
+                call()
+        socket.create_connection(("127.0.0.1", server.port), 1).close()  # the one that is allowed
+
+    def test_without_it_nothing_gets_through_again(self):
+        import socket
+        with self.assertRaises(AssertionError):
+            socket.create_connection(("127.0.0.1", 9), 1)
