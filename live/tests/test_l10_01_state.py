@@ -91,8 +91,9 @@ class Map(f.Offline):
                 for value in node:
                     walk(value)
         walk(directory)
-        self.assertEqual(ex.STATES, frozenset(HOSTS.values()) | {"Delhi", "Bihar"})
-        self.assertLessEqual(ex.STATES, labels)
+        self.assertEqual(len(labels), 36)  # L10.13: every label, so a PIN's state is accepted
+        self.assertEqual(ex.STATES, labels)
+        self.assertLessEqual(frozenset(HOSTS.values()) | {"Delhi", "Bihar"}, ex.STATES)
 
 
 class Refused(mg.Merge):

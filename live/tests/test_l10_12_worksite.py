@@ -151,9 +151,12 @@ class Store(s.Offline):
             for key in WORKSITE:
                 entry["fields"]["detail"].pop(key, None)
         new = self.put(body(pincode="110063", location="Horticulture Division"))
-        # L10.12 stores the two fields but the edition does not use them yet: the same record either way
+        # L10.13 uses the PIN (110063 is Delhi, West Delhi): the only differences are state, district and their notes
         one = ex.to_tender(l2.TENANT, l2.ORIGIN, l2.tender_id(1), old[l2.TENANT][l2.tender_id(1)])
         two = ex.to_tender(l2.TENANT, l2.ORIGIN, l2.tender_id(1), new[l2.TENANT][l2.tender_id(1)])
+        self.assertEqual((two["lots"][0].pop("state"), two["lots"][0].pop("district")), ("Delhi", "West Delhi"))
+        self.assertEqual(len(two["lots"][0]["notes"]), len(one["lots"][0]["notes"]) + 2)
+        del two["lots"][0]["notes"][1:3]
         self.assertEqual(one, two)
         st.save(self.dir / "old.json", "store", old)
         self.assertEqual(st.load(self.dir / "old.json", "store"), old)

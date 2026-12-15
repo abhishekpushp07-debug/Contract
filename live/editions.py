@@ -11,8 +11,8 @@ reads (data/README.md, "Live editions"). It never opens a socket and never chang
 Per source: the manifest must hold exactly count, edition, file, generated_at and stale_after,
 with generated_at not after `now` and stale_after at most 6 h after generated_at; the file must
 be a regular file named by the manifest, at most 64 MiB, with the manifest's sha256 and count;
-every record must pass the same checks as gepnic_export.valid (the checks of validate() in
-lib/search.ts); ids must be unique inside it. A source whose manifest is missing, whose edition
+every record must pass gepnic_export.valid (the checks of validate() in
+lib/search.ts; L10.13: it accepts a district with a state of the 36, so Bihar and GePNIC districts both pass); ids must be unique inside it. A source whose manifest is missing, whose edition
 does not verify (or whose manifest is dated after `now` or claims over 6 h), or that has less than
 45 minutes left before its stale_after, is dropped and counted under missing, corrupt or stale,
 and the others are still served. Run this merge at least every 30 minutes: the 15 minutes of
@@ -45,7 +45,6 @@ import sys
 
 from live import edition_files as files
 from live import gepnic_export as ex
-from live.eproc2_export import render, valid
 
 PREFIX = "edition"
 _SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
@@ -99,7 +98,7 @@ def read_source(root, name, now):
         records = json.loads(payload)
         ids = [r["id"] for r in records]
         if (sha256(payload).hexdigest() != m["edition"] or len(records) != m["count"] or len(set(ids)) != len(ids)
-                or not all(map(valid, records))):
+                or not all(map(ex.valid, records))):
             raise ValueError("edition")
     except (ValueError, TypeError, KeyError, RecursionError, UnicodeDecodeError):
         raise Dropped("corrupt") from None
@@ -145,7 +144,7 @@ def run(editions_dir, names, now):
             raise ex.Refused("bad-source-name")
         records, generated, until, info = merge(root, names, now)
         summary |= info
-        summary["edition"], summary["changed"] = files.publish(root, PREFIX, render(records), len(records), generated, until)
+        summary["edition"], summary["changed"] = files.publish(root, PREFIX, ex.render(records), len(records), generated, until)
     except ex.Refused as refused:
         extra = refused.args[1] if len(refused.args) > 1 else {}
         return 2, summary | extra | {"reasons": [refused.args[0]]}
