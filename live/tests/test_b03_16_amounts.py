@@ -33,6 +33,8 @@ REFUSED = (("₹1,2,5,000", None, "grouping"), ("₹1.25.000", None, "grouping")
            ("1.25 lakh", "Estimated Cost", "no_currency"),
            ("1.25", "Estimated Cost (Rs. in lakhs)", "unit_in_label"),
            ("₹1.234567891 lakh", None, "fraction_of_paisa"), ("₹1२5,000", None, "mixed_digits"),
+           ("₹ ①", None, "digit_form"), ("₹ ²", None, "digit_form"), ("₹１,２５,０００", None, "digit_form"),
+           ("₹00012", None, "leading_zero"), ("₹01,25,000", None, "leading_zero"),
            ("USD 1,25,000", None, "unrecognized"),
            ("Rs. 1,25,000/- (Rupees one lakh twenty five thousand only)", None, "unrecognized"))
 

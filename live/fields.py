@@ -7,8 +7,9 @@ wall-clock times are IST (UTC+05:30); instants are stored in UTC.
 
 B03.16: amounts are integer paise. Figures take ₹, Rs., INR or रु. and /-, Indian (1,25,000) or
 western (125,000) grouping, Devanagari digits and lakh, lac(s), crore, cr, लाख or करोड़. Mixed
-grouping (1,2,5,000), 1.25.000, signs, sub-paisa fractions, mixed digit scripts, words, other
-currencies, a unit only in the label and a missing rupee mark (text or label) are unresolved.
+grouping (1,2,5,000), 1.25.000, leading zeros, signs, sub-paisa fractions, mixed digit scripts,
+other numeral forms (①, ²), words, other currencies, a unit only in the label and a missing rupee
+mark (text or label) are unresolved.
 
 B03.17: estimate, tender_fee, processing_fee and emd never stand in for each other. A money cell
 whose label names one of them cannot be recorded as another, and one whose label names several is
@@ -130,9 +131,13 @@ def _fold(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().translate(_DIGITS).split())
 
 
-def _mixed(text):
-    value = unicodedata.normalize("NFKC", text)
-    return any(c in "0123456789" for c in value) and any("०" <= c <= "९" for c in value)
+def _digits(text):
+    """Why the digits of a printed value cannot be read, if they cannot: a numeral form NFKC would
+    fold into a digit (①, ², fullwidth) or ASCII and Devanagari digits in one value."""
+    if any(c.isnumeric() and c not in "0123456789०१२३४५६७८९" for c in text):
+        return "digit_form"
+    if any(c in "0123456789" for c in text) and any("०" <= c <= "९" for c in text):
+        return "mixed_digits"
 
 
 def _doubt(reason, rule):
@@ -147,8 +152,8 @@ def amount(text, label=None, currency=True):
         return Reading("unknown", rule="blank.v1")
     if _ZERO.fullmatch(folded):
         return _doubt("zero", "amount.v1")
-    if _mixed(text):
-        return _doubt("mixed_digits", "amount.v1")
+    if _digits(text):
+        return _doubt(_digits(text), "amount.v1")
     match = _AMOUNT.fullmatch(folded)
     if not match:
         return _doubt("unrecognized", "amount.v1")
@@ -156,6 +161,8 @@ def amount(text, label=None, currency=True):
         return _doubt("negative", "amount.v1")
     if not re.fullmatch(_NUM, match["num"]):
         return _doubt("grouping", "amount.v1")
+    if re.match("0[0-9,]", match["num"]):
+        return _doubt("leading_zero", "amount.v1")  # "₹00012"; "₹0.50 lakh" stays readable
     unit = match["unit"] or ""
     if not unit and label and _LABEL_UNIT.search(_fold(label)):
         return _doubt("unit_in_label", "amount.v1")  # "Estimated Cost (Rs. in lakhs)": 1.25
@@ -187,8 +194,8 @@ def moment(text, dates=None):
     folded = _fold(text)
     if _BLANK.fullmatch(folded):
         return Reading("unknown", rule="blank.v1")
-    if _mixed(text):
-        return _doubt("mixed_digits", "date.v1")
+    if _digits(text):
+        return _doubt(_digits(text), "date.v1")
     found = next(((kind, m) for kind, form in _FORMS if (m := form.fullmatch(folded))), None)
     if not found:
         return _doubt("unrecognized", "date.v1")
