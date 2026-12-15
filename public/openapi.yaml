@@ -98,11 +98,19 @@ paths:
         issuing offices. A shared name does not establish legal identity.
         Results are ordered by descending count and then by name. With scope=national
         the Department selector also includes reviewed names with zero archive hits.
+        With state, only names with at least one tender whose lot is in that state are listed,
+        and counts are within that state.
       parameters:
         - in: query
           name: scope
           schema: {type: string, enum: [national]}
           description: Browse selected Union departments, institutions and public enterprises.
+        - in: query
+          name: state
+          schema: {type: string, maxLength: 100}
+          description: >-
+            Worksite state or union territory, as for /tenders. Lists only names with a tender in
+            that state and counts within it. A cursor is valid only for the state it was issued for.
         - in: query
           name: q
           schema: {type: string, maxLength: 256}
