@@ -32,8 +32,8 @@
   line-height: 1.55;
 }
 .missing {
-  background: #fff8ec;
-  border-left: 3px solid #b57a32;
+  background: #2a2312;
+  border-left: 3px solid #c99a4a;
   border-radius: 3px 10px 10px 3px;
   padding: 12px 15px;
   margin-bottom: 10px;
@@ -41,7 +41,7 @@
 .missing strong {
   display: block;
   font-size: 14px;
-  color: #724413;
+  color: #e8c07a;
   margin-bottom: 2px;
 }
 .file {
