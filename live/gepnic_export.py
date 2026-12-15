@@ -16,6 +16,10 @@ L10.13 PIN: the state is the issuing state (L10.01), else the state of the store
 the page's; live/pin_areas.py, PIN areas (c) GeoNames, CC BY 4.0), each with a note. The district is the PIN's
 when it lies in one district and in the lot's state. A PIN that lies in two states, in none known or in another
 state than the issuing one adds nothing. Notes: state, district, then the L10.03 ones.
+L10.18 Names: a lot with a state and no PIN district takes the one district of that state (pin_areas.districts, current
+names with the old ones as aliases) named, as whole words, in the issuing office (the division, when the chain has more than
+one element), else in the title; a name inside a longer one ("West Delhi" in "North West Delhi") does not count, a text naming two or more districts gives none, a lot without a state never takes one,
+and TITLE_UNSAFE names count in the office only. The note says which: eproc2_export imports the two notes from here.
 L10.03 Values: when the stored detail (never the page) has them, the lot carries estimate and emd (0 is kept; a
 value the site would refuse is left out) and the notes follow the state note: "Estimated value as published on
 the portal.", then one fees note ("Tender fee ₹4,712 + processing fee ₹500, as published on the portal.", or
@@ -110,6 +114,16 @@ PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal
 ESTIMATE_NOTE = "Estimated value as published on the portal."
 FEES_NOTE = "{}, as published on the portal."
 ORG_STATE_NOTE = "Listed under {}: issued by {}."
+DISTRICT_TITLE_NOTE = "District {}: named in the tender title."  # L10.18 (live/eproc2_export.py imports both)
+DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
+# L10.18 Districts a title names without the work being there, so they are taken from the issuing office only.
+# {state: {district label}}; an entry needs a sample of live titles that shows the false positive.
+TITLE_UNSAFE = {
+    # "New Delhi" ends the postal address of work all over the capital ("... Janakpuri, New Delhi."), where the
+    # revenue district is West Delhi: 2 of 48 sampled Delhi tenders took New Delhi from the title wrongly.
+    "Delhi": frozenset({"New Delhi"}),
+}
+words = pin_areas.words  # the casefolded words of a text, as districts() keys them
 
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -202,11 +216,41 @@ def pin_area(f):
     return pin, area[0], area[1], place
 
 
-def worksite(lot, state, note, f):
+def names_in(text, table):
+    """The set of labels of `table` ({word tuple: label}, as pin_areas.districts gives) any key of which occurs in `text`
+    as consecutive whole words, case ignored. A name inside a longer name of another label ("West Delhi" in
+    "North West Delhi") does not count for its own label."""
+    given, spans = words(text), []
+    for spelling, label in table.items():
+        size = len(spelling)
+        for i in range(len(given) - size + 1) if size else ():
+            if given[i:i + size] == spelling:
+                spans.append((i, i + size, label))
+    return {label for i, j, label in spans
+            if not any(a <= i and j <= b and (a, b) != (i, j) and other != label for a, b, other in spans)}
+
+
+def district_named(state, title, office):
+    """L10.18: (district, note) of `state` that the issuing `office` (None when the chain is only the root) names, else
+    that the `title` names, or (None, None). A text that names two or more districts of the state gives none;
+    TITLE_UNSAFE names are not taken from the title."""
+    table = pin_areas.districts(state)
+    found = names_in(office, table) if office is not None else set()
+    if len(found) == 1:
+        (label,) = found
+        return label, DISTRICT_OFFICE_NOTE.format(label, office)
+    found = names_in(title, table) - TITLE_UNSAFE.get(state, frozenset())
+    if len(found) == 1:
+        (label,) = found
+        return label, DISTRICT_TITLE_NOTE.format(label)
+    return None, None
+
+
+def worksite(lot, state, note, f, title="", office=None):
     """L10.13: set the lot's state and its note (state, note from issuing_state, or None, None), then the PIN's district.
     A state the portal or buyer names is kept; the work item's PIN gives the state only when none is named,
     and a district only when its state is the lot's. Nothing is added for no PIN, an unknown PIN or a PIN in
-    another state."""
+    another state. L10.18: with a state and no PIN district, the district the issuing office or the title names."""
     found = pin_area(f)
     if state is None and found is not None:
         pin, state, _, place = found
@@ -217,6 +261,11 @@ def worksite(lot, state, note, f):
         if found is not None and found[1] == state and found[2] is not None:
             lot["district"] = found[2]
             lot["notes"].append(PIN_DISTRICT_NOTE.format(found[2], found[0]))
+        else:
+            district, named = district_named(state, title, office)
+            if district is not None:
+                lot["district"] = district
+                lot["notes"].append(named)
 
 
 def values(lot, f):
@@ -255,7 +304,7 @@ def to_tender(code, origin, tender_id, entry):
     if len(chain) > 1:
         record["division"] = chain[-1]
     detail = entry["fields"].get("detail", {})
-    worksite(lot, *issuing_state(origin, chain[0]), detail)
+    worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"))
     values(lot, detail)
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
