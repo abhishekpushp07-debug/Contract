@@ -292,9 +292,12 @@ class Locks(f.Offline):
         def bad(**change):
             return good | change
         rows = [dict(good["rows"][0], id="1")]
+        zero = lambda **change: bad(rows=[dict(good["rows"][0], **change)])  # noqa: E731
         for broken in (bad(rows=rows), bad(extra=1), bad(fetched_at="2026-12-20"), bad(departments={"1": ["", 0]}),
                        bad(rows=[dict(good["rows"][0], cancelled=1)]), bad(refused={"x": 0}), bad(departments={"a": ["N", 0]}),
-                       bad(rows=[dict(good["rows"][0], title="")])):
+                       bad(rows=[dict(good["rows"][0], title="")]),
+                       zero(id=0), zero(dept=0), zero(published=0), zero(end=0), zero(id=True), zero(status=True),
+                       bad(departments={"0": ["N", 0]}), bad(departments={"1": ["N", -1]}), bad(refused={"x": True})):
             (self.state / "bihar.json").write_bytes(st._seal("bihar", broken))
             with self.assertRaises(st.Corrupt):
                 ef.load_state(self.state / "bihar.json")

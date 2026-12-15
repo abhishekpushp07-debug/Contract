@@ -21,7 +21,7 @@ chain, was published by `now`, not after it closes, and closes after `now`. Each
 counted under its first reason, in that order; rows the fetch already refused are counted as
 parse-<reason>. A record the site would refuse for its id or buyer is excluded alone.
 Freshness: the edition is refused when the state was fetched after `now` or at least 6 h before it.
-current.json carries stale_after = the fetch instant + 6 h, so a stopped fetcher never leaves a
+current.json carries generated_at = the fetch instant and stale_after = that + 6 h, so a stopped fetcher never leaves a
 tender served for longer than six hours after it was last seen on the portal.
 
 Exit codes: 0 written or unchanged; 2 refused with nothing written (E or S missing, no or corrupt
@@ -134,7 +134,7 @@ def export(state_dir, editions_dir, now):
         records, summary["excluded"] = select(data, now)
         payload = ex.render(records)
         (root / PREFIX).mkdir(exist_ok=True)
-        summary["edition"], summary["changed"] = files.publish(root / PREFIX, PREFIX, payload, len(records), now,
+        summary["edition"], summary["changed"] = files.publish(root / PREFIX, PREFIX, payload, len(records), fetched,
                                                                ex.stale_after(fetched))
     except ex.Refused as refused:
         return 2, summary | {"reasons": [refused.args[0]]}

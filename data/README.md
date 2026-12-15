@@ -39,6 +39,16 @@ Set `CONTRACT_EDITIONS_DIR` to an absolute path outside the repository, or to th
 
 An edition may be empty (`[]` with count 0). In live mode a lot is served only with a `deadline` such as `2026-12-21T17:30` and `"timeZone": "IST"`, and only until that instant; a tender with no lot left is not served. Search, filters, counts, buyers and tender pages all use this view, and a search cursor from before a lot closed returns HTTP 400. `stale_after` is optional. From that instant on the server serves no live records from the edition, never the sample, and reports `X-Edition-Refresh: stale` until a manifest with a later `stale_after` or a new edition arrives. `python3 -m live.gepnic_export` sets it to six hours after the export, so a stopped exporter never leaves an edition up for longer.
 
+Several sources can feed one served edition. Each source exporter writes into its own folder under the editions directory `E`, and only `python3 -m live.editions` writes `E/current.json`:
+
+```sh
+python3 -m live.gepnic_export --state-dir S/gepnic --editions-dir E/gepnic
+python3 -m live.eproc2_export --state-dir S/bihar --editions-dir E        # writes E/bihar/
+python3 -m live.editions --editions-dir E --sources gepnic bihar
+```
+
+The merge reads `E/<source>/current.json`, verifies the file digest, the count and every record, and writes `E/edition-<hash>.json` plus `E/current.json`. It drops a source whose manifest is missing or corrupt, is dated after the merge, claims more than 6 hours, or has less than 30 minutes left before its `stale_after`, and it serves the others, so run it at least every 30 minutes. A duplicate tender id across sources refuses the whole merge. The merged `stale_after` is the earliest of the sources' and `generated_at` is the earliest `generated_at`, so it never overstates freshness.
+
 Write the edition file first, then replace `current.json` with an atomic rename. The server reads the manifest at most every 30 seconds. It accepts only a regular edition file of at most 64 MiB, and checks the digest, the count and every record before it switches. A failed check keeps the last good edition. An edition refused for its content is read again only after `current.json` or the edition file changes. A read or file system error is retried every 30 seconds. Until the first edition passes, the server uses the pinned sample. API responses name the edition in `X-Edition`, its origin in `X-Edition-Source` (`live` or `archive`) and the last refresh in `X-Edition-Refresh` (`ok`, `failed` or `stale`). In this release, response bodies keep `"mode": "archive"` and the page banner is unchanged, so read the edition source from `X-Edition-Source`. A search cursor from an earlier edition returns HTTP 400. The home and worksite pages render on each request. The coverage register still describes the reviewed public sample, and live coverage remains unverified.
 
 

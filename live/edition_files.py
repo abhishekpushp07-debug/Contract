@@ -2,12 +2,14 @@
 (canonical bytes named by their sha256, temp file + fsync + rename, then current.json, KEEP newest
 files kept, old temp files removed) with a file prefix and an explicit stale_after.
 
-    publish(root, prefix, payload, count, now, until)   -> (sha256, changed)
+    publish(root, prefix, payload, count, generated, until)   -> (sha256, changed)
 
 The file is named <prefix>-<first 16 hex digits of the sha256>.json. Nothing is written while the
-file is in place and current.json already names it with exactly this stale_after; if only the
-manifest differs, the manifest alone is rewritten. Run one writer at a time per directory.
+file is in place and current.json is exactly the manifest this call would write; if only the
+manifest differs, the manifest alone is rewritten. The edition file is always written before
+the manifest that names it. Run one writer at a time per directory.
 """
+from datetime import timezone
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,16 +24,16 @@ KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 
 
 def stamp(moment):
-    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    """An aware instant as the manifest writes it, in UTC."""
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _kept(root, digest, name, count, until):
-    """True when current.json is a manifest the site accepts that already names this edition with
-    this stale_after."""
+def _kept(root, digest, name, count, generated, until):
+    """True when current.json is exactly the manifest this write would make."""
     try:
         m = json.loads((root / "current.json").read_bytes())
-        return (set(m) == KEYS and (m["edition"], m["file"], m["count"], m["stale_after"]) == (digest, name, count, stamp(until))
-                and isinstance(m["generated_at"], str) and ex._STAMP.fullmatch(m["generated_at"]) is not None)
+        return (set(m) == KEYS and (m["edition"], m["file"], m["count"], m["generated_at"], m["stale_after"])
+                == (digest, name, count, stamp(generated), stamp(until)))
     except (OSError, ValueError, TypeError, KeyError):
         return False
 
@@ -52,16 +54,16 @@ def prune(root, prefix, current):
         pass  # the next write prunes again
 
 
-def publish(root, prefix, payload, count, now, until):
+def publish(root, prefix, payload, count, generated, until):
     """(sha256, changed): the edition file unless it is in place, then current.json unless kept."""
     digest = sha256(payload).hexdigest()
     name = f"{prefix}-{digest[:16]}.json"
     in_place = ex._bytes(root / name) == payload
-    if in_place and _kept(root, digest, name, count, until):
+    if in_place and _kept(root, digest, name, count, generated, until):
         return digest, False
     if not in_place:
         ex.write_atomic(root / name, payload)
     ex.write_atomic(root / "current.json", st.canon(
-        {"count": count, "edition": digest, "file": name, "generated_at": stamp(now), "stale_after": stamp(until)}))
+        {"count": count, "edition": digest, "file": name, "generated_at": stamp(generated), "stale_after": stamp(until)}))
     prune(root, prefix, name)
     return digest, True

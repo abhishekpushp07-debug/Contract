@@ -79,7 +79,7 @@ class Fixed(Export):
     def test_the_lot_and_manifest_times_follow_the_fetch_instant(self):
         self.export(f.NOW + timedelta(hours=1))
         manifest = json.loads((self.editions / "bihar" / "current.json").read_text())
-        self.assertEqual((manifest["generated_at"], manifest["stale_after"]), ("2026-12-20T07:00:00Z", "2026-12-20T12:00:00Z"))
+        self.assertEqual((manifest["generated_at"], manifest["stale_after"]), ("2026-12-20T06:00:00Z", "2026-12-20T12:00:00Z"))  # the fetch instant, not the export time
         self.assertEqual({r["checked"] for r in self.edition()}, {CHECKED})
 
 
