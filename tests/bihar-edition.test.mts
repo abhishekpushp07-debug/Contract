@@ -39,14 +39,22 @@ test('the Bihar edition is accepted, served as live and sorted by IST deadline',
     [road, '2026-12-22T15:30'], [water, '2026-12-24T17:00'], [root, '2026-12-30T11:00']]);
 });
 
-test('a tender is found by its portal reference or ID and carries department, division and no worksite', async () => {
+test('a tender is found by its portal reference or ID and carries department, division, the state and no district', async () => {
   assert.deepEqual(await ids(search('?q=DRD%2FDEMO%2FNIT-07%2F2026')), [road]);
   assert.deepEqual(await ids(search('?q=900001')), [water]);
   const one = await tender.GET(new Request('http://localhost/api/v1/tenders/' + road), { params: Promise.resolve({ id: road }) });
   const record: Tender = await one.json();
   assert.deepEqual([record.buyer, record.division, record.source, record.issued],
     ['Demo Roads Department', 'Demo Roads Division North', 'https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action', '2026-12-16']);
-  assert.deepEqual([record.lots[0].state, record.lots[0].district, record.lots[0].city], [undefined, undefined, undefined]);
+  assert.deepEqual([record.lots[0].state, record.lots[0].district, record.lots[0].city], ['Bihar', undefined, undefined]);
+  assert.equal(record.lots[0].notes[1], 'Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed.');
+});
+
+test('the state facet lists Bihar and the state filter keeps every Bihar tender', async () => {
+  const body = await (search('?state=Bihar&sort=deadline')).json();
+  assert.deepEqual([body.states, body.total, (body.items as Tender[]).map(t => t.id)], [['Bihar'], 3, [road, water, root]]);
+  assert.deepEqual([(await (search('?state=Delhi')).json()).total, (await (search('?state=bihar')).json()).total], [0, 0]);
+  assert.deepEqual(await ids(search('?q=bihar%20water')), [water]);
 });
 
 test('a tender leaves the API at its IST deadline, and every one at stale_after', async () => {

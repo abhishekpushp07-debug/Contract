@@ -26,6 +26,7 @@ REF_MARK = "STORED-REF-SENTINEL-9182"  # inside every stored-file reference of t
 WATER = ["Government of Bihar", "Demo Water Department", "Demo Chief Engineer", "Demo Water Division"]
 ROADS = ["Government of Bihar", "Demo Roads Department", "Demo Roads Circle", "Demo Roads Division East"]
 ORDER = [900006, 900008, 900002, 900001, 900007, 900004]  # open, not cancelled, newest published first
+LISTED = "Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed."
 CAPTCHA = b"<html>please enter the captcha</html>"
 
 
@@ -156,7 +157,7 @@ class Fixed(f.Offline):
         code, _ = ee.export(self.state, self.editions, f.NOW)
         self.assertEqual(code, 0)
         lot = records(self.editions)["bihar-900001"]["lots"][0]
-        self.assertEqual(lot["notes"], [ee.NOTE.format(900001, "DWD/DEMO/001/2026-27"), ee.ESTIMATE_NOTE, FEES_NOTE, DOCS_NOTE])
+        self.assertEqual(lot["notes"], [ee.NOTE.format(900001, "DWD/DEMO/001/2026-27"), LISTED, ee.ESTIMATE_NOTE, FEES_NOTE, DOCS_NOTE])
         self.assertEqual((lot["estimate"], lot["emd"]), (50391525, 92900))
 
     def test_nothing_else_changes_the_notes_are_appended_in_order_with_the_documents_last(self):
@@ -174,7 +175,7 @@ class Fixed(f.Offline):
         lot = old["lots"][0]
         expected = old | {"lots": [lot | {"emd": 92900, "notes": lot["notes"] + [FEES_NOTE, DOCS_NOTE]}]}
         self.assertEqual(after["bihar-900001"], expected)
-        self.assertEqual((old["division"], lot["estimate"], len(lot["notes"])), ("Demo Water Division", 50391525, 2))
+        self.assertEqual((old["division"], lot["estimate"], len(lot["notes"])), ("Demo Water Division", 50391525, 3))
         for other in ("bihar-900002", "bihar-900008"):
             self.assertEqual(after[other], before[other])
 
@@ -354,7 +355,7 @@ class Payments(f.Offline):
         ee.export(self.state, self.editions, f.NOW)
         by = records(self.editions)
         self.assertEqual(by["bihar-900001"]["lots"][0]["notes"][1:], [
-            ee.ESTIMATE_NOTE, exempt, "Documents published with this tender on Bihar eProcurement: Demo NIT.pdf (PDF, 2 KB). "
+            LISTED, ee.ESTIMATE_NOTE, exempt, "Documents published with this tender on Bihar eProcurement: Demo NIT.pdf (PDF, 2 KB). "
             "Download them from the tender's page on the portal."])
         notes = by["bihar-900002"]["lots"][0]["notes"]
         self.assertEqual(notes[-1], "Tender fee ₹5,000, as published on Bihar eProcurement. " + exempt)
@@ -367,7 +368,7 @@ class Payments(f.Offline):
         ee.export(self.state, self.editions, f.NOW)
         lot = records(self.editions)["bihar-900001"]["lots"][0]
         self.assertEqual(lot["emd"], 0)
-        self.assertEqual(lot["notes"][1:], [ee.ESTIMATE_NOTE, "Tender fee ₹12,34,567, as published on Bihar eProcurement. "
+        self.assertEqual(lot["notes"][1:], [LISTED, ee.ESTIMATE_NOTE, "Tender fee ₹12,34,567, as published on Bihar eProcurement. "
                                             "EMD exemption is allowed for eligible bidders; check the NIT."])
 
 
@@ -447,7 +448,7 @@ class OldShape(f.Offline):
         code, _ = ee.export(self.state, self.editions, f.NOW + timedelta(hours=1))
         self.assertEqual(code, 0)
         lot = records(self.editions)["bihar-900001"]["lots"][0]
-        self.assertEqual((lot["notes"][1:], "emd" in lot), ([ee.ESTIMATE_NOTE], False))
+        self.assertEqual((lot["notes"][1:], "emd" in lot), ([LISTED, ee.ESTIMATE_NOTE], False))
         half = {"900001": {"estimate": None, "offices": WATER, "docs": STORED["docs"]}}  # docs without pay loads too
         tamper(self, details=half)
         self.assertEqual(state(self)["details"]["900001"], half["900001"])
