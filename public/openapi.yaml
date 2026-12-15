@@ -212,6 +212,44 @@ paths:
                         open: {type: integer, minimum: 1}
         '304': {description: Unchanged public list.}
         '400': {$ref: '#/components/responses/Problem'}
+  /export:
+    get:
+      operationId: exportTenders
+      description: >-
+        Download the open tenders matching the filters, one row per lot of every matching tender, as CSV
+        (RFC 4180, UTF-8 with a byte order mark, CRLF) or NDJSON (one object per line; a value that is
+        absent is null). Columns, in order: tender_id, lot_id, permalink, reference, title, buyer,
+        division, category, state, district, issued, deadline, time_zone, estimate_inr, emd_inr,
+        source_url, checked, notes. The permalink is an absolute URL on the public host that was asked (X-Forwarded-Proto and X-Forwarded-Host first, then Host); from a loopback host it is a relative path.
+        In CSV a text cell starting with = + - @ tab or CR gets a leading apostrophe. q, ids, cursor and
+        any parameter not listed are refused with 400. More than 50000 rows are refused with 413. Public, with CORS.
+      parameters:
+        - {in: query, name: format, required: true, schema: {type: string, enum: [csv, ndjson]}, description: Send it once.}
+        - {in: query, name: state, schema: {type: string, maxLength: 100}}
+        - {in: query, name: district, schema: {type: string, maxLength: 100}}
+        - {in: query, name: city, schema: {type: string, maxLength: 100}}
+        - {in: query, name: category, schema: {type: string, maxLength: 100}}
+        - {in: query, name: buyer, schema: {type: string}, description: Department name.}
+        - {in: query, name: scope, schema: {type: string, enum: [national]}}
+        - {in: query, name: amended, schema: {type: string, enum: ['0', '1']}}
+        - {in: query, name: estimateMin, schema: {type: number}, description: 'The other /tenders filters (amounts, dates, choices) are accepted with the same names.'}
+      responses:
+        '200':
+          description: The rows.
+          headers:
+            ETag: {schema: {type: string}}
+            X-Edition: {schema: {type: string}, description: Live mode only.}
+            X-Row-Count: {schema: {type: integer}, description: Number of data rows.}
+            Content-Disposition: {schema: {type: string}, description: 'attachment; filename="tenders-<filters>-<asOf>.<ext>"'}
+            X-Attribution: {schema: {type: string}, description: 'District areas from PIN codes: GeoNames (CC BY 4.0)'}
+          content:
+            text/csv:
+              schema: {type: string}
+            application/x-ndjson:
+              schema: {type: string}
+        '304': {description: Unchanged download.}
+        '400': {$ref: '#/components/responses/Problem'}
+        '413': {$ref: '#/components/responses/Problem'}
   /tenders:
     get:
       operationId: searchTenders

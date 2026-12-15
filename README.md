@@ -63,6 +63,12 @@ For a tender with `hasSourceTrace`, open **Bidding instructions and corrections*
 
 Public reads send `Access-Control-Allow-Origin: *` and expose `ETag`, `X-Edition`, `X-Edition-Source` and `X-Edition-Refresh`, so a page on another site can `fetch` them directly. This covers `200`, `304` and error replies. Queries with `ids` or `q` are private (`no-store`) and carry no CORS headers. No credentials are allowed and no preflight is served. `GET /api/v1/states` lists each state with at least one tender and its count, for example `{"asOf":"2026-12-11","states":[{"state":"Bihar","open":4}]}`, ordered by count and then name. `GET /api/v1/districts?state=Bihar` lists that state's districts the same way. Both counts equal `total` from `GET /api/v1/tenders` with the same `state` and `district`. An unknown state gives an empty list. A missing or repeated `state` is refused.
 
+`GET /api/v1/export?format=csv` (or `format=ndjson`) downloads the open tenders that match the same `state`, `district`, `city`, `category`, `buyer` and other non-personal filters, one row per lot, for spreadsheets and programs. CSV opens in Excel with a byte order mark; a text cell starting with `=`, `+`, `-` or `@` gets a leading apostrophe. NDJSON has one object per line with `null` for absent values. `q`, `ids` and paging are refused (400), as is more than 50,000 rows (413). Rows carry GeoNames-derived district notes (CC BY 4.0), repeated in `X-Attribution`.
+
+```
+curl -OJ 'https://example.org/api/v1/export?format=csv&state=Bihar&district=Patna'
+```
+
 ### Collection and reuse
 
 Every endpoint in this edition requires a terms review. The [offline permissions module](rights/README.md) evaluates one action at a time against dated rules for the owner, origin, path and document class. A link grant cannot authorize retrieval, retention or local delivery. A missing grant leaves the action blocked. The website continues to use archived records. Neither this check nor a directory entry activates a collector.

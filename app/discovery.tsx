@@ -3,7 +3,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
-  Archive, ArrowUpRight, Clock3, Radio, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Info, List,
+  Archive, ArrowUpRight, Clock3, Radio, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Download, Info, List,
   Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
@@ -15,6 +15,7 @@ import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
+import { exportHref as exportLink } from "../lib/export-link";
 import { buyerQuery } from "../lib/buyer-query";
 
 const endpoint = "/api/v1/tenders";
@@ -213,6 +214,7 @@ export default function Discovery({ initial, statePaths, landing, live: served }
   const { live, unavailable } = pageStatus(served, lapsed, data.results.stale);
   // Once stale, no cached page (first page, landing page or earlier search) shows listings or a count.
   const results = visible(data.results, unavailable);
+  const exportHref = !loading && failed?.key !== key && !unavailable ? exportLink(params, results.total, inSaved) : undefined;
   useEffect(() => { if (data.results.stale) setLapsed(true); }, [data.results.stale]);
   useEffect(() => {
     const check = () => { if (lapseDelay(served) === 0) setLapsed(true); };
@@ -511,6 +513,8 @@ export default function Discovery({ initial, statePaths, landing, live: served }
           <div className="toolbar">
             <h2 aria-live="polite" aria-atomic="true">{loading ? "Searching…" : failed?.key === key ? "Search paused" : unavailable && !savedEmpty && !results.total ? "Unavailable" : (savedEmpty ? 0 : results.total) + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</h2>
             <WatchButton onOpen={() => setWatching(true)}/>
+            {exportHref && <a className="text-link" download href={exportHref}
+              aria-label="Download CSV of these tenders" title="Download CSV of these tenders"><Download size={15}/> Download CSV</a>}
             <div className="sort">
               <span>Sort by</span>
               <label>
