@@ -2,6 +2,7 @@ import { filterKeys, matchesLot, matchesNotice, parseFilters, QueryError, readFi
 import { nationalDepartments } from './national.ts';
 import { register } from './register.ts';
 import { sourceTraceFor } from './source-trace.ts';
+import { has, makeSynonyms, makeVocabulary, type Term, type Unit } from './synonyms.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
@@ -94,6 +95,8 @@ const normalize = (text: string) => terms(text)
   .replace(/\b(boy|girl) s\b/g, '$1s')
   .replace(/\bbhawan\b/g, 'bhavan').replace(/\bseventh\b/g, '7th')
   .replace(/\bbangalore\b/g, 'bengaluru').replace(/\borissa\b/g, 'odisha');
+
+const synonyms = makeSynonyms(normalize);
 
 // Reference keys intentionally use no subject aliases. A compact key may hide
 // different serials, e.g. NIT 17 2020 2021 and NIT 1720 2020 21.
@@ -218,6 +221,7 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
   const byId = new Map<string, Tender>();
   const places = new Set<string>(), types = new Set<string>();
   const worksites = districtIndex();
+  const flat: { text: string }[] = [];
   const index = records.map((item, position) => {
     validate(item);
     // Derive this flag locally. An imported listing cannot declare trusted evidence.
@@ -256,10 +260,16 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
         lot.emd != null ? 'emd bid deposit' : '',
         ...lot.changes.map(c => c.evidence.label),
       ].join(' '));
-      return { lot, districts, headline, words, site: normalize(location.join(' ')).split(' '), printed: (item.title + ' ' + lot.title).normalize('NFKC').toLowerCase() };
+      // Padded with spaces so a word start is a plain substring test: ' nali' is found in 'nali' but not 'chinchali'.
+      const row = { lot, districts, id: flat.length, headline: ' ' + headline + ' ', words: ' ' + words + ' ', site: normalize(location.join(' ')).split(' '),
+        printed: ' ' + normalize(item.title + ' ' + lot.title) + ' ' };
+      flat.push({ text: row.words });
+      return row;
     });
     return { item, lots, ref: reference(item.reference), position, rankIssued };
   });
+  const vocabulary = makeVocabulary(flat.length);
+  flat.forEach(({ text }, id) => vocabulary.add(id, text.split(' ').filter(Boolean)));
   const references = new Set<string>();
   const fiscalShapes = new Map<string, Set<string>>();
   for (const { ref } of index) {
@@ -322,6 +332,21 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     return { items: items.map(({ name, count }) => ({ name, count })), total, next, asOf };
   }
 
+  // Which lots hold a term: looked up in the word index, or scanned for a phrase or a number.
+  const holding = (t: Term) => vocabulary.indexable(t) ? vocabulary.lots(t) : Uint8Array.from(flat, f => has(f.text, t) ? 1 : 0);
+  // 1 where a lot holds the typed word, 2 where only a synonym, else 0.
+  function resolve({ literal, alts }: Unit) {
+    const typed = holding(literal), found = new Uint8Array(typed.length);
+    const synonyms = alts.map(holding);
+    for (let i = 0; i < found.length; i++) found[i] = typed[i] ? 1 : synonyms.some(h => h[i]) ? 2 : 0;
+    return found;
+  }
+  // Typed word: 10 in the place, 4 in the lot title, else 1, plus 2 in the printed title. A synonym only: 2 or 0.5.
+  function unitScore({ literal, alts }: Unit, found: number, headline: string, printed: string, site: string[]) {
+    if (found === 1) return (site.includes(literal.text) ? 10 : has(headline, literal) ? 4 : 1) + (has(printed, literal) ? 2 : 0);
+    return alts.some(a => site.includes(a.text) || has(headline, a) || has(printed, a)) ? 2 : 0.5;
+  }
+
   function search(query: Query, all = false): Results {
     const { state, district, category, buyer, amended, ids, cursor, sort = 'relevance' } = query;
     if (query.city && !state) throw new QueryError('Choose the worksite state for a city.');
@@ -330,6 +355,8 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     const words = normalize(query.q || '');
     const allTokens = words.split(' ').filter(Boolean);
     const tokens = allTokens.length > 2 ? allTokens.filter(k => !['ka', 'ki', 'ke', 'का', 'के', 'की'].includes(k)) : allTokens;
+    const units = synonyms.units(tokens);
+    const found = units.map(resolve);
     const requested = reference(query.q || '');
     // Resolve against the full snapshot before filters can hide a collision.
     const shapes = fiscalShapes.get(requested.key);
@@ -350,15 +377,21 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
       const exact = !!requested.key && ref.key === requested.key && (!ambiguous || ref.shape === requested.shape);
       if (exactOnly && !exact) continue;
       let hit: Match | undefined;
-      for (const { lot, districts: sites, words: text, headline, printed, site } of lots) {
+      for (const { lot, districts: sites, id, headline, printed, site } of lots) {
         if (!matchesLot(lot, query)) continue;
         if ((state && lot.state !== state) || (query.city && lot.city !== query.city) || (amended && !lot.changes.length)) continue;
         if (district && (!worksite || !sites.includes(worksite))) continue;
         if (query.q && !tokens.length) continue;
-        if (!exact && !tokens.every(token => text.includes(token))) continue;
-        // Favor wording in the printed title over an acronym or vocabulary expansion.
-        const score = exact ? 1000 : tokens.reduce((v,k) =>
-          v + (site.includes(k) ? 10 : headline.includes(k) ? 4 : 1) + (printed.includes(k) ? 2 : 0), 0);
+        // Favor wording in the printed title over an acronym or vocabulary expansion. A word found only
+        // through a synonym scores below the word the visitor typed, so "drain" ranks "drain" above "nali".
+        let score = exact ? 1000 : 0;
+        if (!exact) {
+          for (let u = 0; u < units.length; u++) {
+            if (!found[u][id]) { score = -1; break; }
+            score += unitScore(units[u], found[u][id], headline, printed, site);
+          }
+          if (score < 0) continue;
+        }
         const candidate = { item, lot, score, position, rankIssued };
         if (!hit || compare(candidate, hit, sort) < 0) hit = candidate;
       }
