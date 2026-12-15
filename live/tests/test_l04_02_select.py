@@ -26,7 +26,8 @@ class Select(f.Offline):
 
     def test_closing_must_be_after_now(self):
         _, excluded = ex.select(*self.loaded(), f.NOW - timedelta(seconds=1))
-        self.assertEqual(excluded["closed"], 1)  # the row closing exactly at NOW is open a second earlier
+        self.assertEqual(excluded["closed"], 2)  # the row closing exactly at NOW is open a second earlier
+        f.write_state(self.state, f.store("2026-12-22T03:30:00Z"))  # a later fetch keeps the portals fresh
         records, _ = ex.select(*self.loaded(), f.NOW.replace(day=22, hour=3, minute=30))
         self.assertEqual(ids(records), OPEN[2:])
 

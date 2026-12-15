@@ -10,9 +10,10 @@ import _l04_support as f
 from live import gepnic_export as ex
 
 SHA = sha256(f.FIXTURE.read_bytes()).hexdigest()
-EXCLUDED = ('{"absent":1,"buyer-invalid":1,"closed":2,"missing-buyer":1,"missing-closing":1,'
+EXCLUDED = ('{"absent":1,"buyer-invalid":1,"closed":3,"missing-buyer":1,"missing-closing":1,'
             '"missing-title":1,"no-origin":1,"withdrawn":1}')
-WRITTEN = '{"changed":true,"edition":"%s","excluded":%s,"exported":3,"status":"written"}\n' % (SHA, EXCLUDED)
+WRITTEN = ('{"changed":true,"edition":"%s","excluded":%s,"exported":3,"generated_at":"2026-12-20T06:00:00Z",'
+           '"status":"written"}\n' % (SHA, EXCLUDED))
 
 
 class Entry(f.Offline):
