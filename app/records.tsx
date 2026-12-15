@@ -269,7 +269,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
               <small className={styles.file}>Source only{e.filename && " · " + e.filename}</small>
               {e.note && <small>{e.note}</small>}</span><ArrowUpRight size={17} aria-hidden="true"/>
           </a>)}
-          {!detail.documents.length && <p>{live ? "No document was confirmed for this lot." : "No document was confirmed in this archive."}</p>}
+          {!detail.documents.length && <p>{live ? "No document is attached to this lot." : "This archive holds no document for this lot."}</p>}
           <p className="archive-note"><Clock3 size={16}/>{live ? "This listing may omit later changes or files. Check the issuer’s site before relying on these terms." : "The archive may omit later changes or files. Check the issuer’s site before relying on these terms."}</p>
         </section>
       </div>}

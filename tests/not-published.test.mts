@@ -43,3 +43,15 @@ for (const live of [false, true]) {
     assert.match(card, /Patna, Bihar/);
   });
 }
+
+// L10.17: a lot with no file says so plainly; nothing reads "confirmed".
+for (const live of [false, true]) {
+  test(`a lot with no file says no file is attached (live=${live})`, () => {
+    const empty = (): Tender => ({ ...bare(), lots: [{ ...bare().lots[0], evidence: [] }] }) as never;
+    const card = text(within(live, 'records', 'ResultCard', props(empty())));
+    const detail = text(within(live, 'records', 'TenderDetail', props(empty())));
+    assert.match(card, /No file attached/);
+    assert.match(detail, live ? /No document is attached to this lot\./ : /This archive holds no document for this lot\./);
+    for (const page of [card, detail]) assert.doesNotMatch(page, /confirmed/i);
+  });
+}

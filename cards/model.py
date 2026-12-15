@@ -160,7 +160,7 @@ def render_card(projection):
         if files.get(key) != "source-only":
             files[key] = link.get("access", "source-only")
     counts = Counter(files.values())
-    summary = " · ".join(f"{counts[k]} {k}" for k in sorted(counts)) or "No file confirmed"
+    summary = " · ".join(f"{counts[k]} {k}" for k in sorted(counts)) or "No file attached"
     first = unit["evidence"][0] if unit["evidence"] else dict(url=tender["source"], label="Issuer page")
     site, routes = _place(unit)
     title, reference = tender["title"], tender["reference"]
