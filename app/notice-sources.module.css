@@ -2,7 +2,7 @@
   margin-bottom: 20px;
   padding-inline: 15px;
   border-radius: 11px;
-  background: #faf2ee;
+  background: var(--card-2);
   color: var(--body);
 }
 .sources summary, .sources a {

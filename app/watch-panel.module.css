@@ -1,6 +1,6 @@
 .trigger, .actions, .actions button { display: flex; gap: 6px; align-items: center; }
 .trigger {
-  min-height: 40px; padding: 0 13px; color: var(--accent); font-weight: 620;
+  min-height: 40px; padding: 0 13px; color: var(--on-teal); font-weight: 620;
   background: var(--pearl); border: 1px solid var(--warm-edge); border-radius: 30px;
   box-shadow: var(--glint), var(--lift); font-size: 13px;
 }
@@ -14,7 +14,7 @@
 .create label { font-weight: 620; font-size: 13px; }
 .select { display: block; position: relative; margin-top: 6px; }
 .select select {
-  width: 100%; height: 44px; background: white; padding: 0 34px 0 11px; border: 1px solid #d8c6c5;
+  width: 100%; height: 44px; background: var(--card-2); padding: 0 34px 0 11px; border: 1px solid #2c3638;
   border-radius: 9px; appearance: none; text-overflow: ellipsis; font-weight: 480; font-size: 16px;
 }
 .select svg { position: absolute; right: 11px; top: 14px; pointer-events: none; }
