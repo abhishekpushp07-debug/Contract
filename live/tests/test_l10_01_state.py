@@ -52,6 +52,11 @@ class Map(f.Offline):
                          (DDA, "Demo Division 7", "Delhi", [NOTE.format(f.A), "Listed under Delhi: issued by Delhi Development "
                                                             "Authority. The exact worksite is not confirmed."]))
         self.assertTrue(ex.valid(record))
+        record = ex.to_tender("eps", "https://etenders.gov.in/eprocure/app", f.A,
+                              self.stored(org_chain=["Municipal Corporation of Delhi", "Demo Zone"]))
+        self.assertEqual((record["lots"][0]["state"], record["lots"][0]["notes"][1]),
+                         ("Delhi", "Listed under Delhi: issued by Municipal Corporation of Delhi. The exact worksite is not confirmed."))
+        self.assertEqual(ex.ORG_STATES, {DDA: "Delhi", "Municipal Corporation of Delhi": "Delhi"})
         # the state portal wins over the body: the portal is the stronger fact
         self.assertEqual(ex.to_tender("mah", MAH, f.A, self.stored(org_chain=[DDA]))["lots"][0]["state"], "Maharashtra")
 
@@ -59,6 +64,7 @@ class Map(f.Offline):
         cases = (("https://etenders.gov.in/eprocure/app", ["National Highways Authority of India", "Demo PIU"]),
                  ("https://eprocure.gov.in/eprocure/app", ["Delhi Development Authority Demo Unit"]),
                  ("https://eprocure.gov.in/eprocure/app", ["delhi development authority"]),
+                 ("https://etenders.gov.in/eprocure/app", ["Municipal Corporation of Delhi (Demo)"]),
                  ("https://coalindiatenders.nic.in/nicgep/app", [f.WATER]),
                  ("https://pmgsytenders.gov.in/nicgep/app", [f.WATER]),
                  ("https://mahatenders.gov.in.example/nicgep/app", [f.WATER]),
