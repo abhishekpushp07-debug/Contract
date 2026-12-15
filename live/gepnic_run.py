@@ -466,13 +466,14 @@ def _epoch(stamp):
     return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
 
 
-def _backfill(run, code):
+def _backfill(run, code, again=False):
     """L10.03 (tender id, work item id) of this portal's stored rows that are open now, still listed and have no
     stored detail: newest published first, ties by tender id, rows without published last.
     L10.05 A row with a miss younger than MISS_HOLD is left out; the portal's misses are pruned here to the
     candidates still within the hold (a stamp from the future counts as now).
-    L10.12 Then, in the same order, the rows whose stored detail was read before L10.12 (no worksite_read), so a
-    second read stores their PIN code and location: every row without a detail comes first."""
+    L10.12 With `again`, then, in the same order, the rows whose stored detail was read before L10.12 (no
+    worksite_read), so a second read stores their PIN code and location: every row without a detail comes first.
+    Misses are pruned against both groups whatever `again` is, so a held second read stays held."""
     now, rows = run.now(), []
     for tender_id, entry in run.store.get(code, {}).items():
         fields = entry["fields"]
@@ -489,8 +490,8 @@ def _backfill(run, code):
     else:
         run.misses.pop(code, None)
     out = []
-    for again in (False, True):  # L10.12 rows without a detail first, then the second reads
-        group = sorted(r for r in rows if r[0] not in held and r[3] is again)
+    for second in (False, True)[:2 if again else 1]:  # L10.12 rows without a detail first, then the second reads
+        group = sorted(r for r in rows if r[0] not in held and r[3] is second)
         dated = sorted((r for r in group if r[1]), key=lambda r: r[1], reverse=True)  # a stable sort keeps the ids ascending
         out += [(r[0], r[2]) for r in dated + [r for r in group if not r[1]]]
     return out
@@ -530,7 +531,7 @@ def _portal(run, rep, name, origin, path):
     _orgs(run, rep, service, key, code, cur)
     if run.feed_again:
         _feed(run, rep, service, key, code, "feed-again")  # L10.09
-    _backfill_rows(run, rep, service, key, code, run.backfill_more)  # L10.08 the time the lists left over
+    _backfill_rows(run, rep, service, key, code, run.backfill_more, again=True)  # L10.08 the time the lists left over; L10.12 second reads only here
     return rep
 
 
@@ -546,11 +547,11 @@ def _feed(run, rep, service, key, code, prefix):
             _read_detail(run, rep, service, key, code, row.work_item_id, "details")
 
 
-def _backfill_rows(run, rep, service, key, code, limit):
+def _backfill_rows(run, rep, service, key, code, limit, again=False):
     """Read the details of up to `limit` rows of a fresh _backfill list; L10.05 a miss is recorded only when a request went out.
     L10.12 A read counts only when this row's own entry now holds a detail marked worksite_read: an answer stored
     under another tender id, or with none, leaves the row a candidate, so it is held as a miss like a refusal."""
-    for tender_id, work_item_id in (_backfill(run, code)[:limit] if limit else ()):
+    for tender_id, work_item_id in (_backfill(run, code, again)[:limit] if limit else ()):
         sent = run.ex.count
         if (_read_detail(run, rep, service, key, code, work_item_id, "backfilled")
                 and run.store.get(code, {}).get(tender_id, {}).get("fields", {}).get("detail", {}).get("worksite_read")):

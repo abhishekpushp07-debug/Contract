@@ -180,11 +180,13 @@ class Harness(s.Offline):
         r.store = {"demo": {l2.tender_id(k): self.entry(k, **kw) for k, kw in rows.items()}}
         r.save()
 
-    def go(self, backfill, *, budget=None):
+    def go(self, more, *, budget=None, backfill=0):
+        """One run whose second reads come from --backfill-more `more` (L10.08), the only phase that asks them."""
         clock = s.Clock()
         fabric = self.portal(clock)
         r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock),
-                    budget=4 + backfill if budget is None else budget, wall=3600.0, details=0, backfill=backfill)
+                    budget=4 + backfill + more if budget is None else budget, wall=3600.0, details=0, backfill=backfill,
+                    backfill_more=more)
         r.stopped = None
         try:
             run.run_portal(r, "demo", s.ORIGIN, "/")
@@ -242,7 +244,8 @@ class SecondRead(Harness):
                 return super().__call__(method, url, headers, body_, timeout)
         clock = s.Clock()
         fabric = Down({s.ORIGIN: s.portal(orgs={s.ORG: list(range(1, 13))}, feed=[1])}, clock)
-        r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock), budget=5, wall=3600.0, details=0, backfill=1)
+        r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock), budget=5, wall=3600.0, details=0, backfill=0,
+                    backfill_more=1)
         try:
             run.run_portal(r, "demo", s.ORIGIN, "/")
         except run.Stop:
@@ -261,7 +264,22 @@ class SecondRead(Harness):
                 (1, dict(detail="read")), (2, dict(detail="old")), (3, {}))}}
             now = lambda self: "2027-01-15T08:00:00Z"  # noqa: E731
             misses = {}
-        self.assertEqual(run._backfill(Stub(), "demo"), [(l2.tender_id(3), l2.work_id(3)), (l2.tender_id(2), l2.work_id(2))])
+        self.assertEqual(run._backfill(Stub(), "demo", again=True), [(l2.tender_id(3), l2.work_id(3)), (l2.tender_id(2), l2.work_id(2))])
+        self.assertEqual(run._backfill(Stub(), "demo"), [(l2.tender_id(3), l2.work_id(3))])  # the first phase: no second reads
+
+    def test_the_first_backfill_phase_never_asks_a_second_read(self):
+        self.setup_store({1: dict(detail="old"), 2: {}})
+        r, fabric = self.go(0, backfill=5, budget=100)
+        self.assertEqual(self.numbers(fabric)[:1], [2])
+        self.assertNotIn(1, self.numbers(fabric))
+        self.assertEqual(r.report["demo"]["backfilled"], 1)
+
+    def test_a_held_second_read_stays_held_through_the_first_phase(self):
+        self.setup_store({1: dict(detail="old")})
+        st.save(self.dir / "misses.json", "misses", {"demo": {l2.tender_id(1): "2027-01-15T07:00:00Z"}})
+        r, fabric = self.go(3, backfill=3)
+        self.assertEqual(self.numbers(fabric), [])
+        self.assertEqual(st.load(self.dir / "misses.json", "misses"), {"demo": {l2.tender_id(1): "2027-01-15T07:00:00Z"}})
 
 
 class FirstSight(s.Offline):
@@ -317,7 +335,8 @@ class Misdirected(Harness):
                 return super().__call__(method, url, headers, body_, timeout)
         clock = s.Clock()
         fabric = Odd({s.ORIGIN: s.portal(orgs={s.ORG: list(range(1, 13))}, feed=[1])}, clock)
-        r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock), budget=5, wall=3600.0, details=0, backfill=1)
+        r = run.Run(self.dir, run.Executor(fabric, clock, clock.sleep, clock), budget=5, wall=3600.0, details=0, backfill=0,
+                    backfill_more=1)
         try:
             run.run_portal(r, "demo", s.ORIGIN, "/")
         except run.Stop:
