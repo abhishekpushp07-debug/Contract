@@ -17,7 +17,8 @@ NOTE = "Portal tender ID {}. Search this ID on the portal; it has no stable publ
 LISTED = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
 HOSTS = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Uttar Pradesh", "mptenders.gov.in": "Madhya Pradesh",
          "wbtenders.gov.in": "West Bengal", "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
-         "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand", "tntenders.gov.in": "Tamil Nadu"}
+         "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand", "tntenders.gov.in": "Tamil Nadu",
+         "govtprocurement.delhi.gov.in": "Delhi"}
 DDA = "Delhi Development Authority"
 MAH = "https://mahatenders.gov.in/nicgep/app"
 

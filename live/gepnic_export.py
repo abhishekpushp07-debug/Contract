@@ -89,7 +89,7 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
                  "mptenders.gov.in": "Madhya Pradesh", "wbtenders.gov.in": "West Bengal",
                  "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
                  "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand",
-                 "tntenders.gov.in": "Tamil Nadu"}
+                 "tntenders.gov.in": "Tamil Nadu", "govtprocurement.delhi.gov.in": "Delhi"}
 ORG_STATES = {"Delhi Development Authority": "Delhi", "Municipal Corporation of Delhi": "Delhi"}  # names as the portals print them
 STATES = frozenset(PORTAL_STATES.values()) | frozenset(ORG_STATES.values()) | {"Bihar"}
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."

@@ -42,7 +42,12 @@ def check(seeds):
 SEEDS = check({  # L10.04: CPWD on both central portals, DDA and RVNL; each joins only once a detail confirms it
     "eps": ("National Highways Authority of India", "IRCON International Limited", "Central Public Works Department",
             "Rail Vikas Nigam Limited"),
-    "epr": ("Central Public Works Department", "Delhi Development Authority"),
+    "epr": ("Central Public Works Department", "Delhi Development Authority", "DG,BSF,MHA"),
+    # L10.06: organisation names exactly as public tender details of these portals printed them (15 Dec probe)
+    "mah": ("Municipal Corporation of Greater Mumbai",),
+    "mph": ("Directorate Urban Administration and Development", "Capital Project Administration"),
+    "uph": ("Varanasi Nagar Nigam  Varanasi", "Yamuna Expressway Industrial Development Authority"),
+    "wbl": ("WBSIDCL", "WB HIDCO LTD"),
 })
 
 
