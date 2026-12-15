@@ -8,7 +8,7 @@ const permissions = { unreviewed: "Unreviewed", "link-only": "Link only", mirror
 const auditStatus = { stale: "Stale audit", current: "Current audit", unmeasured: "Unmeasured" };
 
 export function CheckTime({ value }: {value: string | null}) {
-  if (!value) return <>Unknown</>;
+  if (!value) return <>Not recorded</>;
   const clock = new Date(value).toISOString().slice(11, 19);
   return <time dateTime={value} className={styles.time}>{date(value)} <span>{clock} UTC</span></time>;
 }
@@ -22,7 +22,7 @@ function Audit({ row: { freshness, audit } }: {row: SourceCheck}) {
       <div><dt>Notice recall</dt><dd>{audit.total ? audit.matched + " / " + audit.total : "Unmeasured"}</dd></div>
       <div><dt>Audit window</dt><dd>{date(audit.from)} – {date(audit.to)}</dd></div>
       <div><dt>Sample size</dt><dd>{audit.total}</dd></div>
-      <div><dt>Accessible files</dt><dd>{audit.accessible ?? "Unknown"}</dd></div>
+      <div><dt>Accessible files</dt><dd>{audit.accessible ?? "Not recorded"}</dd></div>
       <div><dt>Source delay</dt><dd>{lag(audit.sourceLagMinutes)}</dd></div>
       <div><dt>Amendment delay</dt><dd>{lag(audit.amendmentLagMinutes)}</dd></div>
     </dl>
@@ -41,7 +41,7 @@ export default function SourceCard({ row }: {row: SourceCheck}) {
         {row.httpStatus !== null && " · HTTP " + row.httpStatus}
       </span> : row.result === "success" ?
         <span className="status"><FileCheck2 size={14}/>{listing ? "Listing checked" : "Sample checked"}</span> :
-        <span className={styles.unknown}>Check unconfirmed</span>}
+        <span className={styles.unknown}>Not checked yet</span>}
       <span className={styles.region}><MapPin size={14}/>{row.state}</span>
       {row.freshness !== "unmeasured" && <span className={row.freshness === "stale" ? "status changed" : "status"}>
         {auditStatus[row.freshness]}
@@ -73,7 +73,7 @@ export default function SourceCard({ row }: {row: SourceCheck}) {
         {!row.official && <p>No shared issuer page confirmed. Check the links on each invitation.</p>}
         <h4>{listing ? "Site listing" : "Sample checks"}</h4>
         <dl className={styles.facts}>
-          <div><dt>Channel roles</dt><dd>{row.roles.join(", ") || "Unknown"}</dd></div>
+          <div><dt>Channel roles</dt><dd>{row.roles.join(", ") || "Not recorded"}</dd></div>
           <div><dt>Stage</dt><dd>{stages[row.stage]}</dd></div>
           <div><dt>Mirror permission</dt><dd>{permissions[row.permission]}</dd></div>
         </dl>

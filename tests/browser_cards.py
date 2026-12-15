@@ -95,7 +95,7 @@ def fixture(page):
     expect(card).to_contain_text("Refresh failed · " + ("Stale listing" if stale else "Last known record"))
     assert ("Stale listing" in card.inner_text()) == stale
     assert "₹0" not in card.inner_text() and "C1" not in card.inner_text()
-    expect(card.locator(".facts > div").nth(1)).to_contain_text("Unconfirmed")
+    expect(card.locator(".facts > div").nth(1)).to_contain_text("Not published")
     expect(card.locator(".card-links a").first).to_have_attribute("href", notice["url"])
     expect(card.locator(".reference")).to_have_text(row["reference"])
     expect(card.locator(".open-card")).to_have_accessible_name("View " + row["reference"] + " · " + row["title"])

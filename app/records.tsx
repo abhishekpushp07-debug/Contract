@@ -15,12 +15,12 @@ const dates = new Intl.DateTimeFormat("en-GB", {
 });
 const money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 export function date(value?: string) {
-  if (!value) return "Unconfirmed";
+  if (!value) return "Not published";
   // Lot timestamps are local to the issuer. Do not shift their displayed day.
   return dates.format(new Date(value));
 }
 function rupees(value?: number) {
-  return value == null ? "Unconfirmed" : "₹" + money.format(value);
+  return value == null ? "Not published" : "₹" + money.format(value);
 }
 export function active(t: Tender, id = t.matchedLotId) {
   return t.lots.find(l => l.id === id) ?? t.lots[0];
@@ -32,7 +32,7 @@ function where(l: Lot) {
     return [names + " " + level, l.state].filter(Boolean).join(", ");
   }
   const location = [l.city, l.district && l.district !== l.city ? l.district + " district" : null, l.state];
-  return location.filter(Boolean).join(", ") || "Worksite unconfirmed";
+  return location.filter(Boolean).join(", ") || "Location not published";
 }
 
 type ItemProps = { tender: Tender; saved: boolean; onSave: () => void };
@@ -66,7 +66,7 @@ function LastCheck({ tender }: { tender: Tender }) {
   const check = checkedAt(tender.checked);
   return <>Last checked {check
     ? <time dateTime={tender.checked}>{check}</time>
-    : "unknown"}</>;
+    : "not recorded"}</>;
 }
 
 function Status({ lot }: { lot: Lot }) {
@@ -78,7 +78,7 @@ function Facts({ lot, zone }: { lot: Lot; zone?: "IST" }) {
   const conflict = correction(lot) === null;
   return <dl className="facts">
     <div className="deadline"><dt>Submission deadline</dt>
-      <dd>{lot.status ? 'No active deadline' : conflict ? 'Conflicting dates' : lot.deadline ? <time dateTime={lot.deadline}>{stamp(lot.deadline, zone ?? lot.timeZone)}</time> : 'Unconfirmed'}</dd>
+      <dd>{lot.status ? 'No active deadline' : conflict ? 'Conflicting dates' : lot.deadline ? <time dateTime={lot.deadline}>{stamp(lot.deadline, zone ?? lot.timeZone)}</time> : 'Not published'}</dd>
     </div>
     <div><dt>Estimated value</dt><dd>{rupees(lot.estimate)}</dd></div>
     <div><dt>Bid deposit (EMD)</dt><dd>{lot.emdPercent != null && lot.emd == null ? lot.emdPercent + "% of tender value" : rupees(lot.emd)}</dd></div>
@@ -113,8 +113,11 @@ export function ResultCard({ tender, saved, onSave, onOpen, statePaths }: ItemPr
       <MapPin size={15}/><Location lot={lot} paths={statePaths}/>
       {tender.lots.length > 1 && <span className="lot-label">{tender.lots.length} lots</span>}
     </div>
-    <p className="card-dates">Issued {tender.issued ? date(tender.issued) : "unconfirmed"} · Bid submission start {lot.submissionStart && lot.submissionStartEvidence
-      ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time> : "unconfirmed"}</p>
+    {(tender.issued || (lot.submissionStart && lot.submissionStartEvidence)) && <p className="card-dates">
+      {tender.issued && <>Issued {date(tender.issued)}</>}
+      {tender.issued && lot.submissionStart && lot.submissionStartEvidence && " · "}
+      {lot.submissionStart && lot.submissionStartEvidence && <>Bid submission start <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time></>}
+    </p>}
     <div className="card-foot">
       <Facts lot={lot} zone={zone}/>
       <span className="details-cta" aria-hidden="true">View details <ArrowRight size={16}/></span>
@@ -216,8 +219,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
           <div className="lot-line"><MapPin size={16}/>{where(lot)}<Status lot={lot}/></div>
           <h3>{lot.title === tender.title ? "Submission and costs" : lot.title}</h3>
           <Facts lot={lot} zone={zone}/>
-          <p className="submission-start">Bid submission start · {lot.submissionStart
-            ? <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time> : "Unconfirmed"}</p>
+          {lot.submissionStart && <p className="submission-start">Bid submission start · <time dateTime={lot.submissionStart}>{stamp(lot.submissionStart, lot.timeZone)}</time></p>}
           {lot.status && <p className="status-note">This lot has no active deadline. Earlier dates are shown for reference only.</p>}
         </div>
         {lot.changes.length > 0 &&
@@ -259,7 +261,7 @@ export function TenderDetail({ tender, lotId, onLot, onBuyer, saved, onSave }: I
         <section>
           <h3>Official documents</h3>
           {detail.boq && <div className={styles.missing}>
-            <strong>BOQ · Unverified</strong>
+            <strong>BOQ · File not available</strong>
             <p className={styles.access}>{live ? detail.boq.reason.replace("The archive has", "This site has") : detail.boq.reason}</p>
           </div>}
           {detail.documents.map((e, i) => <a className="document" key={i} href={e.url} target="_blank" rel="noopener noreferrer">
