@@ -68,3 +68,6 @@
   .fields label:not(:first-child) svg:first-child { display: none; }
   .fields label:not(:first-child) select { padding-left: 12px; }
 }
+
+/* Glossy black page: below 881px the guidance sits on the dark background. */
+@media (max-width: 880px) { .guidance { color: var(--night-soft); } }

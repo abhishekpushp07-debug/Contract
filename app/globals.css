@@ -614,3 +614,62 @@ dialog .toast { bottom: 90px; }
   .card-links { gap: 3px 10px; }
   .last-check { flex-basis: 100%; }
 }
+
+/* Glossy black page (2026-12-15). Only the surfaces behind the content turn black: cards,
+   panels, dialogs, inputs, tabs and buttons keep their light look. */
+:root {
+  --night: #050607;
+  --night-gloss: linear-gradient(180deg, #1d2224 0%, #121517 47%, #08090a 53%, #050607 100%);
+  --night-text: #f5f2f0;
+  --night-soft: #c9c2c0;
+  --night-rule: #ffffff1a;
+  --night-link: #a5ebe2;
+}
+html { background: var(--night); }
+body {
+  background-color: var(--night);
+  background-image: radial-gradient(70% 42% at 10% 0%, #23302f99, transparent 72%),
+    radial-gradient(55% 36% at 96% 6%, #16332f73, transparent 70%),
+    linear-gradient(180deg, #0d1011, #050607 58%);
+  background-attachment: fixed;
+}
+::selection { background: #2e5e59; color: white; }
+.topbar { background: var(--night-gloss); border-bottom-color: var(--night-rule); box-shadow: inset 0 1px #ffffff12; }
+.brand { color: var(--night-text); }
+@media (forced-colors: none) {
+  @supports (background-clip: text) {
+    .brand { background-image: linear-gradient(180deg, #fff 0%, #f6faf9 46%, #c4e8e3 100%); }
+  }
+}
+.about-link { color: var(--night-soft); }
+.about-link:hover { color: white; }
+.hero {
+  background: radial-gradient(60% 90% at 0% 0%, #ffffff0f, transparent 70%),
+    linear-gradient(106deg, #141819 0%, #0b0d0e 55%, #070809 100%);
+  border-bottom-color: var(--night-rule);
+}
+.hero::before { filter: invert(1) hue-rotate(180deg) saturate(.75); opacity: .5; }
+.hero h1 { color: var(--night-text); }
+.hero p { color: var(--night-soft); }
+.toolbar h2 { color: var(--night-text); }
+.toolbar > .text-link { color: var(--night-link); }
+.sort { color: var(--night-soft); }
+.sort label { color: var(--night-text); }
+footer { border-top-color: var(--night-rule); color: #aaa3a1; }
+footer > span:first-child { color: var(--night-text); }
+:focus-visible { outline-color: #8fe3d8; }
+.result :focus-visible, dialog :focus-visible, .filters :focus-visible, .search-box :focus-visible { outline-color: #881633; }
+@media (min-width: 701px) and (max-width: 880px) {
+  .filters :is(.field, .amended, .scope legend, .filter-head h2) { color: var(--night-text); }
+  .filters :is(.scope p, .issued) { color: var(--night-soft); }
+  .filters .filter-head :is(.text-link, svg) { color: var(--night-link); }
+  .amended { border-top-color: var(--night-rule); }
+}
+@media (max-width: 700px) {
+  .hero::after { background: linear-gradient(to right, #0b0d0e 0%, #0b0d0ee8 45%, transparent 80%); }
+  .filters:not(.expanded) :is(.field, .scope legend) { color: var(--night-text); }
+  .filters:not(.expanded) .scope p { color: var(--night-soft); }
+}
+@media (max-width: 530px) {
+  .hero::after { background: linear-gradient(to right, #0b0d0e 0%, #0b0d0ef0 52%, transparent 94%); }
+}
