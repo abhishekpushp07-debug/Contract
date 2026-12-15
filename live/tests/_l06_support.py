@@ -54,6 +54,15 @@ def files(path):
             for p in sorted(path.rglob("*"))}
 
 
+def quiet(path):
+    """files() without the attempt file, which every started round touches."""
+    return {k: v for k, v in files(path).items() if v[0] is not None and not k.endswith("bihar.attempt")}
+
+
+def names(path):
+    return sorted(p.name for p in path.iterdir() if p.name != "bihar.attempt")
+
+
 class Offline(TestCase):
     """The tripwire and a temporary directory holding state/ and editions/."""
     def setUp(self):

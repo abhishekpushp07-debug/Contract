@@ -5,12 +5,14 @@
 One round is a robots.txt check and three requests to https://eproc2.bihar.gov.in/EPSV2Web/, one
 cookie jar, each at least 8 seconds after the previous one ended: the listing page (which hands
 every visitor a guest token), the tender list and the organisation tree. The round either
-completes and replaces S/bihar.json, or stops with a reason and writes nothing.
+completes and replaces S/bihar.json, or stops with a reason and leaves it as it was.
 
 Rules: a 60 s timeout per request and a 16 MiB cap on a body (cap + 1 bytes are read, so a larger
 one is refused); robots.txt is read once per round (404 = no rules; 200 = the Disallow and Allow
-lines of "User-agent: *" must leave our three paths open; any other answer, or a body over
-512 KiB, stops the round); no redirect is ever followed; a request to any host but
+lines of the group naming our agent token (ContractProbe), else of "User-agent: *", must leave our
+three paths, queries included, open, the longest matching rule winning; a Crawl-delay above 8 s
+becomes the gap between requests and one above 120 s stops the round; any other answer, or a body
+over 512 KiB, stops the round); no redirect is ever followed; a request to any host but
 eproc2.bihar.gov.in is refused before it is sent; cookies are accepted only for that host;
 proxy variables are ignored unless --use-proxy; the User-Agent is "ContractProbe/0.2 (public
 tender research)" with no contact. A non-200 status, a body that is not the expected JSON, a login
@@ -25,8 +27,11 @@ names (id, name, parent only). It never holds the guest token, a response body o
 The file is not rewritten when its bytes would be the same. A state file that does not verify is
 never replaced. Run one round at a time per state directory (a lock on the directory enforces it).
 
-A round is not started when the state was fetched less than 10 minutes ago (status too-soon, exit
-0, no request). Exit codes: 0 written, unchanged or too-soon; 2 stopped or refused, nothing written; 3 I/O error. stdout is
+A round is not started when the state was fetched, or a round was last started (S/bihar.attempt,
+one UTC stamp outside the sealed state, written atomically before the first request, so a failed
+round counts too), less than 10 minutes ago: status too-soon, exit 0, no request, and the attempt
+time does not move. A missing or unreadable attempt file counts as no attempt and is overwritten.
+Exit codes: 0 written, unchanged or too-soon; 2 stopped or refused, nothing else written; 3 I/O error. stdout is
 one JSON line: status, rows, refused (by reason), departments, changed and, when stopped, reasons.
 It never holds tender text or the token.
 """
@@ -68,6 +73,7 @@ TIMEOUT = 60  # seconds for one request, the whole body included
 CAP = 16 * 1024 * 1024  # bytes of one response
 ROBOTS_CAP = 512 * 1024
 STATE = "bihar.json"
+ATTEMPT = "bihar.attempt"  # the UTC instant the last round started, outside the sealed state
 KIND = "bihar"
 _FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "cancelled")
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
@@ -390,6 +396,15 @@ def save_state(path, data):
     return True
 
 
+def _attempt(path):
+    """The instant of the last attempt, or None when the file is missing, unreadable or not a stamp
+    (it is then overwritten, so it can never block a round for good)."""
+    try:
+        return ex._instant(path.read_bytes().decode("ascii"))
+    except (OSError, ValueError):
+        return None
+
+
 def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lambda: datetime.now(timezone.utc),
           limit=TIMEOUT):
     """Run one round. Returns (exit code, summary of counts)."""
@@ -409,9 +424,16 @@ def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lam
             return 2, summary | {"reasons": ["state-corrupt"]}
         except OSError:
             return 3, summary | {"status": "io-error"}
-        if old is not None and clock() - ex._instant(old["fetched_at"]) < MIN_INTERVAL:  # also a state from the future
-            return 0, summary | {"status": "too-soon", "rows": len(old["rows"]), "refused": old["refused"],
-                                 "departments": len(old["departments"])}
+        now = clock()
+        last = _attempt(root / ATTEMPT)
+        recent = lambda t: t is not None and timedelta(0) <= now - t < MIN_INTERVAL  # a future instant blocks nothing
+        if recent(ex._instant(old["fetched_at"]) if old is not None else None) or recent(last):
+            return 0, summary | {"status": "too-soon", "rows": len(old["rows"]) if old else 0,
+                                 "refused": old["refused"] if old else {}, "departments": len(old["departments"]) if old else 0}
+        try:
+            ex.write_atomic(root / ATTEMPT, _stamp(now).encode())  # a failed round counts as an attempt too
+        except OSError:
+            return 3, summary | {"status": "io-error"}
         try:
             data = round_trip(Session(opener, sleep, mono, limit), clock)
         except Stop as stop:

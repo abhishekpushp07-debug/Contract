@@ -142,7 +142,7 @@ class Replay(Merge):
     def test_the_same_sources_later_keep_the_manifest_as_it_is(self):
         self.run_merge()
         before = f.files(self.dir)
-        for hours in (1, 2, 3, 4, 4.5):
+        for hours in (1, 2, 3, 4, 4.25):
             self.assertEqual(self.run_merge(NOW + timedelta(hours=hours))[1]["changed"], False)
         self.assertEqual(f.files(self.dir), before)
 
@@ -187,10 +187,9 @@ class Drops(Merge):
                          ("2026-12-20T06:30:00Z", "2026-12-20T12:30:00Z", 3))
         self.assertTrue(all(r["id"].startswith("gepnic-") for r in records))
 
-    def test_a_source_with_less_than_thirty_minutes_left_is_dropped_and_not_before(self):
-        self.assertEqual(self.run_merge(datetime(2026, 12, 20, 11, 30, tzinfo=timezone.utc))[1]["dropped"], {})
-        self.merged_only("stale", now=datetime(2026, 12, 20, 11, 30, 1, tzinfo=timezone.utc))
-        self.merged_only("stale", now=datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc))
+    def test_a_source_with_less_than_forty_five_minutes_left_is_dropped_and_not_before(self):
+        self.assertEqual(self.run_merge(datetime(2026, 12, 20, 11, 15, tzinfo=timezone.utc))[1]["dropped"], {})  # 45:00 left
+        self.merged_only("stale", now=datetime(2026, 12, 20, 11, 15, 1, tzinfo=timezone.utc))  # 44:59 left
 
     def test_a_missing_manifest_or_folder_drops_the_source(self):
         (self.editions / "bihar" / "current.json").unlink()
@@ -347,10 +346,10 @@ class Freshness(Merge):
         code, out = self.two("2026-12-20T05:00:00Z", "2026-12-20T11:00:01Z", "2026-12-20T05:00:00Z", "2026-12-20T11:00:00Z")
         self.assertEqual((code, out["dropped"], out["sources"]), (0, {"corrupt": 1}, {"two": 1}))
 
-    def test_a_source_with_exactly_thirty_minutes_left_is_still_served(self):
-        code, out = self.two("2026-12-20T05:00:00Z", "2026-12-20T07:30:00Z", "2026-12-20T05:00:00Z", "2026-12-20T07:29:59Z")
+    def test_a_source_with_exactly_forty_five_minutes_left_is_still_served(self):
+        code, out = self.two("2026-12-20T05:00:00Z", "2026-12-20T07:45:00Z", "2026-12-20T05:00:00Z", "2026-12-20T07:44:59Z")
         self.assertEqual((code, out["dropped"], out["sources"]), (0, {"stale": 1}, {"one": 1}))
-        self.assertEqual(self.served()[0]["stale_after"], "2026-12-20T07:30:00Z")
+        self.assertEqual(self.served()[0]["stale_after"], "2026-12-20T07:45:00Z")
 
     def test_one_stale_source_does_not_blank_the_site(self):
         self.run_merge()

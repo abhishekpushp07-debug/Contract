@@ -14,9 +14,11 @@ be a regular file named by the manifest, at most 64 MiB, with the manifest's sha
 every record must pass the same checks as gepnic_export.valid (the checks of validate() in
 lib/search.ts); ids must be unique inside it. A source whose manifest is missing, whose edition
 does not verify (or whose manifest is dated after `now` or claims over 6 h), or that has less than
-30 minutes left before its stale_after, is dropped and counted under missing, corrupt or stale,
-and the others are still served. So run this merge at least every 30 minutes: a source then
-leaves the merged edition before it can expire and blank the site. With no source left nothing is
+45 minutes left before its stale_after, is dropped and counted under missing, corrupt or stale,
+and the others are still served. Run this merge at least every 30 minutes: the 15 minutes of
+margin left over cover a late run and the 30 s in which the site re-reads the manifest, so a
+source leaves the merged edition before it expires. A merge that runs less often can still let
+the site go blank. With no source left nothing is
 written (the last manifest then runs out by its own stale_after).
 Merge: a tender id found in two sources refuses the whole merge. Records are sorted by (first lot
 deadline, id), a record with no deadline last. The merged stale_after is the earliest stale_after
@@ -49,7 +51,7 @@ _SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
 _FILE = re.compile(r"[\w-][\w.-]{0,122}\.json", re.ASCII)  # manifest.file in lib/search.ts (\w is ASCII in JS)
 _SHA = re.compile(r"[0-9a-f]{64}")
 MANIFEST_LIMIT = 4096  # bytes
-MIN_LEFT = timedelta(minutes=30)  # a source with less time left than this is dropped as stale
+MIN_LEFT = timedelta(minutes=45)  # a source with less time left than this is dropped as stale
 
 
 class Dropped(Exception):
