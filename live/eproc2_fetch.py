@@ -1,0 +1,365 @@
+"""Bihar eProcurement (eproc2) open-area client (L06.02).
+
+    python3 -m live.eproc2_fetch --state-dir S [--use-proxy]
+
+One round is a robots.txt check and three requests to https://eproc2.bihar.gov.in/EPSV2Web/, one
+cookie jar, each at least 8 seconds after the previous one ended: the listing page (which hands
+every visitor a guest token), the tender list and the organisation tree. The round either
+completes and replaces S/bihar.json, or stops with a reason and writes nothing.
+
+Rules: a 60 s timeout per request and a 16 MiB cap on a body (cap + 1 bytes are read, so a larger
+one is refused); robots.txt is read once per round (404 = no rules; 200 = the Disallow and Allow
+lines of "User-agent: *" must leave our three paths open; any other answer, or a body over
+512 KiB, stops the round); no redirect is ever followed; a request to any host but
+eproc2.bihar.gov.in is refused before it is sent; cookies are accepted only for that host;
+proxy variables are ignored unless --use-proxy; the User-Agent is "ContractProbe/0.2 (public
+tender research)" with no contact. A non-200 status, a body that is not the expected JSON, a login
+or captcha marker, a tender list or tree that live/eproc2.py refuses, or an organisation other
+than 538 stops the round. Verification stays on: the portal does not send its intermediate
+certificate, so the client adds the bundled public Sectigo intermediate (pinned by sha256) to
+the default TLS context.
+
+State: S/bihar.json is sealed canonical JSON, as gepnic_store writes it: kind "bihar", the
+fetch instant, the rows live/eproc2.py kept, how many it refused and why, and the organisation
+names (id, name, parent only). It never holds the guest token, a response body or a contact field.
+The file is not rewritten when its bytes would be the same. A state file that does not verify is
+never replaced. Run one round at a time per state directory (a lock on the directory enforces it).
+
+Exit codes: 0 written or unchanged; 2 stopped or refused, nothing written; 3 I/O error. stdout is
+one JSON line: status, rows, refused (by reason), departments, changed and, when stopped, reasons.
+It never holds tender text or the token.
+"""
+import argparse
+from datetime import datetime, timezone
+import fcntl
+from hashlib import sha256
+import http.client
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import re
+import ssl
+import sys
+import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlsplit
+
+from live import eproc2 as p
+from live import gepnic_export as ex
+from live import gepnic_store as st
+
+HOST = "eproc2.bihar.gov.in"
+BASE = "https://" + HOST
+ROBOTS = BASE + "/robots.txt"
+PAGE = BASE + "/EPSV2Web/openarea/tenderListingPage.action"
+LIST = BASE + "/EPSV2Web/rest/openarea/getTenderList"
+TREE = BASE + "/EPSV2Web/rest/organization/loadAllDeptWithParent?orgId=538"
+ORG = "538"
+AGENT = "ContractProbe/0.2 (public tender research)"
+GAP = 8.0  # seconds between the end of one request and the start of the next
+TIMEOUT = 60  # seconds for one request, the whole body included
+CAP = 16 * 1024 * 1024  # bytes of one response
+ROBOTS_CAP = 512 * 1024
+STATE = "bihar.json"
+KIND = "bihar"
+_FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "kind", "cancelled")
+_STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+_WALL = re.compile(rb"captcha|login|password", re.I)
+
+# The public Sectigo intermediate ("Sectigo Public Server Authentication CA OV R36") that the portal
+# omits from its TLS handshake. Its sha256 is checked before every use.
+INTERMEDIATE = (
+    "-----BEGIN CERTIFICATE-----\n"
+    "MIIGTDCCBDSgAwIBAgIQLBo8dulD3d3/GRsxiQrtcTANBgkqhkiG9w0BAQwFADBf\n"
+    "MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD\n"
+    "Ey1TZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYw\n"
+    "HhcNMjEwMzIyMDAwMDAwWhcNMzYwMzIxMjM1OTU5WjBgMQswCQYDVQQGEwJHQjEY\n"
+    "MBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTcwNQYDVQQDEy5TZWN0aWdvIFB1Ymxp\n"
+    "YyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gQ0EgT1YgUjM2MIIBojANBgkqhkiG9w0B\n"
+    "AQEFAAOCAY8AMIIBigKCAYEApkMtJ3R06jo0fceI0M52B7K+TyMeGcv2BQ5AVc3j\n"
+    "lYt76TvHIu/nNe22W/RJXX9rWUD/2GE6GF5x0V4bsY7K3IeJ8E7+KzG/TGboySfD\n"
+    "u+F52jqQBbY62ofhYjMeiAbLI02+FqwHeM8uIrUtcX8b2RCxF358TB0NHVccAXZc\n"
+    "FYgZndZCeXxjuca7pJJ20LLUnXtgXcjAE1vY4WvbReW0W6mkeZyNGdmpTcFs5Y+s\n"
+    "yy6LtE5Zocji9J9NlNnReox2RWVyEXpA1ChZ4gqN+ZpVSIQ0HBorVFbBKyhdZyEX\n"
+    "gZgNSNtBRwxqwIzJePJhYd4ZUhO1vk+/uP3nwDk0p95q/j7naXNCSvESnrHPypaB\n"
+    "WRK066nKfPRPi9m9kIOhMdYfS8giFRTcdgL24Ycilj7ecAK9Trh0VbjwouJ4WH+x\n"
+    "bt47u68ZFCD/ac55I0DNHkCpaPruj6e9Rmr7K46wZDAYXuEAqB7tGG/jd6JAA+H2\n"
+    "O44CV98NRsU213f1kScIZntNAgMBAAGjggGBMIIBfTAfBgNVHSMEGDAWgBRWc1hk\n"
+    "lfmSGrASKgRieaFAFYghSTAdBgNVHQ4EFgQU42Z0u3BojSxdTg6mSo+bNyKcgpIw\n"
+    "DgYDVR0PAQH/BAQDAgGGMBIGA1UdEwEB/wQIMAYBAf8CAQAwHQYDVR0lBBYwFAYI\n"
+    "KwYBBQUHAwEGCCsGAQUFBwMCMBsGA1UdIAQUMBIwBgYEVR0gADAIBgZngQwBAgIw\n"
+    "VAYDVR0fBE0wSzBJoEegRYZDaHR0cDovL2NybC5zZWN0aWdvLmNvbS9TZWN0aWdv\n"
+    "UHVibGljU2VydmVyQXV0aGVudGljYXRpb25Sb290UjQ2LmNybDCBhAYIKwYBBQUH\n"
+    "AQEEeDB2ME8GCCsGAQUFBzAChkNodHRwOi8vY3J0LnNlY3RpZ28uY29tL1NlY3Rp\n"
+    "Z29QdWJsaWNTZXJ2ZXJBdXRoZW50aWNhdGlvblJvb3RSNDYucDdjMCMGCCsGAQUF\n"
+    "BzABhhdodHRwOi8vb2NzcC5zZWN0aWdvLmNvbTANBgkqhkiG9w0BAQwFAAOCAgEA\n"
+    "BZXWDHWC3cubb/e1I1kzi8lPFiK/ZUoH09ufmVOrc5ObYH/XKkWUexSPqRkwKFKr\n"
+    "7r8OuG+p7VNB8rifX6uopqKAgsvZtZsq7iAFw04To6vNcxeBt1Eush3cQ4b8nbQR\n"
+    "MQLChgEAqwhuXp9P48T4QEBSksYav7+aFjNySsLYlPzNqVM3RNwvBdvp6vgDtGwc\n"
+    "xlKQZVuuNVIaoYyls8swhxDeSHKpRdxRauTLZ+pl+wGvy0pnrLEJGSz9mOEmfbod\n"
+    "e/XopR2NGqaHJ6bIjyxPu6UtyQGI26En7UAEozACrHz06Nx2jTAY9E6NeB6XuobE\n"
+    "wLK025ZRmvglcURG1BrV24tGHHTgxCe8M3oGlpUSMTKQ2dkgljZVYt+gKdFtWELZ\n"
+    "MuRdi+X3XsrR8LFz+aLUiDRfQqhmw3RxjIyVKvvu9UPYY1nsvxYmFnUSeM+2q1z/\n"
+    "iPUry+xDY9MC6+IhleKT094VKdFVp7LXH42+wvU+17lRolQ2mK2N/nBLVBwaIhib\n"
+    "QXw4VYKwB86Bc6eS6iqsc94KEgD/U4VsjmgfhK+Xp4NM+VYzTTa3QeV3p8xOM0cw\n"
+    "q1p8oZFA+OBcz3FYWpDIe5j0NWKlw9hXsTyPY/HeZUV59akskSOSRSmDfe8wJDPX\n"
+    "58uB9/7lud0G3x0pxQAcffP0ayKavNwDTw4UfJ34cEw=\n"
+    "-----END CERTIFICATE-----\n")
+FINGERPRINT = "6542d176bed50f193c0ce297ae44ecd8a0a86bec2ede682769344059b4e78530"
+
+
+class Stop(Exception):
+    """The round ends with nothing written; args[0] is a fixed short reason, never a body or a token."""
+
+
+# L06.02 Transport.
+
+def make_context():
+    """The default verifying TLS context plus the bundled intermediate, which is taken as a
+    trust anchor (a partial chain), so the portal's own certificate must still chain to it."""
+    if sha256(ssl.PEM_cert_to_DER_cert(INTERMEDIATE)).hexdigest() != FINGERPRINT:
+        raise RuntimeError("the bundled certificate does not match its pinned fingerprint")
+    context = ssl.create_default_context()
+    context.load_verify_locations(cadata=INTERMEDIATE)
+    context.verify_flags |= getattr(ssl, "VERIFY_X509_PARTIAL_CHAIN", 0)
+    return context
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # a 3xx surfaces as an HTTPError and stops the round
+
+
+def make_jar():
+    """Cookies for the portal host only."""
+    return http.cookiejar.CookieJar(http.cookiejar.DefaultCookiePolicy(allowed_domains=[HOST]))
+
+
+def make_opener(use_proxy=False):
+    """TLS verification on, no redirects, one cookie jar, proxy variables ignored unless asked."""
+    handlers = [_NoRedirect, urllib.request.HTTPSHandler(context=make_context()),
+                urllib.request.HTTPCookieProcessor(make_jar())]
+    return urllib.request.build_opener(*([] if use_proxy else [urllib.request.ProxyHandler({})]), *handlers)
+
+
+def _read(response, deadline, mono, cap):
+    """At most cap bytes; one more byte than that is refused."""
+    data = bytearray()
+    while len(data) <= cap:
+        if mono() > deadline:
+            raise Stop("timeout")
+        chunk = response.read(min(65536, cap + 1 - len(data)))
+        if not chunk:
+            break
+        data += chunk
+    if len(data) > cap:
+        raise Stop("too-large")
+    return bytes(data)
+
+
+class Session:
+    """Sends requests one at a time, GAP seconds after the previous one ended."""
+    def __init__(self, opener, sleep, mono):
+        self.opener, self.sleep, self.mono, self.last = opener, sleep, mono, None
+
+    def call(self, method, url, headers=None, body=None, cap=CAP):
+        """(status, body). A 3xx or error status comes back as its code with an empty body."""
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.netloc != HOST:
+            raise Stop("foreign-host")
+        if self.last is not None and self.mono() - self.last < GAP:
+            self.sleep(GAP - (self.mono() - self.last))
+        request = urllib.request.Request(url, data=body, method=method, headers=dict(headers or {}) | {"User-Agent": AGENT})
+        try:
+            deadline = self.mono() + TIMEOUT
+            try:
+                with self.opener.open(request, timeout=TIMEOUT) as response:
+                    return response.status, _read(response, deadline, self.mono, cap)
+            except urllib.error.HTTPError as error:
+                error.close()
+                return error.code, b""
+        except Stop:
+            raise
+        except TimeoutError:
+            raise Stop("timeout") from None
+        except urllib.error.URLError as error:
+            raise Stop("timeout" if isinstance(error.reason, TimeoutError) else "network-error") from None
+        except (OSError, http.client.HTTPException, ValueError):
+            raise Stop("network-error") from None
+        finally:
+            self.last = self.mono()
+
+
+# L06.02 Robots.
+
+def blocked(text, paths):
+    """The first of `paths` that the "User-agent: *" rules of a robots.txt disallow, or None. The
+    longest matching rule wins and Allow wins a tie."""
+    rules, agents, open_group = [], [], False
+    for line in text.splitlines():
+        name, colon, value = line.split("#", 1)[0].partition(":")
+        name, value = name.strip().lower(), value.strip()
+        if not colon:
+            continue
+        if name == "user-agent":
+            agents, open_group = ([] if open_group else agents) + [value.lower()], False
+        elif name in ("allow", "disallow"):
+            open_group = True
+            if "*" in agents and value:
+                rules.append((len(value), name == "allow", re.compile(re.escape(value).replace(r"\*", ".*").replace(r"\$", "$"))))
+    for path in paths:
+        best = max(((n, allow) for n, allow, pattern in rules if pattern.match(path)), default=None)
+        if best is not None and not best[1]:
+            return path
+    return None
+
+
+def _robots(session):
+    status, body = session.call("GET", ROBOTS, {"Accept": "text/plain"}, cap=ROBOTS_CAP)
+    if status == 404:
+        return
+    if status != 200:
+        raise Stop("robots-unavailable")
+    paths = [urlsplit(url).path for url in (PAGE, LIST, TREE)]
+    if blocked(body.decode("utf-8", "replace"), paths):
+        raise Stop("robots-disallow")
+
+
+# L06.02 Round.
+
+def _json(session, method, url, headers, body, parse, label):
+    status, data = session.call(method, url, headers, body)
+    if status != 200:
+        raise Stop("redirect" if 300 <= status < 400 else f"http-{status}")
+    try:
+        return parse(data)
+    except p.Refused as refused:
+        if refused.args[0] == "not-json":
+            raise Stop("login-or-captcha" if _WALL.search(data[:200000]) else label + "-not-json") from None
+        raise Stop(f"{label}-{refused.args[0]}") from None
+
+
+def _stamp(moment):
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def round_trip(session, clock):
+    """One round: the state data to store, or Stop."""
+    _robots(session)
+    status, page = session.call("GET", PAGE, {"Accept": "text/html,application/xhtml+xml"})
+    if status != 200:
+        raise Stop("redirect" if 300 <= status < 400 else f"http-{status}")
+    html = page.decode("utf-8", "replace")
+    try:
+        auth, org = p.token(html), p.org_id(html)
+    except p.Refused as refused:
+        raise Stop(refused.args[0]) from None
+    if org != ORG:
+        raise Stop("unexpected-org")
+    headers = {"Content-Type": "application/json;charset=utf-8;", "Authorization": auth, "Referer": PAGE,
+               "Accept": "application/json, text/plain, */*"}
+    rows, refused = _json(session, "POST", LIST, headers, b'{"orgId":"%s"}' % ORG.encode(), p.tenders, "tenders")
+    depts = _json(session, "POST", TREE, headers, b"", p.departments, "departments")
+    return {"departments": {str(i): [name, parent] for i, (name, parent) in sorted(depts.items())},
+            "fetched_at": _stamp(clock()), "refused": refused,
+            "rows": [{k: getattr(r, k) for k in _FIELDS} for r in sorted(rows, key=lambda r: r.id)]}
+
+
+# L06.02 State.
+
+def _valid(data):
+    """Sealed does not mean sane: the shape export relies on, or the file is Corrupt."""
+    def whole(v, low=0):
+        return type(v) is int and v >= low
+    try:
+        assert set(data) == {"departments", "fetched_at", "refused", "rows"}
+        assert isinstance(data["fetched_at"], str) and _STAMP.fullmatch(data["fetched_at"]) and ex._instant(data["fetched_at"])
+        assert all(re.fullmatch(r"[1-9][0-9]{0,17}", k) and isinstance(v, list) and len(v) == 2 and isinstance(v[0], str)
+                   and v[0] and whole(v[1]) for k, v in data["departments"].items())
+        assert all(isinstance(k, str) and whole(v, 1) for k, v in data["refused"].items())
+        for row in data["rows"]:
+            assert set(row) == set(_FIELDS) and whole(row["id"], 1) and whole(row["dept"], 1)
+            assert all(isinstance(row[k], str) and row[k] for k in ("ref", "title"))
+            assert all(whole(row[k], 1) for k in ("published", "end")) and type(row["cancelled"]) is bool
+            assert type(row["status"]) is int and type(row["kind"]) is int
+    except (AssertionError, TypeError, AttributeError):
+        raise st.Corrupt("shape") from None
+
+
+def load_state(path):
+    """The data of a sealed state file, None when there is no file, st.Corrupt for anything else."""
+    try:
+        raw = Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
+    try:
+        doc = json.loads(raw)
+        if not (isinstance(doc, dict) and isinstance(doc.get("data"), dict)
+                and st.canon(doc) == raw and st._seal(KIND, doc["data"]) == raw):
+            raise ValueError("seal does not verify")
+        _valid(doc["data"])
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError, st.Corrupt):
+        raise st.Corrupt(f"{Path(path).name} is corrupted or was changed; refusing to reset it") from None
+    return doc["data"]
+
+
+def save_state(path, data):
+    """Write atomically; False (and no write) when the file already holds these bytes."""
+    raw = st._seal(KIND, data)
+    try:
+        if path.read_bytes() == raw:
+            return False
+    except FileNotFoundError:
+        pass
+    ex.write_atomic(path, raw)
+    return True
+
+
+def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lambda: datetime.now(timezone.utc)):
+    """Run one round. Returns (exit code, summary of counts)."""
+    summary = dict(status="refused", rows=0, refused={}, departments=0, changed=False)
+    root = Path(state_dir)
+    if not root.is_dir():
+        return 2, summary | {"reasons": ["state-dir-missing"]}
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 2, summary | {"reasons": ["already-running"]}
+        try:
+            load_state(root / STATE)  # a damaged state file is never replaced
+        except st.Corrupt:
+            return 2, summary | {"reasons": ["state-corrupt"]}
+        except OSError:
+            return 3, summary | {"status": "io-error"}
+        try:
+            data = round_trip(Session(opener, sleep, mono), clock)
+        except Stop as stop:
+            return 2, summary | {"status": "stopped", "reasons": [stop.args[0]]}
+        summary |= {"rows": len(data["rows"]), "refused": data["refused"], "departments": len(data["departments"])}
+        try:
+            summary["changed"] = save_state(root / STATE, data)
+        except OSError:
+            return 3, summary | {"status": "io-error"}
+        return 0, summary | {"status": "written" if summary["changed"] else "unchanged"}
+    finally:
+        os.close(fd)
+
+
+def main(argv=None, **injected):
+    ap = argparse.ArgumentParser(prog="eproc2_fetch", description="Fetch the open Bihar eproc2 tenders into the state directory.")
+    ap.add_argument("--state-dir", required=True, help="where bihar.json is kept")
+    ap.add_argument("--use-proxy", action="store_true", help="honour the proxy environment variables (ignored otherwise)")
+    args = ap.parse_args(argv)
+    if "opener" not in injected:
+        injected["opener"] = make_opener(args.use_proxy)
+    code, summary = fetch(args.state_dir, **injected)
+    print(json.dumps(summary, sort_keys=True, separators=(",", ":")))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

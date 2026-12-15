@@ -112,9 +112,10 @@ class Opener:
             raise served
         status, body = served
         response = Response(self.clock, status, body, self.took)
-        if status >= 300:
-            raise urllib.error.HTTPError(key[1], status, "x", response.headers, response)
         call["end"] = self.clock.t + self.took
+        if status >= 300:
+            self.clock.t += self.took  # an error answer takes its time too
+            raise urllib.error.HTTPError(key[1], status, "x", response.headers, response)
         return response
 
 
