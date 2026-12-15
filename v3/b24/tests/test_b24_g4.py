@@ -1,7 +1,7 @@
 """B24 group 4 (Andaman and Nicobar): A, B and A-prime runs on synthetic redirects, schedules, port bids and windows."""
 from v3.b24 import fixtures as F
 from v3.b24 import islands as I
-from v3.b24.common import digest
+from v3.b24.common import diff, digest
 from v3.b24.tests.base import B24Case
 
 D16 = "2cc7d7e15e377c6bf874f298e458a22663d4cb5ed9aa4b34a6af9f666bc2e489"
@@ -192,7 +192,7 @@ class TestB24_20(B24Case):
 
 
 class TestGroupB24_4(B24Case):
-    """B24-4 A mainland office address does not replace the island delivery point."""
+    """B24-4 Island delivery points survive a mainland issuing office, republication and window changes."""
 
     def test_group_check(self):
         out = run_g4()
@@ -204,6 +204,7 @@ class TestGroupB24_4(B24Case):
         self.assertEqual(out["windows"]["CN-2|Car Nicobar"], ["2027-01-10", "2027-02-15"])
         self.assertEqual(out["deadline"], DEADLINE)
         self.assertEqual(out["routes"], {"an-admin-tenders": "verified", "an-district-board": "verified"})
+        self.assertEqual(sorted(diff(run_g4(extend=False), out)), ["state_digest", "windows"])
         blank = F.an_supply_table()
         blank["rows"][0][1] = ""
         err = self.rejected(run_g4, blank)

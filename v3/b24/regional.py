@@ -101,6 +101,9 @@ def assign_island(notice, islands):
 
 
 # ---------------------------------------------------------------- B24.24
+_RULED = {"different": "missing", "same": "present"}
+
+
 def eligibility(announcement, window, scope):
     """B24.24 Scope, issue date and competitive terms decide eligibility before any feed comparison."""
     reasons = []
@@ -113,8 +116,9 @@ def eligibility(announcement, window, scope):
     return reasons
 
 
-def check_local(announcements, feed, window, scope):
+def check_local(announcements, feed, window, scope, resolutions=None):
     """B24.24 Compare only eligible local announcements with the feed; an ineligible one is never counted missing."""
+    resolutions = resolutions or {}
     eligible, ineligible = [], []
     for item in sorted(announcements, key=lambda a: a["id"]):
         reasons = eligibility(item, window, scope)
@@ -127,9 +131,14 @@ def check_local(announcements, feed, window, scope):
     items = []
     for row in recon["items"]:
         status = "missing" if row["status"] == "absent-from-feed" else row["status"]
+        ruling = resolutions.get(row["id"]) if "script_pair" in row else None
+        if ruling in _RULED:
+            status = _RULED[ruling]
         entry = {"id": row["id"], "channel": row["channel"], "status": status, "eligibility": "confirmed"}
         if "script_pair" in row:
             entry["script_pair"] = row["script_pair"]
+        if ruling in _RULED:
+            entry["resolution"] = ruling
         items.append(entry)
     return {"items": items, "ineligible": ineligible, "review": recon["review"],
             "missing": [i["id"] for i in items if i["status"] == "missing"]}
@@ -137,16 +146,18 @@ def check_local(announcements, feed, window, scope):
 
 # ---------------------------------------------------------------- B24.25
 def omission_report(items, inaccessible, frame):
-    """B24.25 Confirmed omissions by channel, with inaccessible registers and unresolved script matches kept apart."""
+    """B24.25 Omissions by channel; a script pair with no page-review ruling stays apart from missing and present."""
     channels = {ch: {"sampled": 0, "present": 0, "missing": [], "inaccessible": [], "script_review": []}
                 for ch in sorted(frame)}
     corrected = []
     for item in sorted(items, key=lambda i: i["id"]):
         status = item["status"]
         pair = item.get("script_pair")
-        if pair and ref_key(pair["local"]) != ref_key(pair["feed"]) and status != "script-review":
-            corrected.append(item["id"])
-            status = "script-review"
+        if pair and ref_key(pair["local"]) != ref_key(pair["feed"]):
+            ruled = _RULED.get(item.get("resolution"), "script-review")
+            if status != ruled:
+                corrected.append(item["id"])
+                status = ruled
         if status == "missing" and item.get("eligibility") != "confirmed":
             raise Rejected("missing-without-confirmed-eligibility", id=item["id"])
         bucket = channels.setdefault(item["channel"], {"sampled": 0, "present": 0, "missing": [], "inaccessible": [],
@@ -181,7 +192,7 @@ def omission_report(items, inaccessible, frame):
 # ---------------------------------------------------------------- B24-5
 def group_check(announcements, feed, window, scope, inaccessible, frame, resolutions=None):
     """B24-5 A script mismatch ends as a review item in the omission report, never as a counted absence."""
-    local = check_local(announcements, feed, window, scope)
+    local = check_local(announcements, feed, window, scope, resolutions)
     report = omission_report(local["items"], inaccessible, frame)
     counted = count_missing(reconcile_refs([a for a in announcements
                                             if a["id"] in {i["id"] for i in local["items"]}], feed), resolutions)

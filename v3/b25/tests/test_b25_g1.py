@@ -38,7 +38,7 @@ def run_g1():
 
 
 class TestB25_01(B25Case):
-    """B25.01 A KPPP application shell cannot establish current department coverage beside a full legacy archive."""
+    """B25.01 Only a dated invitation credits a current route; a portal shell plus an old archive leaves PWD legacy."""
 
     def test_a_original(self):
         out = run_01()
@@ -55,7 +55,14 @@ class TestB25_01(B25Case):
                          ("none", None, "application-shell-only"))
         self.assertEqual((out["current_coverage"], out["legacy_only"]), (["KA-BWSSB", "KA-RDPR"], ["KA-PWD"]))
         self.assertEqual(out["rows"][1:], original["rows"][1:])
+        self.assertEqual(F.ka_records(shell=True)[0]["published_on"], "2026-11-04")
         self.assertTrue(F.ka_records(shell=True)[2]["complete"])
+        deep = [{"route": "KA-R1", "kind": "app-shell", "tender_id": "SYN-KPPP-2026-PWD-0418",
+                 "published_on": "2026-11-04"}] + F.ka_records()[1:]
+        framed = K.route_matrix(F.KA_ROUTES, deep, F.WINDOW)
+        self.assertEqual((framed["rows"][0]["credit"], framed["rows"][0]["evidence"], framed["rows"][0]["reason"]),
+                         ("none", None, "application-shell-only"))
+        self.assertEqual((framed["current_coverage"], framed["legacy_only"]), (["KA-BWSSB", "KA-RDPR"], ["KA-PWD"]))
         stale = [dict(F.ka_records()[0], published_on="2026-10-02")] + F.ka_records()[1:]
         late = K.route_matrix(F.KA_ROUTES, stale, F.WINDOW)
         self.assertEqual(late["rows"][0]["reason"], "no-dated-invitation-in-window")
@@ -69,7 +76,7 @@ class TestB25_01(B25Case):
 
 
 class TestB25_02(B25Case):
-    """B25.02 A permitted KPPP row matches its invitation on buyer, literal package number and local deadline."""
+    """B25.02 Each permitted KPPP row is joined by tender ID and must agree on buyer, printed package and IST close."""
 
     def test_a_original(self):
         out = run_02()
@@ -86,6 +93,15 @@ class TestB25_02(B25Case):
                          ("mismatch", ["package"], "PWD/HSN/2026-27/07", "PWD/HSN/2026-27/007"))
         self.assertEqual(out["matched"], ["SYN-KPPP-2026-RDPR-0233"])
         self.assertEqual(out["rows"][1], original["rows"][1])
+        other_buyer = K.kppp_match([dict(F.kppp_extract()[0], buyer="KA-PWD-DIV-MYS")] + F.kppp_extract()[1:],
+                                   F.KA_INVITATIONS)
+        self.assertEqual((other_buyer["rows"][0]["status"], other_buyer["rows"][0]["mismatch"]),
+                         ("mismatch", ["buyer"]))
+        self.assertEqual(other_buyer["rows"][1], original["rows"][1])
+        early = K.kppp_match([dict(F.kppp_extract()[0], closes="2026-11-25T16:00:00+05:30")] + F.kppp_extract()[1:],
+                             F.KA_INVITATIONS)
+        self.assertEqual((early["rows"][0]["status"], early["rows"][0]["mismatch"]), ("mismatch", ["closes"]))
+        self.assertEqual((early["matched"], early["rows"][1]), (["SYN-KPPP-2026-RDPR-0233"], original["rows"][1]))
         utc = [dict(F.kppp_extract()[0], closes="2026-11-25T11:30:00+00:00")] + F.kppp_extract()[1:]
         err = self.rejected(K.kppp_match, utc, F.KA_INVITATIONS)
         self.assertEqual((err.reason, err.detail["tender"]), ("non-local-close", "SYN-KPPP-2026-PWD-0418"))
@@ -122,7 +138,7 @@ class TestB25_03(B25Case):
 
 
 class TestB25_04(B25Case):
-    """B25.04 A Bengaluru civic repost on a district board counts once against the issuing authority."""
+    """B25.04 District-board copies of a Bengaluru civic notice attach to the original and add nothing to its count."""
 
     def test_a_original(self):
         out = run_04()
@@ -149,7 +165,7 @@ class TestB25_04(B25Case):
 
 
 class TestB25_05(B25Case):
-    """B25.05 An extension found only in a legacy archive leaves the current KPPP deadline unconfirmed."""
+    """B25.05 A deadline change seen only in the old archive is held; the KPPP close stays as issued, unconfirmed."""
 
     def test_a_original(self):
         out = run_05()
@@ -176,7 +192,7 @@ class TestB25_05(B25Case):
 
 
 class TestGroupB25_1(B25Case):
-    """B25-1 An older portal archive cannot pass as the current procurement service."""
+    """B25-1 With a portal shell and an archive-only extension, the legacy system never stands in for KPPP service."""
 
     def test_group_check(self):
         out = run_g1()

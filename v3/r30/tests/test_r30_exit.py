@@ -2,6 +2,7 @@
 import json
 import os
 import unittest
+from unittest import mock
 
 from v3.r30 import archive as A
 from v3.r30 import exit_check as E
@@ -18,13 +19,24 @@ class TestExitR30(unittest.TestCase):
         self.assertEqual((first["exact_reference"]["checked"], first["exact_reference"]["critical_errors"]), (18, []))
         self.assertEqual((first["district"]["lots"], first["district"]["decisions"]), (14, 112))
         self.assertEqual(first["district"]["critical_errors"], [])
+        self.assertEqual(first["district"]["delhi_house"], {"expected": "IN-DL-NEW-DELHI", "in_darbhanga": "excluded"})
         self.assertEqual(first["latency"], {"n": 10, "median": 465.0, "p95": 2900.0, "max": 2900.0})
         self.assertEqual(first["missed_targets"], ["L7"])  # the slow render is disclosed, not averaged away
         self.assertEqual(first["preview_reasons"], ["field_sample_pending", "latency_target_missed"])
         fast = E.exit_run(F.latency_trials())
         self.assertEqual((fast["missed_targets"], fast["preview"]), ([], "limited"))
+        # The oracle is the printed label, not the control's resolver: a building register that wrongly
+        # places Darbhanga House in Bihar makes the Delhi lot local in Darbhanga, which is a critical error.
+        wrong = [dict(F.BUILDINGS[0], district_id="IN-BR-DARBHANGA", state_id="IN-BR")]
+        with mock.patch.object(F, "BUILDINGS", wrong):
+            broken = E.exit_run(F.latency_trials(slow_render=True))
+        self.assertIn({"district": "IN-BR-DARBHANGA", "lot": "SYN-DELHI-HOUSE/01", "decision": "local"},
+                      broken["district"]["critical_errors"])
+        self.assertEqual(broken["district"]["delhi_house"]["in_darbhanga"], "local")
+        self.assertIn("critical_errors", broken["preview_reasons"])
         again = E.exit_run(F.latency_trials(slow_render=True))
         self.assertEqual(again["digest"], first["digest"])
+        self.assertEqual(again["district"]["critical_errors"], [])
 
     @unittest.skipUnless(os.environ.get("RUN_BROWSER") == "1", "browser observation is opt-in (RUN_BROWSER=1)")
     def test_site(self):

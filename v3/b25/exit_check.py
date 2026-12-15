@@ -2,7 +2,7 @@
 from v3.b25 import goa as G
 from v3.b25 import karnataka as K
 from v3.b25 import regional as X
-from v3.b25.common import Rejected, digest, party
+from v3.b25.common import Rejected, digest, party, ref_key
 
 JURISDICTIONS = ("KA", "AP", "TS", "GA")
 
@@ -29,6 +29,38 @@ def pause_affected(adapters, observed):
     return {"paused": paused, "running": running, "unobserved": unobserved}
 
 
+def institution_conflicts(owners):
+    """B25-exit A body may be a state department in one jurisdiction only, and not if any roster lists it outside."""
+    seats, outside, conflicts = {}, {}, []
+    for state in JURISDICTIONS:
+        if owners[state]["state_total"] == 0:
+            conflicts.append({"state": state, "id": None, "reason": "no-state-department"})
+        for body in owners[state]["state_departments"]:
+            seats.setdefault(body, []).append(state)
+        for row in owners[state]["outside_state"]:
+            outside.setdefault(row["id"], []).append(state)
+    for body, states in sorted(seats.items()):
+        if len(states) > 1:
+            conflicts.append({"state": "+".join(states), "id": body, "reason": "state-department-in-two-jurisdictions"})
+        if body in outside:
+            conflicts.append({"state": "+".join(states), "id": body, "reason": "outside-body-counted-as-state"})
+    return conflicts
+
+
+def unreconciled_packages(packages, records):
+    """B25-exit A package's printed project and lot must equal those on the invitation it cites in its own state."""
+    out = []
+    for pkg in packages:
+        invitations = {r["tender_id"]: r for r in records.get(pkg["state"], []) if r["kind"] == "invitation"}
+        inv = invitations.get(pkg.get("tender_id"))
+        if inv is None:
+            out.append({"package": pkg["id"], "reason": "no-invitation-in-own-state"})
+        elif (ref_key(inv.get("project") or "") != ref_key(pkg["project"])
+              or ref_key(inv.get("lot") or "") != ref_key(pkg["lot"])):
+            out.append({"package": pkg["id"], "reason": "numbering-differs-from-invitation"})
+    return out
+
+
 def exit_check(routes, records, window, rosters, directories, packages, adapters, observed):
     """B25-exit Four jurisdictions with distinct systems and institutions; packages keep state and signing buyer."""
     systems = state_systems(routes, records, window)
@@ -45,17 +77,17 @@ def exit_check(routes, records, window, rosters, directories, packages, adapters
         if body["id"] != pkg["buyer"]:
             held.append({"package": pkg["id"], "reason": "buyer-not-signatory", "row_digest": digest(pkg)})
     lots = X.lot_schedules(packages)
-    tuples = {(p["state"], p["buyer"], p["project"], p["lot"]) for p in packages}
+    conflicts = institution_conflicts(owners)
+    numbering = unreconciled_packages(packages, records)
     all_hosts = [h for s in systems.values() for h in s["hosts"]]
     checks = {"four_jurisdictions": all(systems[s]["hosts"] for s in JURISDICTIONS),
               "distinct_state_systems": len(all_hosts) == len(set(all_hosts)),
-              "institutions_separated": all(o["state_total"] > 0 and all(r["control"] != "state"
-                                                                          for r in o["outside_state"])
-                                            for o in owners.values()),
-              "package_numbering_reconciled": lots["count"] == len(tuples),
+              "institutions_separated": not conflicts,
+              "package_numbering_reconciled": not numbering,
               "buyer_ownership_reconciled": not held}
     return {"checks": checks, "offline_pass": all(checks.values()),
             "systems": {s: v["hosts"] for s, v in systems.items()},
             "institutions": {s: {"state_total": o["state_total"], "outside": [r["id"] for r in o["outside_state"]]}
                              for s, o in owners.items()},
-            "lot_keys": sorted(lots["lots"]), "held": held, "rollback": pause_affected(adapters, observed)}
+            "institution_conflicts": conflicts, "lot_keys": sorted(lots["lots"]), "unreconciled": numbering,
+            "held": held, "rollback": pause_affected(adapters, observed)}

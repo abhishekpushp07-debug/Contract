@@ -33,7 +33,7 @@ def link(revs, writes, docs, lot, n, q):
 
 
 class TestR39_21(unittest.TestCase):
-    """R39.21 A recovered case links the official notice citation to its corrected searchable record."""
+    """R39.21 The recovery chain needs the cited notice, the indexed revision and the matching search hit."""
 
     def test_a_original(self):
         with tempfile.TemporaryDirectory() as root:

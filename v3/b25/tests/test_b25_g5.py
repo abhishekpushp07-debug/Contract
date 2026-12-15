@@ -58,6 +58,14 @@ class TestB25_21(B25Case):
                                                     "candidates": ["KA-PWD-HSN", "KA-PWD-MYS"]})
         self.assertEqual(out["pending_review"][1:], original["pending_review"])
         self.assertEqual(out["unverified"], original["unverified"])
+        claimed = {"spelling": "ಲೋಕೋಪಯೋಗಿ ಹಾಸನ ವಿಭಾಗ", "translit": "lokopayogi ilakhe hassan",
+                   "office_code": "KA-PWD-HSN", "verified": False}
+        held = X.alias_index(F.aliases() + [claimed])
+        self.assertEqual((held["offices"], held["office_count"]), (original["offices"], 3))
+        self.assertEqual(held["offices"]["KA-PWD-HSN"], sorted(["PWD Hassan", F.KN_PWD_HSN]))
+        self.assertEqual(held["unverified"], sorted([F.TE_RNB_ALT, claimed["spelling"]]))
+        self.assertIn({"translit": "lokopayogi ilakhe hassan",
+                       "candidates": ["KA-PWD-HSN", "unverified:" + claimed["spelling"]]}, held["pending_review"])
 
     def test_a_replay(self):
         again = self.assert_replay("b25-21", run_21, D21)
@@ -184,7 +192,7 @@ class TestB25_25(B25Case):
 
 
 class TestGroupB25_5(B25Case):
-    """B25-5 Cross-state reference reuse must not cause a merge."""
+    """B25-5 Lots, legacy packages and names that recur across states stay as separate records with separate totals."""
 
     def test_group_check(self):
         out = run_g5()

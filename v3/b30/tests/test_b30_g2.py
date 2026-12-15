@@ -176,7 +176,7 @@ class TestB30_10(B30Case):
 
 
 class TestGroupB30_2(B30Case):
-    """B30-2 A failed request never advances the last successful check."""
+    """B30-2 Fetch errors leave every source age pinned to its last good check."""
 
     def test_group_check(self):
         quiet = run_g2(failures=False)

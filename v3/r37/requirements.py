@@ -8,7 +8,7 @@ SCALE = {"crore": 10**7, "lakh": 10**5, "lakhs": 10**5, "inr": 1, "rs": 1}
 
 
 def patch_branch(group, patch):
-    """R37.16 Patch only the named branch of an OR group addressed by clause and branch ID."""
+    """R37.16 Change one alternative, found by clause and branch key, and copy the rest of the group as is."""
     if patch.get("clause") != group["clause"]:
         raise Rejected("clause_mismatch", clause=patch.get("clause"))
     if not patch.get("branch"):
@@ -58,18 +58,30 @@ class FinancialSummary:
     """R37.17 Current financial summary regenerated only when a matched rule really changed."""
 
     def __init__(self, rules):
-        self.rules, self.history, self.builds = dict(rules), [], 0
+        self.rules, self.history, self.builds, self.held = dict(rules), [], 0, {}
         self.summary = self._build()
 
     def _build(self):
         self.builds += 1
-        return {name: f"{r['period']} {r['operator']} {inr(r['amount'])}" for name, r in sorted(self.rules.items())}
+        return {name: ({"state": "suspended", "value": None, "pending": [self.held[name]]} if name in self.held else
+                       f"{r['period']} {r['operator']} {inr(r['amount'])}") for name, r in sorted(self.rules.items())}
+
+    def suspend(self, name, pending):
+        """R37-4 Withdraw a figure whose replacement clause is still unverified; never show the old one as current."""
+        if name not in self.rules:
+            raise Rejected("unknown_rule", name=name)
+        if self.held.get(name) != pending:
+            self.held[name] = pending
+            self.summary = self._build()
+        return self.summary[name]
 
     def amend(self, name, rule):
         verdict = compare_turnover(self.rules[name], rule)
         if verdict == "replaced":
             self.history.append(self.rules[name])
             self.rules[name] = rule
+        lifted = verdict != "review_needed" and self.held.pop(name, None) is not None
+        if verdict == "replaced" or lifted:
             self.summary = self._build()
         return verdict
 

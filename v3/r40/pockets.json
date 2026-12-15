@@ -17,7 +17,7 @@
     "A2": "digest equal; 2 rows (A' run after B in the same test)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.02",
@@ -35,7 +35,7 @@
     "A2": "rows digest equal; replay created []; 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal; 2 pairs"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.04",
@@ -71,7 +71,7 @@
     "A2": "view digest equal; raise_alert False; 2 alerts"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.05",
@@ -89,7 +89,7 @@
     "A2": "rows digest equal; created False; 1 row; outbound {} both runs"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal; 6 windows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal; 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal; 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.09",
@@ -161,7 +161,7 @@
     "A2": "report digest equal; missed 2"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal; 2 intervals"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal; 3 attempts"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.12",
@@ -215,7 +215,7 @@
     "A2": "report digest equal; put returns False"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal; 2 revisions"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal; 1 attempt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal; 'running'; 4 running"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal; run(obs-2) -> []; 2 indexed"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal; 2 snapshot files. Site (RUN_BROWSER=1, port 3140): q='Saharsa museum' shows 1 tender with 22 June; API lot 02 deadline 2026-06-22T15:00 with 2 changes; neither names an edition, snapshot or revision"
    },
    "evidence_need": "The served website and API (port 3140 observation) both read one built edition and expose no edition, snapshot or revision identifier, so there is no shared read-edition pointer to restore. Needs adoption in app/ or lib/ (pre-R06 product hold, owner decision) and a real restore of the deployed website and API by an authorised runner; no deployment is authorised by this phase.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal; 4 open"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal; work() -> 0; 5 results"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal; match True"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal; 7 calendar days"
    },
    "evidence_need": "The 14-day initial audit and at least seven consecutive real operating days with real update checks have not happened; no real check or gap record exists in this repo (fixture rows only exercise the join). Needs the real audit, the operating days run by an authorised runner, and the independent V3 reviewer.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal; 3 rows"
    },
    "evidence_need": "The real final scorecard depends on the 14-day audit and operating days (carried by R40-exit).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal; repair False; 1 repair"
    },
    "evidence_need": "The real cutoff metrics depend on the 14-day audit (carried by R40-exit).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal; duplicate_result"
    },
    "evidence_need": "The gate passes offline, but the full regressions, type check and clean website build were not re-run on the final revision: this builder must not rebuild the shared .next build, and the final revision is set by the coordinator. Needs an authorised clean build and type check on the final revision fed into the gate, plus the independent V3 reviewer.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40.25",
@@ -444,12 +444,12 @@
     "A2": "digest equal"
    },
    "observed": {
-    "A": "verified [BRPNNL, BSBCCL] (synthetic); pending [UPSIDC pending_live_example]; outstanding [R40 phase decision, deployment, independent V3 review]; sent False",
+    "A": "verified [BRPNNL, BSBCCL] (synthetic); pending [UPSIDC pending_live_example]; outstanding [R40 phase decision, deployment, independent V3 review] (granted synthetic step excluded); sent False",
     "B": "verified [BRPNNL]; pending [BSBCCL missing_live_citation, UPSIDC]",
     "A2": "digest equal; 2 verified"
    },
    "evidence_need": "The report is a draft only: it has not been submitted and no outbound message is allowed. Needs real live citations for each verified scope, the owner's review, the R40 phase decision and the independent V3 reviewer.",
-   "review": ""
+   "review": "claude-review fixed: granted approval now excluded in test"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g1.TestGroupR40_1",
    "evidence_need": "Offline: a revision moving lot 01 to Madhubani and extending lot 02, delivered then replayed twice, creates updates [Q-BIH, Q-DBG, Q-MDB, Q-SAH] once each (replays create none), one current alert per query, the email preference suppressed, zero outbound calls; existing auditflow replay of a duplicated event: duplicates 1, 4 distinct intents, external_sends 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40-2",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g2.TestGroupR40_2",
    "evidence_need": "Offline: with brpnnl and upsidc healthy, bsbccl stays on the board as stale (2 missed correction windows, open outage from 10:05) and is listed first; all_healthy False. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40-3",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g3.TestGroupR40_3",
    "evidence_need": "Offline: with the OCR quota spent and the model allowance exhausted, all OCR is paused and the next assisted attempt refused, while notice and amendment checks are admitted and collected (1000 + 400 bytes, 1 request each); spend 0 of ceiling 0. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R40-4",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g4.TestGroupR40_4",
    "evidence_need": "Offline: an injected stop after observation commit and a restart after reading a queue batch give the same history and 7 distinct updates as the uninterrupted run, with no lost observation and no duplicate; verified edition restored and index rebuild matches; existing recovery rehearsal: 0 duplicate deliveries, 0 production sends. A drill on the real runner is part of R40-exit. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review fixed: loss checked before queue replay"
   },
   {
    "id": "R40-5",
    "status": "offline-pass",
    "test": "v3.r40.tests.test_r40_g5.TestGroupR40_5",
    "evidence_need": "Offline: simulated records (including ones labelled real but flagged simulated) qualify nothing: day 4 stays simulated_only, a simulated outcome leaves the blocked family unresolved, simulated backfills are refused (N2 still missing), a simulated clean build counts as missing, and a simulated citation leaves the scope pending. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r40.tests.test_r40_exit.TestExitR40",
   "evidence_need": "Not available here: the initial 14-day comparison, at least seven consecutive days of real update checks after it, the private pre-repair misses and recovery report, a rollback rehearsal on the authorised runner, live examples for each verified scope, prerequisites B30 + R30 + R35 + R39 with a recorded phase decision (none recorded), the owner's review and the independent V3 reviewer. This phase does not authorise deployment. Offline stand-in (not V3-verified): audit gate -> audit_incomplete; seven simulated drill days -> not qualified; a revision replayed three times -> updates [2, 0, 0]; a date-only publication stays unknown while search delay is 360 s; rollback pauses updates (2 held, 0 created, no outbound path), refuses the unverified newer edition, restores the verified edition (website and API on lot 02 r2), rebuilds the index (cancelled lot excluded), replays 4 retained observations after a restart (cursor 4) and flushes the held updates once (no duplicates); blocked, sparse and inaccessible families [F-roads, F-up, F-water] carried forward as open; owner report draft with no verified scope; 0 outbound calls; replay digest equal.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

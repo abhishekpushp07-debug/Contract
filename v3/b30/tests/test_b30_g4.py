@@ -125,7 +125,7 @@ class TestB30_18(B30Case):
 
 
 class TestB30_19(B30Case):
-    """B30.19 A post-close annulment removes the invitation from active results and keeps its whole history."""
+    """B30.19 Annulling after close drops the tender from live listings but keeps every past version."""
 
     def test_a_original(self):
         out = run_19()
@@ -177,7 +177,7 @@ class TestB30_20(B30Case):
 
 
 class TestGroupB30_4(B30Case):
-    """B30-4 A missing rights decision blocks the affected record only."""
+    """B30-4 An absent rights rule withholds just its own notice while the edition still ships."""
 
     def test_group_check(self):
         full = run_g4()

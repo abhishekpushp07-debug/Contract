@@ -69,12 +69,13 @@ class TestB23_21(B23Case):
         self.assertEqual([link["ref"] for link in X.reference_variants(other)["links"]], ["GMDC/MIN/12/2026"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-21", run_21, D21)
+        again = self.assert_replay("b23-21", run_21, D21,
+                                   between=lambda: run_21(gujarati_package="૪"))
         self.assertEqual(len(again["links"]), 2)
 
 
 class TestB23_22(B23Case):
-    """B23.22 State ownership leaves the industrial corporation identifiable as the contracting buyer."""
+    """B23.22 A state parent link never displaces the corporation that signed the terms as buyer."""
 
     def test_a_original(self):
         gidc, msrdc = run_22()
@@ -93,12 +94,13 @@ class TestB23_22(B23Case):
         self.assertEqual((err.reason, err.detail["field"]), ("no-binding-clause", "purchase_terms"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-22", run_22, D22)
+        again = self.assert_replay("b23-22", run_22, D22,
+                                   between=lambda: run_22(state_emblem=True))
         self.assertEqual(again[0]["buyer"], "GJ-GIDC")
 
 
 class TestB23_23(B23Case):
-    """B23.23 Each of the four jurisdictions gives a local sample or an explicit reason for its absence."""
+    """B23.23 Every area needs a dated local-body sample or a coded, evidenced reason why none exists."""
 
     def test_a_original(self):
         out = run_23()
@@ -125,7 +127,8 @@ class TestB23_23(B23Case):
         self.assertEqual((err.reason, err.detail), ("unknown-jurisdiction", {"name": "Goa"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-23", run_23, D23)
+        again = self.assert_replay("b23-23", run_23, D23,
+                                   between=lambda: run_23(drop_ut=True))
         self.assertTrue(again["complete"])
 
 
@@ -152,12 +155,13 @@ class TestB23_24(B23Case):
         self.assertEqual((err.reason, err.detail["package"]), ("package-boundary-conflict", "SH-SYN-12/PKG-A"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-24", run_24, D24)
+        again = self.assert_replay("b23-24", run_24, D24,
+                                   between=lambda: run_24(shift_end=True))
         self.assertEqual(again["count"], 3)
 
 
 class TestB23_25(B23Case):
-    """B23.25 Missing authorities reconcile to each roster once historical names resolve to current buyers."""
+    """B23.25 An authority listed under old and new names counts once, so each roster's gap list balances."""
 
     def test_a_original(self):
         out = run_25()
@@ -183,7 +187,8 @@ class TestB23_25(B23Case):
                          (["Synthetic Gujarat Water Supply Board"], False))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-25", run_25, D25)
+        again = self.assert_replay("b23-25", run_25, D25,
+                                   between=lambda: run_25(both_names=True))
         self.assertTrue(again["MH"]["reconciled"])
 
 

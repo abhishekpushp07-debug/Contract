@@ -40,7 +40,7 @@ def run_g3():
 
 
 class TestB27_11(B27Case):
-    """B27.11 A state listing copied onto a department site supplies one observation for comparison."""
+    """B27.11 Department copies traced upstream collapse into their state listing for comparison."""
 
     def test_a_original(self):
         out = run_11()
@@ -70,7 +70,7 @@ class TestB27_11(B27Case):
 
 
 class TestB27_12(B27Case):
-    """B27.12 A hospital water supply tender names its contracting office independently of receiving facilities."""
+    """B27.12 The bid signatory gives the buyer; hospitals are consignee rows however many are added."""
 
     def test_a_original(self):
         out, sibling = run_12()
@@ -96,7 +96,7 @@ class TestB27_12(B27Case):
 
 
 class TestB27_13(B27Case):
-    """B27.13 Each autonomous district council needs evidence from its own board or a recorded access gap."""
+    """B27.13 A council counts only with a hit on its own board or a logged access failure."""
 
     def test_a_original(self):
         out = run_13()
@@ -124,7 +124,7 @@ class TestB27_13(B27Case):
 
 
 class TestB27_14(B27Case):
-    """B27.14 A local register repeating only state entries cannot establish independent council coverage."""
+    """B27.14 Only an unmatched council-signed notice, never a state repost, proves local coverage."""
 
     def test_a_original(self):
         out = run_14()
@@ -151,7 +151,7 @@ class TestB27_14(B27Case):
 
 
 class TestB27_15(B27Case):
-    """B27.15 A Meghalaya correction quoting the original invitation stays linked when the project title changes."""
+    """B27.15 The NIT number quoted in the body, scoped to the office, links a correction whatever its heading."""
 
     def test_a_original(self):
         out, sibling = run_15()
@@ -177,7 +177,7 @@ class TestB27_15(B27Case):
 
 
 class TestGroupB27_3(B27Case):
-    """B27-3 A department mirror cannot replace an independent council audit."""
+    """B27-3 Mirrored state listings never stand in for checks on each council's own board."""
 
     def test_group_check(self):
         out = run_g3()

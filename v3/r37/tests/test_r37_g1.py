@@ -161,7 +161,7 @@ def typed(submission_raw):
 
 
 class TestR37_04(unittest.TestCase):
-    """R37.04 A date without a time stays a local date and relative instructions keep their anchor."""
+    """R37.04 A day-only deadline is never given a clock time, and an offset stays tied to its event."""
 
     def test_a_original(self):
         events, rel = typed("21 December 2026 15:00")

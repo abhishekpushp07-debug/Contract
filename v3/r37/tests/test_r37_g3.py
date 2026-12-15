@@ -109,7 +109,7 @@ def links():
 
 
 class TestR37_14(unittest.TestCase):
-    """R37.14 The current amount cites the replacement schedule; the superseded link stays as history."""
+    """R37.14 The live amount points at the new schedule; the old link is kept, closed, as history."""
 
     def test_a_original(self):
         files, ev = links()

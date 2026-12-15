@@ -117,7 +117,7 @@ OPEN = ["bsptcl-34/1", "bsptcl-35/A", "bsptcl-35/C"]
 
 
 class TestR38_19(unittest.TestCase):
-    """R38.19 An unresolved cancellation dispute blocks open status and names the responsible reviewer."""
+    """R38.19 A contested cancellation keeps the lot out of open results and is routed to an assigned reviewer role."""
 
     def test_a_original(self):
         led, q = F.ledger(F.cancellation(lots=("B",))), C.ReviewQueue(ROSTER)
@@ -185,7 +185,7 @@ class TestR38_20(unittest.TestCase):
 
 
 class TestGroupR38_4(unittest.TestCase):
-    """R38-4 An old active copy cannot revive a cancelled tender; only a signed issuer reinstatement can."""
+    """R38-4 A stale active copy never reopens a cancelled tender; only a signed issuer reinstatement does."""
 
     def scenario(self, root):
         led, b, q, d = F.ledger(F.cancellation()), C.ConflictBook(), C.ReviewQueue(ROSTER), C.DecisionLog()

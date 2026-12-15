@@ -47,7 +47,7 @@ def nec_invitations(postings, annexes):
         slot["postings"].append({"portal": p["portal"], "state": p["state"]})
     for k, slot in records.items():
         annex = by_key.get(k)
-        if annex is None:
+        if not annex:
             raise Rejected("no-location-annex", nec_ref=slot["nec_ref"])
         for row in sorted(annex, key=lambda r: r["row"]):
             target = slot["locations"] if row.get("citation") else slot["unsupported"]

@@ -421,10 +421,14 @@ def exit_observations(sk_district=True):
 
 
 EXIT_LABELS = {"Synthetic Hill District": "AS-DC-HILL", "Parent District": "AR-D-PARENT", "New District": "AR-D-NEW",
-               "East Khasi Hills": "ML-D-EKH", "Gangtok": "SK-GTK", "East Sikkim": "SK-GTK"}
+               "East Khasi Hills": "ML-D-EKH", "Gangtok": "SK-GTK", "East Sikkim": "SK-GTK",
+               "Synthetic Split District": "AR-D-SPLIT"}
+# Rollback variant: a verified district board whose district link is only uncertain (AR-D-SPLIT is otherwise unverified).
+EXIT_SPLIT_ROUTE = {"route": "AR-R-DB-SPLIT", "state": "AR", "kind": "district", "department": None}
+EXIT_SPLIT_OBSERVATION = {"route": "AR-R-DB-SPLIT", "checked_on": "2026-11-11", "found": "SYN/AR-DC-SPLIT/2026-27/01"}
 
 
-def exit_links(undocumented=False, uncertain=False):
+def exit_links(undocumented=False, uncertain=False, doubled=False, division=False):
     rows = [{"route": "AS-R-DB-HILL", "label": "Synthetic Hill District", "certain": True},
             {"route": "AR-R-DB-PARENT", "label": "Parent District", "certain": True},
             {"route": "AR-R-DB-NEW", "label": "New District", "certain": True},
@@ -433,7 +437,11 @@ def exit_links(undocumented=False, uncertain=False):
             {"route": "SK-R-DB-EAST", "label": "East Sikkim" if not undocumented else "Old East Circle",
              "certain": True}]
     if uncertain:
-        rows.append({"route": "AR-R-DB-NEW-2", "label": "New District", "certain": False})
+        rows.append({"route": "AR-R-DB-SPLIT", "label": "Synthetic Split District", "certain": False})
+    if doubled:  # one route carrying both a certain and an uncertain district link
+        rows.append({"route": "AR-R-DB-NEW", "label": "Parent District", "certain": False})
+    if division:  # a departmental division route wrongly carrying a certain district link
+        rows.append({"route": "AR-R-PWD", "label": "Synthetic Split District", "certain": True})
     return rows
 
 

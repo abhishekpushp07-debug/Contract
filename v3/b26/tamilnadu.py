@@ -145,7 +145,7 @@ def apply_corrigendum(clauses, corrigendum):
                 "digest": digest(c["text"])} for c in sorted(clauses, key=lambda c: (c["section"], c["lang"]))]
     current = {s: {"version": langs["en"]["version"], "lang": "en", "turnover": crore(langs["en"]["text"], TURNOVER["en"])}
                for s, langs in sorted(sections.items())}
-    if after == before["en"]:
+    if fold(corrigendum["text"]) == fold(section[corrigendum["lang"]]["text"]):
         return {"outcome": "no-material-change", "section": corrigendum["section"], "current": current,
                 "history": history, "superseded": {}}
     version = "%s-%s-v2" % (corrigendum["lang"].upper(), corrigendum["section"])

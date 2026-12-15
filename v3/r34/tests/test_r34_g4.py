@@ -29,7 +29,7 @@ def entries(nit, sbd, supersedes=None):
 
 
 class TestR34_16(unittest.TestCase):
-    """R34.16 A recommended site visit stays optional beside a compulsory inspection certificate."""
+    """R34.16 "Should visit the site" reads as optional while the "shall submit" certificate stays mandatory."""
 
     def test_a_original(self):
         got = S.obligations(F.structure_doc())
@@ -105,7 +105,7 @@ class TestR34_18(unittest.TestCase):
 
 
 class TestR34_19(unittest.TestCase):
-    """R34.19 A missing referenced annexure leaves its dependent rules explicitly unresolved."""
+    """R34.19 Without Annexure B, clause 5.5 and every clause that leans on it report the broken reference path."""
 
     def test_a_original(self):
         packet = F.structure_doc()
@@ -158,7 +158,7 @@ class TestR34_20(unittest.TestCase):
 
 
 class TestGroupR34_4(unittest.TestCase):
-    """R34-4 An amended clause for lot A cannot change lot B."""
+    """R34-4 A corrigendum scoped to lot A moves only lot A's figure; lot B keeps the revision 0 text."""
 
     def scenario(self, ledger):
         base = F.structure_doc()

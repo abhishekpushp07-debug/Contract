@@ -110,7 +110,7 @@ def register_gaps(authorities):
 
 # ---------------------------------------------------------------- B28.25
 def issuer_gaps(issuers, evidence):
-    """B28.25 Expand each issuer into invitation, amendment and cancellation rows; unmatched rows are named gaps."""
+    """B28.25 One row per issuer and event kind; rows without a sample become named gaps."""
     found = {}
     for e in evidence:
         if e["event"] not in EVENTS:

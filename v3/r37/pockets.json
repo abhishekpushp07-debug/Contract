@@ -17,7 +17,7 @@
     "A2": "digest equal, all versions 1"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.02",
@@ -35,7 +35,7 @@
     "A2": "predecessor_mismatch; versions 2; fresh digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal, 2 rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.05",
@@ -89,7 +89,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Needs the real signed BSPTCL late-change (notice 46) order with its submission, EMD-intimation and technical-opening labels and the listing observation, pinned by digest from the issuer (private evidence); this repo has only a labelled synthetic replica, so the test proves the mapping code, not the BSPTCL example. R36.24 is also field-pending.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.06",
@@ -107,7 +107,7 @@
     "A2": "second apply {applied [], repeated [L1,L2,L3]}; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal, 3 entries"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal, builds 1"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal, 5 calls"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.14",
@@ -251,7 +251,7 @@
     "A2": "link returns None; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.15",
@@ -269,7 +269,7 @@
     "A2": "None on repeat; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R37.18",
@@ -323,7 +323,7 @@
     "A2": "no_live_exemption; 2 rows; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.21",
@@ -377,7 +377,7 @@
     "A2": "duplicate; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.22",
@@ -395,7 +395,7 @@
     "A2": "[(P2, stale)]; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal, builds 3"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R37.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R37.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "The comparison uses the archive's transcribed issuer trace (sources/data/traces.json), not a freshly pinned issuer document: needs one real published deadline revision pinned by digest from the issuer (private evidence) and the same comparison on the deployed edition's API, search card and detail view. The local build agreed with the archive pins in one opt-in browser run; no government site was fetched.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r37.tests.test_r37_g1.TestGroupR37_1",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37-2",
    "status": "offline-pass",
    "test": "v3.r37.tests.test_r37_g2.TestGroupR37_2",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R37-3",
    "status": "offline-pass",
    "test": "v3.r37.tests.test_r37_g3.TestGroupR37_3",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R37-4",
    "status": "offline-pass",
    "test": "v3.r37.tests.test_r37_g4.TestGroupR37_4",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: financial summary suspended when unreadable"
   },
   {
    "id": "R37-5",
    "status": "offline-pass",
    "test": "v3.r37.tests.test_r37_g5.TestGroupR37_5",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r37.tests.test_r37_exit.TestExitR37",
   "evidence_need": "Needs an actual published deadline change verified from issuer evidence (private evidence: version comparison on all surfaces of a deployed edition), R27 + R35 + R36 prerequisites with a recorded phase decision (none recorded), and the independent V3 reviewer. Offline stand-in on the archive's NIT-04/2026-27 lot 02 trace: four pinned revisions committed with outbox events, search card upserted, detail cache expired (15 Jun -> 22 Jun), labelled pair shown, API/card/detail agree for lots 02 and 01, only lot 02 dates and experience terms recomputed (lot 01 digest unchanged), existing indexing store and milestones projector agree, rollback reverts lot 02 to 15 Jun flagged needs_confirmation, replay equal. Opt-in browser run on the local build (port 3137) matched API, card and detail with the archive pins for both lots.",
-  "review": ""
+  "review": "claude-review fixed: rollback comment reworded"
  }
 }

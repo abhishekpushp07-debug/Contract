@@ -19,7 +19,7 @@ def rules(**options):
 
 
 class TestR34_06(unittest.TestCase):
-    """R34.06 The turnover threshold traces to its financial clause even beside a larger estimate."""
+    """R34.06 A ₹12 crore work estimate in clause 3.1 is skipped; the ₹2 crore after "turnover" is cited."""
 
     def test_a_original(self):
         packet, average, _, _ = rules()
@@ -37,6 +37,12 @@ class TestR34_06(unittest.TestCase):
         self.assertEqual(packet.text("3.1")[start:end], "₹2 crore")
         self.assertGreater(start, packet.text("3.1").index("₹12 crore"))
         self.assertEqual(without(each), without(base_each))  # sibling clause 3.4 unchanged
+        # the estimate also carries a governing phrase ahead of "turnover": only the later amount counts
+        packet, average, _, _ = rules(estimate="governed")
+        self.assertIn("not less than ₹12 crore", packet.text("3.1"))
+        self.assertEqual((average["amount"]["decimal"], average["source"]["quote"]), ("20000000", "₹2 crore"))
+        start, end = average["span"]
+        self.assertEqual(packet.text("3.1")[start:end], "₹2 crore")
 
     def test_a_replay(self):
         first = rules()[1]
@@ -131,7 +137,7 @@ class TestR34_09(unittest.TestCase):
 
 
 class TestR34_10(unittest.TestCase):
-    """R34.10 A ₹2 crore threshold keeps its currency and printed scale on the card."""
+    """R34.10 The card prints the clause's own token (₹, crore or lakh) and keeps the rupee decimal apart."""
 
     def test_a_original(self):
         _, average, _, _ = rules()
@@ -157,7 +163,7 @@ class TestR34_10(unittest.TestCase):
 
 
 class TestGroupR34_2(unittest.TestCase):
-    """R34-2 Average turnover over three years differs from a minimum in each year."""
+    """R34-2 Even, uneven, boundary and partial samples separate the average rule from the per-year rule."""
 
     def scenario(self, ledger):
         _, average, each, frame = rules()

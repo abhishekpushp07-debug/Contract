@@ -63,12 +63,13 @@ class TestB23_06(B23Case):
         self.assertEqual((err.reason, err.detail), ("unknown-host", {"host": "www.surat.nprocure.invalid"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-06", run_06, D06)
+        again = self.assert_replay("b23-06", run_06, D06,
+                                   between=lambda: run_06(state_503=True))
         self.assertEqual(again[SURAT]["outcome"], "qualified")
 
 
 class TestB23_07(B23Case):
-    """B23.07 The department named in the attached bid stays the buyer when nProcure branding dominates."""
+    """B23.07 The issuing department stays the buyer when the page heading shows only the platform brand."""
 
     def test_a_original(self):
         bid, sibling = run_07()
@@ -88,12 +89,13 @@ class TestB23_07(B23Case):
         self.assertEqual((err.reason, err.detail["entity"]), ("platform-as-buyer", "SYN-NPROCURE"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-07", run_07, D07)
+        again = self.assert_replay("b23-07", run_07, D07,
+                                   between=lambda: run_07(branded=True))
         self.assertEqual(again[0]["buyer"], "GJ-RNB")
 
 
 class TestB23_08(B23Case):
-    """B23.08 An industrial estate water contract follows the signing corporation, not the water board."""
+    """B23.08 The corporation that signs an estate supply deal is the buyer; a board named in the spec is not."""
 
     def test_a_original(self):
         estate, gmdc = run_08()
@@ -113,7 +115,8 @@ class TestB23_08(B23Case):
         self.assertEqual((err.reason, err.detail["found"]), ("binding-clause-not-unique", ["GJ-GIDC", "GJ-WSB"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-08", run_08, D08)
+        again = self.assert_replay("b23-08", run_08, D08,
+                                   between=lambda: run_08(spec_only=True))
         self.assertEqual(again[0]["buyer"], "GJ-GIDC")
 
 
@@ -139,7 +142,8 @@ class TestB23_09(B23Case):
         self.assertEqual(bare["amendment_searches"], ["SMC/HYD/2026/41"])
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-09", run_09, D09)
+        again = self.assert_replay("b23-09", run_09, D09,
+                                   between=lambda: run_09(extended=True))
         self.assertEqual(again["amendment_searches"], [])
 
 
@@ -171,7 +175,8 @@ class TestB23_10(B23Case):
         self.assertEqual((err.reason, err.detail["values"]), ("correction-conflict", ["16/01/2027", "15/01/2027"]))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-10", run_10, D10)
+        again = self.assert_replay("b23-10", run_10, D10,
+                                   between=lambda: run_10(repost=True))
         self.assertEqual(again["count"], 2)
 
 

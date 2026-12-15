@@ -17,7 +17,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.05",
@@ -89,7 +89,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.06",
@@ -103,11 +103,11 @@
    },
    "observed": {
     "A": "token ₹2 crore, decimal 20000000, span text '₹2 crore', quote cited at 3.1",
-    "B": "text holds ₹12 crore first; selected ₹2 crore, span start beyond the estimate; clause 3.4 rule equal; first-amount selection fails B",
+    "B": "text holds ₹12 crore first; selected ₹2 crore, span start beyond the estimate; clause 3.4 rule equal; with 'works of not less than ₹12 crore' ahead of 'turnover' still ₹2 crore (20000000); first-amount selection and an offset-0 search both fail B",
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; governed-estimate fixture added"
   },
   {
    "id": "R34.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.17",
@@ -305,7 +305,7 @@
     "A2": "tree and truth-table digests equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34.23",
@@ -409,11 +409,11 @@
    },
    "observed": {
     "A": "state governed_by_clarification, text 'registered trusts and societies are eligible to bid.', date 2026-03-20, date quote 'Date of order: 20.03.2026', citation 1.2, base 2.4",
-    "B": "date 2026-03-20, warnings [register_date_mismatch], date citation equal; invitation 2.5 unchanged; a clarification printed with the invitation date is withheld and the card falls back to official refs [2.4, 1.2]; using the register date fails B",
+    "B": "date 2026-03-20, warnings [register_date_mismatch], date citation equal; base citation 2.4 and invitation_date 2026-03-02 equal the base run; a clarification printed with the invitation date is withheld and the card falls back to official refs [2.4, 1.2]; using the register date fails B",
     "A2": "digest equal"
    },
    "evidence_need": "Synthetic replica only. Needs the real BRLPS invitation and the governing clarification order (private evidence: requirement text and clause references), a permitted copy of each, and the order's printed date and citation observed on the official channel.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B sibling via governing()"
   },
   {
    "id": "R34.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.r34.tests.test_r34_g1.TestGroupR34_1",
    "observed": "R34.01-05: two-path experience rule: 70+45 lakh reach no path (never pooled), 85 lakh -> P1 only, 55+60 lakh -> P2 only; maintenance and pre-window works excluded; replay adds no ledger row",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34-2",
@@ -467,7 +467,7 @@
    "test": "v3.r34.tests.test_r34_g2.TestGroupR34_2",
    "observed": "R34.06-10: same three-year sample: average reached while each-year not reached (2022-23 below); boundary 2 crore reaches both; partial years unknown for both; distinct card lines",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34-3",
@@ -475,7 +475,7 @@
    "test": "v3.r34.tests.test_r34_g3.TestGroupR34_3",
    "observed": "R34.11-15: MSE EMD exemption shown as conditional with evidence or an explicit evidence gap; base ₹4 lakh kept; waiver certificate never enters the mandatory checklist",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R34-4",
@@ -483,7 +483,7 @@
    "test": "v3.r34.tests.test_r34_g4.TestGroupR34_4",
    "observed": "R34.16-20: lot-A-only corrigendum changes only lot B's resolution vs the common one; lot B equals revision 0; per-lot publication gives A ₹60 lakh and B ₹40 lakh with no cross-lot conflict",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "R34-5",
@@ -491,7 +491,7 @@
    "test": "v3.r34.tests.test_r34_g5.TestGroupR34_5",
    "observed": "R34.21-25: lot 1 without a turnover clause shows an explicit turnover gap, lot 9 shows three gaps; no verdict/profile key; gap text states it is not a waiver",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.r34.tests.test_r34_exit.TestExitR34",
   "observed": "Offline stand-in on synthetic replica SYN-R34/2026/0001: lot 1 card shows 10 rules; 9 reopen at their source (PDF spans 2.1, 2.2, 3.1, 4.1, 4.2, 4.7, 7.1; table row 1; Turnover!C4) and clause 7.2 on the scanned page is an explicit unknown (illegible, page 1); unverified rules carry awaiting_verification; lot 2 shows explicit experience and other gaps; no verdict/profile key; AI calls 0, spend ceiling 0; replay digest equal with no duplicate review record.",
   "evidence_need": "Needs a real permitted tender: the private requirement text and clause references named by the phase, a permitted copy of its documents (rights grant), R33 prerequisite (tracker: no recorded phase decision) and the independent V3 reviewer. No live document was read here.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

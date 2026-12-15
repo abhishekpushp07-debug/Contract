@@ -16,7 +16,7 @@ def table(entries):
 
 
 class TestR34_11(unittest.TestCase):
-    """R34.11 A state-specific licence keeps its required class and issuing jurisdiction."""
+    """R34.11 The Bihar Class I registration is keyed on both class and state, so a Jharkhand one misses."""
 
     def test_a_original(self):
         req, = C.licences(F.conditions_doc())
@@ -41,7 +41,7 @@ class TestR34_11(unittest.TestCase):
 
 
 class TestR34_12(unittest.TestCase):
-    """R34.12 An EMD waiver shows its qualifying category and supporting evidence together."""
+    """R34.12 The MSE exemption line names who qualifies next to the proof it asks for, or says none is given."""
 
     def test_a_original(self):
         rule, = C.bid_security(F.conditions_doc())
@@ -102,7 +102,7 @@ class TestR34_13(unittest.TestCase):
 
 
 class TestR34_14(unittest.TestCase):
-    """R34.14 The lead partner's minimum share stays distinct from the consortium's overall obligation."""
+    """R34.14 The 51% floor binds the lead partner alone; the turnover duty is held by the whole venture."""
 
     def test_a_original(self):
         rule, = C.joint_venture(F.conditions_doc())

@@ -246,6 +246,7 @@ def process(tmp, name, interrupt):
             pipe.close()
             pipe = D.StagedPipeline(Path(tmp) / f"{name}-pipe.sqlite")
             pipe.index_pending()
+    staged = pipe.state()["indexed"]  # taken before the queue replay can re-create a lost row
     queue.enqueue(OBS)
     if interrupt:
         try:
@@ -261,8 +262,8 @@ def process(tmp, name, interrupt):
     by_id = {o["id"]: o for o in OBS}
     for oid, revision, _ in queue.state()["results"]:
         record_matches(store, {"tender_id": T, "revision_id": revision}, by_id[oid]["queries"])
-    return {"history": [{"seq": n, "kind": "observation", "id": i} for n, i in enumerate(pipe.state()["indexed"], 1)],
-            "updates": [{"query": q, "revision": r} for q, r in store.pairs()], "indexed": pipe.state()["indexed"]}
+    return {"history": [{"seq": n, "kind": "observation", "id": i} for n, i in enumerate(staged, 1)],
+            "updates": [{"query": q, "revision": r} for q, r in store.pairs()], "indexed": staged}
 
 
 class TestGroupR40_4(unittest.TestCase):

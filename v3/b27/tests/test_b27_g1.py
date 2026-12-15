@@ -39,7 +39,7 @@ def run_g1():
 
 
 class TestB27_01(B27Case):
-    """B27.01 A sampled Assam department invitation absent from the in-window state index is a miss."""
+    """B27.01 A department board notice with no state index match inside the sample window is logged as missed."""
 
     def test_a_original(self):
         out = run_01()
@@ -71,7 +71,7 @@ class TestB27_01(B27Case):
 
 
 class TestB27_02(B27Case):
-    """B27.02 An open embankment tender is flood control; a flood warning never enters procurement counts."""
+    """B27.02 Bid terms and open status make an embankment notice flood work; warnings stay out of tallies."""
 
     def test_a_original(self):
         out = run_02()
@@ -98,7 +98,7 @@ class TestB27_02(B27Case):
 
 
 class TestB27_03(B27Case):
-    """B27.03 A drainage package signed by public works stays distinct from a utility's maintenance contract."""
+    """B27.03 Contract ID plus signer keep a PWD drain package apart from a utility upkeep order on the same asset."""
 
     def test_a_original(self):
         out = run_03()
@@ -128,7 +128,7 @@ class TestB27_03(B27Case):
 
 
 class TestB27_04(B27Case):
-    """B27.04 An autonomous council remains the purchaser when a district board hosts its invitation."""
+    """B27.04 Printed council issuer is the buyer; the serving board is only recorded as host."""
 
     def test_a_original(self):
         council, district = run_04()
@@ -157,7 +157,7 @@ class TestB27_04(B27Case):
 
 
 class TestB27_05(B27Case):
-    """B27.05 Assamese amendment digits resolve within the original division and tender year before terms change."""
+    """B27.05 Folded Assamese digits find the parent only inside its own division and year before terms move."""
 
     def test_a_original(self):
         out = run_05()
@@ -185,7 +185,7 @@ class TestB27_05(B27Case):
 
 
 class TestGroupB27_1(B27Case):
-    """B27-1 A council-issued tender is never attributed to the district that hosts it."""
+    """B27-1 The hill council stays buyer of what the district board serves, in samples, contracts and amendments."""
 
     def test_group_check(self):
         out = run_g1()

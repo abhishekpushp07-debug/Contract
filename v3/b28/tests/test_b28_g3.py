@@ -69,7 +69,7 @@ class TestB28_11(B28Case):
 
 
 class TestB28_12(B28Case):
-    """B28.12 A permitted scan with an unreadable reference keeps its source page and awaits manual verification."""
+    """B28.12 A reference that fails the printed pattern is queued for a person with its page location."""
 
     def test_a_original(self):
         out = run_12()
@@ -97,7 +97,7 @@ class TestB28_12(B28Case):
 
 
 class TestB28_13(B28Case):
-    """B28.13 A utility's works division stays under the utility despite sharing a name with public works."""
+    """B28.13 Office-code parentage, not a shared division name, decides the agency."""
 
     def test_a_original(self):
         out = run_13()
@@ -151,7 +151,7 @@ class TestB28_14(B28Case):
 
 
 class TestB28_15(B28Case):
-    """B28.15 A replaced correction file keeps its earlier link, revision date and documented change in terms."""
+    """B28.15 A superseding correction is appended beside the old link, never written over it."""
 
     def test_a_original(self):
         out = run_15()

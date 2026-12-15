@@ -17,7 +17,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.05",
@@ -89,7 +89,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "counted [True, False, False, True]; sources {S1:1, S2:1}",
     "B": "parser p2 rerun counted False, logged as one more poll; day counts unchanged; with parser build in the fingerprint B fails",
-    "A2": "digest equal; no duplicate rows"
+    "A2": "digest equal on fresh ledger; after B parser rerun, same-ledger replay counts [False]*4 with day counts unchanged"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: replay now reruns p2 parser on reused ledger, no recount"
   },
   {
    "id": "R35.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.11",
@@ -194,10 +194,10 @@
    "observed": {
     "A": "flags [] on both days; target_breach(10,100) False, (11,100) True",
     "B": "11th reservation still allowed (cap 15); flags ['service','source:S1']; other day []; mirrored S4/S5 6+5 of shared 100 -> ['service'] only; with the breach test removed B fails",
-    "A2": "digest equal; no duplicate rows"
+    "A2": "digest equal after B eleventh reservation elsewhere; same-store replay returns same flags and keeps 20 reservations"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: replay applies eleventh reservation, same-store replay keeps 20 rows"
   },
   {
    "id": "R35.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.13",
@@ -230,10 +230,10 @@
    "observed": {
     "A": "3 reserved; usage service 3/3, source:S1 3/3",
     "B": "last slot reserved; rival got ledger_busy inside the lock, then source_cap_reached cap 3; reservations r000-r002 only; S2 day untouched; with a deferred or split transaction B fails",
-    "A2": "digest equal; no duplicate rows"
+    "A2": "digest equal after B competing-slot run; same-store replay reasons already_reserved x3, service reserved stays 3"
    },
    "evidence_need": "Proved on one SQLite file (BEGIN IMMEDIATE); a production ledger on another store needs its own concurrency proof.",
-   "review": ""
+   "review": "claude-review fixed: replay runs competing-slot case, same-store replay already_reserved x3"
   },
   {
    "id": "R35.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "Pattern screen and field allowlist are proved only for the synthetic cases (account numbers, IFSC, PAN, email, phone, credential markers); bidder names and addresses are not detectable by pattern. Needs a reviewed sample of real permitted clause passages labelled for private content and the owner's list of reviewed public clause fields.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "Needs the private quality sample: real processing-permission records for each checked document and reference values confirmed by an independent checker; synthetic grants and checker labels prove only the join and exclusion logic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal; no duplicate rows"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.r35.tests.test_r35_g1.TestGroupR35_1",
    "observed": "R35.01-05: scanned cost page with no processing grant: closing date from verified structured row, routes native/ocr/native x3, bid_amount unresolved and queued, gate ['processing_rights_missing'], model calls 0; contrast with a current grant reaches the offline stub once; replay digest equal, no duplicate review record",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35-2",
@@ -467,7 +467,7 @@
    "test": "v3.r35.tests.test_r35_g2.TestGroupR35_2",
    "observed": "R35.06-10: 7 eligible on 2026-11-30 (cap 1); late revision at 23:50 IST reserved; retry at 00:05 IST charged to 2026-11-30, already_reserved, second S1 revision source_cap_reached; eligible/cap/used 7/1/1 before and after; 2026-12-01 has no counts; replay equal",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35-3",
@@ -475,7 +475,7 @@
    "test": "v3.r35.tests.test_r35_g3.TestGroupR35_3",
    "observed": "R35.11-15: S1 6 eligible -> source_cap_reached cap 0; S2 94 -> 14 then source cap; mirrored S4/S5 sharing 100 -> 15 distinct then service_cap_reached with S5 at 5/15; retry not counted; service flag raised; replay equal",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35-4",
@@ -483,7 +483,7 @@
    "test": "v3.r35.tests.test_r35_g4.TestGroupR35_4",
    "observed": "R35.16-20: cost record rows C1 held timeout, C1-r1 held ok, C1-r2 denied insufficient funds, P1 denied private content, Z1 denied zero ceiling; DELETE and rewrites aborted by triggers; totals calls 5 held 200 denied 3 failed 1; replay equal with no extra rows",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R35-5",
@@ -491,7 +491,7 @@
    "test": "v3.r35.tests.test_r35_g5.TestGroupR35_5",
    "observed": "R35.21-25: wrong Hindi-scan EMD blocks the emd class (English EMD match not published); closing_date, bid_amount and tender_fee released; unresolved XLSX value withheld; corrected value releases emd; replay digest equal",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.r35.tests.test_r35_exit.TestExitR35",
   "observed": "Offline stand-in on a synthetic ZIP (English searchable PDF, two-page Hindi scan, BOQ XLSX): native text and workbook cells read deterministically; scan routed ocr/ocr and its three fields queued; default config -> gate ['model_routing_off','paid_approval_missing','processing_rights_missing'], cost hold denied spend_ceiling_zero, a non-stub dispatcher refused paid_ai_off, 0 model calls; test counters S1 6 -> cap 0, S2 94, service 100, mirrored 100 -> 15 distinct then service_cap_reached; quality by file class pdf-digital 3/3, pdf-scan 0/2 with 2 withheld and nothing published, xlsx 1/1; replay digest equal, same-folder rerun adds no rows or allowance.",
   "evidence_need": "Private evidence named by the phase (quality sample and AI counter checks) is not in this repo: needs a permission-cleared, independently checked sample of real documents per file class, daily eligible-revision counters from an authorised runner across real IST days, the owner's spend-authority decision (ceiling stays zero), R34 prerequisite (exit field-pending; tracker: no recorded phase decision) and the independent V3 reviewer. No live document, OCR service or model was used.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

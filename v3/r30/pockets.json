@@ -17,7 +17,7 @@
     "A2": "replay digest equal, no duplicate IDs"
    },
    "evidence_need": "The owner's representative private query selection (the fixture sample is synthetic, drawn from archive aliases).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Owner-verified department IDs (archive.department_id is a project slug of the printed buyer). Site (RUN_BROWSER=1, port 3130): q=BSBCCL, IITK, NLSIU return only that department; q=4489, 52433, 5098 return the expected department first. Code reading of lib/search.ts: a numeric query that is not a whole printed reference is scored as text (site 10 / headline 4 / other 1, +2 printed), so another buyer's title carrying the number could outrank the reference holder; not exercised (needs an altered archive). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: q=NIT-04/2026-27 returns only bsbccl-nit04-2026 (lib/search.ts keeps exact reference keys only). The popular-title case is synthetic; real popularity signals do not exist in the archive.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real cross-posted invitations with verified source links (B30 snapshot); fixtures are synthetic. The served record carries a single 'source' and the importer withholds duplicates instead of grouping their locators (data/README.md). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "found ranks 1-4, missing [], irrelevant []",
     "B": "missing [{iitk-dec-47, 5}], irrelevant [{nlsiu-walkway-2023, 4}]; other 3 found at ranks 1-3",
-    "A2": "digest equal; duplicate result IDs refused"
+    "A2": "swapped ranking run between; digest equal; duplicate result IDs refused"
    },
    "evidence_need": "The real review runs on the private recorded sample (exit).",
-   "review": ""
+   "review": "claude-review fixed: replay runs the swapped ranking between runs"
   },
   {
    "id": "R30.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: state=Bihar&district=Darbhanga returns bsbccl-nit04-2026 with matchedLotId 01; q='Darbhanga House' returns none. The New Delhi row and building register are synthetic (absent from geo/data/directory.json); a V3-verified local Darbhanga notice comes with B30.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "local [SYN-AAI-DBR/01], reason site_clause_district_name, evidence aai/dbr.pdf#page=3",
     "B": "local []; row {confirmed False, site_clause_missing}; Patna still local; restricted document -> document_not_permitted",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "A real permitted national airport document with a work-location clause (none in the archive); all airport rows are synthetic.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the clause-deleted documents between runs"
   },
   {
    "id": "R30.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees: state=Bihar&district=Saharsa returns bsbccl-nit04-2026 with matchedLotId 02 (Darbhanga -> 01). The neighbouring-lot case is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "The served importer also does not infer a work location from an issuer address (data/README.md); fixture lot is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.10",
@@ -176,10 +176,10 @@
    "observed": {
     "A": "passed [F1,F2,F3], pending [F4 missing evidence_locator], checked 3",
     "B": "passed [F1,F3], pending [F2,F4], checked 2; F1 unchanged",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Real field examples with official evidence locators (all fixture rows use reserved hosts).",
-   "review": ""
+   "review": "claude-review fixed: replay runs the F2-locator-removed tally between runs"
   },
   {
    "id": "R30.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130): computed glass gradient equals the token at 320 and 1280 px; label boxes measured there give lowest 12.49 and 13.29 with the highlight moved.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.12",
@@ -211,11 +211,11 @@
    },
    "observed": {
     "A": "problems [] at both widths",
-    "B": "trigger ok at both widths; a non-reflowing two-line trigger is refused as overlap:department/amended; hidden full name -> full_name_hidden",
-    "A2": "digest equal"
+    "B": "trigger ok at both widths; a non-reflowing two-line trigger is refused as overlap:department/amended; hidden full name -> full_name_hidden; a filter that does not open -> does_not_open:department; a 330 px hit area at 320 px -> outside_viewport:department",
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees at 320 and 390 px, default and with 'Meghalaya Public Works Department, Roads, Central Road Branch': 9 controls, no overlap, none covered, no page overflow; department and More filters dialogs open inside the viewport with no covered control; the label is truncated with an ellipsis and the full name is in title and aria-describedby. Native select pop-ups were checked as enabled and focusable only.",
-   "review": ""
+   "review": "claude-review fixed: does_not_open and outside_viewport guards tested"
   },
   {
    "id": "R30.13",
@@ -229,11 +229,11 @@
    },
    "observed": {
     "A": "final selected [tab-0], problems []",
-    "B": "final focused/selected tab-1; a stale aria-selected is refused as selection_not_announced",
-    "A2": "digest equal"
+    "B": "final focused/selected tab-1; a stale aria-selected is refused as selection_not_announced; a 0 px focus ring on step 1 -> focus_not_visible@1:tab-1",
+    "A2": "tab activation run between; digest equal, final selected [tab-0]"
    },
    "evidence_need": "A real screen reader (NVDA, VoiceOver or TalkBack) announcing the selected tab. Site (RUN_BROWSER=1, port 3130): Tab lands on 'Amounts' with a 3 px outline; ArrowRight and Enter select 'Dates'; the accessibility tree reads tab \"Dates\" [selected].",
-   "review": ""
+   "review": "claude-review fixed: focus-ring guard tested; replay runs B first"
   },
   {
    "id": "R30.14",
@@ -247,11 +247,11 @@
    },
    "observed": {
     "A": "problems []",
-    "B": "problems []; a moving animation left running under reduced motion is refused (animates:load-more)",
-    "A2": "digest equal"
+    "B": "problems []; a moving animation left running under reduced motion is refused (animates:load-more); at 200% a 12 px page overflow and a clipped department control -> [horizontal_scroll, clipped:department]; an unusable control -> unusable:more-filters",
+    "A2": "200% reduced-motion state run between; digest equal"
    },
    "evidence_need": "Real-device text-size settings (Android font scale, iOS larger text). Site (RUN_BROWSER=1, port 3130) with reduced motion at 200 % zoom (640x450 CSS px): no clipped control, no horizontal scroll; the only running animation is the 200 ms opacity fade of the dialog ::backdrop (outside the reduced-motion rule; nothing moves). Text is sized in px: doubling the root font size scales 0 of 289 text elements, so a browser font-size preference alone does not enlarge text. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review fixed: 200% text clip/scroll/unusable guards tested; replay runs B first"
   },
   {
    "id": "R30.15",
@@ -265,11 +265,11 @@
    },
    "observed": {
     "A": "problems []",
-    "B": "problems []; a clamped title is refused as characters_lost:title / clipped:title",
-    "A2": "digest equal"
+    "B": "problems []; a clamped title is refused as characters_lost:title / clipped:title; an unbroken reference 410 px wide in a 262 px box -> overflows:reference",
+    "A2": "combined fields run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) at 320 px: a 50-character Hindi title, '₹13,61,62,606' and 'BSBCCL/NIT-04/2026-27/WORK-02/SAHARSA/MUSEUM/R3' wrap with no overflow and no lost characters, but a 113-character Hindi title is cut by the card's 3-line clamp (.open-card span: scrollHeight 94 > clientHeight 70), so its fourth line is not visible on the card (the detail view and, by code reading, the button's aria-label carry the full title). Recorded as observed, not fixed: Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review fixed: overflow guard tested; replay runs B first"
   },
   {
    "id": "R30.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130), navigation to /?q=museum until the card's button is hydrated: cold 212-439 ms (0/15 cached), warm 103-108 ms (14/15 cached), desktop loopback. Real phone and network runs belong to the exit.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "{wait 162.5, transfer 17.5, render 46.0, total 226.0}",
     "B": "render 346.0, total 526.0; wait/transfer unchanged; mixed clocks refused",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) agrees on the page's performance clock: plain searches wait 2.7-4.4 ms, transfer 0.8-1.9 ms, render 5.9-13.0 ms; with a 300 ms delay injected after the last response byte render is 315.9-319.3 ms while wait/transfer stay under 4 ms.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the 300 ms render delay between runs"
   },
   {
    "id": "R30.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "before = after = 239,700 B",
     "B": "324,800 -> 239,700 B; hindi faces [Noto Sans Devanagari]; dropping it -> hindi_rendering_changed",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Removing unexecuted script is a product change: Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision). Site (RUN_BROWSER=1, port 3130) on /?q=सहरसा with Hindi card titles (390 px, cold): 412,517 B transferred; 4 font files for 5 of 17 declared faces, each serving page characters (Manrope Latin, Manrope latin-ext for ₹, Inter Latin, Noto Sans Devanagari), so no unused font is transferred; 335,087 of 536,800 script bytes did not execute; Devanagari glyphs ready.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the latin-ext pruning between runs"
   },
   {
    "id": "R30.19",
@@ -337,11 +337,11 @@
    },
    "observed": {
     "A": "completed, progress at 0 ms",
-    "B": "timed_out_with_recovery at 30,000 ms; without recovery -> permanent_spinner",
-    "A2": "digest equal"
+    "B": "timed_out_with_recovery at 30,000 ms; without recovery -> permanent_spinner; indicator first shown at 1,500 ms -> progress_at 1500, ok False; a card at 31,000 ms with no timeout or recovery -> permanent_spinner",
+    "A2": "paused stream run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130) through a local chunking stub: 'Searching…' after 40 ms and the card after 5 chunks; paused after chunk 1, 'Searching…' until 30,210 ms, then 'Search paused · Search is unavailable · Try again'; Try again shows the card. Progress is an indeterminate status only.",
-   "review": ""
+   "review": "claude-review fixed: progress and deadline guards tested; replay runs B first"
   },
   {
    "id": "R30.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "misses []",
     "B": "misses [T4]; row {T4, 1001 ms, miss}; a changed profile -> profile_changed",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130), Chrome network emulation of the pinned profile, warm assets, desktop CPU on loopback: 10 submit-to-card trials 350-374 ms, no miss. Real phone trials are part of the exit.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the delayed T4 trials between runs"
   },
   {
    "id": "R30.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "'9 queries selected on 2026-12-01; run on 2026-12-14'",
     "B": "selected 9, selected_on 2026-12-01, executed_on 2026-12-15, executions 10, duplicates [Q05]; unsampled ID refused",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: replay runs the duplicate Q05 executions between runs"
   },
   {
    "id": "R30.22",
@@ -392,10 +392,10 @@
    "observed": {
     "A": "card ok, api ok, agree True",
     "B": "card and api deadline_differs_from_official, card_api_agree True, passed False; other lot -> not_comparable",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Permitted official copies of the dated clauses for the sampled lots (the 13 June 2026 corrigendum was not fetched; the clause is the archive's transcription). Site (RUN_BROWSER=1, port 3130): API lot 02 deadline '2026-06-22T15:00' and card '22 Jun 2026 · 15:00 IST' agree with that transcription.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the obsolete closing between runs"
   },
   {
    "id": "R30.23",
@@ -410,10 +410,10 @@
    "observed": {
     "A": "pages [diu, karaikal-roads] + [karaikal-schools, meghalaya-crif], complete",
     "B": "page 2 unchanged, added [syn-pwd-new]; plain offset paging would repeat karaikal-roads-26 and drop meghalaya-crif-61",
-    "A2": "digest equal"
+    "A2": "insertion walk run between; full original walk (page 1 + next page) and walk report digests equal; added []"
    },
    "evidence_need": "Code reading of lib/search.ts: the served cursor binds the archive revision, so an index change rejects page 2 instead of finishing the starting snapshot (R27.15 observed the same); not exercised (the build serves one static archive). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review fixed: replay redoes the full walk after the insertion walk"
   },
   {
    "id": "R30.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "n 10, median 465.0, p95 510.0",
     "B": "median 465.0, p95 2900.0; response-end timing alone would cap at 390 ms",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3130), 10 emulated 3G trials, submit (query input) to usable card: median 364.8 ms, nearest-rank p95 373.9 ms.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the slow-render trials between runs"
   },
   {
    "id": "R30.25",
@@ -446,10 +446,10 @@
    "observed": {
     "A": "ready_for_owner_decision",
     "B": "limited_preview; defects [I-02]; contractor trials {passed [C-01], pending [C-02]}; desktop sample and latency unchanged",
-    "A2": "digest equal"
+    "A2": "B run between; digest equal"
    },
    "evidence_need": "Real contractor trials with their status and the measured private sample; fixture trials and issues are synthetic. The private pilot summary stays in limited preview until then.",
-   "review": ""
+   "review": "claude-review fixed: replay runs the open-items assessment between runs"
   }
  ],
  "checks": [
@@ -458,42 +458,42 @@
    "status": "offline-pass",
    "test": "v3.r30.tests.test_r30_g1.TestGroupR30_1",
    "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): q=NIT-04/2026-27 returns only bsbccl-nit04-2026.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30-2",
    "status": "offline-pass",
    "test": "v3.r30.tests.test_r30_g2.TestGroupR30_2",
    "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): Darbhanga district returns lot 01 only; the Delhi building row is synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R30-3",
    "status": "offline-pass",
    "test": "v3.r30.tests.test_r30_g3.TestGroupR30_3",
    "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130) with reduced motion: selected tab weight 735 vs 550, the static lens sits under the selected tab, aria-selected set; in forced colours the weight difference remains.",
-   "review": ""
+   "review": "claude-review fixed: colour-only and animated-only tabs now refused"
   },
   {
    "id": "R30-4",
    "status": "offline-pass",
    "test": "v3.r30.tests.test_r30_g4.TestGroupR30_4",
-   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen.",
-   "review": ""
+   "evidence_need": "Independent V3 review of the private diff and review record. Site (RUN_BROWSER=1, port 3130): a stalled search stops at 30,210 ms with 'Search paused' and 'Try again'; no permanent spinner was seen. Offline, an indicator still on at the deadline with no recovery is a permanent spinner even when a later API retry succeeds and draws a card at 45 s, or an API retry succeeds within the deadline without a card.",
+   "review": "claude-review fixed: late card and early API retry now fail as permanent_spinner"
   },
   {
    "id": "R30-5",
    "status": "field-pending",
    "test": "v3.r30.tests.test_r30_g5.TestGroupR30_5",
    "evidence_need": "Real contractor trials: offline, a fully passing desktop sample keeps the pilot in limited preview and a relabelled desktop run is refused (desktop_sample_not_contractor_trial), but acceptance needs the trials themselves.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
   "id": "R30-exit",
   "status": "field-pending",
   "test": "v3.r30.tests.test_r30_exit.TestExitR30",
-  "evidence_need": "The recorded private sample on the B30.01-05 provisional edition with official field evidence, real phone/3G and contractor trials, and the independent V3 reviewer. Offline stand-in on the public sample (not V3-verified): 18/18 printed references return their invitation alone at rank 1; 14 district lots x 8 districts = 112 decisions with zero critical errors (the synthetic Darbhanga House lot stays in New Delhi); synthetic latency median 465 ms, p95 2,900 ms with the miss L7 disclosed. Site (RUN_BROWSER=1, port 3130): emulated 3G median 364.8 ms, p95 373.9 ms, no 1 s miss. Search stays in limited preview.",
-  "review": ""
+  "evidence_need": "The recorded private sample on the B30.01-05 provisional edition with official field evidence, real phone/3G and contractor trials, and the independent V3 reviewer. Offline stand-in on the public sample (not V3-verified): 18/18 printed references return their invitation alone at rank 1; 14 district lots x 8 districts = 112 decisions with zero critical errors, judged against each lot's printed archive district label looked up by registry label (not the control's resolver or building register); the synthetic Darbhanga House lot is expected in New Delhi and is excluded for IN-BR-DARBHANGA, and a register that wrongly puts it in Darbhanga is reported as a critical error; synthetic latency median 465 ms, p95 2,900 ms with the miss L7 disclosed. Site (RUN_BROWSER=1, port 3130): emulated 3G median 364.8 ms, p95 373.9 ms, no 1 s miss. Search stays in limited preview.",
+  "review": "claude-review fixed: district oracle from printed archive labels"
  }
 }

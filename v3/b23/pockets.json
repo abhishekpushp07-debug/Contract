@@ -14,10 +14,10 @@
    "observed": {
     "A": "0412/0419/0420 matched; confirmed, unconfirmed, confirmed; coverage 3/3",
     "B": "SPPP#1@2026-11-03 visible, eproc None, unconfirmed (no-eproc-match), missing [SPPP#1]; rows 2-3 identical; undated row rejected undated-sppp-row",
-    "A2": "untouched original replayed: equal digest, ledger duplicate, one receipt"
+    "A2": "untouched original replayed: equal digest, ledger duplicate, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real dated Rajasthan SPPP publication rows and the matching eProcurement search and detail pages, observed through a permitted route in the independent audit window (route rights per B04). Offline proves only the left join and the unconfirmed flag on synthetic rows.",
-   "review": ""
+   "review": "claude-review fixed: docstrings reworded; B before A-prime replay"
   },
   {
    "id": "B23.02",
@@ -32,10 +32,10 @@
    "observed": {
     "A": "1 invitation, by_line {1: BMR, JDR; 2: JSM}, 3 rows",
     "B": "1 invitation, line 1 BMR/JDR/PAL, line 2 rows identical, 4 rows; unknown district rejected",
-    "A2": "equal digest, duplicate receipt, one row"
+    "A2": "equal digest, duplicate receipt, one row (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real authorised Rajasthan water or road invitation with its scheme schedule captured in the independent audit window, and the official district code list.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.03",
@@ -43,17 +43,17 @@
    "control": "v3/b23/rajasthan.py:agency_buyer",
    "test": "v3.b23.tests.test_b23_g1.TestB23_03",
    "predict": {
-    "A": "mining tender buyer RJ-MINES, subject staff-housing; housing tender buyer RJ-RHB",
+    "A": "mining tender buyer RJ-MINES, subject staff-housing; housing board tender buyer RJ-RHB, subject housing",
     "B": "housing scheme in title only mentioned; buyer stays RJ-MINES",
     "A2": "same digest"
    },
    "observed": {
-    "A": "RJ-MINES mineral staff-housing, no title mentions; RJ-RHB",
+    "A": "RJ-MINES mineral staff-housing, no title mentions; RJ-RHB housing (no staff wording)",
     "B": "buyer RJ-MINES, title_mentions [RJ-HOUSING-DEPT]; housing tender identical; empty clause rejected no-binding-clause",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real Rajasthan housing and mineral agency tenders with their contracting-party clauses observed in the independent audit window, and the official agency roster behind the buyer IDs.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay; staff wording needed for staff-housing"
   },
   {
    "id": "B23.04",
@@ -67,11 +67,11 @@
    },
    "observed": {
     "A": "matched 31/32/35, missing []",
-    "B": "missing_from_district [JDA/2026-27/35], 31/32 matched, sample bytes unchanged; sample frozen after query rejected",
-    "A2": "equal digest, one receipt"
+    "B": "missing_from_district [JDA/2026-27/35], 31/32 matched, rows 31/32 identical to A; sample frozen after query rejected",
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real dated city-board sample frozen before a real district index query in the independent audit window (private per-area register and local sample).",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay; vacuous sample digest check replaced"
   },
   {
    "id": "B23.05",
@@ -86,10 +86,10 @@
    "observed": {
     "A": "original 2026-11-20T15:00, current 2026-11-27T15:00; SPPP 18 Nov 12:00 (earliest of two), eProc 18 Nov 13:00, lag 1 h",
     "B": "eProc 2026-11-20T13:00, lag 49 h; SPPP first seen and history identical; wrong prior rejected prior-cutoff-mismatch",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real published Rajasthan time extension with its first appearance on SPPP and on eProcurement recorded by a permitted observer in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay; docstring reworded"
   },
   {
    "id": "B23.06",
@@ -104,10 +104,10 @@
    "observed": {
     "A": "gujarat.nprocure.invalid and surat.nprocure.invalid qualified",
     "B": "state unresolved, errors [503 @2026-11-09T10:00], Surat entry identical; www.surat... host rejected unknown-host",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Dated permitted searches of the real nProcure state host and the Surat tenant in the independent audit window, with Surat's own known notice; no live probe was made here.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.07",
@@ -122,10 +122,10 @@
    "observed": {
     "A": "GJ-RNB, office GJ-RNB-EE3, platform nProcure; sibling GJ-NWR/GJ-NWR-SE2",
     "B": "buyer GJ-RNB, heading_mentions [SYN-NPROCURE]; sibling identical; nProcure as department rejected platform-as-buyer",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real permitted Gujarat government bid page with its attached bid document collected in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay; docstring reworded"
   },
   {
    "id": "B23.08",
@@ -140,10 +140,10 @@
    "observed": {
     "A": "buyer GJ-GIDC, roles {water-supply: GJ-WSB}; GMDC contract buyer GJ-GMDC",
     "B": "buyer GJ-GIDC, roles {}, mentions {spec: GJ-WSB}; GMDC identical; two signatories rejected binding-clause-not-unique",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real Gujarat industrial estate water contract with its signing clause and supply clause observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay; docstring reworded"
   },
   {
    "id": "B23.09",
@@ -158,10 +158,10 @@
    "observed": {
     "A": "matched, matched; searches []",
     "B": "SMC/HYD/2026/41 division-stale-amended via SMC/HYD/2026/41/A1, searches [41]; second row identical; without history cutoff-mismatch-unexplained, never missing",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real Surat municipal register, the division's entries and the municipal change history compared in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.10",
@@ -176,10 +176,10 @@
    "observed": {
     "A": "2 events; 7/2026 bid_due 15/01/2027 with en and gu sources",
     "B": "still 2 events, same event key, en files [corrigendum_7_translated.pdf, smc-corr-7-en.pdf], gu source and event 8 identical; differing value rejected correction-conflict",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real Gujarati correction and its English version from the same issuer observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.11",
@@ -194,10 +194,10 @@
    "observed": {
     "A": "Pune 4/4, Nagpur 2/3, outside_sample 1, duplicate 311 not double counted",
     "B": "Pune 3/4 missing [PMC/2026-27/318]; Nagpur identical; late freeze rejected sample-not-frozen-first",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real city-selected bid sample frozen before a real MahaTenders query in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay; docstring reworded"
   },
   {
    "id": "B23.12",
@@ -212,10 +212,10 @@
    "observed": {
     "A": "PMRDA/ENG/12/2026-27 + 2026_PMRDA_118204_1; PMC/RD/44/2026-27 + 2026_PMC_118310_1",
     "B": "same keys; PMRDA portal_ids [118204_1, 119002_1], local intact; PMC identical; empty local rejected no-local-number; reused portal ID rejected portal-id-conflict",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "One real permitted Maharashtra invitation with its signed number and MahaTenders record ID collected in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.13",
@@ -230,10 +230,10 @@
    "observed": {
     "A": "MH-PMC and MH-PMRDA contracts, no similar titles",
     "B": "2 contracts, PMRDA identical, similar_titles_other_signer [[PMC/RD/44, PMRDA/ENG/12]]; name/signature mismatch rejected",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real legal names and signatures of a regional development authority and a municipal corporation on similarly titled works, observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.14",
@@ -248,10 +248,10 @@
    "observed": {
     "A": "MH-MSRDC purchaser, suppliers [MH-POWER]; PMC sibling MH-PMC",
     "B": "MH-MSRDC, suppliers [MH-POWER], logo_mentions [MH-POWER]; sibling identical; unnamed award authority rejected",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real road lighting contract with its award authority and power-supply clause observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.15",
@@ -266,10 +266,10 @@
    "observed": {
     "A": "serial 45, year 2026-27 -> MH-PWD-PUNE-E2/NIT/45/2026-27; raw Devanagari kept; 46 resolves",
     "B": "year 2025-26, target None, no-reference-for-serial-and-year (other office's 45/2025-26 not used); CORR-4 identical",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real Marathi corrigendum and the issuing office's original reference observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: both docstrings reworded; B before A-prime replay"
   },
   {
    "id": "B23.16",
@@ -284,10 +284,10 @@
    "observed": {
     "A": "ut-board listing, ut-archive listing, legacy-dnh redirected-to-board.dnhdd.invalid, legacy-dd listing",
     "B": "legacy-dd sign-in-required with redirect kept; other three identical; missing check rejected missing-target-check",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Dated access checks of the real merged UT board, its archive and both legacy bidding hosts by an authorised observer in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.17",
@@ -302,10 +302,10 @@
    "observed": {
     "A": "territories [DNHDD], SLV/DNH and DMN/DMN with spellings kept",
     "B": "U.T. of Dadra & Nagar Haveli -> DNHDD-D-DNH, territories [DNHDD]; sibling identical; 2019 date maps to pre-2020 UT; Damao held unknown-district-alias",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real permitted UT public works tender using a historic district spelling in the independent audit window, and an official dated source for the territory alias table.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.18",
@@ -320,10 +320,10 @@
    "observed": {
     "A": "traced DNHDD-SMC and DNHDD-DMC, events municipal-source then ut-copy",
     "B": "DNHDD-SMC, heading_mentions [DNHDD-ADMIN], events identical; Daman row identical; orphan copy untraced with buyer None",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "A real Silvassa municipal notice and its copy on the merged UT register observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.19",
@@ -338,10 +338,10 @@
    "observed": {
     "A": "Daman verified 2, Diu verified 1",
     "B": "Diu wrong-district, foreign [031, 033]; Daman identical; empty response -> empty",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real Daman and Diu district queries on the shared legacy bidding host, logged separately in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.20",
@@ -356,10 +356,10 @@
    "observed": {
     "A": "changed [PROC-DMN-0014], bid_due 2026-12-02T15:00",
     "B": "changed [PROC-DMN-0014]; PROC-SLV-0014 and 0009 byte-equal; Silvassa correction changes only PROC-SLV-0014; duplicate entry in one office rejected ambiguous-legacy-reference",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the Silvassa correction under shared aliases ran in the same test)"
    },
    "evidence_need": "Real legacy correction references and each UT works office's official dated alias set, observed in the independent audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstrings reworded; Silvassa correction runs before A-prime replay"
   },
   {
    "id": "B23.21",
@@ -374,10 +374,10 @@
    "observed": {
     "A": "links GMDC/MIN/12/2026 pkg 3 and 13/2026 pkg 1; raw Gujarati/Devanagari strings kept",
     "B": "pair 12 held package-differs, raw 'પેકેજ ૪' key 4, serial kept; pair 13 link identical; other buyer not linked",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.22",
@@ -392,10 +392,10 @@
    "observed": {
     "A": "GJ-GIDC corporation, owners [ST-GJ]; MSRDC sibling owners [ST-MH]",
     "B": "GJ-GIDC, owners [ST-GJ], letterhead_mentions [ST-GJ]; sibling identical; empty terms rejected no-binding-clause",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay; docstring reworded"
   },
   {
    "id": "B23.23",
@@ -410,10 +410,10 @@
    "observed": {
     "A": "count 4, complete, DNHDD 2 samples",
     "B": "complete False, violations [DNHDD] absent-without-reason; RJ/GJ/MH identical; coded reason with evidence -> explained-absence; Goa rejected unknown-jurisdiction",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real dated local-body samples for Rajasthan, Gujarat, Maharashtra and DNHDD, or coded gap evidence (private per-area register, local sample and gap log).",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded; B before A-prime replay"
   },
   {
    "id": "B23.24",
@@ -428,10 +428,10 @@
    "observed": {
     "A": "count 3, overlaps [], duplicate PKG-A (gj-portal, mr-repost)",
     "B": "count 3, overlap SH-SYN-12 km 40-41 (1), PKG-B to 41, SH-SYN-31 and duplicates identical; boundary clash rejected",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: B before A-prime replay"
   },
   {
    "id": "B23.25",
@@ -446,10 +446,10 @@
    "observed": {
     "A": "RJ-RHB, GJ-WSB, MH-MMRDA+MH-NMC, DNHDD-DIU-MC; all reconciled",
     "B": "MH listed [MMRDA, NMC], collapsed MMRDA <- Bombay/Mumbai names, reconciled; other jurisdictions identical; out-of-jurisdiction name unresolved",
-    "A2": "equal digest, one receipt"
+    "A2": "equal digest, one receipt (after the changed B input ran in the same test)"
    },
    "evidence_need": "Real dated rosters for each jurisdiction, documented past names from official sources and the verified-ID list from the field audit.",
-   "review": ""
+   "review": "claude-review fixed: docstrings reworded; B before A-prime replay"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.b23.tests.test_b23_g1.TestGroupB23_1",
    "evidence_need": "Offline: PHED/JDR/2026-27/14 spans RJ-D-BMR/JDR/PAL as one invitation, one buyer RJ-PHED, one extension; in-district in all three indexes. Rajasthan pockets B23.01-05 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B23-2",
    "status": "offline-pass",
    "test": "v3.b23.tests.test_b23_g2.TestGroupB23_2",
    "evidence_need": "Offline: buyers GJ-GIDC/GJ-NWR/GJ-RNB/GJ-SMC, platform nProcure only, nProcure-as-department refused. Gujarat pockets B23.06-10 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B23-3",
    "status": "offline-pass",
    "test": "v3.b23.tests.test_b23_g3.TestGroupB23_3",
    "evidence_need": "Offline: PMRDA and PMC both numbered ENG/12/2026-27 stay two bids with own portal IDs; contracts separate. Maharashtra pockets B23.11-15 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B23-4",
    "status": "offline-pass",
    "test": "v3.b23.tests.test_b23_g4.TestGroupB23_4",
    "evidence_need": "Offline: five historic spellings -> territories [DNHDD], 3 districts; post-merger 'U.T. of Daman & Diu' held, not minted. DNHDD pockets B23.16-20 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B23-5",
    "status": "offline-pass",
    "test": "v3.b23.tests.test_b23_g5.TestGroupB23_5",
    "evidence_need": "Offline: 4 language posts -> 2 tenders, 4 package rows -> 3 procurements (mr-repost duplicate). B23.23 and B23.25 stay field-pending. Builder-side empty replay diff kept in a temp ledger only; the independent V3 reviewer's private diff/review record is not available to the builder.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.b23.tests.test_b23_exit.TestExitB23",
   "evidence_need": "Offline on synthetic inputs: four jurisdictions sampled (DNHDD counted once), legacy spellings keep divisions inside DNHDD, missing authorities reconcile across old names, JDA/2026-27/35 confirmed absent from a complete dated state index only with a signed capture (else held), and an uncertain 'Damao' row is held with its original registry row digest intact. Field: real verification of Rajasthan, Gujarat, Maharashtra and DNHDD (private per-area register, local sample and gap log), a real district tender and a real dated state index observed through permitted routes, and the independent V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

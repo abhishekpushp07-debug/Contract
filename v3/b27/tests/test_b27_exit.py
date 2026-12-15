@@ -1,4 +1,5 @@
 """B27 exit (offline): departmental and district routes per jurisdiction; councils and new districts kept apart."""
+from v3.b27 import arunachal as R
 from v3.b27 import exit_check as E
 from v3.b27 import fixtures as F
 from v3.b27.common import digest
@@ -7,14 +8,17 @@ from v3.b27.tests.base import B27Case
 DEXIT = "24c34abc90656a6fb295cb0ae6aa8bf04b9a097f7f7348eafede0e2bf08055d4"
 
 
-def run_exit(sk_district=True, undocumented=False, uncertain=False):
-    return E.exit_check(F.EXIT_ROUTES, F.exit_observations(sk_district), F.WINDOW, F.EXIT_LABELS,
-                        F.exit_links(undocumented, uncertain), F.EXIT_COUNCILS, F.EXIT_COUNCIL_CHECKS,
-                        F.EXIT_NEW_BOARDS, F.MONTHS)
+def run_exit(sk_district=True, undocumented=False, uncertain=False, doubled=False, division=False):
+    routes, observations = F.EXIT_ROUTES, F.exit_observations(sk_district)
+    if uncertain:
+        routes, observations = routes + [F.EXIT_SPLIT_ROUTE], observations + [F.EXIT_SPLIT_OBSERVATION]
+    return E.exit_check(routes, observations, F.WINDOW, F.EXIT_LABELS,
+                        F.exit_links(undocumented, uncertain, doubled, division), F.EXIT_COUNCILS,
+                        F.EXIT_COUNCIL_CHECKS, F.EXIT_NEW_BOARDS, F.MONTHS)
 
 
 class TestExitB27(B27Case):
-    """B27-exit A departmental and a district route in each jurisdiction, without inflating coverage."""
+    """B27-exit Each state shows a verified department and district route; councils and new boards stay off tally."""
 
     def test_exit_offline(self):
         out = run_exit()
@@ -46,7 +50,25 @@ class TestExitB27(B27Case):
 
     def test_exit_rollback_keeps_uncertain_links_apart(self):
         original = run_exit()
+        split = R.channel_checks([F.EXIT_SPLIT_ROUTE], ["AR-R-DB-SPLIT"], [F.EXIT_SPLIT_OBSERVATION], F.WINDOW)
+        self.assertEqual(split["routes"]["AR-R-DB-SPLIT"]["status"], "verified")
         out = run_exit(uncertain=True)
-        self.assertEqual(out["uncertain_district_links"], [{"route": "AR-R-DB-NEW-2", "label": "New District"}])
+        self.assertEqual(out["uncertain_district_links"],
+                         [{"route": "AR-R-DB-SPLIT", "label": "Synthetic Split District"}])
+        self.assertEqual((out["districts"], out["district_total"]), (original["districts"], 5))
+        self.assertNotIn("AR-D-SPLIT", out["states"]["AR"]["districts"])
+        self.assertTrue(out["checks"]["uncertain_links_separate"])
         self.assertEqual({k: v for k, v in out.items() if k != "uncertain_district_links"},
                          {k: v for k, v in original.items() if k != "uncertain_district_links"})
+        doubled = run_exit(doubled=True)
+        self.assertFalse(doubled["checks"]["uncertain_links_separate"])
+        self.assertFalse(doubled["offline_pass"])
+        self.assertEqual((doubled["districts"], doubled["district_total"]), (original["districts"], 5))
+
+    def test_exit_division_link_is_not_district_evidence(self):
+        original = run_exit()
+        out = run_exit(division=True)
+        self.assertEqual(out["states"]["AR"], original["states"]["AR"])
+        self.assertEqual((out["districts"], out["district_total"]), (original["districts"], 5))
+        self.assertNotIn("AR-D-SPLIT", out["districts"])
+        self.assertTrue(out["offline_pass"])

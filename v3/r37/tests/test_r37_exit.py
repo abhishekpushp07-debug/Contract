@@ -83,7 +83,7 @@ def run(root, name):
     archive = index_projection(dict(revisions=[archive_revision(TENDER, lot, v) for lot, v in PINS]),
                                database=os.path.join(root, name + ".sqlite"))
     replayed = [index.consume(store, e) for e in store.events()]
-    # Rollback: revert the affected projection and flag the deadline for confirmation.
+    # Undo lot 02 to its predecessor revision and mark it as awaiting confirmation.
     reverted = store.rollback(TENDER, "02", "issuer_unconfirmed")
     back = index.consume(store, store.events(pending_only=True)[0])
     after_rollback = {"api": store.effective(TENDER, "02"), "card": index.rows[(TENDER, "02")],

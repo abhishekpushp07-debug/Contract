@@ -59,6 +59,14 @@ class TestR30_12(unittest.TestCase):
         self.assertEqual(F.filter_boxes(320, spill=True)[:5], F.filter_boxes(320)[:5])  # controls above unchanged
         hidden = dict(F.department_trigger(320, LONG), title="All departments")
         self.assertEqual(D.truncation_safe(hidden)["problems"], ["full_name_hidden"])
+        # Guard: a filter that does not open, or a hit area past the viewport edge, is refused by name.
+        shut = F.filter_boxes(320)
+        shut[5]["opens"] = False
+        self.assertEqual(D.overlap_report(shut, 320)["problems"], ["does_not_open:department"])
+        wide = F.filter_boxes(320)
+        x, y, _, h = wide[5]["box"]
+        wide[5]["box"] = (x, y, 300, h)  # 30 + 300 = 330 px > 320 px
+        self.assertEqual(D.overlap_report(wide, 320)["problems"], ["outside_viewport:department"])
 
     def test_a_replay(self):
         first = D.overlap_report(F.filter_boxes(320), 320)
@@ -79,11 +87,17 @@ class TestR30_13(unittest.TestCase):
         stale = F.tab_steps(activate_next=True)
         stale[-1]["selected"] = ["tab-0"]  # focus moved but aria-selected did not
         self.assertEqual(D.keyboard_trace(stale)["problems"], ["selection_not_announced"])
+        hidden = F.tab_steps(activate_next=True)
+        hidden[1]["focus_ring_px"] = 0  # focus moves to tab-1 but no ring is drawn
+        self.assertEqual(D.keyboard_trace(hidden)["problems"], ["focus_not_visible@1:tab-1"])
         self.assertEqual(F.tab_steps(activate_next=True)[0], F.tab_steps()[0])  # first step unchanged
 
     def test_a_replay(self):
         first = D.keyboard_trace(F.tab_steps())
-        self.assertEqual(digest(D.keyboard_trace(F.tab_steps())), digest(first))
+        self.assertEqual(D.keyboard_trace(F.tab_steps(activate_next=True))["final_selected"], ["tab-1"])  # B
+        again = D.keyboard_trace(F.tab_steps())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["final_selected"], ["tab-0"])
 
 
 class TestR30_14(unittest.TestCase):
@@ -99,12 +113,23 @@ class TestR30_14(unittest.TestCase):
         ignored = F.readable_state(scale=2.0)
         ignored["reduced_motion"] = True  # the preference is set but the element still animates
         self.assertEqual(D.readability(ignored)["problems"], ["animates:load-more"])
+        # Guard: at 200 % a clipped control and a sideways-scrolling page are refused by name.
+        enlarged = F.readable_state(reduced=True, scale=2.0)
+        enlarged["page_overflow_px"] = 12
+        enlarged["elements"][3]["clipped"] = True
+        self.assertEqual(D.readability(enlarged)["problems"], ["horizontal_scroll", "clipped:department"])
+        unusable = F.readable_state(reduced=True, scale=2.0)
+        unusable["elements"][2]["usable"] = False
+        self.assertEqual(D.readability(unusable)["problems"], ["unusable:more-filters"])
         self.assertEqual(F.readable_state(reduced=True, scale=2.0)["elements"][0],
                          F.readable_state()["elements"][0])
 
     def test_a_replay(self):
         first = D.readability(F.readable_state())
-        self.assertEqual(digest(D.readability(F.readable_state())), digest(first))
+        self.assertTrue(D.readability(F.readable_state(reduced=True, scale=2.0))["ok"])  # B between the runs
+        again = D.readability(F.readable_state())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["text_scale"], 1.0)
 
 
 class TestR30_15(unittest.TestCase):
@@ -122,10 +147,17 @@ class TestR30_15(unittest.TestCase):
         clamped = F.card_fields(combined=True)
         clamped[0].update(visible="बाबा कारू खिरहर संग्रहालय भवन का", scroll_height=88)
         self.assertEqual(D.wrap_check(clamped)["problems"], ["characters_lost:title", "clipped:title"])
+        # Guard: an unbroken reference wider than its box overflows sideways even with every character present.
+        unbroken = F.card_fields(combined=True)
+        unbroken[1].update(scroll_width=410, client_width=262)
+        self.assertEqual(D.wrap_check(unbroken)["problems"], ["overflows:reference"])
 
     def test_a_replay(self):
         first = D.wrap_check(F.card_fields())
-        self.assertEqual(digest(D.wrap_check(F.card_fields())), digest(first))
+        self.assertTrue(D.wrap_check(F.card_fields(combined=True))["ok"])  # B between the two runs
+        again = D.wrap_check(F.card_fields())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["fields"], ["title", "reference", "estimate", "buyer"])
 
 
 class TestGroupR30_3(unittest.TestCase):
@@ -133,13 +165,22 @@ class TestGroupR30_3(unittest.TestCase):
 
     def scenario(self):
         cues = D.tab_cues(*F.tab_styles(reduced=True))
+        selected, other = F.tab_styles(reduced=True)
+        # Colour only: same weight, no outline, underline or indicator (a colour field the control ignores).
+        colour_only = D.tab_cues(dict(selected, font_weight=other["font_weight"], indicator_under=False,
+                                      color="#570e24"), dict(other, color="#3d4a48"))
+        # Animation only: same weight; the indicator exists but is still animating.
+        animated_only = D.tab_cues(dict(selected, font_weight=other["font_weight"], indicator_animating=True), other)
         trace = D.keyboard_trace(F.tab_steps(activate_next=True))
         motion = D.readability(F.readable_state(reduced=True, scale=2.0))
-        return {"cues": cues, "trace": trace["final_selected"], "motion": motion["ok"]}
+        return {"cues": cues, "colour_only": colour_only, "animated_only": animated_only,
+                "trace": trace["final_selected"], "motion": motion["ok"]}
 
     def test_group(self):
         first = self.scenario()
         self.assertEqual(first["cues"], {"cues": ["weight", "indicator_shape"], "aria": True, "ok": True})
+        self.assertEqual(first["colour_only"], {"cues": [], "aria": True, "ok": False})
+        self.assertEqual(first["animated_only"], {"cues": [], "aria": True, "ok": False})
         self.assertEqual((first["trace"], first["motion"]), (["tab-1"], True))
         self.assertEqual(digest(self.scenario()), digest(first))
 

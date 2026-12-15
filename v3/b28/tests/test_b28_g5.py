@@ -93,7 +93,7 @@ class TestB28_22(B28Case):
 
 
 class TestB28_23(B28Case):
-    """B28.23 A central buyer listed locally counts once in the national roster and never in local totals."""
+    """B28.23 Legal-ID join puts a centrally controlled buyer in the central tier only."""
 
     def test_a_original(self):
         out = run_23()
@@ -149,7 +149,7 @@ class TestB28_24(B28Case):
 
 
 class TestB28_25(B28Case):
-    """B28.25 Each unmatched issuer keeps separate invitation, amendment and cancellation gaps before any national statement."""
+    """B28.25 Missing issuer event kinds surface as distinct named gaps and hold back the national claim."""
 
     def test_a_original(self):
         out = run_25()
@@ -178,7 +178,7 @@ class TestB28_25(B28Case):
 
 
 class TestGroupB28_5(B28Case):
-    """B28-5 A jurisdiction listed twice cannot compensate for a missing UT."""
+    """B28-5 Reconciliation is per code, so a repeated territory leaves the absent one as a named gap."""
 
     def test_group_check(self):
         original = run_g5()

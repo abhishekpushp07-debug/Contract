@@ -72,7 +72,7 @@ class TestB26_16(B26Case):
 
 
 class TestB26_17(B26Case):
-    """B26.17 A mainland depot listed first leaves the named final island as the delivery destination."""
+    """B26.17 Consignee island, not the first-listed depot, fixes the destination."""
 
     def test_a_original(self):
         out = run_17()

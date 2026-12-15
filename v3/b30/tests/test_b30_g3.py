@@ -139,7 +139,7 @@ class TestB30_14(B30Case):
 
 
 class TestB30_15(B30Case):
-    """B30.15 Neither a login shell nor a partial scan replaces the previous register with zero results."""
+    """B30.15 A sign-in page or a scan missing pages is held by reason and never empties the stored register."""
 
     def test_a_original(self):
         out = run_15()
@@ -162,7 +162,7 @@ class TestB30_15(B30Case):
 
 
 class TestGroupB30_3(B30Case):
-    """B30-3 A portal redesign cannot silently remove every tender."""
+    """B30-3 A redesigned portal that trips the drift alarms keeps every stored tender in place."""
 
     def test_group_check(self):
         normal = run_g3()
@@ -176,6 +176,11 @@ class TestGroupB30_3(B30Case):
         only_layout["register_pages"] = F.register_pages("redesign")
         alone = A.group_check(only_layout)
         self.assertEqual((alone["alarms"], alone["register"]), (["register-quarantine"], F.GJ_PREVIOUS))
+        zero_page = F.g3_fixture(redesign=True)
+        zero_page["register_pages"] = F.register_pages("zero")
+        hidden = A.group_check(zero_page)
+        self.assertEqual((hidden["alarms"], hidden["register"]),
+                         (["correction-gap", "field-loss", "page-drop", "stale-snapshot"], F.GJ_PREVIOUS))
         record = review_record("B30-3", normal, out)
         self.assertEqual(record["changed"], ["alarms", "deadlines", "decision", "details", "register"])
         again = self.assert_replay("b30-g3", run_g3, DG3)

@@ -127,16 +127,19 @@ def apply_revision(record, clause):
 
 
 def observe_listing(record, listing):
-    """B24.10 A listing seen after a revision took effect never rolls the revised value back; it is logged stale."""
+    """B24.10 A listing never rolls a revised field back, whenever it was seen; a differing value is logged stale."""
     record = deepcopy(record)
     if listing["id"] in record["observations"]:
         return record
     record["observations"].append(listing["id"])
     for field, value in sorted(listing["fields"].items()):
-        revised = [r for r in record["revisions"] if r["field"] == field and r["takes_effect"] <= listing["observed_on"]]
+        revised = [r for r in record["revisions"] if r["field"] == field]
         if revised and value != record["current"][field]:
+            latest = max(r["takes_effect"] for r in revised)
             record["stale_listings"].append({"listing": listing["id"], "field": field, "shows": value,
-                                             "kept": record["current"][field], "revision": revised[-1]["seq"]})
+                                             "kept": record["current"][field], "revision": revised[-1]["seq"],
+                                             "reason": "observed-before-revision" if listing["observed_on"] < latest
+                                             else "observed-after-revision"})
         elif not revised and value != record["current"][field]:
             record["revisions"].append({"seq": len(record["revisions"]) + 1, "field": field,
                                         "from": record["current"][field], "to": value,

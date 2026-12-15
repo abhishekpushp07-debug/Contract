@@ -83,7 +83,7 @@ def cancel(code, seq):
 
 
 class TestR38_08(unittest.TestCase):
-    """R38.08 A parent with one eligible open lot stays discoverable after partial cancellation."""
+    """R38.08 Cancelling some lots keeps the parent findable while any of its lots is still open."""
 
     def test_a_original(self):
         view = P.parent_state(F.ledger(cancel("B", 2)), K)
@@ -152,7 +152,7 @@ class TestR38_09(unittest.TestCase):
 
 
 class TestR38_10(unittest.TestCase):
-    """R38.10 Filtering by an unaffected lot's district still returns the open package after a sibling cancellation."""
+    """R38.10 Cancelling a package in another district leaves the open package findable by its own district."""
 
     def test_a_original(self):
         idx = P.SearchIndex()
@@ -179,7 +179,7 @@ class TestR38_10(unittest.TestCase):
 
 
 class TestGroupR38_2(unittest.TestCase):
-    """R38-2 A cancelled lot cannot remove its still-open siblings from state, quantities, detail or search."""
+    """R38-2 Cancelling one package leaves the other packages open in state, quantities, detail and search."""
 
     def scenario(self, root):
         led, idx, q = F.ledger(), P.SearchIndex(), P.Quantities(F.tender())

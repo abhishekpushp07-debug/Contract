@@ -99,7 +99,7 @@ def civic_index(notices, municipalities, checks):
 
 # ---------------------------------------------------------------- B28.05
 def apply_local_extensions(bids, extensions, state_feed):
-    """B28.05 Match local extensions on district, issuer and bid number; log the channel seen; state coverage apart."""
+    """B28.05 Extensions bind on (district, issuer, normalised number); the state amendment route is reported separately."""
     held = {}
     for b in bids:
         key = (b["district"], b["issuer"], ref_key(b["bid_no"]))

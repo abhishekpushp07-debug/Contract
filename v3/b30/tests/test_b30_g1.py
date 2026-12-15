@@ -232,7 +232,7 @@ class TestB30_05(B30Case):
 
 
 class TestGroupB30_1(B30Case):
-    """B30-1 Two concurrent inserts for one version yield one durable record."""
+    """B30-1 Two writers racing on the same source version leave exactly one stored row."""
 
     def run_g1(self, writers=2):
         return R.group_check(self.tmpdir() / "store.sqlite", F.g1_bundle(), writers)

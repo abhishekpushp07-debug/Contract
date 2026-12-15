@@ -40,7 +40,7 @@ def run_g2():
 
 
 class TestB27_06(B27Case):
-    """B27.06 A departmental posting verifies its own channel, never statewide listing availability."""
+    """B27.06 A department hit proves that department's route only; the state index needs a check of its own."""
 
     def test_a_original(self):
         out = run_06()
@@ -68,7 +68,7 @@ class TestB27_06(B27Case):
 
 
 class TestB27_07(B27Case):
-    """B27.07 A road division spanning a new district leaves the worksite unresolved without route evidence."""
+    """B27.07 Without chainage on a dated map, a cross-district road keeps only candidate districts."""
 
     def test_a_original(self):
         out, sibling = run_07()
@@ -95,7 +95,7 @@ class TestB27_07(B27Case):
 
 
 class TestB27_08(B27Case):
-    """B27.08 A rural electrification scheme keeps its contracting body apart from the hydropower supplier."""
+    """B27.08 The scheme award names the buyer; the power operator is linked only as the energy supplier."""
 
     def test_a_original(self):
         out, sibling = run_08()
@@ -123,7 +123,7 @@ class TestB27_08(B27Case):
 
 
 class TestB27_09(B27Case):
-    """B27.09 A new district board's first recorded notice cannot establish coverage for earlier months."""
+    """B27.09 Months before a new board's earliest verified entry stay unknown, not quiet."""
 
     def test_a_original(self):
         new, old = run_09()
@@ -150,7 +150,7 @@ class TestB27_09(B27Case):
 
 
 class TestB27_10(B27Case):
-    """B27.10 A same-day two-hour extension keeps the Arunachal submission date; timestamps compare in IST first."""
+    """B27.10 Closing times compare as full IST instants, so a two-hour slip leaves the calendar date alone."""
 
     def test_a_original(self):
         out = run_10()
@@ -180,7 +180,7 @@ class TestB27_10(B27Case):
 
 
 class TestGroupB27_2(B27Case):
-    """B27-2 A division covering a new district cannot prove the actual worksite."""
+    """B27-2 A verified division channel still leaves a cross-district road's site district open."""
 
     def test_group_check(self):
         out = run_g2()

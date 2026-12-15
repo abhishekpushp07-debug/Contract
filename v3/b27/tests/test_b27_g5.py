@@ -39,7 +39,7 @@ def run_g5():
 
 
 class TestB27_21(B27Case):
-    """B27.21 A council and the district hosting its documents keep separate purchasing hierarchies."""
+    """B27.21 Hosting edges sit beside purchasing chains and never move a council's root."""
 
     def test_a_original(self):
         out = run_21()
@@ -67,7 +67,7 @@ class TestB27_21(B27Case):
 
 
 class TestB27_22(B27Case):
-    """B27.22 One North Eastern Council invitation spanning several states counts once with supported locations."""
+    """B27.22 Postings of one NEC reference fold into one record whose states come only from cited annex rows."""
 
     def test_a_original(self):
         out = run_22()
@@ -88,8 +88,9 @@ class TestB27_22(B27Case):
         self.assertEqual(first["locations"][1], {"state": "ML", "place": "Synthetic Jowai link road", "annex_row": 2})
         self.assertEqual(first["postings"], original["invitations"][0]["postings"])
         self.assertEqual(out["invitations"][1], original["invitations"][1])
-        err = self.rejected(X.nec_invitations, F.NEC_POSTINGS, {"SYN/NEC/PLG/2026-27/08": []})
-        self.assertEqual(err.reason, "no-location-annex")
+        empty = dict(F.nec_annexes(), **{"SYN/NEC/PLG/2026-27/08": []})
+        err = self.rejected(X.nec_invitations, F.NEC_POSTINGS, empty)
+        self.assertEqual((err.reason, err.detail), ("no-location-annex", {"nec_ref": "SYN/NEC/PLG/2026-27/08"}))
 
     def test_a_replay(self):
         again = self.assert_replay("b27-22", run_22, D22)
@@ -97,7 +98,7 @@ class TestB27_22(B27Case):
 
 
 class TestB27_23(B27Case):
-    """B27.23 A site transferred to a new district keeps its historical assignment for an earlier notice date."""
+    """B27.23 A pre-transfer notice date maps the site through the older boundary; today's map is reported apart."""
 
     def test_a_original(self):
         out, sibling = run_23()
@@ -123,7 +124,7 @@ class TestB27_23(B27Case):
 
 
 class TestB27_24(B27Case):
-    """B27.24 A supply invitation keeps its goods class when the delivery address is a works division."""
+    """B27.24 Priced supply lines plus a delivery duty set the class; a works-division consignee is a destination."""
 
     def test_a_original(self):
         goods, works = run_24()
@@ -147,7 +148,7 @@ class TestB27_24(B27Case):
 
 
 class TestB27_25(B27Case):
-    """B27.25 Unverified channel totals count each route; area totals count each affected jurisdiction once."""
+    """B27.25 Gap tally: one per unreachable route, one per jurisdiction touched, repeats ignored."""
 
     def test_a_original(self):
         out = run_25()
@@ -171,7 +172,7 @@ class TestB27_25(B27Case):
 
 
 class TestGroupB27_5(B27Case):
-    """B27-5 A regional development body may procure for several states at once."""
+    """B27-5 A North Eastern Council invitation stays one record with one purchaser across several states."""
 
     def test_group_check(self):
         out = run_g5()

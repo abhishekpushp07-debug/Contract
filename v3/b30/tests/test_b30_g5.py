@@ -176,7 +176,7 @@ class TestB30_25(B30Case):
 
 
 class TestGroupB30_5(B30Case):
-    """B30-5 A listing recovered after comparison must remain a miss in the original recall score."""
+    """B30-5 A notice found only after the frozen comparison still counts against first-pass recall."""
 
     def test_group_check(self):
         out = run_g5()

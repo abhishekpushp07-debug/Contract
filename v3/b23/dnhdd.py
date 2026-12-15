@@ -102,7 +102,7 @@ def district_split(host, requests, responses):
 
 
 def legacy_correction(correction, alias_sets, procurements):
-    """B23.20 Resolve a legacy reference only inside the issuing office's dated alias set; one target or nothing."""
+    """B23.20 Look up an old reference only among that office's recorded aliases; apply it to one target or refuse."""
     entries = [a for a in alias_sets.get(correction["office"], ())
                if ref_key(a["legacy"]) == ref_key(correction["legacy_ref"]) and a["recorded"] <= correction["dated"]]
     if not entries:

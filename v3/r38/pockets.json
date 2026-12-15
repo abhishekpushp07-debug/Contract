@@ -17,7 +17,7 @@
     "A2": "append -> False, 1 event, digest equal"
    },
    "evidence_need": "Pass names BSPTCL's own cancellation order for notice 35: needs the signed order pinned by digest from the issuer plus the listing-template observation with the active badge (private 'Cancellation and replacement evidence'). This repo has only a labelled synthetic replica of notice 35, so the test proves the binding code, not the BSPTCL example.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.02",
@@ -35,7 +35,7 @@
     "A2": "append False; 1 event; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal, events []"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.04",
@@ -71,7 +71,7 @@
     "A2": "[False, False]; 2 events; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.05",
@@ -89,7 +89,7 @@
     "A2": "[False, False]; digest equal to fresh"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal (repeat via 'entire NIT' wording), 1 event"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.07",
@@ -125,7 +125,7 @@
     "A2": "False; remaining 20; digest equal to fresh"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.08",
@@ -143,7 +143,7 @@
     "A2": "False; 1 event; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.09",
@@ -161,7 +161,7 @@
     "A2": "sha equal, 2 events. Opt-in browser run of the archive build (port 3138): withdrawn NIT-82 and cancelled RFP-14 detail pages show the status, 'No active deadline' and their governing order document (single-lot records only)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.10",
@@ -179,7 +179,7 @@
     "A2": "equal digests"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.12",
@@ -215,7 +215,7 @@
     "A2": "new_identity/new_round False; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Binding is proven against a synthetic .invalid registry only. Pass requires the link to resolve to the issuer's precise invitation and round: needs a real replacement tender's official detail address and round observed on the issuer site (private 'Cancellation and replacement evidence'); no government site was fetched.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.17",
@@ -305,7 +305,7 @@
     "A2": "[False, False]; 2 claims; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.18",
@@ -323,7 +323,7 @@
     "A2": "2 events; digest equal to fresh"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.19",
@@ -341,7 +341,7 @@
     "A2": "False; 1 item; digest equal"
    },
    "evidence_need": "Mechanism proven offline; 'identifies the responsible reviewer' needs the owner's assignment of a real lifecycle-dispute reviewer roster per issuer (the test uses a synthetic role ID).",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.20",
@@ -359,7 +359,7 @@
     "A2": "[False x3]; 3 items; digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal. Site note: the archive website has no default open-only view or awarded status; its default search lists withdrawn/cancelled lots with labels and only lotStatus=unmarked excludes them (observed via lib/search.ts and the opt-in browser run)"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal. Opt-in browser run: the archive build's detail address for withdrawn NIT-82 still displays the invitation and its cancellation order"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Needs real lifecycle examples (a cancellation, a partial withdrawal and a replacement) with the official order bytes and scope citations from the issuer pages (private 'Cancellation and replacement evidence'); only a labelled replica exists here, so live verification stays pending.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was Pass text)"
   },
   {
    "id": "R38.25",
@@ -449,7 +449,7 @@
     "A2": "equal True, sha equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g1.TestGroupR38_1",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was check text)"
   },
   {
    "id": "R38-2",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g2.TestGroupR38_2",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was check text)"
   },
   {
    "id": "R38-3",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g3.TestGroupR38_3",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R38-4",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g4.TestGroupR38_4",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded (was check text)"
   },
   {
    "id": "R38-5",
    "status": "offline-pass",
    "test": "v3.r38.tests.test_r38_g5.TestGroupR38_5",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r38.tests.test_r38_exit.TestExitR38",
   "evidence_need": "Needs the real BSPTCL notice 35 cancellation order and a real partial withdrawal and replacement tender with official orders, scope citations and issuer detail addresses (private 'Cancellation and replacement evidence'), R36 + R37 recorded phase decisions (none recorded), and the independent V3 reviewer. Offline stand-in on a labelled synthetic replica: package B withdrawn, 10 of 30 units of A withdrawn (20 visible), package C cancelled and re-invited as NIT 52 round 2 with its own identity, lot edge C->52/1 and bound link; A stays open and searchable; cache evicts B and C; historical address shows the closure and successor; rollback suppresses stale open B/C and restores the replayed history; replay equal. Existing cancellations, awards and retenders modules and the site search library agree on their own synthetic cases. Opt-in browser run on the local archive build (port 3138) showed the withdrawn NIT-82 and cancelled RFP-14 records with their governing order documents and 'No active deadline'; the site has no multi-lot withdrawal or replacement example.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

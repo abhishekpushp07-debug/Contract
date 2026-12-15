@@ -66,7 +66,7 @@ class TestB25_06(B25Case):
 
 
 class TestB25_07(B25Case):
-    """B25.07 An Andhra irrigation package stays distinct from a Telangana project reusing its legacy number."""
+    """B25.07 Legacy package numbers are keyed by state, division and year, so a Telangana reuse never joins AP."""
 
     def test_a_original(self):
         out = run_07()
@@ -86,6 +86,16 @@ class TestB25_07(B25Case):
         err = self.rejected(A.namespace_packages, [dict(F.ap_packages()[0], division="")])
         self.assertEqual((err.reason, err.detail), ("unscoped-legacy-number",
                                                     {"package": "SYN-AP-PKG-1", "missing": "division"}))
+        # Undivided-AP numbering: same division label, year and legacy code; only the jurisdiction differs.
+        twin = dict(F.ap_packages()[0], id="SYN-TS-PKG-10", state="TS", source="ts-eproc")
+        split = A.namespace_packages([F.ap_packages()[0], twin])
+        self.assertEqual([(p["state"], p["ids"]) for p in split["packages"]],
+                         [("AP", ["SYN-AP-PKG-1"]), ("TS", ["SYN-TS-PKG-10"])])
+        self.assertNotEqual(A.package_key(twin), A.package_key(F.ap_packages()[0]))
+        self.assertEqual(split["packages"][0]["key"], original["packages"][1]["key"])
+        stateless = self.rejected(A.namespace_packages, [dict(F.ap_packages()[0], state="")])
+        self.assertEqual((stateless.reason, stateless.detail), ("unscoped-legacy-number",
+                                                                {"package": "SYN-AP-PKG-1", "missing": "state"}))
 
     def test_a_replay(self):
         again = self.assert_replay("b25-07", run_07, D07)
@@ -120,7 +130,7 @@ class TestB25_08(B25Case):
 
 
 class TestB25_09(B25Case):
-    """B25.09 A district copy of a municipal competition keeps the municipality's terms and local reference."""
+    """B25.09 District reposts are read against the municipal invitation's terms and ID; a copy that differs is held."""
 
     def test_a_original(self):
         out = run_09()

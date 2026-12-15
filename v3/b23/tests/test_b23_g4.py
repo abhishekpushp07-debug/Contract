@@ -29,6 +29,9 @@ def run_19(diu_gets_daman=False):
     return D.district_split(F.DD_HOST, ["Daman", "Diu"], F.dd_responses(diu_gets_daman))
 
 
+SLV_CORRECTION = dict(F.LEGACY_CORRECTION, id="SYN-SLV-CORR-5", office="DNHDD-PWD-DIV-SLV")
+
+
 def run_20(shared=False, correction=None):
     return D.legacy_correction(correction or F.LEGACY_CORRECTION, F.alias_sets(shared), F.procurements())
 
@@ -38,7 +41,7 @@ def run_g4():
 
 
 class TestB23_16(B23Case):
-    """B23.16 The merged UT board, its archive and both legacy hosts keep four independent access outcomes."""
+    """B23.16 Board, archive and each old bidding host get their own dated result; one redirect changes one."""
 
     def test_a_original(self):
         out = run_16()
@@ -61,7 +64,8 @@ class TestB23_16(B23Case):
         self.assertEqual((err.reason, err.detail), ("missing-target-check", {"targets": ["legacy-dd"]}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-16", run_16, D16)
+        again = self.assert_replay("b23-16", run_16, D16,
+                                   between=lambda: run_16(dd_sign_in=True))
         self.assertEqual(len(again), 4)
 
 
@@ -94,12 +98,13 @@ class TestB23_17(B23Case):
         self.assertEqual((err.reason, err.detail["text"]), ("ambiguous-district-alias", "Daman"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-17", run_17, D17)
+        again = self.assert_replay("b23-17", run_17, D17,
+                                   between=lambda: run_17(pre_merger=True))
         self.assertEqual(again["territories"], ["DNHDD"])
 
 
 class TestB23_18(B23Case):
-    """B23.18 A Silvassa civic posting keeps its municipal source when copied onto the merged UT register."""
+    """B23.18 A territory register copy of a Silvassa notice stays traced to the signed council original."""
 
     def test_a_original(self):
         out = run_18()
@@ -120,7 +125,8 @@ class TestB23_18(B23Case):
         self.assertEqual((row["status"], row["buyer"], len(row["events"])), ("untraced", None, 1))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-18", run_18, D18)
+        again = self.assert_replay("b23-18", run_18, D18,
+                                   between=lambda: run_18(admin_heading=True))
         self.assertEqual(again[0]["buyer"], "DNHDD-SMC")
 
 
@@ -143,12 +149,13 @@ class TestB23_19(B23Case):
         self.assertEqual(empty["Diu"]["outcome"], "empty")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-19", run_19, D19)
+        again = self.assert_replay("b23-19", run_19, D19,
+                                   between=lambda: run_19(diu_gets_daman=True))
         self.assertEqual(again["Diu"]["outcome"], "verified")
 
 
 class TestB23_20(B23Case):
-    """B23.20 A correction quoting a legacy reference changes only the issuing office's procurement."""
+    """B23.20 An old-number correction lands only inside the office that issued it, never on a namesake elsewhere."""
 
     def test_a_original(self):
         out = run_20()
@@ -162,8 +169,7 @@ class TestB23_20(B23Case):
         self.assertEqual(out["changed"], ["PROC-DMN-0014"])
         self.assertEqual(out["procurements"]["PROC-SLV-0014"], before["PROC-SLV-0014"])
         self.assertEqual(out["procurements"]["PROC-SLV-0009"], before["PROC-SLV-0009"])
-        other = dict(F.LEGACY_CORRECTION, id="SYN-SLV-CORR-5", office="DNHDD-PWD-DIV-SLV")
-        slv = run_20(shared=True, correction=other)
+        slv = run_20(shared=True, correction=SLV_CORRECTION)
         self.assertEqual(slv["changed"], ["PROC-SLV-0014"])
         self.assertEqual(slv["procurements"]["PROC-DMN-0014"], before["PROC-DMN-0014"])
         sets = F.alias_sets(True)
@@ -172,7 +178,8 @@ class TestB23_20(B23Case):
         self.assertEqual(err.reason, "ambiguous-legacy-reference")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-20", run_20, D20)
+        again = self.assert_replay("b23-20", run_20, D20,
+                                   between=lambda: run_20(shared=True, correction=SLV_CORRECTION))
         self.assertEqual(again["changed"], ["PROC-DMN-0014"])
 
 

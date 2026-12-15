@@ -58,7 +58,13 @@ class TestR35_11(Case):
 
     def test_a_replay(self):
         first = self.run_original(self.caps("one.db"))
-        self.assertEqual(digest(self.run_original(self.caps("two.db"))), digest(first))
+        other = self.caps("b2.db")
+        self.run_original(other)
+        other.reserve("S1-r010", "S1", DAY, AT)  # B: the eleventh reservation
+        caps = self.caps("two.db")
+        self.assertEqual(digest(self.run_original(caps)), digest(first))
+        self.assertEqual(self.run_original(caps), first)  # same store replayed
+        self.assertEqual(len(caps.reservations()), 20)  # no duplicate reservation
 
 
 class TestR35_12(Case):
@@ -127,7 +133,16 @@ class TestR35_13(Case):
 
     def test_a_replay(self):
         first = self.run_original(self.caps("one.db"))
-        self.assertEqual(digest(self.run_original(self.caps("two.db"))), digest(first))
+        other = self.caps("b2.db")  # B: two requests compete for the last slot
+        other.load_day(counts(DAY, S1=20))
+        other.load_day(counts(OTHER_DAY, S2=20))
+        reserve_many(other, "S1", DAY, 0, 2)
+        rival = self.caps("b2.db", timeout=0)
+        other.reserve("S1-r002", "S1", DAY, AT, between=lambda: rival.reserve("S1-r099", "S1", DAY, AT))
+        caps = self.caps("two.db")
+        self.assertEqual(digest(self.run_original(caps)), digest(first))
+        self.assertEqual([r["reason"] for r in self.run_original(caps)], ["already_reserved"] * 3)
+        self.assertEqual(caps.usage(DAY)["service"]["reserved"], 3)  # no duplicate reservation
 
 
 class TestR35_14(Case):

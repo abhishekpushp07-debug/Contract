@@ -39,7 +39,7 @@ def run_g4(withdrawn_visible=False):
 
 
 class TestB28_16(B28Case):
-    """B28.16 A withdrawn entry still visible in search contributes nothing to the open bid count."""
+    """B28.16 Open status comes from the newest confirmed lifecycle event, not the search badge."""
 
     def test_a_original(self):
         out = run_16()

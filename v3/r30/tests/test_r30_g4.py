@@ -51,7 +51,10 @@ class TestR30_17(unittest.TestCase):
 
     def test_a_replay(self):
         first = T.split_timing(F.timing_entry())
-        self.assertEqual(digest(T.split_timing(F.timing_entry())), digest(first))
+        self.assertEqual(T.split_timing(F.timing_entry(render_delay=300.0))["render"], 346.0)  # B between runs
+        again = T.split_timing(F.timing_entry())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["render"], 46.0)
 
 
 class TestR30_18(unittest.TestCase):
@@ -75,7 +78,11 @@ class TestR30_18(unittest.TestCase):
 
     def test_a_replay(self):
         first = T.prune_assets(F.assets(), F.HINDI_PAGE, F.hindi_baseline())
-        self.assertEqual(digest(T.prune_assets(F.assets(), F.HINDI_PAGE, F.hindi_baseline())), digest(first))
+        pruned = T.prune_assets(F.assets(latin_ext=True), F.HINDI_PAGE, F.hindi_baseline())  # B between runs
+        self.assertEqual(pruned["after"], 239700)
+        again = T.prune_assets(F.assets(), F.HINDI_PAGE, F.hindi_baseline())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["removed"], [])
 
 
 class TestR30_19(unittest.TestCase):
@@ -91,11 +98,23 @@ class TestR30_19(unittest.TestCase):
                          ("timed_out_with_recovery", 30000, 30000, True))
         spinner = [e for e in F.stream_events(paused=True) if e["kind"] not in ("indicator_off", "recovery")]
         self.assertEqual(T.slow_response(spinner, 30000)["verdict"], "permanent_spinner")
+        # Guard: progress shown only after 1.5 s fails even though the card arrives in time.
+        late_indicator = [dict(e, t=1500) if e["kind"] == "indicator_on" else e for e in F.stream_events()]
+        result = T.slow_response(late_indicator, 30000)
+        self.assertEqual((result["verdict"], result["progress_at"], result["ok"]), ("completed", 1500, False))
+        # Guard: a card after the deadline with no timeout or recovery is not a completed search.
+        late_card = [{"t": 0, "kind": "indicator_on"}, {"t": 400, "kind": "chunk"},
+                     {"t": 31000, "kind": "indicator_off"}, {"t": 31000, "kind": "card"}]
+        self.assertEqual(T.slow_response(late_card, 30000)["verdict"], "permanent_spinner")
         self.assertEqual(T.slow_response(F.stream_events(), 30000)["verdict"], "completed")  # sibling trial
 
     def test_a_replay(self):
         first = T.slow_response(F.stream_events(), 30000)
-        self.assertEqual(digest(T.slow_response(F.stream_events(), 30000)), digest(first))
+        paused = T.slow_response(F.stream_events(paused=True), 30000)  # B between the two runs
+        self.assertEqual(paused["verdict"], "timed_out_with_recovery")
+        again = T.slow_response(F.stream_events(), 30000)
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["verdict"], "completed")
 
 
 class TestR30_20(unittest.TestCase):
@@ -121,7 +140,10 @@ class TestR30_20(unittest.TestCase):
 
     def test_a_replay(self):
         first = T.three_g_trials(F.g3_trials())
-        self.assertEqual(digest(T.three_g_trials(F.g3_trials())), digest(first))
+        self.assertEqual(T.three_g_trials(F.g3_trials(delay_one=True))["misses"], ["T4"])  # B between runs
+        again = T.three_g_trials(F.g3_trials())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["misses"], [])
 
 
 class TestGroupR30_4(unittest.TestCase):
@@ -130,18 +152,25 @@ class TestGroupR30_4(unittest.TestCase):
     def scenario(self):
         events = [{"t": 0, "kind": "indicator_on"}, {"t": 400, "kind": "chunk"}, {"t": 45000, "kind": "api_retry_ok"}]
         verdict = T.slow_response(events, 30000)
+        # The later retry succeeds and finally draws a card at 45 s: the trial still fails as a permanent spinner.
+        rescued = T.slow_response(events + [{"t": 45000, "kind": "indicator_off"}, {"t": 45000, "kind": "card"}], 30000)
+        # An API retry that succeeds within the deadline is not a card: the page still only spins.
+        early = T.slow_response([dict(e, t=20000) if e["kind"] == "api_retry_ok" else e for e in events], 30000)
         trial = {"trial": "S1", "submit_ms": 0.0, "usable_ms": None}
         try:
             P.latency([trial])
             counted = True
         except Rejected as refused:
             counted = refused.reason
-        return {"verdict": verdict, "counted": counted}
+        return {"verdict": verdict, "rescued": rescued, "early": early, "counted": counted}
 
     def test_group(self):
         first = self.scenario()
         self.assertEqual((first["verdict"]["verdict"], first["verdict"]["later_api_retry_ok"], first["verdict"]["ok"]),
                          ("permanent_spinner", True, False))
+        self.assertEqual((first["rescued"]["verdict"], first["rescued"]["later_api_retry_ok"], first["rescued"]["ok"]),
+                         ("permanent_spinner", True, False))
+        self.assertEqual((first["early"]["verdict"], first["early"]["ok"]), ("permanent_spinner", False))
         self.assertEqual(first["counted"], "no_usable_mark")
         self.assertEqual(digest(self.scenario()), digest(first))
 

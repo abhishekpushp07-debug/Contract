@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 600328e6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Manipur state listing and department board observations in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, including one audit window in which the statewide endpoint is actually unavailable while department notices verify independently (historical C024/C026 re-checked under current V3 rules).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8dc7c995..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real permitted Manipur public works invitation in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, read during an actual statewide outage.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest abdab8cc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Manipur PHED and health department orders in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, with the official office-to-department code list.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1f38ee71..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real district-hosted Manipur civic notices verified on a district board in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, and a recorded state register interruption in that window.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 12f2d69c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real locally published Manipur extension observed on a district channel in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code while the statewide amendment feed is unavailable.",
-   "review": ""
+   "review": "claude-review fixed: control docstring reworded"
   },
   {
    "id": "B28.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8b99eda9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Mizoram notices and a real departmental circular in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest afa4e5e7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real authorised Mizoram supply tender in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8f3e76da..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Mizoram roads agency orders and the official agency directory in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e6a2b2fa..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Mizoram autonomous council originals and district copies in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, plus the official short-name list for the councils.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d35348cd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Mizo and English amendment labels for one Mizoram invitation in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code (the Mizo wording here is synthetic).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 916fb2c8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Nagaland department boards with their page locations, media and search capability in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest dbedb7b0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real permitted Nagaland scan with an unreadable printed reference in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code, and the manual verification record.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7f5a9f36..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The official Nagaland office hierarchy and real public works and utility notices in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1814063a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Nagaland district and urban invitations with signatures, and the district and urban registers in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 6bf73a94..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real permitted Nagaland correction files, including a replaced one, in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 62f2bbfe..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Tripura e-procurement search results and verified lifecycle events in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a82c4af0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real permitted Tripura departmental notice and its search summary observed in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7a720405..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real Tripura rural electrification tender and the official office directory in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 15140661..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real signed Tripura district invitation and its council repost in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1ee6ed9e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real Tripura cancellation and amendment events from an official route in the independent audit window through a permitted route (B04 + route rights), recorded in the private per-area register and local sample; synthetic fixtures prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 171e0a1c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real dated official 28-state reference edition (the fixture is a synthetic replica using the public two-letter pattern) and the private master list.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 091440c1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real official eight-UT identifier edition and the merger order text with its effective date (fixture is a synthetic replica).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ecbae2c0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test docstring reworded"
   },
   {
    "id": "B28.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 02f0cbd9..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ce8e9cf7..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: control and test docstrings reworded"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b28.tests.test_b28_g1.TestGroupB28_1",
    "observed": "Offline: with every statewide route down (endpoint, lookup, register check, amendment feed) the available set stays [MN-C1, MN-C2, MN-N1, MN-N2], the division and two sites stay read and the Bishnupur extension still applies; private diff limited to [amendment_coverage, state_gaps, state_lookup, state_register, statewide]; replay digest d67db49c... duplicate.",
    "evidence_need": "Real Manipur statewide gap and district/department notices observed in the audit window (per-area register, local sample, gap log) and the review record by the mandated V3 reviewer.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28-2",
@@ -467,7 +467,7 @@
    "test": "v3.b28.tests.test_b28_g2.TestGroupB28_2",
    "observed": "Offline: inserting the circular and a label citing it leaves opportunities [MZ-1, MZ-2] and their attached changes unchanged; the circular is excluded no-invitation-to-bid and its label stays an orphaned change; private diff [excluded, orphaned_changes]; replay digest 52ad9d44... duplicate.",
    "evidence_need": "A real Mizoram departmental circular alongside real invitations observed in the audit window, and the V3 review record.",
-   "review": ""
+   "review": "claude-review fixed: group docstring reworded"
   },
   {
    "id": "B28-3",
@@ -475,7 +475,7 @@
    "test": "v3.b28.tests.test_b28_g3.TestGroupB28_3",
    "observed": "Offline: with the urban scan's reference obscured, the notice count stays 2, NL-S1 is kept with ref None, awaiting manual verification, agency SYN-NL-UDD by office code and its source page; boards inventory unchanged; private diff [awaiting, notices]; replay digest 682000ea... duplicate.",
    "evidence_need": "A real official Nagaland scanned invitation without a machine-readable reference, observed in the audit window with its manual verification, and the V3 review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28-4",
@@ -483,7 +483,7 @@
    "test": "v3.b28.tests.test_b28_g4.TestGroupB28_4",
    "observed": "Offline: T3 withdrawn but still visible gives open [TR-T1, TR-T2] (3 -> 2) with T3 listed visible_not_open withdrawn; the departmental notice independently shows closed against a search summary saying open; private diff [open, open_count, visible_not_open]; replay digest 15a386fe... duplicate.",
    "evidence_need": "A real withdrawn Tripura listing still visible in search, with its verified withdrawal, observed in the audit window, and the V3 review record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B28-5",
@@ -491,7 +491,7 @@
    "test": "v3.b28.tests.test_b28_g5.TestGroupB28_5",
    "observed": "Offline: the 36-row master list with Puducherry twice in Ladakh's place still has 36 rows but UTs fail with gaps [missing-UT:LA, duplicate-UT:PY], measured 35 and the India statement withheld; states unaffected; replay digest f3f3bf93... duplicate. Real reference editions remain pending under B28.21/B28.22 and the exit.",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: group docstring reworded"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b28.tests.test_b28_exit.TestExitB28",
   "observed": "Offline on synthetic inputs: MN, MZ, NL and TR directory and local routes allowed by rights.evaluate link+metadata grants, each local channel yielding notices through its group control (MN 4, MZ 2, NL 2, TR 1); master list reconciled 28 states and 8 UTs; measured 36; India statement permitted-offline. Withdrawing NL's local link gives unverified [NL], measured 35, statement withheld, other states identical. Rollback: Puducherry twice for Ladakh plus an unlisted territory removes LA and the unlisted row from measured coverage and opens named gaps [missing-UT:LA, duplicate-UT:PY, unlisted-UT:SYN Unlisted Territory]. Replay digest 536aea4d... duplicate.",
   "evidence_need": "Field: the four real state directories and local channels for Manipur, Mizoram, Nagaland and Tripura observed in the independent audit window with dated route rights (B04 + route rights); the real dated official 28-state and eight-UT master list with the merger order; the private per-area register, local sample and gap log (historical C024, C026, C039, C091 re-checked under current V3 rules); and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

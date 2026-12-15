@@ -182,12 +182,14 @@ class TestGroupR29_5(unittest.TestCase):
         zero = V.search(edition, request)
         retry = R.Retry(cap=1)
         retry.submit("req-9", request)
-        retry.timed_out("req-9")
+        first = retry.timed_out("req-9")
+        first_state = R.result_state({"kind": "failed", "reason": first["message"]}, request, edition, first)
         retry.retry("req-9")
         stopped = retry.timed_out("req-9")
         return {
             "zero": R.result_state({"kind": "ok", "ids": zero["ids"]}, request, edition),
-            "failed": R.result_state({"kind": "failed", "reason": stopped["message"]}, request, edition),
+            "first_failure": first_state,
+            "failed": R.result_state({"kind": "failed", "reason": stopped["message"]}, request, edition, stopped),
             "unchecked": R.result_state({"kind": "ok", "ids": []}, dict(request, district="br-saharsa"), edition),
             "picker": R.department_picker("hostel board", F.department_options())["tab_order"],
         }
@@ -197,7 +199,11 @@ class TestGroupR29_5(unittest.TestCase):
         zero, failed = s["zero"], s["failed"]
         self.assertEqual((zero["heading"], zero["role"], zero["count"]), ("0 notices", "status", 0))
         self.assertEqual((failed["heading"], failed["role"], failed["count"]), ("Search failed", "alert", None))
-        self.assertEqual(failed["actions"], ["retry"])
+        # Under the cap the failure offers Retry; once stopped at the cap it does not (R29.23).
+        self.assertEqual(s["first_failure"]["actions"], ["retry"])
+        self.assertEqual(s["first_failure"]["detail"], "Search timed out. 1 retry left.")
+        self.assertNotIn("retry", failed["actions"])
+        self.assertEqual(failed["actions"], ["edit_search"])
         self.assertEqual(failed["detail"], "Search stopped after 1 retry. Your query is kept.")
         self.assertEqual(failed["query_kept"], {"q": "hostel", "district": "br-patna", "sort": "closing"})
         self.assertEqual(zero["actions"], ["wider_search"])

@@ -177,7 +177,7 @@ class TestB26_25(B26Case):
 
 
 class TestGroupB26_5(B26Case):
-    """B26-5 A shipping date cannot replace a bid closing date."""
+    """B26-5 Closing is read only from the closing cell; sailing dates never fill it."""
 
     def test_group_check(self):
         out = run_g5()

@@ -1,4 +1,6 @@
 """B25 group 4 (Goa): A, B and A-prime runs on synthetic directories, works notices, orders, channels, corrigenda."""
+import copy
+
 from v3.b25 import checks as C
 from v3.b25 import fixtures as F
 from v3.b25 import goa as G
@@ -9,7 +11,7 @@ D16 = "9b4b01a2c51da10b8ab63596f4b33ca02a594626c23f4981198252495fd37965"
 D17 = "5a7df329d656b2b11d7ce997cee15412f00f6434c4b9e013d9ecb683be041695"
 D18 = "340f6e089f512a4222288322cb8b4fbc6527f114004e73881a3c7515e4c00192"
 D19 = "c46a4a5b7402ceecc64cc9373738048a7ef76e85b028fa4fbe0f4ec6b56979a6"
-D20 = "1ee408264524e6e821f9bbcf62a3984cc178041ccaa5311431a8313ccf3508d7"
+D20 = "2bbadb07d6033d57da302361cc5500b7ed0f18e985816d3e38932717e757250f"
 DG4 = "506e15b404ca334158a9b32465c9dc16a18ac9d226a995abf3604fa22d6aa5b0"
 
 
@@ -30,8 +32,12 @@ def run_19(drop_south=False):
     return G.district_coverage(F.GA_SAMPLES, F.ga_observations(drop_south), F.GA_CHANNELS)
 
 
+PARENT_TERMS = {"closes": "2026-11-30T15:00:00+05:30", "emd": 45000}
+
+
 def run_20(neighbour=False):
-    return [G.apply_corrigendum(F.GA_PARENT, F.ga_corrigendum(neighbour), F.GA_DOCS), dict(F.GA_NEIGHBOUR["terms"])]
+    return [G.apply_corrigendum(F.GA_PARENT, F.ga_corrigendum(neighbour), F.GA_DOCS),
+            G.apply_corrigendum(F.GA_NEIGHBOUR, F.GA_NEIGHBOUR_CORR, F.GA_DOCS)]
 
 
 def run_g4():
@@ -39,7 +45,7 @@ def run_g4():
 
 
 class TestB25_16(B25Case):
-    """B25.16 A national port listed in Goa's directory stays outside the state department total."""
+    """B25.16 Directory entries join the roster first; a union port is listed apart and never adds to Goa's total."""
 
     def test_a_original(self):
         out = run_16()
@@ -110,7 +116,7 @@ class TestB25_18(B25Case):
 
 
 class TestB25_19(B25Case):
-    """B25.19 A notice found only in North Goa leaves South Goa district coverage unverified."""
+    """B25.19 South Goa needs its own dated channel showing its sample; a sighting on the North board does not count."""
 
     def test_a_original(self):
         out = run_19()
@@ -136,22 +142,26 @@ class TestB25_19(B25Case):
 
 
 class TestB25_20(B25Case):
-    """B25.20 A Goa corrigendum link resolving to a different competition leaves the original terms unchanged."""
+    """B25.20 A correction applies only when its linked document matches issuer, reference and lot; else terms hold."""
 
     def test_a_original(self):
         fixed, neighbour = run_20()
         self.assertEqual((fixed["applied"], fixed["mismatch"], fixed["terms"]),
                          (True, [], {"closes": "2026-12-07T15:00:00+05:30", "emd": 45000}))
-        self.assertEqual(neighbour, {"closes": "2026-12-01T15:00:00+05:30", "emd": 38000})
+        self.assertEqual((neighbour["applied"], neighbour["target_ref"], neighbour["terms"]),
+                         (True, "SYN-GA-PWD/WD-VI/2026-27/34", {"closes": "2026-12-01T15:00:00+05:30", "emd": 40000}))
         self.assertEqual(digest(run_20()), D20)
 
     def test_b_changed(self):
         original = run_20()
+        docs = copy.deepcopy(F.GA_DOCS)
         fixed, neighbour = run_20(neighbour=True)
         self.assertEqual((fixed["applied"], fixed["mismatch"], fixed["target_ref"]),
                          (False, ["ref"], "SYN-GA-PWD/WD-VI/2026-27/34"))
-        self.assertEqual(fixed["terms"], F.GA_PARENT["terms"])
+        self.assertEqual(fixed["terms"], PARENT_TERMS)
+        self.assertEqual((F.GA_PARENT["terms"], F.GA_DOCS), (PARENT_TERMS, docs))
         self.assertEqual(neighbour, original[1])
+        self.assertEqual(run_20()[1], original[1])
         err = self.rejected(G.apply_corrigendum, F.GA_PARENT, dict(F.ga_corrigendum(), link="DOC-99"), F.GA_DOCS)
         self.assertEqual(err.reason, "dangling-correction-link")
 
@@ -161,7 +171,7 @@ class TestB25_20(B25Case):
 
 
 class TestGroupB25_4(B25Case):
-    """B25-4 An invitation from a national port is distinct from a state works invitation."""
+    """B25-4 A port authority's notice at a Goa site neither counts toward nor corrects any state works invitation."""
 
     def test_group_check(self):
         out = run_g4()
@@ -170,7 +180,7 @@ class TestGroupB25_4(B25Case):
         self.assertEqual(out["port_invitation"], ["IN-PORT-MRM", "union", "unregistered-inviting-division"])
         self.assertEqual(out["shared_site"], ["GA-PL-CLG"])
         self.assertEqual(out["port_correction"], [False, ["issuer"]])
-        self.assertEqual(out["state_terms"], F.GA_PARENT["terms"])
+        self.assertEqual(out["state_terms"], PARENT_TERMS)
         self.assertEqual(out["districts"], {"GA-D-NORTH": "verified", "GA-D-SOUTH": "verified"})
         without = C.group4(port=False)
         self.assertEqual((without["state_total"], without["outside_state"]), (3, []))

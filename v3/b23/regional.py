@@ -110,7 +110,7 @@ def resolve_name(name, on, code, names):
 
 
 def missing_authorities(rosters, names, verified, listed, on):
-    """B23.25 Resolve documented past names within the jurisdiction; subtract verified IDs from each roster once."""
+    """B23.25 Map old authority names to today's buyer IDs inside one jurisdiction, then count each roster gap once."""
     out = {}
     for code in JURISDICTIONS:
         roster = sorted(set(rosters[code]["ids"]))

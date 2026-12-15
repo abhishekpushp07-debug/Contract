@@ -17,7 +17,7 @@
     "A2": "digest equal; report_missing count 1"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3139): q='Saharsa' shows '1 tender' and q='zzqx no such department' shows '0 tenders' / 'No matches in this archive' with only 'Clear search and filters' and 'Check coverage'; neither state shows any report or missing-tender action (code reading: app/discovery.tsx has no report action or form). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision); re-run the probe afterwards.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.02",
@@ -35,7 +35,7 @@
     "A2": "snapshot digest equal; already_received, 1 case, 1 queue entry"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.03",
@@ -49,11 +49,11 @@
    },
    "observed": {
     "A": "reference {text, verified:false}; queue [ref]; acquisition []",
-    "B": "socket.connect calls 0; url {text, verified:false}; acquisition []; sibling digest equal",
+    "B": "socket.connect, getaddrinfo, create_connection and urlopen calls all 0; url {text, verified:false}; acquisition []; sibling digest equal; urlopen mutant fails without proxy env",
     "A2": "digest equal; already_received; 1 case, acquisition []"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: test_b also blocks urlopen, DNS and create_connection"
   },
   {
    "id": "R39.04",
@@ -71,7 +71,7 @@
     "A2": "equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.05",
@@ -89,7 +89,7 @@
     "A2": "same refs; digest equal; 2 cases"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.06",
@@ -107,7 +107,7 @@
     "A2": "digest and log lines equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal; already_received; queue 1"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.08",
@@ -143,7 +143,7 @@
     "A2": "log lines equal; [1, 0] case_received"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal; 1 case, 1 queue entry"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal; loads 2; 2 cases"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.11",
@@ -197,7 +197,7 @@
     "A2": "digest equal; inventory equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal; history 1"
    },
    "evidence_need": "The owner's assignment of real responsible teams to the six queues (source-onboarding, collection-operations, parser-maintenance, search-index, rights-review, authority-review are proposed names only).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring rewritten in own words"
   },
   {
    "id": "R39.18",
@@ -323,7 +323,7 @@
     "A2": "documents digest equal; replay [(1,stale),(2,stale),(3,retry)]; 2 documents"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring rewritten in own words"
   },
   {
    "id": "R39.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal; evidence 2 items"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "field-pending",
    "test": "v3.r39.tests.test_r39_g1.TestGroupR39_1",
    "evidence_need": "The served site offers no report action or form (R39.01 observation, port 3139), so a contractor cannot yet report there; the offline path (empty-search shell action -> department-only report, login fields refused as credential_field) passes. Needs adoption in app/ or lib/ (pre-R06 product hold, owner decision) and the independent V3 reviewer. Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39-2",
    "status": "offline-pass",
    "test": "v3.r39.tests.test_r39_g2.TestGroupR39_2",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39-3",
    "status": "offline-pass",
    "test": "v3.r39.tests.test_r39_g3.TestGroupR39_3",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39-4",
    "status": "offline-pass",
    "test": "v3.r39.tests.test_r39_g4.TestGroupR39_4",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R39-5",
    "status": "offline-pass",
    "test": "v3.r39.tests.test_r39_g5.TestGroupR39_5",
    "evidence_need": "Independent V3 reviewer's private diff/review record is not available to the builder; the builder's diff and review records are written only to a temporary directory. Tracker: no recorded decision.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r39.tests.test_r39_exit.TestExitR39",
   "evidence_need": "Private case history and repair decision named by the phase are not in this repo: needs an authorised report submitted on the website (the served site has no report action, R39.01; pre-R06 product hold), real official directory and route-terms evidence, an owner-approved recovery window run by an authorised runner, the independent V3 reviewer, and prerequisites R29 + R38 with a recorded phase decision (none recorded). Real end-user trials are left for later as the phase says. Offline stand-in (not V3-verified): from the empty-search shell, three reports end as (1) a verified correction (lot 01 indexing lag re-indexed, projection and citation chain verified), (2) a bounded backfill (capture gap bounded 12-01 04:00Z..12-02 04:00Z, pages 12-01..12-04 within the approved window with 12-05..12-08 clipped, 4 requests, lot 02 r1-r3 recovered, chain to the 13 June citation verified) and (3) a documented exclusion (UP route, prohibited since 2026-11-30); coverage recovered 2, excluded 1, open gaps 1; 0 network calls; replay digest equal.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

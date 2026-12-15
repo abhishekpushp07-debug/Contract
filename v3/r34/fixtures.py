@@ -40,7 +40,10 @@ def work(wid, value, status="completed", completed_on="2024-06-30", kind="bitumi
 
 def turnover_doc(estimate=False, scale="crore", reference="30.11.2025"):
     """R34.06-10 Average and each-year turnover clauses, a reference date and a proof clause."""
-    first = (["3.1 For this work estimated at ₹12 crore, the average",
+    # estimate=True puts a plain ₹12 crore estimate first; "governed" phrases it with "not less than" as well.
+    opening = {True: "3.1 For this work estimated at ₹12 crore, the average",
+               "governed": "3.1 For works of not less than ₹12 crore, the average"}
+    first = ([opening[estimate],
               "annual turnover of the bidder in the last three",
               f"completed financial years shall be at least ₹2 {scale}."] if estimate else
              ["3.1 Average annual turnover of the bidder in the last",

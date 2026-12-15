@@ -217,7 +217,7 @@ class TestR38_05(unittest.TestCase):
 
 
 class TestGroupR38_1(unittest.TestCase):
-    """R38-1 A vanished webpage alone is not evidence of cancellation; only the bound order is."""
+    """R38-1 A 404 listing leaves status unresolved; only a bound issuer order can cancel."""
 
     def scenario(self, root):
         led, obs = F.ledger(), T.Observations()

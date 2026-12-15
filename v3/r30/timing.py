@@ -73,8 +73,8 @@ def slow_response(events, deadline_ms, progress_within_ms=1000):
         verdict = "completed"
     elif timeout is not None and timeout <= deadline_ms and recovery is not None and off is not None:
         verdict = "timed_out_with_recovery"
-    elif off is None and recovery is None:
-        verdict = "permanent_spinner"  # a later API retry ("api_retry_ok") never rescues the trial
+    elif (off is None or off > deadline_ms) and (recovery is None or recovery > deadline_ms):
+        verdict = "permanent_spinner"  # still spinning at the deadline; a later retry or late card never rescues it
     else:
         verdict = "no_recovery"
     ok = progress and verdict in ("completed", "timed_out_with_recovery")

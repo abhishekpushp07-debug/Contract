@@ -10,9 +10,11 @@ KA_ROUTES = [{"route": "KA-R1", "department": "KA-PWD", "system": "KPPP", "perio
 
 
 def ka_records(shell=False):
-    first = ({"route": "KA-R1", "kind": "landing-page", "url": "https://kppp.invalid/", "title": "Portal home"}
-             if shell else {"route": "KA-R1", "kind": "invitation", "tender_id": "SYN-KPPP-2026-PWD-0418",
-                            "published_on": "2026-11-04"})
+    # The shell carries the date of the invitation it replaces, so a missing date is not what refuses it.
+    first = ({"route": "KA-R1", "kind": "landing-page", "url": "https://kppp.invalid/", "title": "Portal home",
+              "published_on": "2026-11-04"} if shell else
+             {"route": "KA-R1", "kind": "invitation", "tender_id": "SYN-KPPP-2026-PWD-0418",
+              "published_on": "2026-11-04"})
     return [first,
             {"route": "KA-R2", "kind": "invitation", "tender_id": "SYN-KPPP-2026-RDPR-0233",
              "published_on": "2026-11-06"},
@@ -277,6 +279,9 @@ GA_DOCS = {"DOC-33": {"issuer": "GA-PWD-WD-VI", "ref": "SYN-GA-PWD/WD-VI/2026-27
            "DOC-34": {"issuer": "GA-PWD-WD-VI", "ref": "SYN-GA-PWD/WD-VI/2026-27/34", "lot": "1"}}
 
 
+GA_NEIGHBOUR_CORR = {"id": "SYN-GA-CORR-34-1", "link": "DOC-34", "changes": {"emd": 40000}}
+
+
 def ga_corrigendum(neighbour=False):
     return {"id": "SYN-GA-CORR-33-1", "link": "DOC-34" if neighbour else "DOC-33",
             "changes": {"closes": "2026-12-07T15:00:00+05:30"}}
@@ -378,13 +383,14 @@ EXIT_ROUTES = {
 def exit_records(goa_shell=False):
     goa = ({"route": "GA-X1", "kind": "landing-page", "url": "https://ga-eproc.invalid/"} if goa_shell else
            {"route": "GA-X1", "kind": "invitation", "tender_id": "SYN-GA-PWD/WD-VI/2026-27/33",
-            "published_on": "2026-11-09"})
+            "published_on": "2026-11-09", "project": "SYN-GA-PWD/WD-VI/2026-27/33", "lot": "1"})
     return {"KA": [{"route": "KA-X1", "kind": "invitation", "tender_id": "SYN-KPPP-2026-PWD-0418",
-                    "published_on": "2026-11-04"},
+                    "published_on": "2026-11-04", "project": "PRJ-118", "lot": "2"},
                    {"route": "KA-X2", "kind": "archive-index", "complete": True, "through": "2024-03-31"}],
-            "AP": [{"route": "AP-X1", "kind": "invitation", "tender_id": "SYN-AP-1041877", "published_on": "2026-11-09"}],
+            "AP": [{"route": "AP-X1", "kind": "invitation", "tender_id": "SYN-AP-1041877", "published_on": "2026-11-09",
+                    "project": "IRR / PKG-23 / 2008", "lot": "1"}],
             "TS": [{"route": "TS-X1", "kind": "invitation", "tender_id": "SYN-TS-RNB/2026-27/31",
-                    "published_on": "2026-11-07"}],
+                    "published_on": "2026-11-07", "project": "PRJ-118", "lot": "2"}],
             "GA": [goa]}
 
 
@@ -407,15 +413,15 @@ def exit_packages(cross_signatory=False):
     ts_sign = ("Chief Engineer, Synthetic AP Roads and Buildings Department" if cross_signatory
                else "Superintending Engineer, Synthetic Telangana Roads and Buildings Department")
     return [{"id": "XP1", "state": "KA", "buyer": "KA-PWD", "project": "PRJ-118", "lot": "2", "seen": "2026-11-05",
-             "closes": "2026-11-25T17:00:00+05:30",
+             "tender_id": "SYN-KPPP-2026-PWD-0418", "closes": "2026-11-25T17:00:00+05:30",
              "signatory": "Executive Engineer, Synthetic Karnataka Public Works Department"},
             {"id": "XP2", "state": "TS", "buyer": "TS-RNB", "project": "PRJ-118", "lot": "2", "seen": "2026-11-07",
-             "closes": "2026-11-28T15:00:00+05:30", "signatory": ts_sign},
+             "tender_id": "SYN-TS-RNB/2026-27/31", "closes": "2026-11-28T15:00:00+05:30", "signatory": ts_sign},
             {"id": "XP3", "state": "AP", "buyer": "AP-WRD", "project": "IRR/PKG-23/2008", "lot": "1",
-             "seen": "2026-11-09", "closes": "2026-11-28T15:00:00+05:30",
+             "seen": "2026-11-09", "tender_id": "SYN-AP-1041877", "closes": "2026-11-28T15:00:00+05:30",
              "signatory": "Superintending Engineer, Synthetic AP Water Resources Department"},
             {"id": "XP4", "state": "GA", "buyer": "GA-PWD", "project": "SYN-GA-PWD/WD-VI/2026-27/33", "lot": "1",
-             "seen": "2026-11-09", "closes": "2026-11-30T15:00:00+05:30",
+             "seen": "2026-11-09", "tender_id": "SYN-GA-PWD/WD-VI/2026-27/33", "closes": "2026-11-30T15:00:00+05:30",
              "signatory": "Executive Engineer, Synthetic Goa Public Works Department"}]
 
 

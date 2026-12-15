@@ -17,7 +17,7 @@ CANCEL_C = F.cancellation(lots=("C",), seq=5, oid="ORD-35-CC", eid="EV-35-CC")
 
 
 class TestR38_21(unittest.TestCase):
-    """R38.21 Cached open results exclude awarded, withdrawn and cancelled lots after their status changes."""
+    """R38.21 Cached open IDs are rechecked so awarded, withdrawn or cancelled lots are dropped before serving."""
 
     def test_a_original(self):
         self.assertEqual(V.serve_open(CACHE, F.ledger()), {"results": CACHE["ids"], "evicted": {},
@@ -50,7 +50,7 @@ def archive():
 
 
 class TestR38_22(unittest.TestCase):
-    """R38.22 A permitted historical address still shows the archived invitation and its closure."""
+    """R38.22 An allowed old address opens the archived notice with its closing events, never the newer round."""
 
     def test_a_original(self):
         view = V.resolve_historical(OLD, {}, archive(), ALLOWED, RELATIONS)
@@ -116,7 +116,7 @@ CASE = {"id": "LIFE-1", "origin": "field", "order": "ORD-35-WB", "event": EVENT}
 
 
 class TestR38_24(unittest.TestCase):
-    """R38.24 A simulated withdrawal leaves real-world verification pending until an official order matches."""
+    """R38.24 A simulated case never counts as live verified; it waits for a matching official order."""
 
     def test_a_original(self):
         self.assertEqual(V.verify_live(CASE, ORDERS), {"case": "LIFE-1", "label": "field", "live_verified": False,

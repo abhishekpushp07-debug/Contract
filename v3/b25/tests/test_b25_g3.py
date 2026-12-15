@@ -174,7 +174,7 @@ class TestB25_15(B25Case):
 
 
 class TestGroupB25_3(B25Case):
-    """B25-3 A common platform format cannot infer shared reuse permission."""
+    """B25-3 AP and TS feeds share a listing format, yet each host's reuse grant is decided and applied on its own."""
 
     def test_group_check(self):
         out = run_g3()

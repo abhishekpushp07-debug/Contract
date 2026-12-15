@@ -15,7 +15,7 @@ def _at(stamp):
 
 
 def sppp_coverage(sppp_rows, eproc_rows, details):
-    """B23.01 Left join dated SPPP rows to eProcurement by issuer and bid; online only with detail evidence."""
+    """B23.01 Keep every dated SPPP row, attach its eProc twin if any; confirm online bidding only with evidence."""
     index = {}
     for row in eproc_rows:
         index.setdefault((row["issuer"], ref_key(row["bid"])), []).append(row["eproc_id"])
@@ -38,7 +38,7 @@ def sppp_coverage(sppp_rows, eproc_rows, details):
 
 
 def district_table(invitation, schedule, districts):
-    """B23.02 One row per invitation, schedule line and district ID; every named district survives."""
+    """B23.02 Table rows keyed by invitation, line and district code; no schedule name is dropped."""
     table, seen = [], set()
     for line in schedule:
         for name in line["districts"]:
@@ -57,14 +57,18 @@ def district_table(invitation, schedule, districts):
             "districts": sorted({r["district"] for r in table})}
 
 
-HOUSING_WORDS = ("housing", "quarters", "residential")
+HOUSING_WORDS = ("housing", "quarters", "residential", "flats")
+STAFF_WORDS = ("staff", "quarters", "employee")
 
 
 def agency_buyer(tender, registry):
     """B23.03 Buyer from the contracting-party clause; staff housing is a scope class, never a buyer."""
     found = parties.resolve(tender, registry, "contracting_party")
     scope = tender.get("scope", "").casefold()
-    subject = "staff-housing" if any(w in scope for w in HOUSING_WORDS) else "other"
+    if any(w in scope for w in STAFF_WORDS):
+        subject = "staff-housing"
+    else:
+        subject = "housing" if any(w in scope for w in HOUSING_WORDS) else "other"
     return {"tender": tender["id"], "buyer": found["buyer"], "buyer_kind": found["buyer_kind"], "subject": subject,
             "title_mentions": found["mentions"].get("title", [])}
 

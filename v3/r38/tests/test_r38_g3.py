@@ -16,7 +16,7 @@ OTHER_NEW = F.retender("bsptcl-60", "60/2026-27", "Re-tender of NIT 34/2026-27 c
 
 
 class TestR38_11(unittest.TestCase):
-    """R38.11 A similar title without explicit re-invitation evidence leaves the replacement unconfirmed."""
+    """R38.11 Matching titles cannot confirm a replacement without the issuer's re-invitation wording."""
 
     def test_a_original(self):
         edge = R.confirm_edge(NEW, PRIOR)
@@ -42,7 +42,7 @@ class TestR38_11(unittest.TestCase):
 
 
 class TestR38_12(unittest.TestCase):
-    """R38.12 A separately numbered retender gets its own identity linked to the original invitation."""
+    """R38.12 A new official number gets a fresh tender key that points back to the first invitation."""
 
     def test_a_original(self):
         ids = R.Identities()

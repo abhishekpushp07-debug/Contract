@@ -13,7 +13,7 @@ def _rates(rows, fields):
 
 
 def field_loss(accepted, candidate, mapping):
-    """B30.11 Compare required columns and nonblank rates with the accepted scan before any deadline is replaced."""
+    """B30.11 Hold a scan for review when mapped columns vanish or blank out, before old deadlines are swapped."""
     reasons = [{"field": f, "reason": "column-missing", "column": mapping[f]}
                for f in REQUIRED if mapping[f] not in candidate["columns"]]
     rows = [{f: raw.get(mapping[f], "") for f in REQUIRED} for raw in candidate["rows"]]
@@ -53,7 +53,7 @@ def snapshot_hash(refs):
 
 
 def stale_snapshots(snapshots, board, repeats=3):
-    """B30.13 Identical consecutive snapshots go to review when an independent issuer board shows newer refs."""
+    """B30.13 Unchanged repeat snapshots go to review if the issuer board already lists later refs."""
     hashes = [snapshot_hash(s["refs"]) for s in snapshots]
     run = 1
     while run < len(hashes) and hashes[-run - 1] == hashes[-1]:
@@ -70,7 +70,7 @@ def stale_snapshots(snapshots, board, repeats=3):
 
 
 def correction_volume(route, history, current, second_board=None, active_median=3):
-    """B30.14 A sudden absence of corrections on a normally active route waits for an independent check."""
+    """B30.14 Zero corrections on a usually busy route are held until a second board is consulted."""
     unique = sorted({ref_key(c) for c in current})
     usual = median(history)
     active = usual >= active_median

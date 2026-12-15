@@ -58,7 +58,7 @@ class TestR39_16(unittest.TestCase):
 
 
 class TestR39_17(unittest.TestCase):
-    """R39.17 A recovery scan stays within the approved source, dates and request budget."""
+    """R39.17 Rescan pages are clipped to the approved window and stop when the request budget runs out."""
 
     APPROVAL = {"source": WATER, "start": "2026-12-02", "end": "2026-12-06", "max_requests": 3}
 

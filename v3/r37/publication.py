@@ -64,7 +64,7 @@ class Store:
             return "rolled_back"
 
     def rollback(self, tender, lot, reason):
-        """R37-exit Revert the affected projection to its predecessor and flag the deadline for confirmation."""
+        """R37-exit Put one lot back on its earlier revision and mark that deadline as awaiting confirmation."""
         def work():
             cur = self.effective(tender, lot)
             if cur is None or cur["predecessor"] is None:
@@ -104,7 +104,7 @@ class Store:
 
 
 class SearchIndex:
-    """R37.22 Search rows keyed by stable tender and package keys, upserted under a version guard."""
+    """R37.22 Search rows addressed by fixed tender/lot identifiers; an older revision never overwrites a newer one."""
 
     def __init__(self):
         self.rows = {}
@@ -244,7 +244,7 @@ def read_surface(kind, payload):
 
 
 def compare_surfaces(issuer, surfaces):
-    """R37.25 Compare the pinned issuer cutoff and lot scope with the API, search card and detail view."""
+    """R37.25 Check the pinned issuer cutoff and lot scope against each public surface (api, card, detail)."""
     mismatches = []
     for name in ("api", "card", "detail"):
         got = read_surface(name, surfaces[name])

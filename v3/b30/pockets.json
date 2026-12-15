@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9e584aee..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c0a2db89..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e7a49b2b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 41190829..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest f8183c8f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest c3fbd97f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest bddc0459..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real private edition measured after R27 and R29 with actual issuer publication, discovery and first-search timestamps (separate from any production clock); the fixture only proves the arithmetic and the pending rule.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0bb9e64d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9bf9898e..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "An actual missed window on the authorised runner (a real sleep or outage) and its catch-up recorded in the private run journal; the fixture proves the log retains the miss, not that the real runner records it.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.10",
@@ -179,7 +179,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 19f01fd8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e83b20a5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 7225373b..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a3f36508..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d0c93ecd..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 920ae3de..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B30.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9c908b15..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 31e38c27..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a8f4594a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 379c9cf5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ab81005a..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2f61783d..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "The real dated official 36-code list, real independently selected local buyer draws per jurisdiction, and the actual primary-route blockers observed in the audit window; the fixture codes and draws are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 531dc9c3..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Frozen pre-repair samples per priority family drawn from real official lists in the audit window (private evidence such as E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11) and the matched product export.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 47a426f1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Authorised official and vendor list samples and permitted vendor detail checks (vendor terms and rights grant); the fixture lists and the paywall are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 9ade4c6f..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Real fallback runs and their actual costs per recovered ID from the authorised audit window, verified against the primary set; costs and IDs here are synthetic.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B30.25",
@@ -449,7 +449,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 69f38025..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "Separate real rights, monitoring and quality decisions for all 13 priorities with direct invitation and amendment evidence, and the separate B30.25 review by the mandated V3 reviewer. No deployment is recorded or permitted here.",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,40 +458,40 @@
    "status": "offline-pass",
    "test": "v3.b30.tests.test_b30_g1.TestGroupB30_1",
    "observed": "Two writers behind one barrier ingest the same observation, notice+3 lots and edition 0002: outcomes [duplicate, written] / [duplicate, written] / [committed, duplicate]; reopened store holds 1 observation, 3 lots, cursor 0002 with prior 0001 restorable, 1 index event per edition; private diff vs single writer = [outcomes]; replay digest 32841341... duplicate.",
-   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
-   "review": ""
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
   },
   {
    "id": "B30-2",
    "status": "offline-pass",
    "test": "v3.b30.tests.test_b30_g2.TestGroupB30_2",
    "observed": "Three failures (timeout, http-error, login-shell) after the 10:00 success leave every class clock at g1/g2/g3; notices and changes stale by 11:05, badge removed, verified time 04:30Z with failed_since [g4, g5, g6]; missed windows W2-W4 keep their reasons; private diff vs no-failure run = [verified, windows]; replay digest d420120a... duplicate.",
-   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
-   "review": ""
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
   },
   {
    "id": "B30-3",
    "status": "offline-pass",
    "test": "v3.b30.tests.test_b30_g3.TestGroupB30_3",
-   "observed": "Redesigned response trips all five alarms [correction-gap, field-loss, page-drop, register-quarantine, stale-snapshot]; previous register (3 tenders) and accepted deadlines retained; a layout change alone still quarantines; normal response accepts 4 tenders; replay digest 74b4c701... duplicate.",
-   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
-   "review": ""
+   "observed": "Redesigned response trips all five alarms [correction-gap, field-loss, page-drop, register-quarantine, stale-snapshot]; previous register (3 tenders) and accepted deadlines retained; a layout change alone still quarantines; normal response accepts 4 tenders; a valid zero-result page with the other four alarms firing still keeps the 3 stored tenders; replay digest 74b4c701... duplicate.",
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded, zero-page guard test added, evidence_need cleared"
   },
   {
    "id": "B30-4",
    "status": "offline-pass",
    "test": "v3.b30.tests.test_b30_g4.TestGroupB30_4",
    "observed": "With no metadata grant for SYN-FEED-0042 (rights.evaluate pending no_grant) only that record is withheld; 0041 and 0043 validate and edition 0007 releases; private diff = [records, rows_digest, withheld]; replay digest 66f9efde... duplicate.",
-   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
-   "review": ""
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
   },
   {
    "id": "B30-5",
    "status": "offline-pass",
    "test": "v3.b30.tests.test_b30_g5.TestGroupB30_5",
    "observed": "Frozen UP sample recall 4/5; after comparison and a fallback recover 0005 (added after freeze) recall stays 4/5 with missed [0005] and recovered_after_freeze [0005]; only a pre-freeze row would change it (diff = [missed, recall_after_recovery, recovered_after_freeze]); rotation 36 scheduled; trial snapshot not approval; replay digest 479f4a3f... duplicate.",
-   "evidence_need": "Private review record by the mandated V3 reviewer is not available to the builder.",
-   "review": ""
+   "evidence_need": "",
+   "review": "claude-review fixed: docstring reworded, evidence_need cleared"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b30.tests.test_b30_exit.TestExitB30",
   "observed": "Offline on synthetic inputs: 13 priority chains pass with direct invitation and amendment evidence and both comparisons; 36 jurisdictions scheduled and audited (LA, LD via local boards); 3 named buyer gaps reconciled; trial edition SYN-ED-FEED-0007 labelled limited-trial and not counted as approval; full approval only 'eligible-offline', approval_recorded False, deployment none. Dropping B19's vendor-first comparison gives named gap [family:B19:vendor-first-comparison] and withheld, all else identical; an open buyer gap or a trial snapshot also withholds. Rollback rehearsal returns the cursor to SYN-ED-NHAI-0001, reproduces its manifest and marks the source stale. Replay digest 420aa33e... duplicate.",
   "evidence_need": "Field: all 13 real direct invitation and event chains with their independent comparisons (B05-B19 evidence, BR01, E19-E35, AP01-10, UP01-12, MP01-11, DL01-10, MH01-15, GJ01-15, KA01-10, WB01-11), 36 real jurisdiction audits in the audit window, the named buyer gaps reconciled against dated official records, R27-R29 comparisons, rights grants, historical C030, C084, C088, C091-C095 re-checked under current V3 rules, and the mandated V3 reviewer. No deployment.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

@@ -85,8 +85,11 @@ class TestR35_07(Case):
 
     def test_a_replay(self):
         first = self.run_original(self.ledger("one.db"))
-        self.run_original(self.ledger("two.db"))
+        book = self.ledger("two.db")
+        self.run_original(book)
+        book.observe(F.edition(parser_build="p2", poll_time="2026-11-30T06:00:00Z"))  # B: parser rerun
         self.assertEqual(digest(self.run_original(self.ledger("three.db"))), digest(first))
+        self.assertEqual(self.run_original(book), ([False] * 4, first[1]))  # same ledger: no duplicate count
 
 
 class TestR35_08(Case):

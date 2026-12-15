@@ -63,7 +63,7 @@ _CITED = re.compile(r"क्र\.?\s*(\d+)\s*/\s*(\d{4}(?:-\d{2})?)")
 
 
 def marathi_reference(corrigendum, references):
-    """B23.15 Fold Devanagari digits in the full cited string; match serial and year within the issuing office."""
+    """B23.15 Convert Devanagari numerals in the whole citation, then look up serial plus year in that office only."""
     folded = fold_digits(corrigendum["cited"])
     found = _CITED.search(folded)
     if not found:

@@ -2,6 +2,7 @@
 import unittest
 
 from v3.r29 import detail as X
+from v3.r29 import firstview as V
 from v3.r29 import fixtures as F
 from v3.r29.core import Rejected, digest
 
@@ -22,10 +23,18 @@ class TestR29_11(unittest.TestCase):
     def test_b_changed(self):
         base = self.run_original()
         notices = F.detail_notices()
+        hits = V.search({"id": "E-SYN", "notices": notices}, {"district": "br-gaya"})
+        matches = hits["lots"]["BCD-301"]
+        self.assertEqual(matches, ["02", "03"])
         notices[0]["lots"].reverse()
         self.assertEqual([lot["id"] for lot in notices[0]["lots"]], ["03", "02", "01"])
-        opened = X.open_detail("/notice/BCD-301?lot=02", notices)
-        self.assertEqual(opened, base)
+        # The second matching lot (03) opens by ID; list position 2 would now give lot 01.
+        href = X.detail_link("BCD-301", matches[1])
+        self.assertEqual(href, "/notice/BCD-301?lot=03")
+        self.assertEqual(X.open_detail(href, notices), {"state": "open", "notice": "BCD-301", "lot": "03",
+                                                        "title": "Synthetic hostel block C",
+                                                        "default_used": False})
+        self.assertEqual(X.open_detail("/notice/BCD-301?lot=02", notices), base)
         # Default only when no lot is named, and it is the lowest lot ID, not list position.
         self.assertEqual(X.open_detail("/notice/BCD-301", notices)["lot"], "01")
         missing = X.open_detail("/notice/BCD-301?lot=09", notices)

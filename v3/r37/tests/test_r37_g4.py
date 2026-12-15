@@ -45,7 +45,7 @@ def summary():
 
 
 class TestR37_17(unittest.TestCase):
-    """R37.17 A revised turnover threshold replaces the earlier figure in the financial summary."""
+    """R37.17 Doubling the turnover floor rebuilds the financial summary with the new figure only."""
 
     def test_a_original(self):
         fin = summary()
@@ -107,7 +107,7 @@ class TestR37_18(unittest.TestCase):
 
 
 class TestR37_19(unittest.TestCase):
-    """R37.19 Without a cited grant of amendment authority an answer stays an advisory note."""
+    """R37.19 A reply with no cited power to amend is kept as a note and leaves the terms alone."""
 
     def test_a_original(self):
         out, verdict = R.apply_answer(F.terms(), F.answer(), F.grants())
@@ -144,7 +144,7 @@ UNREADABLE = {"id": "COR-5", "text": "", "confidence": 0.31}
 
 
 class TestR37_20(unittest.TestCase):
-    """R37.20 An unreadable replacement clause suspends the dependent summary instead of keeping the old one."""
+    """R37.20 A replacement clause that cannot be read holds the dependent field rather than showing the old text."""
 
     def test_a_original(self):
         state, got = held(READABLE)
@@ -177,15 +177,18 @@ def revise_turnover(replacement):
     _, binding = R.apply_answer(F.terms(), F.answer(id="COR-5", term="turnover", value="INR 5 crore",
                                                     text=replacement["text"]), F.grants())
     verdict = None
-    if binding == "amended" and req.replace("4.3", replacement) == "verified":
-        verdict = fin.amend("turnover", R.turnover_rule(replacement["text"], "COR-5 item 1"))
+    if binding == "amended":
+        if req.replace("4.3", replacement) == "verified":
+            verdict = fin.amend("turnover", R.turnover_rule(replacement["text"], "COR-5 item 1"))
+        else:
+            fin.suspend("turnover", "4.3")
     return {"advisory": [advisory, terms["notes"][0]["flag"]], "binding": binding, "verdict": verdict,
             "financial": fin.summary, "requirements": req.summary(), "experience": group,
             "emd": cond.current("2026-12-11")}
 
 
 class TestGroupR37_4(unittest.TestCase):
-    """R37-4 A revised turnover rule invalidates the prior summary; replay is unchanged."""
+    """R37-4 A binding turnover corrigendum retires the old figure from both summaries, or holds them if unreadable."""
 
     def test_group(self):
         with tempfile.TemporaryDirectory() as root:
@@ -201,6 +204,13 @@ class TestGroupR37_4(unittest.TestCase):
             unreadable = revise_turnover(UNREADABLE)
             self.assertEqual(unreadable["requirements"]["turnover"]["state"], "suspended")
             self.assertIsNone(unreadable["verdict"])
+            self.assertEqual(unreadable["financial"]["turnover"], {"state": "suspended", "value": None, "pending": ["4.3"]})
+            self.assertEqual(unreadable["financial"]["net_worth"], got["financial"]["net_worth"])
+            self.assertNotIn("2,50,00,000", str(unreadable["financial"]))
+            fin = summary()
+            fin.suspend("turnover", "4.3")
+            self.assertEqual(fin.amend("turnover", R.turnover_rule(READABLE["text"], "COR-5 item 1")), "replaced")
+            self.assertEqual(fin.summary["turnover"], got["financial"]["turnover"])
             diff = {"turnover": [F.TURNOVER, READABLE["text"]], "summary": got["financial"]["turnover"]}
             record = PrivateRecord(root)
             self.assertEqual([record.write("r37-4-diff", diff),

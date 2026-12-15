@@ -128,7 +128,7 @@ class TestB28_03(B28Case):
 
 
 class TestB28_04(B28Case):
-    """B28.04 A civic notice verified on a district board stays available during a state register interruption."""
+    """B28.04 District-board civic index entries ignore the state register check result."""
 
     def test_a_original(self):
         out = run_04()

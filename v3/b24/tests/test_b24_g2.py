@@ -173,10 +173,18 @@ class TestB24_10(B24Case):
         self.assertEqual(out["original"], original["original"])
         self.assertEqual(out["revisions"], original["revisions"])
         self.assertEqual(out["stale_listings"], [{"listing": "OD-L2", "field": "effective_date", "shows": "2026-12-01",
-                                                  "kept": "2026-12-15", "revision": 1}])
+                                                  "kept": "2026-12-15", "revision": 1,
+                                                  "reason": "observed-after-revision"}])
         self.assertEqual(out["current"]["closing_date"], original["current"]["closing_date"])
         self.assertEqual(out["observations"], ["OD-L1", "OD-L2"])
         self.assertEqual(O.observe_listing(out, F.OD_LISTING_2), out)
+        older = dict(F.OD_LISTING_2, id="OD-L0", observed_on="2026-11-15")
+        late = O.observe_listing(original, older)
+        self.assertEqual(late["current"]["effective_date"], "2026-12-15")
+        self.assertEqual(late["revisions"], original["revisions"])
+        self.assertEqual(late["stale_listings"], [{"listing": "OD-L0", "field": "effective_date", "shows": "2026-12-01",
+                                                   "kept": "2026-12-15", "revision": 1,
+                                                   "reason": "observed-before-revision"}])
         err = self.rejected(O.transcribe_annexure, F.od_annexure(page=None))
         self.assertEqual((err.reason, err.detail), ("page-evidence-missing", {"annexure": "SYN-OD-ANNEX-A1"}))
 
@@ -186,7 +194,7 @@ class TestB24_10(B24Case):
 
 
 class TestGroupB24_2(B24Case):
-    """B24-2 An Odia-language annexure may change the effective date; older listings do not roll it back."""
+    """B24-2 Odia annexure dates carry into the record and no earlier listing restores the old date."""
 
     def test_group_check(self):
         out = run_g2()

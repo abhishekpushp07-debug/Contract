@@ -117,13 +117,18 @@ class TestR39_03(unittest.TestCase):
 
     def test_b_changed(self):
         import socket
+        import urllib.request
         from unittest import mock
         s = store(acquisition=[])
         sibling = s.submit("S9", F.form())
         before = digest(s.cases[sibling["reference"]])
-        with mock.patch.object(socket.socket, "connect", side_effect=AssertionError("network used")) as net:
+        no_net = AssertionError("network used")
+        with mock.patch.object(socket.socket, "connect", side_effect=no_net) as net, \
+                mock.patch.object(socket, "getaddrinfo", side_effect=no_net) as dns, \
+                mock.patch.object(socket, "create_connection", side_effect=no_net) as conn, \
+                mock.patch.object(urllib.request, "urlopen", side_effect=no_net) as fetch:
             got = self.run_ref(s, url="https://water.bihar-example.invalid/tenders/notice-15")
-        self.assertEqual(net.call_count, 0)
+        self.assertEqual((net.call_count, dns.call_count, conn.call_count, fetch.call_count), (0, 0, 0, 0))
         report = s.cases[got["reference"]]["report"]
         self.assertEqual(report["url"], {"text": "https://water.bihar-example.invalid/tenders/notice-15",
                                          "verified": False})

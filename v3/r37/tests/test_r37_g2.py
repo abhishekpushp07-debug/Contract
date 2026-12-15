@@ -19,7 +19,7 @@ def state(sched):
 
 
 class TestR37_06(unittest.TestCase):
-    """R37.06 An explicit all-package extension reaches every applicable lot exactly once."""
+    """R37.06 A whole-tender extension lands once on each lot it still applies to, never twice."""
 
     def run_order(self, order):
         sched, other = C.LotSchedule(F.tender()), C.LotSchedule(F.tender("TND-8"))
@@ -98,7 +98,7 @@ def index():
 
 
 class TestR37_08(unittest.TestCase):
-    """R37.08 Moving a cutoff one minute beyond the window removes it from closing-soon results."""
+    """R37.08 A cutoff pushed one minute past the chosen window drops out of the closing-soon list."""
 
     def test_a_original(self):
         idx = index()
@@ -129,7 +129,7 @@ TENDERS = {"TND-1": {"utc": "2026-12-21T09:30:00Z", "precision": "minute", "veri
 
 
 class TestR37_09(unittest.TestCase):
-    """R37.09 At exactly the verified cutoff an ordinary open tender leaves active results."""
+    """R37.09 Once the clock equals the verified cutoff, an ordinary tender is no longer listed as active."""
 
     def test_a_original(self):
         res = C.ActiveResults(TENDERS)
@@ -184,7 +184,7 @@ class TestR37_10(unittest.TestCase):
 
 
 class TestGroupR37_2(unittest.TestCase):
-    """R37-2 An extension for lot two cannot reopen lot one; replay is unchanged and records are written once."""
+    """R37-2 A lot-two-only extension leaves the already closed first lot closed; replay is unchanged."""
 
     def scenario(self, root):
         sched = C.LotSchedule(F.tender(lots=("L1", "L2"), cancelled=()))

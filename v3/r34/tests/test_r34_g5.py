@@ -31,7 +31,7 @@ def locators():
 
 
 class TestR34_21(unittest.TestCase):
-    """R34.21 Experience, turnover and other conditions stay identifiable when one section lacks evidence."""
+    """R34.21 The three fixed sections are all kept; one with no matching clause shows an explicit gap."""
 
     def test_a_original(self):
         got = D.card(F.NOTICE, "1", public_rules())
@@ -88,7 +88,7 @@ class TestR34_22(unittest.TestCase):
 
 
 class TestR34_23(unittest.TestCase):
-    """R34.23 The BRLPS card cites the governing clarification and its own date for trusts and societies."""
+    """R34.23 Trust and society eligibility follows the later clarification, dated from its printed order."""
 
     def run_original(self, record=F.CLARIFICATION_RECORD):
         return D.governing(F.invitation_doc(), [(F.clarification_doc(), record)], TOPIC)
@@ -108,8 +108,8 @@ class TestR34_23(unittest.TestCase):
         got = self.run_original(dict(F.CLARIFICATION_RECORD, date="2026-03-02"))  # invitation date substituted
         self.assertEqual((got["governing"]["date"], got["warnings"]), ("2026-03-20", ["register_date_mismatch"]))
         self.assertEqual(got["governing"]["date_citation"], base["governing"]["date_citation"])
+        self.assertEqual((got["base"], got["invitation_date"]), (base["base"], base["invitation_date"]))  # sibling
         invitation = F.invitation_doc()
-        self.assertEqual(invitation.text("2.5"), "Average annual turnover shall be at least ₹50 lakh.")  # sibling
         printed = D.governing(invitation, [(F.clarification_doc("02.03.2026"), F.CLARIFICATION_RECORD)], TOPIC)
         self.assertEqual((printed["state"], printed["reason"], printed["text"]),
                          ("withheld", "clarification_not_after_invitation", None))
@@ -122,7 +122,7 @@ class TestR34_23(unittest.TestCase):
 
 
 class TestR34_24(unittest.TestCase):
-    """R34.24 An illegible clause and a legible but unchecked clause carry distinct warnings."""
+    """R34.24 A scanned unreadable clause and a readable one awaiting a check get different warning codes."""
 
     def view(self, reviews):
         packet = F.scanned_doc()

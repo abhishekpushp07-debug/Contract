@@ -17,7 +17,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8273f7d5..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a successful Jharkhand department query (office ID, dated start/end, matched notice reference). Synthetic offices and references prove only the code.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.02",
@@ -35,7 +35,7 @@
     "A2": "untouched original replayed on fresh state: equal digest fb93a1eb..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted Jharkhand construction invitation with a works schedule and signed division address.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.03",
@@ -53,7 +53,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 0110e452..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real parent/controlling-authority records of Jharkhand mineral and rural bodies and of a central coal subsidiary's local branch (dated official list).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.04",
@@ -71,7 +71,7 @@
     "A2": "untouched original replayed on fresh state: equal digest d940f421..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real sample of Jharkhand district procurement registers and archives with original publication dates (local sample, gap log).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.05",
@@ -89,7 +89,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a26afcfc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a known real Jharkhand change (corrigendum) with its cited original ID and saved amendment-access evidence.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.06",
@@ -107,7 +107,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3b59ddb3..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: frozen Odisha department reference sets compared with real Odisha e-procurement records for the same window.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.07",
@@ -125,7 +125,7 @@
     "A2": "untouched original replayed on fresh state: equal digest e4b4aecc..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha water or works notice with its schedule rows and engineer contact block.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.08",
@@ -143,7 +143,7 @@
     "A2": "untouched original replayed on fresh state: equal digest a092d393..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha mining or industrial corporation equipment invitation and its supervising-department record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.09",
@@ -161,7 +161,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 1aefb321..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odisha municipal notice and its district-board copy (signature, reference, issue year, both URLs).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.10",
@@ -170,16 +170,16 @@
    "test": "v3.b24.tests.test_b24_g2.TestB24_10",
    "predict": {
     "A": "Odia annexure (page 2) moves effective date 2026-12-01 to 2026-12-15, revision linked to listing OD-L1, glyphs kept",
-    "B": "listing refreshed after the annexure still shows Dec 1: logged stale, current stays Dec 15, original kept",
+    "B": "listing refreshed after the annexure still shows Dec 1: logged stale, current stays Dec 15, original kept; an older listing (observed before the annexure took effect) processed late is also logged, never applied",
     "A2": "same digest, duplicate receipt, no new write"
    },
    "observed": {
     "A": "current effective 2026-12-15, original 2026-12-01, revision 1 with source glyphs and takes_effect 2026-11-20; reapply is a no-op",
-    "B": "current 2026-12-15; revisions identical; stale_listings [OD-L2 shows 2026-12-01]; closing date unchanged; missing page rejected page-evidence-missing",
+    "B": "current 2026-12-15; revisions identical; stale_listings [OD-L2 shows 2026-12-01, observed-after-revision]; late OD-L0 observed 2026-11-15 logged observed-before-revision, current stays 2026-12-15, revisions stay 1; closing date unchanged; missing page rejected page-evidence-missing",
     "A2": "untouched original replayed on fresh state: equal digest d9116112..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Odia-language annexure with its dated clause and page, and the earlier and refreshed Odisha listings.",
-   "review": ""
+   "review": "claude-review fixed: late older listing no longer rolls back"
   },
   {
    "id": "B24.11",
@@ -197,7 +197,7 @@
     "A2": "untouched original replayed on fresh state: equal digest aded00ce..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real dated West Bengal migration order naming authorities and cutovers, and dated notices on both publishing systems.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.12",
@@ -215,7 +215,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 84bc9563..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a permitted signed West Bengal departmental invitation captured on both hosts with each host's record ID.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.13",
@@ -233,7 +233,7 @@
     "A2": "untouched original replayed on fresh state: equal digest be5701c1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed local-body irrigation invitation in West Bengal and the scheme sponsor record.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.14",
@@ -251,7 +251,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 3bd7ddbf..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: real district and city corporation postings with signed notices of a development authority and a city corporation.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.15",
@@ -269,7 +269,7 @@
     "A2": "untouched original replayed on fresh state: equal digest ee5020e4..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real West Bengal correction published in Bengali and English with printed amendment number and issue date.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.16",
@@ -287,7 +287,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 2cc7d7e1..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: the real Andaman and Nicobar administration tender route (legacy address, redirect path, public listing with a dated UT result).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.17",
@@ -305,7 +305,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8d2a1274..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: an allowed real island supply notice with its delivery schedule.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.18",
@@ -323,7 +323,7 @@
     "A2": "untouched original replayed on fresh state: equal digest af241ec0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real signed Andaman port repair bid and the shipping department's republished copy.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.19",
@@ -341,7 +341,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 96659104..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real Sri Vijaya Puram municipal invitation and its repeat on a district board.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.20",
@@ -359,7 +359,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 53656a6c..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "A real observation in the independent audit window through a permitted route (B04 + route rights), kept in the private per-area register: a real updated island delivery schedule with consignment IDs, islands and the bid deadline.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.21",
@@ -377,7 +377,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 343109c0..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B24.22",
@@ -395,7 +395,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 12cc91b8..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.23",
@@ -413,7 +413,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 8cb193ab..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded"
   },
   {
    "id": "B24.24",
@@ -431,7 +431,7 @@
     "A2": "untouched original replayed on fresh state: equal digest 37526692..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24.25",
@@ -440,16 +440,16 @@
    "test": "v3.b24.tests.test_b24_g5.TestB24_25",
    "predict": {
     "A": "6 sampled across 4 channels: 2 present, 2 missing, 1 inaccessible register, 1 script review; reconciles",
-    "B": "removing the review flag from the unresolved Bengali match is corrected back to script review; totals unchanged",
+    "B": "removing the review flag from the unresolved Bengali match is corrected back to script review; totals unchanged; a pair ruled different lands in missing, ruled same in present",
     "A2": "same digest, duplicate receipt, no new write"
    },
    "observed": {
     "A": "totals {6, 2, 2, 1, 1}; wb-district script_review [I3]; jh inaccessible [REG-JH-DUMKA]; reconciles true",
-    "B": "corrected_flags [I3]; channels and totals identical; missing without confirmed eligibility rejected; short frame shows unreconciled",
+    "B": "corrected_flags [I3]; channels and totals identical; ruled-different I3 in wb missing (totals missing 3, script_review 0, no correction); ruled-same I3 in present; missing without confirmed eligibility rejected; short frame shows unreconciled",
     "A2": "untouched original replayed on fresh state: equal digest 881e24d6..., ledger returns duplicate, one receipt"
    },
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: page-review rulings respected"
   }
  ],
  "checks": [
@@ -459,7 +459,7 @@
    "test": "v3.b24.tests.test_b24_g1.TestGroupB24_1",
    "observed": "Coal subsidiary Ranchi area office excluded from the roster although signed in Ranchi; its notice outside the state sample (Q3 count 1 either way); private diff touches only excluded and levels; orphaned parent gives unverified; replay digest 93c171c6... duplicate.",
    "evidence_need": "Real Jharkhand parent/controller records for state mineral and rural bodies and a real central coal subsidiary branch notice in the audit window (per-area register, review record).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24-2",
@@ -467,7 +467,7 @@
    "test": "v3.b24.tests.test_b24_g2.TestGroupB24_2",
    "observed": "Odia annexure sets effective date 2026-12-15 over 2026-12-01, stale listing OD-L2 logged, Odia glyphs kept; ASCII-digit copy differs only in glyphs; replay digest 1b828684... duplicate.",
    "evidence_need": "A real Odia-language annexure changing an Odisha effective date with page evidence and the older and refreshed listings in the audit window.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24-3",
@@ -475,23 +475,23 @@
    "test": "v3.b24.tests.test_b24_g3.TestGroupB24_3",
    "observed": "Development authority and city corporation with the same title and full ID stay two notices, two citation keys, two buyers; private diff vs distinct titles is titles only; replay digest 413b0229... duplicate.",
    "evidence_need": "Real similarly titled West Bengal development authority and municipal postings with signed notices, observed on permitted routes in the audit window.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "B24-4",
    "status": "field-pending",
    "test": "v3.b24.tests.test_b24_g4.TestGroupB24_4",
-   "observed": "Notice from a Kolkata liaison office keeps CN-1 South Andaman and CN-2 Car Nicobar delivery points through a shipping republication and a CN-2 window extension; blank deliver-to refused rather than filled from the office; replay digest 7f307d5f... duplicate.",
+   "observed": "Notice from a Kolkata liaison office keeps CN-1 South Andaman and CN-2 Car Nicobar delivery points through a shipping republication and a CN-2 window extension; blank deliver-to refused rather than filled from the office; private diff against the unextended run is only [state_digest, windows]; replay digest 7f307d5f... duplicate.",
    "evidence_need": "A real island supply or works notice issued from a mainland office with its island delivery schedule, and the public UT listing route, in the audit window.",
-   "review": ""
+   "review": "claude-review fixed: docstring reworded, private diff"
   },
   {
    "id": "B24-5",
    "status": "offline-pass",
    "test": "v3.b24.tests.test_b24_g5.TestGroupB24_5",
-   "observed": "Odia 147->148 and Bengali 19 vs 18 mismatches end as review items (queue with page cites), missing stays [GA-OD-2], inaccessible register and ineligible notice reported apart; totals reconcile; replay digest 5a461182... duplicate.",
+   "observed": "Odia 147->148 and Bengali 19 vs 18 mismatches end as review items (queue with page cites), missing stays [GA-OD-2] in report, check_local and counted; inaccessible register and ineligible notice reported apart; totals reconcile; with GA-OD-1 ruled different report and counted both show missing [GA-OD-1, GA-OD-2] and review [GA-BN-1]; replay digest 5a461182... duplicate.",
    "evidence_need": "",
-   "review": ""
+   "review": "claude-review fixed: rulings threaded, docstring reworded"
   }
  ],
  "exit": {
@@ -500,6 +500,6 @@
   "test": "v3.b24.tests.test_b24_exit.TestExitB24",
   "observed": "Offline on synthetic inputs: 8 routes (government and local for JH, OD, WB, AN) verified by rights.evaluate link+metadata grants and a dated area result; island delivery CN-1 Sri Vijaya Puram/South Andaman from Chennai depot plus Little Andaman and Car Nicobar assignments; WB development authority and city corporation kept distinct, coal subsidiary outside the JH roster; Bengali and Odia glyphs preserved. AN login redirect gives incomplete [AN/government]; withdrawn OD-local terms give [OD/local] pending; a missing island destination stays unresolved (rollback). Replay digest bad5880e... duplicate.",
   "evidence_need": "Field: a permitted government and a local route per jurisdiction (Jharkhand, Odisha, West Bengal, Andaman and Nicobar) observed in the independent audit window with dated route rights, a real island delivery example, the private per-area register, local sample and gap log (historical C024, C026, C038, C072 re-checked under current V3 rules), and the mandated V3 reviewer.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

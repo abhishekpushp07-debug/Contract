@@ -17,7 +17,7 @@
     "A2": "digest equal, 3 unique IDs"
    },
    "evidence_need": "The B30.01-05 provisional snapshot as a verified current edition with a current pointer; none exists here. Site (RUN_BROWSER=1, port 3129): a fresh visit opens the single archived sample ('Archived sample · 11 Dec 2026 UTC · No live listings') and the API answers 400 to edition=current. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.02",
@@ -35,7 +35,7 @@
     "A2": "digest equal; cache runs 1, entries 1"
    },
    "evidence_need": "A second (current) edition from the B30 snapshot; the site serves one archive only and has no archive choice control (Site (RUN_BROWSER=1, port 3129): 0 archive buttons/links; API rejects view=archive with 400). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.03",
@@ -53,7 +53,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real edition manifests (channels per edition) from the B30 snapshot. Site (RUN_BROWSER=1, port 3129): the coverage link is '/coverage' with no edition ID and /api/v1/coverage has no edition manifest or contributing-source field. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.04",
@@ -71,7 +71,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: /?state=Bihar&district=Saharsa&buyer=<BSBCCL> -> open card -> Back keeps State 'Bihar', district 'Saharsa', Department 'Bihar State Building Construction Corporation Ltd.' and their chips.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.05",
@@ -89,7 +89,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A current edition pointer in the product (B30 snapshot); the held site has no current feed to lose. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.06",
@@ -107,7 +107,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129): cards are keyed by data-tender-id and show '.reference' beside '.buyer'; the sample has no shared reference to observe.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.07",
@@ -125,7 +125,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A verified railway lot with a Bihar worksite and a third-party bidding portal (the public sample has no national-issuer Bihar work; all fixture records are synthetic). Site (RUN_BROWSER=1, port 3129): cards show buyer and worksite but no bidding-portal field. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.08",
@@ -143,7 +143,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Per-amount evidence locators in the snapshot records. Site (RUN_BROWSER=1, port 3129): unknown amounts read 'Unconfirmed' (never ₹0) but cards show no per-amount evidence locator. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.09",
@@ -161,7 +161,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A real lot with two authoritative closing times (none in the sample). Code reading of app/records.tsx: the card prints 'Conflicting dates' without listing the values or their sources (no countdown exists). Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.10",
@@ -179,7 +179,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real check logs by source and check type from authorised B30 collection runs. Site (RUN_BROWSER=1, port 3129): one 'Last checked' time per tender, not split by check type. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.11",
@@ -188,16 +188,16 @@
    "test": "v3.r29.tests.test_r29_g3.TestR29_11",
    "predict": {
     "A": "/notice/BCD-301?lot=02 opens lot 02",
-    "B": "lot list reversed: lot 02 still opens; no lot -> lowest ID; missing lot -> lot_not_found",
+    "B": "district br-gaya matches lots 02,03; lot list reversed: link to 2nd match opens lot 03 by ID; lot 02 still opens; no lot -> lowest ID; missing lot -> lot_not_found",
     "A2": "same digest"
    },
    "observed": {
     "A": "open BCD-301 lot 02 'Synthetic hostel block B', default_used False",
-    "B": "identical result after reversal; default 01; lot 09 -> lot_not_found with lot None; sibling UPP-302 unchanged",
+    "B": "search matches ['02','03']; after reversal ?lot=03 opens 'Synthetic hostel block C', default_used False (positional lookup would give 01); ?lot=02 identical to A; default 01; lot 09 -> lot_not_found with lot None; sibling UPP-302 unchanged",
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: /?tender=bsbccl-nit04-2026&lot=02 opens with 'Lot 02 · Saharsa' pressed and the museum lot heading.",
-   "review": ""
+   "review": "claude-review fixed: B opens 2nd search-matched lot 03 after reversal"
   },
   {
    "id": "R29.12",
@@ -215,7 +215,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real notices from two issuers hosted on one shared portal with portal tender IDs (the sample carries printed references only). Site (RUN_BROWSER=1, port 3129): the detail shows Department, Source reference and Canonical ID; a hosting portal appears only as the BSBCCL bidding route and no portal tender ID is shown. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.13",
@@ -233,7 +233,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees on bsbccl-nit04-2026 lot 02: 'Notice issue date · 30 Apr 2026', deadline '22 Jun 2026 · 15:00 IST', 'Bid submission start · Unconfirmed'.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.14",
@@ -251,7 +251,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A real lot with two evidenced estimates (none in the sample). Code reading: the site detail has no grouped conflict listing for estimates. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.15",
@@ -269,7 +269,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129) agrees: after 'Load more', the last page-two card (meghalaya-boats-52433) was opened and Back left it in view and focused, cursor kept in the URL (the list stays mounted under the detail dialog, so the delayed response was exercised offline only).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.16",
@@ -287,7 +287,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "An owner-permitted register of official attachment URLs (rights grant) and real drawings by attachment ID and revision in the B30 snapshot; the archive has no drawings and links only to publisher PDFs.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.17",
@@ -305,7 +305,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real access classifications (public vs login-only) for snapshot documents. Site (RUN_BROWSER=1, port 3129): every document reads 'Source only'; there is no access classification or sign-in label. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.18",
@@ -323,7 +323,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Real link-only and unavailable documents in the snapshot. Site (RUN_BROWSER=1, port 3129): all documents render as 'Source only' links; only an unverified BOQ note exists for BSBCCL, no unavailable-file label. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.19",
@@ -341,7 +341,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A real unbroken portal reference and a tender-specific official bid link (the sample's route has no transaction URL). Site (RUN_BROWSER=1, port 3129) at 320 px: the longest sample reference 'F.TTDC/MISC/7(41)/89/P-1/4489' fits (scrollWidth 320) and 'Official source' sits at x 161-304; the exit notices also fit at 320 px.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.20",
@@ -359,7 +359,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129): 'Official source' (register page) is rendered separately from document links for all three exit notices on phone and desktop. Liveness of issuer pages was not checked (no network).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.21",
@@ -377,7 +377,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "The edition's checked-district list from the B30 snapshot. Site (RUN_BROWSER=1, port 3129): zero results read 'No matches in this archive' with a 'Check coverage' button; unchecked districts are not named. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.22",
@@ -395,7 +395,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Code reading of app/discovery.tsx: the zero-result panel offers 'Clear search and filters' and a district hint, but no one-step wider search that keeps the other criteria. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.23",
@@ -413,7 +413,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129): an aborted search shows 'Search is unavailable' with an unlimited 'Try again' button and no stated retry limit. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.24",
@@ -431,7 +431,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "Site (RUN_BROWSER=1, port 3129): typing 'Zila Parishad Saharsaa' shows 'No matching department names. Try part of a name.' and the dialog offers only Close, Clear department search and Browse National departments; no missing-department entry. Adopting the control in app/ or lib/ is held by the pre-R06 product hold (owner decision).",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29.25",
@@ -449,7 +449,7 @@
     "A2": "digest equal"
    },
    "evidence_need": "A real sampled query on the B30 private edition with permitted official evidence; the offline exit traces public-sample stand-ins only (not V3-verified).",
-   "review": ""
+   "review": "claude-review ok"
   }
  ],
  "checks": [
@@ -458,35 +458,35 @@
    "status": "offline-pass",
    "test": "v3.r29.tests.test_r29_g1.TestGroupR29_1",
    "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): the first view reads 'Archived sample · 11 Dec 2026 UTC · No live listings'; no unqualified live badge.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29-2",
    "status": "offline-pass",
    "test": "v3.r29.tests.test_r29_g2.TestGroupR29_2",
    "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): none of the 18 sample cards shows ₹0; unknown estimates and deposits read 'Unconfirmed'.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29-3",
    "status": "offline-pass",
    "test": "v3.r29.tests.test_r29_g3.TestGroupR29_3",
    "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): /?tender=no-such-tender shows 'This tender is unavailable · Try again'; lot 99 shows 'This lot is unavailable' with an explicit 'Show the first listed lot' button; the API answers 404 to both.",
-   "review": ""
+   "review": "claude-review ok"
   },
   {
    "id": "R29-4",
-   "status": "offline-pass",
+   "status": "field-pending",
    "test": "v3.r29.tests.test_r29_g4.TestGroupR29_4",
-   "evidence_need": "Independent V3 review of the private diff/review record. Verified source pages come with the B30 snapshot; issuer page liveness was not checked (no network).",
-   "review": ""
+   "evidence_need": "Offline control proves an expired or failed file falls back to the notice's canonical official page (https, no signature parameters), not that the page is a verified source: no source-verification register exists here. Verified source pages come with the B30.01-05 provisional snapshot; issuer page liveness was not checked (no network). Independent V3 review of the private diff/review record.",
+   "review": "claude-review fixed: downgraded to field-pending (no verified source register)"
   },
   {
    "id": "R29-5",
    "status": "offline-pass",
    "test": "v3.r29.tests.test_r29_g5.TestGroupR29_5",
-   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): a failed search reads 'Search paused / Search is unavailable / Try again' and a zero-match search '0 tenders / No matches in this archive'; the failure panel has no role=alert.",
-   "review": ""
+   "evidence_need": "Independent V3 review of the private diff/review record. Site (RUN_BROWSER=1, port 3129): a failed search reads 'Search paused / Search is unavailable / Try again' and a zero-match search '0 tenders / No matches in this archive'; the failure panel has no role=alert. Offline: the failed state offers Retry only while the bounded Retry view allows it; after the cap it offers edit_search and keeps the query (the site's unlimited 'Try again' remains a recorded shortfall).",
+   "review": "claude-review fixed: Retry action only while can_retry; stopped offers edit_search"
   }
  ],
  "exit": {
@@ -494,6 +494,6 @@
   "status": "field-pending",
   "test": "v3.r29.tests.test_r29_exit.TestExitR29",
   "evidence_need": "The B30.01-05 provisional private edition with V3-verified national, Bihar and other-state notices, checked on real phone and desktop devices, and the independent V3 reviewer. Offline stand-ins from the public sample (not V3-verified, one edition digest): iitk-boundary-38 (reviewed national label), bsbccl-nit04-2026 lot 02 (Bihar) and karaikal-roads-26 lot 26-01 (Puducherry); search hit, card and detail name the same lot, the file and notice page are separate and an expired file falls back to the notice page. Site (RUN_BROWSER=1, port 3129) at 320 px and 1280 px: each opens with its lot in the URL (Lot 02 / Lot 26-01 pressed), 'Official source' inside the viewport, no horizontal scroll, asOf 2026-12-11.",
-  "review": ""
+  "review": "claude-review ok"
  }
 }

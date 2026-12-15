@@ -75,6 +75,9 @@ class TestR30_07(unittest.TestCase):
 
     def test_a_replay(self):
         first = self.run_airport(F.airport()[1])
+        documents = F.airport()[1]
+        del documents["D-DBR"]["clauses"]["work_location"]
+        self.assertEqual(self.run_airport(documents)["local"], [])  # B between the two runs
         again = self.run_airport(F.airport()[1])
         self.assertEqual(digest(again), digest(first))
         self.assertEqual(len(again["local"]), 1)
@@ -143,7 +146,12 @@ class TestR30_10(unittest.TestCase):
 
     def test_a_replay(self):
         first = G.field_tally(F.field_rows())
-        self.assertEqual(digest(G.field_tally(F.field_rows())), digest(first))
+        rows = F.field_rows()
+        rows[1]["evidence_locator"] = None
+        self.assertEqual(G.field_tally(rows)["checked"], 2)  # B between the two runs
+        again = G.field_tally(F.field_rows())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["checked"], 3)
 
 
 class TestGroupR30_2(unittest.TestCase):

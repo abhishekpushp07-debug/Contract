@@ -7,7 +7,7 @@ from v3.b23.tests.base import B23Case
 
 D01 = "aeff470503db0146823406da3507e744529e3f2f192696f3ac3bbecf86299022"
 D02 = "4d33ad934353ce381fd9dc1b585639f8edfdca7fe8e19f079a66040655e4c97e"
-D03 = "34a35ac98eb52c71426f9db234fa791ffcd8d1fab5961d8df9d758ff6c0abd4b"
+D03 = "015063b726df42ec08812d64559f07071d67c3d662d63afc82909d71a271f272"
 D04 = "1f624756b9d8d276392009b5234dbf6d8312ea5ddd772549b71db4dfb98bbe45"
 D05 = "bb06c799489cea9e6c1d2343edc7e257b6ed753b8b18381c49802ebc5fbb9efc"
 DG1 = "9a256a47509dafcc4b6456382a1b5df623de6848bf61e691789be592c812f113"
@@ -38,7 +38,7 @@ def run_g1():
 
 
 class TestB23_01(B23Case):
-    """B23.01 An SPPP publication missing from eProcurement stays visible with online submission unconfirmed."""
+    """B23.01 Dropping the eProc match leaves the SPPP row listed, with online bidding not confirmed."""
 
     def test_a_original(self):
         out = run_01()
@@ -62,12 +62,13 @@ class TestB23_01(B23Case):
         self.assertEqual((err.reason, err.detail), ("undated-sppp-row", {"row": "SYN-SPPP#1"}))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-01", run_01, D01)
+        again = self.assert_replay("b23-01", run_01, D01,
+                                   between=lambda: run_01(drop=("SYN-RJEP-2026-0412",)))
         self.assertEqual(again["coverage"]["matched"], 3)
 
 
 class TestB23_02(B23Case):
-    """B23.02 Every district named in a water scheme schedule survives under a single invitation."""
+    """B23.02 Adding a district to a schedule line adds one table row; the invitation count stays at one."""
 
     def test_a_original(self):
         out = run_02()
@@ -90,18 +91,19 @@ class TestB23_02(B23Case):
         self.assertEqual((err.reason, err.detail["name"]), ("unknown-district", "Nowhere"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-02", run_02, D02)
+        again = self.assert_replay("b23-02", run_02, D02,
+                                   between=lambda: run_02(third=True))
         self.assertEqual(len(again["table"]), 3)
 
 
 class TestB23_03(B23Case):
-    """B23.03 A mineral agency procuring staff housing remains the buyer despite the housing subject."""
+    """B23.03 The mines corporation keeps the buyer slot when its works are staff quarters with a scheme title."""
 
     def test_a_original(self):
         mining, housing = run_03()
         self.assertEqual((mining["buyer"], mining["buyer_kind"], mining["subject"], mining["title_mentions"]),
                          ("RJ-MINES", "mineral", "staff-housing", []))
-        self.assertEqual((housing["buyer"], housing["subject"]), ("RJ-RHB", "staff-housing"))
+        self.assertEqual((housing["buyer"], housing["subject"]), ("RJ-RHB", "housing"))
         self.assertEqual(digest(run_03()), D03)
 
     def test_b_changed(self):
@@ -115,12 +117,13 @@ class TestB23_03(B23Case):
         self.assertEqual(err.reason, "no-binding-clause")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-03", run_03, D03)
+        again = self.assert_replay("b23-03", run_03, D03,
+                                   between=lambda: run_03(scheme_title=True))
         self.assertEqual(again[0]["buyer"], "RJ-MINES")
 
 
 class TestB23_04(B23Case):
-    """B23.04 A city board invitation missing from the district index appears in the local comparison."""
+    """B23.04 A board reference the district list lacks is reported as absent by the frozen city check."""
 
     def test_a_original(self):
         out = run_04()
@@ -129,23 +132,24 @@ class TestB23_04(B23Case):
         self.assertEqual(digest(out), D04)
 
     def test_b_changed(self):
-        sample_before = digest(F.city_sample())
+        original = run_04()
         out = run_04(omit=("JDA/2026-27/35",))
         self.assertEqual(out["missing_from_district"], ["JDA/2026-27/35"])
         self.assertEqual(out["matched"], ["JDA/2026-27/31", "JDA/2026-27/32"])
         self.assertEqual(out["rows"][2], {"ref": "JDA/2026-27/35", "status": "missing-from-district"})
-        self.assertEqual(digest(F.city_sample()), sample_before)
+        self.assertEqual(out["rows"][:2], original["rows"][:2])
         late = dict(F.city_sample(), frozen_at="2026-11-07T09:00:00+05:30")
         err = self.rejected(R.city_comparison, late, F.district_index())
         self.assertEqual(err.reason, "sample-not-frozen-first")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-04", run_04, D04)
+        again = self.assert_replay("b23-04", run_04, D04,
+                                   between=lambda: run_04(omit=("JDA/2026-27/35",)))
         self.assertEqual(again["missing_from_district"], [])
 
 
 class TestB23_05(B23Case):
-    """B23.05 An extension keeps the earlier deadline and records when each register first showed it."""
+    """B23.05 A later cutoff is appended after the first one, with separate first sightings per register."""
 
     def test_a_original(self):
         out = run_05()
@@ -169,7 +173,8 @@ class TestB23_05(B23Case):
         self.assertEqual((err.reason, err.detail["expected"]), ("prior-cutoff-mismatch", "2026-11-20T15:00:00+05:30"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-05", run_05, D05)
+        again = self.assert_replay("b23-05", run_05, D05,
+                                   between=lambda: run_05(delay=2))
         self.assertEqual(again["lag_hours_eproc_after_sppp"], {"SYN-EXT-1": 1})
 
 

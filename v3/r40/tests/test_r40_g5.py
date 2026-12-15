@@ -163,7 +163,7 @@ MATRIX = [{"scope": "BRPNNL corrections (synthetic)", "claim": "verified",
            "live_citation": {"kind": "real", "evidence": "SYN-LIVE-1"}},
           {"scope": "UPSIDC notices (synthetic)", "claim": "pending_live_example"}]
 APPROVALS = [{"name": "R40 phase decision", "granted": False}, {"name": "deployment", "granted": False},
-             {"name": "independent V3 review", "granted": False}]
+             {"name": "independent V3 review", "granted": False}, {"name": "synthetic granted step", "granted": True}]
 
 
 class TestR40_25(unittest.TestCase):

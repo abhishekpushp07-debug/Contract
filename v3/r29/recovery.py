@@ -107,12 +107,14 @@ def trace(card, register):
             "status": "matched" if not mismatch else "mismatch", "mismatch": mismatch}
 
 
-def result_state(outcome, request=None, edition=None):
+def result_state(outcome, request=None, edition=None, retry=None):
     """R29-5 A failed search and a valid zero-match search render different headings, roles and actions."""
     if outcome["kind"] == "failed":
+        # Retry is offered only while the bounded Retry view still allows it (R29.23).
+        can_retry = bool(retry and retry.get("can_retry"))
         return {"kind": "failed", "heading": "Search failed", "role": "alert", "count": None,
-                "actions": ["retry"], "detail": outcome.get("reason", "no response"),
-                "query_kept": dict(request or {})}
+                "actions": ["retry"] if can_retry else ["edit_search"],
+                "detail": outcome.get("reason", "no response"), "query_kept": dict(request or {})}
     if outcome["kind"] != "ok":
         raise Rejected("unknown_outcome", kind=outcome["kind"])
     total = len(outcome["ids"])

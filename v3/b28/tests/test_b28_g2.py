@@ -181,7 +181,7 @@ class TestB28_10(B28Case):
 
 
 class TestGroupB28_2(B28Case):
-    """B28-2 A department circular cannot enter as a bid invitation, nor carry a change into the sample."""
+    """B28-2 Notices lacking an invitation never become opportunities, and labels citing them stay orphaned."""
 
     def test_group_check(self):
         original = run_g2()

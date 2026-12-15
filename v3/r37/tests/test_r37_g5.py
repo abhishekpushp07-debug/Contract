@@ -137,7 +137,7 @@ def reads(s, cache):
 
 
 class TestR37_23(unittest.TestCase):
-    """R37.23 A cached closing-soon filter and detail page both reflect the revised closing date."""
+    """R37.23 A committed new deadline expires the detail entry and closing-soon result tagged with the old revision."""
 
     def test_a_original(self):
         s, cache = store(), P.TaggedCache()
@@ -177,7 +177,7 @@ def pair():
 
 
 class TestR37_24(unittest.TestCase):
-    """R37.24 An extension shows the earlier and replacement deadlines with unambiguous labels."""
+    """R37.24 The previous/revised pair keeps each label on its own revision; swapped labels are caught."""
 
     def test_a_original(self):
         eff, pred, shown = pair()
@@ -213,7 +213,7 @@ def pinned():
 
 
 class TestR37_25(unittest.TestCase):
-    """R37.25 The pinned issuer deadline must match the API, search card and detail view."""
+    """R37.25 Every public surface agrees with the pinned issuer deadline; a stale card is reported."""
 
     def test_a_original(self):
         issuer = pinned()

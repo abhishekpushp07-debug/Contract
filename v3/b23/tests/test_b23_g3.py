@@ -43,7 +43,7 @@ def run_g3():
 
 
 class TestB23_11(B23Case):
-    """B23.11 A sampled city tender missing from MahaTenders lowers that city's measured coverage."""
+    """B23.11 One frozen sample ID absent from the portal results cuts only its own city's ratio."""
 
     def test_a_original(self):
         out = run_11()
@@ -64,12 +64,13 @@ class TestB23_11(B23Case):
         self.assertEqual(err.reason, "sample-not-frozen-first")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-11", run_11, D11)
+        again = self.assert_replay("b23-11", run_11, D11,
+                                   between=lambda: run_11(drop=("PMC/2026-27/318",)))
         self.assertEqual(again["cities"]["Pune"]["coverage"], "4/4")
 
 
 class TestB23_12(B23Case):
-    """B23.12 A Maharashtra invitation keeps the authority's own number alongside the portal reference."""
+    """B23.12 A new portal record ID is appended to the same bid while the issuer's own tender number is kept."""
 
     def test_a_original(self):
         out = run_12()
@@ -96,7 +97,8 @@ class TestB23_12(B23Case):
         self.assertEqual(self.rejected(M.bid_identifiers, clash).reason, "portal-id-conflict")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-12", run_12, D12)
+        again = self.assert_replay("b23-12", run_12, D12,
+                                   between=lambda: run_12(new_portal_id=True))
         self.assertEqual(again["count"], 2)
 
 
@@ -124,12 +126,13 @@ class TestB23_13(B23Case):
                          ("signature-name-mismatch", ["MH-PMC"], "MH-PMRDA"))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-13", run_13, D13)
+        again = self.assert_replay("b23-13", run_13, D13,
+                                   between=lambda: run_13(copied_title=True))
         self.assertEqual(len(again["contracts"]), 2)
 
 
 class TestB23_14(B23Case):
-    """B23.14 Road lighting stays with the roads organisation when an energy company only supplies power."""
+    """B23.14 Street-light works stay bought by the roads body; a power utility logo is only a mention."""
 
     def test_a_original(self):
         road, city = run_14()
@@ -149,12 +152,13 @@ class TestB23_14(B23Case):
         self.assertEqual((err.reason, err.detail["found"]), ("binding-clause-not-unique", []))
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-14", run_14, D14)
+        again = self.assert_replay("b23-14", run_14, D14,
+                                   between=lambda: run_14(energy_logo=True))
         self.assertEqual(again[0]["purchaser"], "MH-MSRDC")
 
 
 class TestB23_15(B23Case):
-    """B23.15 Marathi digits in a corrigendum resolve to the original reference with its year suffix."""
+    """B23.15 Devanagari numerals are folded and matched with the year part still required."""
 
     def test_a_original(self):
         first, second = run_15()
@@ -175,7 +179,8 @@ class TestB23_15(B23Case):
         self.assertEqual(self.rejected(M.marathi_reference, bare, F.MH_REFERENCES).reason, "no-cited-reference")
 
     def test_a_replay(self):
-        again = self.assert_replay("b23-15", run_15, D15)
+        again = self.assert_replay("b23-15", run_15, D15,
+                                   between=lambda: run_15(year="२०२५-२६"))
         self.assertEqual(again[0]["status"], "resolved")
 
 

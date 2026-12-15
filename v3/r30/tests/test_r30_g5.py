@@ -40,7 +40,11 @@ class TestR30_21(unittest.TestCase):
 
     def test_a_replay(self):
         first = statement()
-        self.assertEqual(digest(statement()), digest(first))
+        runs = [{"qid": q["qid"]} for q in F.queries()] + [{"qid": "Q05"}]
+        self.assertEqual(statement(runs, F.REPLAYED_ON)["duplicate_executions"], ["Q05"])  # B between runs
+        again = statement()
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual((again["executions"], again["executed_on"]), (9, "2026-12-14"))
 
 
 class TestR30_22(unittest.TestCase):
@@ -66,7 +70,11 @@ class TestR30_22(unittest.TestCase):
 
     def test_a_replay(self):
         first = P.compare_fields(F.official_clause(), F.shown(), F.shown())
-        self.assertEqual(digest(P.compare_fields(F.official_clause(), F.shown(), F.shown())), digest(first))
+        obsolete = F.shown("2026-06-15T15:00")
+        self.assertFalse(P.compare_fields(F.official_clause(), obsolete, dict(obsolete))["passed"])  # B between runs
+        again = P.compare_fields(F.official_clause(), F.shown(), F.shown())
+        self.assertEqual(digest(again), digest(first))
+        self.assertTrue(again["passed"])
 
 
 class TestR30_23(unittest.TestCase):
@@ -97,10 +105,19 @@ class TestR30_23(unittest.TestCase):
         tampered = dict(cursor, ids=list(reversed(cursor["ids"])))
         self.assertRaises(Rejected, P.next_page, tampered, serving)
 
-    def test_a_replay(self):
+    def walk(self, inserted=False):
         snapshot = self.ids(F.paging_docs())
-        first = P.start_walk(snapshot, 2)
-        self.assertEqual(digest(P.start_walk(self.ids(F.paging_docs()), 2)), digest(first))
+        page1, cursor = P.start_walk(snapshot, 2)
+        serving = self.ids(F.paging_docs() + [F.pwd_insert()]) if inserted else snapshot
+        page2, _, added = P.next_page(cursor, serving)
+        return {"pages": [page1, page2], "added": added, "report": P.walk_report([page1, page2], snapshot)}
+
+    def test_a_replay(self):
+        first = self.walk()
+        self.assertEqual(self.walk(inserted=True)["added"], ["syn-pwd-new"])  # B between the two walks
+        again = self.walk()
+        self.assertEqual(digest([again["pages"], again["report"]]), digest([first["pages"], first["report"]]))
+        self.assertEqual((again["pages"], again["added"]), ([PWD[:2], PWD[2:]], []))
 
 
 class TestR30_24(unittest.TestCase):
@@ -121,7 +138,10 @@ class TestR30_24(unittest.TestCase):
 
     def test_a_replay(self):
         first = P.latency(F.latency_trials())
-        self.assertEqual(digest(P.latency(F.latency_trials())), digest(first))
+        self.assertEqual(P.latency(F.latency_trials(slow_render=True))["p95"], 2900.0)  # B between the two runs
+        again = P.latency(F.latency_trials())
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["p95"], 510.0)
 
 
 class TestR30_25(unittest.TestCase):
@@ -148,7 +168,10 @@ class TestR30_25(unittest.TestCase):
 
     def test_a_replay(self):
         first = self.assess()
-        self.assertEqual(digest(self.assess()), digest(first))
+        self.assertEqual(self.assess(open_items=True)["status"], "limited_preview")  # B between the two runs
+        again = self.assess()
+        self.assertEqual(digest(again), digest(first))
+        self.assertEqual(again["status"], "ready_for_owner_decision")
 
 
 class TestGroupR30_5(unittest.TestCase):

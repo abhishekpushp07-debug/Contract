@@ -41,7 +41,7 @@ def run_g4():
 
 
 class TestB27_16(B27Case):
-    """B27.16 A legacy district directory cannot establish current Sikkim coverage without a dated successor."""
+    """B27.16 An old directory still online is not current until a dated successor record exists."""
 
     def test_a_original(self):
         out = run_16()
@@ -71,7 +71,7 @@ class TestB27_16(B27Case):
 
 
 class TestB27_17(B27Case):
-    """B27.17 A Sikkim notice keeps its printed district wording beside the documented current mapping."""
+    """B27.17 The printed district stays verbatim; the crosswalk to today's name is a separate dated field."""
 
     def test_a_original(self):
         out, sibling = run_17()
@@ -98,7 +98,7 @@ class TestB27_17(B27Case):
 
 
 class TestB27_18(B27Case):
-    """B27.18 A tourism project needing electrical works keeps the agency that signed the invitation."""
+    """B27.18 The signing tourism agency stays the buyer; a power utility in the approval block does not."""
 
     def test_a_original(self):
         out, sibling = run_18()
@@ -122,7 +122,7 @@ class TestB27_18(B27Case):
 
 
 class TestB27_19(B27Case):
-    """B27.19 A municipal posting under an older district name counts once after documented reconciliation."""
+    """B27.19 Predecessor-mapped district labels merge reposts of one municipal bid into a single count."""
 
     def test_a_original(self):
         out = run_19()
@@ -148,7 +148,7 @@ class TestB27_19(B27Case):
 
 
 class TestB27_20(B27Case):
-    """B27.20 A Sikkim amendment with a matching title but a conflicting parent reference stays unresolved."""
+    """B27.20 A shared title is not enough: a cited parent pointing elsewhere or nowhere leaves the amendment open."""
 
     def test_a_original(self):
         out, sibling = run_20()
@@ -172,7 +172,7 @@ class TestB27_20(B27Case):
 
 
 class TestGroupB27_4(B27Case):
-    """B27-4 An obsolete district label never creates a duplicate geography."""
+    """B27-4 Old and new Sikkim district names resolve to the same geographies, never to extra ones."""
 
     def test_group_check(self):
         out = run_g4()

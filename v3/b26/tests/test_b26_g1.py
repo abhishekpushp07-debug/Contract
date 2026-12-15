@@ -186,6 +186,16 @@ class TestB26_05(B26Case):
         self.assertEqual(out["history"][4]["supersedes"], ["EN-4.2-v1", "TA-4.2-v1"])
         self.assertIn("ரூ. 1.50 கோடி", out["history"][4]["text"])
         self.assertEqual(out["current"]["4.1"], original["current"]["4.1"])
+        class_two = dict(F.tn_corrigendum(), section="4.1",
+                         text="இரண்டாம் வகுப்பு அல்லது அதற்கு மேல் பதிவு பெற்ற ஒப்பந்ததாரர்.")
+        amended = T.apply_corrigendum(F.tn_clauses(), class_two)
+        self.assertEqual(amended["outcome"], "eligibility-amended")
+        self.assertEqual(amended["superseded"], {"EN-4.1-v1": "TA-4.1-v2", "TA-4.1-v1": "TA-4.1-v2"})
+        self.assertEqual(amended["current"]["4.2"], original["current"]["4.2"])
+        same = F.tn_corrigendum("2.00")
+        five_years = dict(same, text=same["text"].replace("மூன்று", "ஐந்து"))
+        self.assertEqual(T.apply_corrigendum(F.tn_clauses(), five_years)["superseded"],
+                         {"EN-4.2-v1": "TA-4.2-v2", "TA-4.2-v1": "TA-4.2-v2"})
         clauses = [c for c in F.tn_clauses() if c["version"] != "TA-4.1-v1"]
         err = self.rejected(run_05, "1.50", clauses)
         self.assertEqual((err.reason, err.detail), ("unaligned-section", {"section": "4.1", "langs": ["en"]}))
@@ -196,7 +206,7 @@ class TestB26_05(B26Case):
 
 
 class TestGroupB26_1(B26Case):
-    """B26-1 A state enterprise is not interchangeable with its supervising department."""
+    """B26-1 Department postings never count for its enterprises, nor the reverse."""
 
     def test_group_check(self):
         out = run_g1()

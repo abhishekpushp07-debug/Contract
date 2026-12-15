@@ -171,6 +171,9 @@ class TestR30_05(unittest.TestCase):
 
     def test_a_replay(self):
         first = R.review(F.expected()["Q06"], self.ranked(), 4)
+        swapped = self.ranked()
+        swapped[3], swapped[4] = swapped[4], swapped[3]
+        self.assertFalse(R.review(F.expected()["Q06"], swapped, 4)["passed"])  # B between the two runs
         again = R.review(F.expected()["Q06"], self.ranked(), 4)
         self.assertEqual(digest(again), digest(first))
         self.assertRaises(Rejected, R.review, ["x"], ["a", "a"], 1)

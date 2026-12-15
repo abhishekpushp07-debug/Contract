@@ -122,7 +122,7 @@ class DerivedResults:
 
 
 def calendar_value(raw=None, *, anchor=None, offset_days=None, text=None):
-    """R37.04 Exact instant, local date or an offset from a named event: three distinct value types."""
+    """R37.04 Three separate kinds of calendar value: a precise moment, a bare day, or a gap after another event."""
     if anchor is not None:
         if anchor not in EVENT_TYPES or type(offset_days) is not int:
             raise Rejected("bad_relative", anchor=anchor)

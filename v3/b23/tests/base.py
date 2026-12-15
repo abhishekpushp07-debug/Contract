@@ -17,13 +17,16 @@ class B23Case(unittest.TestCase):
             call(*args, **kwargs)
         return caught.exception
 
-    def assert_replay(self, key, run, expected_digest):
-        """Run the untouched original twice on fresh state: equal digest, one receipt, duplicate on replay."""
+    def assert_replay(self, key, run, expected_digest, between=None):
+        """Run A, then the changed input B when given, then the untouched A again: same digest, one receipt."""
         ledger = self.ledger()
         first = run()
         self.assertEqual(digest(first), expected_digest)
         self.assertEqual(ledger.put(key, first), "written")
         before = ledger.bytes()
+        if between is not None:
+            self.assertNotEqual(digest(between()), digest(first))
+            self.assertEqual(ledger.bytes(), before)
         again = run()
         self.assertEqual(digest(again), digest(first))
         self.assertEqual(ledger.put(key, again), "duplicate")

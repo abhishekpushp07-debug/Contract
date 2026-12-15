@@ -180,7 +180,7 @@ class TestR34_05(unittest.TestCase):
 
 
 class TestGroupR34_1(unittest.TestCase):
-    """R34-1 A one-work option and a two-work option are never combined."""
+    """R34-1 Works that fit neither path alone are not pooled across the ₹80 lakh and 2 x ₹50 lakh options."""
 
     def scenario(self, ledger):
         packet, definition, rule, window = parsed()

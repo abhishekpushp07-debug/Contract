@@ -39,7 +39,7 @@ def run_g5(last="୮", resolutions=None):
 
 
 class TestB24_21(B24Case):
-    """B24.21 An unresolved Bengali or Odia digit mismatch enters review before any notice is counted missing."""
+    """B24.21 Indic-digit near matches wait for page review instead of being counted missing."""
 
     def test_a_original(self):
         out = run_21()
@@ -98,7 +98,7 @@ class TestB24_22(B24Case):
 
 
 class TestB24_23(B24Case):
-    """B24.23 A mainland billing address cannot supply a missing island delivery destination."""
+    """B24.23 Invoice geography never fills a missing island delivery clause."""
 
     def test_a_original(self):
         first, second = run_23()
@@ -170,6 +170,18 @@ class TestB24_25(B24Case):
         bare[4]["eligibility"] = None
         err = self.rejected(R.omission_report, bare, F.RG_INACCESSIBLE, F.RG_FRAME)
         self.assertEqual((err.reason, err.detail), ("missing-without-confirmed-eligibility", {"id": "I5"}))
+        ruled = {}
+        for verdict in ("different", "same"):
+            items = F.rg_items(unflag=True)
+            items[2]["resolution"] = verdict
+            ruled[verdict] = R.omission_report(items, F.RG_INACCESSIBLE, F.RG_FRAME)
+        wb = {v: out["channels"]["wb-district-board"] for v, out in ruled.items()}
+        self.assertEqual((wb["different"]["missing"], wb["different"]["script_review"]), (["I3"], []))
+        self.assertEqual((wb["same"]["present"], wb["same"]["missing"], wb["same"]["script_review"]), (1, [], []))
+        self.assertEqual(ruled["different"]["corrected_flags"], [])
+        self.assertEqual(ruled["same"]["corrected_flags"], ["I3"])
+        self.assertEqual(ruled["different"]["totals"], dict(original["totals"], missing=3, script_review=0))
+        self.assertEqual(ruled["same"]["channels"]["od-portal"], original["channels"]["od-portal"])
         short = run_25(frame=dict(F.RG_FRAME, **{"od-portal": 3}))
         self.assertEqual((short["reconciles"], short["unreconciled"]),
                          (False, {"od-portal": {"frame": 3, "accounted": 2}}))
@@ -180,7 +192,7 @@ class TestB24_25(B24Case):
 
 
 class TestGroupB24_5(B24Case):
-    """B24-5 A script mismatch must leave a review item, not a false absence."""
+    """B24-5 Digit-script conflicts surface as review entries in the omission report until a page ruling."""
 
     def test_group_check(self):
         clean = run_g5(last="୭")
@@ -196,5 +208,16 @@ class TestGroupB24_5(B24Case):
         self.assertEqual(out["totals"], {"sampled": 4, "present": 0, "missing": 1, "inaccessible": 1,
                                          "script_review": 2})
         self.assertTrue(out["reconciles"])
+        local = R.check_local(F.rg_group_announcements("୮"), F.RG_GROUP_FEED, F.WINDOW, F.RG_SCOPE)
+        self.assertEqual(local["missing"], ["GA-OD-2"])
+        ruled = run_g5(resolutions={"GA-OD-1": "different"})
+        self.assertEqual((ruled["missing"], ruled["counted"]["missing"]),
+                         (["GA-OD-1", "GA-OD-2"], ["GA-OD-1", "GA-OD-2"]))
+        self.assertEqual((ruled["script_review"], ruled["counted"]["review_open"]), (["GA-BN-1"], ["GA-BN-1"]))
+        both = run_g5(resolutions={"GA-OD-1": "different", "GA-BN-1": "same"})
+        self.assertEqual((both["missing"], both["script_review"], both["totals"]["present"]),
+                         (["GA-OD-1", "GA-OD-2"], [], 1))
+        self.assertEqual((both["counted"]["missing"], both["counted"]["matched"]),
+                         (["GA-OD-1", "GA-OD-2"], ["GA-BN-1"]))
         again = self.assert_replay("b24-g5", run_g5, DG5)
         self.assertEqual(again["missing"], ["GA-OD-2"])
