@@ -22,7 +22,7 @@ when the EMD may be exempted; that sentence alone when no fee is known), and its
 note listing each by name, kind and size,
 LAST; a document's stored ref is never exported. The notes go: tender ID and reference, estimate,
 fees, documents, then (L10.10) the district note. The state is Bihar; a city is never set; a district only as
-L10.10 below says.
+L10.10 and L10.22 below say.
 Select: a row is exported only when it is not cancelled, has the open status (3), has a department
 chain, was published by `now`, not after it closes, and closes after `now`. Each excluded row is
 counted under its first reason, in that order; rows the fetch already refused are counted as
@@ -44,6 +44,7 @@ from pathlib import Path
 import re
 import sys
 
+from live import bihar_ulbs
 from live import edition_files as files
 from live import eproc2 as p
 from live import eproc2_fetch as fetch
@@ -56,6 +57,12 @@ from live import gepnic_store as st
 # chain with more than one office, else the last name of the department chain when it has more than one
 # level, never the root alone); exactly one district there gives the district and its own note; none or
 # several give no district. A record without a district is byte-identical to before.
+# L10.22 Urban local bodies: when neither of those gives a district and the issuing division is exactly an urban local
+# body of Bihar (a nagar nigam / municipal corporation, nagar parishad / municipal council or nagar panchayat, its name
+# alone before or after the kind words, from live/bihar_ulbs.py), lot.district is that body's district, with
+# DISTRICT_BODY_NOTE. A name two districts share, a longer name, or a division that is not a body gives none, and a record
+# without a district is byte-identical to before. Body names and districts: English Wikipedia, "List of urban local
+# bodies in Bihar", CC BY-SA 4.0 (credit in live/bihar_ulbs.py and docs/REUSE.md).
 
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
@@ -116,6 +123,7 @@ DISTRICTS = {
 }
 DISTRICT_TITLE_NOTE = ex.DISTRICT_TITLE_NOTE  # defined in gepnic_export (L10.18), which this module already imports
 DISTRICT_OFFICE_NOTE = ex.DISTRICT_OFFICE_NOTE
+DISTRICT_BODY_NOTE = "District {0}: the issuing office {1} is an urban local body in {0} district."
 _words = ex.words
 _TABLE = {_words(spelling): label for label, spellings in DISTRICTS.items() for spelling in spellings}
 
@@ -128,7 +136,7 @@ def districts_in(text):
 def district_of(title, office):
     """(district, note) or (None, None). The title decides when it names exactly one district; one that
     names several falls to `office`, the issuing division (None when the chain is only the root), which
-    decides the same way and otherwise leaves no district."""
+    decides the same way; failing both, an `office` that is an urban local body (L10.22) gives that body's district."""
     found = districts_in(title)
     if len(found) == 1:
         (label,) = found
@@ -138,6 +146,9 @@ def district_of(title, office):
         if len(found) == 1:
             (label,) = found
             return label, DISTRICT_OFFICE_NOTE.format(label, office)
+        label, _ = bihar_ulbs.district_of_body(office)
+        if label is not None:
+            return label, DISTRICT_BODY_NOTE.format(label, office)
     return None, None
 
 
