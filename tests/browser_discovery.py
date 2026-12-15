@@ -127,7 +127,7 @@ def check(browser, width, height):
     cards.get_by_role("button", name=re.compile("^Save ")).click()
     cards.get_by_role("button", name=re.compile("^View ")).click()
     expect(dialog.locator(".deadline")).to_contain_text("22 Jun 2026")
-    expect(dialog).to_contain_text("Bid submission start · Unconfirmed")
+    assert "Bid submission start" not in dialog.inner_text()
     page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     page.get_by_role("button", name=re.compile("^Saved")).first.click()
