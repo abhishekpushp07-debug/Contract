@@ -86,7 +86,7 @@ STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _WITHDRAWN = re.compile(r"withdraw|cancel", re.I)
 _MANIFEST_KEYS = {"count", "edition", "file", "generated_at", "stale_after"}
 _TENDER_KEYS = {"id", "reference", "title", "buyer", "division", "category", "source", "checked", "issued", "lots"}
-_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate"}
+_LOT_KEYS = {"id", "title", "deadline", "timeZone", "evidence", "changes", "notes", "aliases", "estimate", "emd"}
 
 # The patterns and fallback of categorize() in scripts/import_archive.py for a row with no tags
 # and no category, in the same order: the first match wins. A test keeps the two in step.
@@ -263,7 +263,7 @@ def _lot_valid(lot):
         return False
     links = evidence + [change.get("evidence") for change in changes]
     return (isinstance(lot.get("id"), str) and lot["id"] != "" and isinstance(lot.get("title"), str)
-            and lot.get("timeZone", "IST") == "IST" and _estimate_valid(lot.get("estimate", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
+            and lot.get("timeZone", "IST") == "IST" and _estimate_valid(lot.get("estimate", 0)) and _estimate_valid(lot.get("emd", 0)) and all(isinstance(e, dict) and _url(e.get("url")) for e in links)
             and ("deadline" not in lot or (isinstance(deadline, str) and _day(deadline[:10])
                                            and _LOCAL.fullmatch(deadline) is not None)))
 
