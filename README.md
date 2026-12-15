@@ -144,7 +144,7 @@ To replay a labelled set of known searches with expected official file URLs, run
 
 ## Running on another address
 
-The same code and data run under another name or address. Three settings, read on the server for every request, not at build time:
+The same code and data run under another name or address. Three settings, read on the live server for every request (a sample or local build reads them at build):
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ The same code and data run under another name or address. Three settings, read o
 | `CONTRACT_SITE_URL` | unset | Canonical origin, `https://host[:port]` (`http://` only for localhost or another loopback host), with no path, query, fragment or credentials. When set, it is the base for permalinks, `metadataBase`, the sitemap and the manifest. An invalid value is treated as unset. |
 | `CONTRACT_INDEXABLE` | off | Exactly `1` lets search engines index the site. |
 
-By default the site is noindex: pages say `noindex`, `/robots.txt` disallows everything and `/sitemap.xml` is empty. With `CONTRACT_INDEXABLE=1`, `/robots.txt` allows `/` and disallows `/api/`, and names the sitemap when `CONTRACT_SITE_URL` is set. The sitemap lists the home page, state pages and district pages, not individual tenders.
+By default the site is noindex: pages say `noindex`, `/robots.txt` disallows everything and `/sitemap.xml` is empty. With `CONTRACT_INDEXABLE=1`, `/robots.txt` allows `/` and disallows `/api/`, and names the sitemap when `CONTRACT_SITE_URL` is set. The sitemap lists the home page, state pages and district pages, not individual tenders. Every response also carries `X-Robots-Tag: noindex, nofollow` unless `CONTRACT_INDEXABLE=1`; response headers are fixed when the site is built, so set it for the build as well as for the server (the deploy job builds with the server's settings).
 
 ## Replay reviewed examples
 

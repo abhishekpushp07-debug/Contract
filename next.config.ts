@@ -24,7 +24,8 @@ const config: NextConfig = {
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        // L11.07: headers are fixed at build, so CONTRACT_INDEXABLE=1 must be set for the build as well as the server.
+        ...(process.env.CONTRACT_INDEXABLE === "1" ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
       ]
     }];
   }

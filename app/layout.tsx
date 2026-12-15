@@ -8,9 +8,10 @@ import "./globals.css";
 import { live } from "../lib/search";
 import { site } from "../lib/site";
 
-// The name, canonical origin and indexing come from settings read per request, not baked at build.
+// The name, canonical origin and indexing come from settings. A live site reads them per request; sample and local
+// builds stay prerendered and read them at build.
 export async function generateMetadata(): Promise<Metadata> {
-  await connection();
+  if (live) await connection();
   const { name, url, indexable } = site();
   return {
     title: `${name} · Discover Indian public tenders`,
