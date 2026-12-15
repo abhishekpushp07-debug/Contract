@@ -104,13 +104,12 @@ STATES = frozenset((
     "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir",
     "Ladakh", "Lakshadweep", "Puducherry"))
 DISTRICT_LIMIT = 100  # characters; the site's filter reads at most 100
-PIN_STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}. The exact worksite is not confirmed."
-PIN_DISTRICT_NOTE = ("District {0}: the work item's PIN code {1} is in {0} district (PIN areas \u00a9 GeoNames, CC BY 4.0). "
-                     "The exact worksite is not confirmed.")
-PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
+PIN_STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}."
+PIN_DISTRICT_NOTE = "District {0}: from the work item's PIN code {1} (PIN areas \u00a9 GeoNames, CC BY 4.0)."
+PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal."
 ESTIMATE_NOTE = "Estimated value as published on the portal."
 FEES_NOTE = "{}, as published on the portal."
-ORG_STATE_NOTE = "Listed under {}: issued by {}. The exact worksite is not confirmed."
+ORG_STATE_NOTE = "Listed under {}: issued by {}."
 
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -243,7 +242,7 @@ def values(lot, f):
 def to_tender(code, origin, tender_id, entry):
     """One stored row as a Tender record (lib/catalogue.ts). It never carries a city; the state is the
     issuing state (L10.01), else the state of the detail's PIN code, and the district is the PIN's (L10.13),
-    each with a note that the worksite is not confirmed."""
+    each with a note that names its basis."""
     f = merged(entry)
     title, chain, reference = f["title"], f["org_chain"], f.get("reference") or tender_id
     deadline = _instant(f["closing"]).astimezone(IST).strftime("%Y-%m-%dT%H:%M")

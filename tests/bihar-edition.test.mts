@@ -47,7 +47,7 @@ test('a tender is found by its portal reference or ID and carries department, di
   assert.deepEqual([record.buyer, record.division, record.source, record.issued],
     ['Demo Roads Department', 'Demo Roads Division North', 'https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action', '2026-12-16']);
   assert.deepEqual([record.lots[0].state, record.lots[0].district, record.lots[0].city], ['Bihar', undefined, undefined]);
-  assert.equal(record.lots[0].notes[1], 'Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed.');
+  assert.equal(record.lots[0].notes[1], 'Listed under Bihar: published on the Government of Bihar portal.');
 });
 
 test('the state facet lists Bihar and the state filter keeps every Bihar tender', async () => {

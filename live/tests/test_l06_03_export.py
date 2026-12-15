@@ -15,7 +15,7 @@ from live import gepnic_store as st
 
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
         "reference; the portal has no stable public link to one tender.")
-LISTED = "Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed."
+LISTED = "Listed under Bihar: published on the Government of Bihar portal."
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 CHECKED = "2026-12-20T06:00:00+00:00"
 EXCLUDED = {"cancelled": 1, "closed": 1, "no-department": 1, "not-open": 1, "published-in-future": 1}

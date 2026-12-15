@@ -17,7 +17,7 @@ PRE = ef.PREVIEW
 WATER = ["Government of Bihar", "Demo Water Department", "Demo Chief Engineer", "Demo Water Division"]
 ROADS = ["Government of Bihar", "Demo Roads Department", "Demo Roads Circle", "Demo Roads Division East"]
 ORDER = [900006, 900008, 900002, 900001, 900007, 900004]  # open, not cancelled, newest published first
-LISTED = "Listed under Bihar: published on the Government of Bihar portal. The exact worksite is not confirmed."
+LISTED = "Listed under Bihar: published on the Government of Bihar portal."
 
 
 def preview(tid, pac=50391525.0, flag="Y", offices=None, **top):
