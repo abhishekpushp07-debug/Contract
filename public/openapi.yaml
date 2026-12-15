@@ -296,6 +296,31 @@ paths:
         '304': {description: Unchanged download.}
         '400': {$ref: '#/components/responses/Problem'}
         '413': {$ref: '#/components/responses/Problem'}
+  /tenders/{id}/card:
+    get:
+      operationId: tenderCard
+      description: >-
+        A ready card for one tender, for other sites. JSON by default: id, lot, title, buyer, division, category, state,
+        district, closes, closesAt, estimate, emd, status, permalink, source, checked, attribution. A null value means
+        not published. With format=html, a self-contained escaped article fragment (inline styles, no script, no external
+        resources) with a restrictive Content-Security-Policy. Public, with CORS.
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+        - {in: query, name: lot, schema: {type: string, maxLength: 128}, description: One lot id; default the first lot.}
+        - {in: query, name: format, schema: {type: string, enum: [json, html], default: json}, description: Send it at most once.}
+      responses:
+        '200':
+          description: The card.
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {type: object}
+            text/html:
+              schema: {type: string}
+        '304': {description: Unchanged card.}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
   /feed:
     get:
       operationId: feedTenders

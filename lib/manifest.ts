@@ -17,6 +17,7 @@ export const idRules = 'A tender id is stable while the tender is listed: gepnic
 export const endpoints = [
   { path: '/api/v1/tenders', description: 'Search tenders, 12 per page; ?ids=a,b,c reads up to 100 tenders by id (private, no-store).' },
   { path: '/api/v1/tenders/{id}', description: 'Read one tender by id; ?lot=<lot id> reads one lot with its detail. 404 when it is no longer listed.' },
+  { path: '/api/v1/tenders/{id}/card', description: 'A ready card for one tender or lot (?lot=): JSON by default, or a script-free HTML fragment with ?format=html.' },
   { path: '/api/v1/buyers', description: 'Search buying offices with their tender counts.' },
   { path: '/api/v1/states', description: 'States with at least one tender and their counts.' },
   { path: '/api/v1/districts', description: 'Districts of one state (?state=) with their tender counts.' },

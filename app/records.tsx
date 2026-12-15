@@ -4,7 +4,7 @@ import {
   Archive, ArrowRight, ArrowUpRight, Bookmark, Check, Clock3, FileText, History, Link2, MapPin, X
 } from "lucide-react";
 import type { Lot, Tender } from "../lib/catalogue";
-import { checkedAt, checkWarning, issuerTime as stamp, correction, documents, lotPath, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
+import { checkedAt, checkWarning, rupees as inr, issuerTime as stamp, correction, documents, lotPath, sourceFor, worksitePath, type StatePaths } from "../lib/cards";
 import { lotDetail } from "../lib/notices";
 import styles from "./notice-detail.module.css";
 import NoticeSources from "./notice-sources";
@@ -13,14 +13,13 @@ import { LiveContext } from "./live-context";
 const dates = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
 });
-const money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 export function date(value?: string) {
   if (!value) return "Not published";
   // Lot timestamps are local to the issuer. Do not shift their displayed day.
   return dates.format(new Date(value));
 }
 function rupees(value?: number) {
-  return value == null ? "Not published" : "₹" + money.format(value);
+  return value == null ? "Not published" : inr(value);
 }
 export function active(t: Tender, id = t.matchedLotId) {
   return t.lots.find(l => l.id === id) ?? t.lots[0];

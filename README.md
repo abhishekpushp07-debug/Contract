@@ -71,6 +71,8 @@ curl -OJ 'https://example.org/api/v1/export?format=csv&state=Bihar&district=Patn
 
 `GET /api/v1/feed?format=atom` is an Atom 1.0 feed of the 50 newest tenders (one entry per tender, newest `issued` first) for the same filters as the export, for example `?format=atom&state=Bihar`. Same refusals as the export (`q`, `ids`, paging, unknown or repeated parameters; 400). Entry ids are `urn:contract:tender:{id}`; the feed id carries no host. ETag and 304 apply; the GeoNames credit is in `<rights>` and `X-Attribution`.
 
+`GET /api/v1/tenders/{id}/card` is a ready card for one tender: `?lot=` picks a lot (default the first), `?format=json` (default) gives the plain fields (a `null` means not published) and `?format=html` a self-contained, escaped `<article>` with inline styles only, no script and no external resource. One `format` at most; unknown tender or lot: 404. ETag and 304 apply; HTML carries a restrictive `Content-Security-Policy`.
+
 Stable ids, attach-by-reference, refresh and the tender JSON Schema (`/schema/tender-v1.json`, `GET /api/v1/manifest`) are written up in [docs/REUSE.md](docs/REUSE.md).
 
 ### Collection and reuse

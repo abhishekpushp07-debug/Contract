@@ -31,7 +31,7 @@ test('the manifest has the documented shape and counts equal the ordinary reads'
   assert.ok(walked.lots > walked.tenders, 'the sample has multi-lot tenders, so lots and tenders differ');
   assert.deepEqual(body.counts, { tenders: walked.tenders, lots: walked.lots, states: (await (await statesRoute(new Request('http://localhost/api/v1/states'))).json()).states.length });
   assert.deepEqual(body.endpoints.map((e: { path: string }) => e.path),
-    ['/api/v1/tenders', '/api/v1/tenders/{id}', '/api/v1/buyers', '/api/v1/states', '/api/v1/districts', '/api/v1/export', '/api/v1/feed', '/api/v1/manifest']);
+    ['/api/v1/tenders', '/api/v1/tenders/{id}', '/api/v1/tenders/{id}/card', '/api/v1/buyers', '/api/v1/states', '/api/v1/districts', '/api/v1/export', '/api/v1/feed', '/api/v1/manifest']);
   assert.ok(body.endpoints.every((e: { description: string }) => e.description));
   assert.match(body.ids, /gepnic-<portal code>/);
   assert.ok(body.attribution.some((a: string) => a.includes('GeoNames (CC BY 4.0)') && a.includes('https://www.geonames.org/')));
@@ -86,5 +86,5 @@ test('counts are kept per edition: a repeat runs no search', () => {
   assert.equal(manifestCounts(search), first);
   assert.equal(calls, spent, 'a repeat runs no search');
   assert.deepEqual(manifestCounts((q: ReturnType<typeof parseQuery>, all?: boolean) => cat.search(q, all)), first, 'another edition counts afresh to the same numbers');
-  assert.equal(endpoints.length, 8);
+  assert.equal(endpoints.length, 9);
 });
