@@ -20,10 +20,11 @@ has its own interval and time zone, and its windows tile that zone's calendar da
 window is one IST day; stored instants are UTC (scheduler.model's arithmetic). A window's id, the SHA-256 of
 [source, route, interval, tz, start], is its run identity: every worker planning that window derives the same id.
 
-A claim leases the window to one worker, numbered by the next epoch of one counter, until it expires. Commit and
-release must present this worker's current, unexpired lease for the same window, inside the commit's transaction.
-An abandoned lease blocks every claimant until it expires; then the first claimant to take the lock leases it
-and the rest find the check leased. Clocks are injected; workers share one host clock.
+A claim grants the next epoch of one monotonic counter. Commit and release must present the epoch of the
+current, unexpired lease, and a checkpoint is replaced only by a higher epoch for a window not earlier than its
+own, all checked inside the commit's transaction: a worker back from an expired lease cannot overwrite its
+successor. An abandoned lease blocks every claimant until it expires; then the first claimant to take the lock
+gets the next epoch and the rest find the check leased. Clocks are injected; workers share one host clock.
 """
 import argparse
 from contextlib import contextmanager
@@ -227,10 +228,11 @@ class Runner:
             return dict(lease, key=row["key"])
 
     def _held(self, state, lease, now):
-        """The stored lease this worker presents: same window, not expired at `now`."""
+        """The stored lease this worker presents: same epoch and window, not expired at `now`."""
         require(isinstance(lease, dict), "A lease is the object a claim returned")
         held = state["leases"].get(lease.get("key"))
-        require(held is not None and held["worker"] == self.worker, "Fenced: the lease is not current")
+        require(held is not None and held["epoch"] == lease.get("epoch") and held["worker"] == self.worker,
+                "Fenced: the lease is not current")
         require(held["window"] == lease.get("window"), "Window mismatch: not this lease's run identity")
         require(utc(now) < utc(held["expires"]), "Fenced: the lease has expired")
         return held
@@ -247,6 +249,8 @@ class Runner:
                 return dict(last)  # the same commit replayed: nothing is written
             held = self._held(state, lease, now)
             job = state["jobs"][held["window"]]
+            require(last is None or (last["epoch"] < held["epoch"] and last["start"] <= job["start"]),
+                    "Fenced: a newer checkpoint exists")
             key = lease["key"]
             last = state["checkpoints"][key] = dict(window=held["window"], start=job["start"], end=job["end"],
                                                     day=job["day"], epoch=held["epoch"], worker=self.worker, at=now,
