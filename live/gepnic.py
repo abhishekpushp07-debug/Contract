@@ -383,6 +383,11 @@ class Row:
     org_chain: tuple | None = None
     status: str | None = None
     stage: str | None = None
+    estimate: int | None = None  # L10.03, detail only: whole rupees
+    emd: int | None = None
+    emd_exempt: bool | None = None
+    fee: int | None = None
+    processing: int | None = None
     unknown: tuple = ()
     source_key: str = ""
     tenant: str = ""
@@ -474,10 +479,61 @@ _DETAIL = (("work_item_id", "id", "work_item", True), ("tender_id", "tenderId", 
            ("closing", "bidSubEndDate", "date", False), ("opening", "bidOpeningDate", "date", False))
 _DATES = ("publishDate", "bidSubEndDate", "bidOpeningDate")
 
+# L10.03 Published values.
+
+MAX_RUPEES = 10 ** 13  # a larger amount is not believed
+_AMOUNT = re.compile(r"(?:[0-9]|[1-9][0-9]*)(?:\.0{1,2})?")
+_GROUPED = re.compile(r"(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]?(?:,[0-9]{2})*,[0-9]{3})(?:\.0{1,2})?")
+
+
+def rupees(value):
+    """(whole rupees, None) for a printed amount, else (None, reason). ASCII digits only, with
+    Indian (12,34,567) or international (1,234,567) grouping or none, and an optional .0 or .00."""
+    if not isinstance(value, str):
+        return None, "null" if value is None else "not-text"
+    if not (_AMOUNT.fullmatch(value) or _GROUPED.fullmatch(value)):
+        return None, "malformed"
+    number = int(value.partition(".")[0].replace(",", ""))
+    return (number, None) if number <= MAX_RUPEES else (None, "too-large")
+
+
+def _values(row, info):
+    """The row with its L10.03 values read from tenderOtherInfo."""
+    def section(name):
+        part = _dig(info, name)
+        return part if isinstance(part, dict) else {}
+    work, emd, fees = section("tenderWorkItemDetails"), section("emdfeeDetails"), section("tenderFeeDetails")
+    found, unknown = {}, []
+    for field, part, key in (("estimate", work, "tenderValue"), ("emd", emd, "emdAmount"),
+                             ("fee", fees, "tenderFee"), ("processing", fees, "processingFee")):
+        if key not in part or (field == "estimate" and work.get("showTenderValue") != "true"):
+            continue
+        value, reason = rupees(part[key])
+        if field == "estimate" and value == 0:
+            value = None  # the portal shows no value
+        elif reason:
+            unknown.append((field, reason))
+        found[field] = value
+    if "emdExemptionAllowed" in emd:
+        word = emd["emdExemptionAllowed"]
+        if word in ("Yes", "No"):
+            found["emd_exempt"] = word == "Yes"
+        else:
+            unknown.append(("emd_exempt", "malformed"))
+    return replace(row, **found, unknown=row.unknown + tuple(unknown))
+
 
 def read_detail(request, status, body, *, source_key, tenant):
     """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
-    tenderId is kept verbatim and orgChain becomes a trimmed chain."""
+    tenderId is kept verbatim and orgChain becomes a trimmed chain.
+
+    L10.03 adds the published values, each only as the portal printed it: estimate (tenderValue,
+    and only when showTenderValue is exactly "true"; a zero is not shown, so None), emd
+    (emdAmount), emd_exempt (emdExemptionAllowed "Yes" or "No"), fee (tenderFee) and processing
+    (processingFee), whole rupees. An amount is digits with Indian or international comma
+    grouping or none, optionally followed by .0 or .00; anything else, a value over 10**13
+    included, is None and named in `unknown`. An absent key is None and not unknown. Nothing is
+    computed: totalTenderFee is never read."""
     base = _start(request, "detail", body, source_key, tenant)
     try:
         doc = _parse(status, body)
@@ -486,7 +542,7 @@ def read_detail(request, status, body, *, source_key, tenant):
         _need(info.get("id") == dict(request.params)["workItemId"], "id-mismatch")
         item = {k: v for k, v in info.items() if k not in _DATES} | {
             k: dates[k] for k in _DATES if k in dates}
-        rows = _rows([item], _DETAIL, base)
+        rows = tuple(_values(row, _dig(doc, "tenderOtherInfo")) for row in _rows([item], _DETAIL, base))
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)

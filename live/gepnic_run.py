@@ -2,7 +2,12 @@
 through an injectable transport: transport(method, url, headers, body, timeout) -> (status, body)
 or (status, body, {"Retry-After": text}). A single request can take up to twice its timeout: the
 deadline thread closes the response, but close() may wait for one socket read that is already
-blocked (at most one socket timeout)."""
+blocked (at most one socket timeout).
+
+L10.03 --backfill N: after the feed's new details and before the seeds and organisation lists, a portal reads
+the details of up to N of its stored rows that are open, still listed and have no stored detail, newest
+published first (ties by tender id, rows without published last), through the same budget, spacing, wall
+and back-off as every other request. The portal summary counts them as `backfilled`; the default 0 asks for nothing more."""
 import argparse
 from collections import namedtuple
 from email.utils import parsedate_to_datetime
@@ -288,8 +293,9 @@ class Stop(Exception):
 
 
 class Run:
-    def __init__(self, state_dir, executor, *, budget, wall, details=3, seeds=None):
+    def __init__(self, state_dir, executor, *, budget, wall, details=3, backfill=0, seeds=None):
         self.dir, self.ex, self.budget, self.wall, self.details = Path(state_dir), executor, budget, wall, details
+        self.backfill = backfill  # L10.03
         self.t0 = executor.mono()
         self.pinned = sd.check(sd.SEEDS if seeds is None else seeds)
         for name in ("registry", "cursor", "store", "portals", "hosts", "seeds"):  # seeds.json: L07.01 last tries
@@ -415,8 +421,8 @@ def _resume(cursor, service, key, code, org):
 
 
 def run_portal(run, name, origin, path="/"):
-    """One portal: discover, confirm, feed, a few details, then known organisations' lists."""
-    rep = run.report[name] = dict(status="skipped", reasons=[], details=0, pages=0, orgs_known=0,
+    """One portal: discover, confirm, feed, a few details, a few backfilled details, then known organisations' lists."""
+    rep = run.report[name] = dict(status="skipped", reasons=[], details=0, backfilled=0, pages=0, orgs_known=0,
                                   orgs_complete=0)
     try:
         _portal(run, rep, name, origin, path)
@@ -426,6 +432,39 @@ def run_portal(run, name, origin, path="/"):
         rep["reasons"].append("backoff")
         rep["status"] = "backoff" if rep["status"] == "ok" else rep["status"]
     return rep
+
+
+def _read_detail(run, rep, service, key, code, work_item_id, counter):
+    """Ask for one tender's detail, store it and learn its organisation; `counter` names the report
+    count it adds to. A refused or unknown answer is a reason and the caller goes on."""
+    request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "detail", now=now, workItemId=work_item_id))
+    out = None if reply.refusal else g.read_detail(request, reply.status, reply.body, source_key=key, tenant=code)
+    if out is None or out.coverage == "unknown":
+        rep["reasons"].append("detail-unread")
+        return
+    run.store = st.put(run.store, out, run.now())
+    rep[counter] += 1
+    try:
+        run.registry = st.record_org(run.registry, out, run.now())
+    except st.Refused:
+        rep["reasons"].append("detail-without-organisation")
+
+
+def _backfill(run, code):
+    """L10.03 Work items of this portal's stored rows that are open now, still listed and have no
+    stored detail: newest published first, ties by tender id, rows without published last."""
+    now, rows = run.now(), []
+    for tender_id, entry in run.store.get(code, {}).items():
+        fields = entry["fields"]
+        f = fields.get("detail", {}) | fields.get("page", {})
+        if "detail" in fields or entry["not_listed_since"] is not None or not f.get("work_item_id"):
+            continue
+        if not (isinstance(f.get("closing"), str) and f["closing"] > now):
+            continue
+        rows.append((tender_id, f.get("published"), f["work_item_id"]))
+    rows.sort()
+    dated = sorted((r for r in rows if r[1]), key=lambda r: r[1], reverse=True)  # a stable sort keeps the ids ascending
+    return [r[2] for r in dated + [r for r in rows if not r[1]]]
 
 
 def _portal(run, rep, name, origin, path):
@@ -463,18 +502,9 @@ def _portal(run, rep, name, origin, path):
     else:
         known = st.work_items(run.store, code)
         for row in [r for r in feed.rows if r.work_item_id not in known][:run.details]:
-            request, reply = _ask(run, lambda now: g.plan(run.ex.pace, service, "detail", now=now,
-                                                          workItemId=row.work_item_id))
-            out = None if reply.refusal else g.read_detail(request, reply.status, reply.body, source_key=key, tenant=code)
-            if out is None or out.coverage == "unknown":
-                rep["reasons"].append("detail-unread")
-                continue
-            run.store = st.put(run.store, out, run.now())
-            rep["details"] += 1
-            try:
-                run.registry = st.record_org(run.registry, out, run.now())
-            except st.Refused:
-                rep["reasons"].append("detail-without-organisation")
+            _read_detail(run, rep, service, key, code, row.work_item_id, "details")
+    for work_item_id in (_backfill(run, code)[:run.backfill] if run.backfill else ()):
+        _read_detail(run, rep, service, key, code, work_item_id, "backfilled")
     _seeds(run, rep, service, key, code)
     _orgs(run, rep, service, key, code, cur)
     return rep
@@ -582,12 +612,14 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
     ap.add_argument("--budget", type=int, default=30, help="requests in this run, in all")
     ap.add_argument("--wall", type=float, default=300.0, help="seconds of wall time in all")
     ap.add_argument("--details", type=int, default=3, help="new tender details to read per portal")
+    ap.add_argument("--backfill", type=int, default=0,
+                    help="stored open tenders without a detail to read per portal, after the feed details")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
-    if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 \
+    if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 or args.backfill < 0 \
             or re.search(r"[^\x20-\x7e]", args.contact) or len(args.contact) > 200:
-        ap.error("budget and wall must be positive and finite, details not negative, contact printable")
+        ap.error("budget and wall must be positive and finite, details and backfill not negative, contact printable")
     state = Path(args.state_dir)
     if (state / KILL).exists():
         _emit(dict(status="stopped", stopped="kill-switch", requests=0, portals={}))
@@ -621,7 +653,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
             transport = lambda *call: default_transport(*call, opener=opener, agent=agent)  # noqa: E731
         try:
             run = Run(state, Executor(transport, clock, sleep, mono), budget=args.budget, wall=args.wall,
-                      details=args.details)
+                      details=args.details, backfill=args.backfill)
         except OldFormat:
             _emit(dict(status="refused", reasons=["state-format-old: reset the state dir"]))
             return 3

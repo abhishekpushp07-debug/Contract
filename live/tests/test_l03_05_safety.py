@@ -46,7 +46,7 @@ class Safety(s.Offline):
         code, doc, fabric = self.main()
         self.assertEqual(code, 0)
         self.assertEqual(doc, {"status": "done", "stopped": None, "requests": 10, "portals": {"demo": {
-            "status": "ok", "code": "demo", "reasons": [], "details": 3, "pages": 3, "orgs_known": 1,
+            "status": "ok", "code": "demo", "reasons": [], "backfilled": 0, "details": 3, "pages": 3, "orgs_known": 1,
             "orgs_complete": 1, "tenders": 25, "not_listed": 0,
             "coverage": "1 organisation known so far for demo; the portal's own organisation list is "
                         "captcha-gated and not used"}}})

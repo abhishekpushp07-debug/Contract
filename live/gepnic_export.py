@@ -12,6 +12,12 @@ Map: id "gepnic-<portal code>-<tenderId>"; buyer and division are the first and 
 organisation chain; source is the portal origin + "/", because GePNIC has no stable public link
 to one tender; one lot "notice" has the closing time in IST as its deadline. State, district and
 city are never set: an issuer's office is not a worksite.
+L10.03 Values: when the stored detail (never the page) has them, the lot carries estimate and emd (0 is kept; a
+value the site would refuse is left out) and the notes follow the state note: "Estimated value as published on
+the portal.", then one fees note ("Tender fee ₹4,712 + processing fee ₹500, as published on the portal.", or
+just one of the two), with eproc2_export's exemption sentence appended once when the EMD may be exempted (its
+own note when there is no fee). Amounts use Indian grouping (eproc2_export.indian). A row stored before L10.03
+exports exactly as before.
 Age: a portal's freshness is the newest last_seen among its entries (a stamp after `now` counts as
 `now`), the time of its latest successful read. Individual tenders are never age-filtered, since a
 large portal re-lists a rarely visited organisation only every few days. A portal whose freshness
@@ -87,6 +93,8 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
 ORG_STATES = {"Delhi Development Authority": "Delhi", "Municipal Corporation of Delhi": "Delhi"}  # names as the portals print them
 STATES = frozenset(PORTAL_STATES.values()) | frozenset(ORG_STATES.values()) | {"Bihar"}
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal. The exact worksite is not confirmed."
+ESTIMATE_NOTE = "Estimated value as published on the portal."
+FEES_NOTE = "{}, as published on the portal."
 ORG_STATE_NOTE = "Listed under {}: issued by {}. The exact worksite is not confirmed."
 
 _ID = re.compile(r"[a-zA-Z0-9._-]{1,128}")
@@ -168,6 +176,26 @@ def issuing_state(origin, buyer):
     return (state, ORG_STATE_NOTE.format(state, buyer)) if state is not None else (None, None)
 
 
+def values(lot, f):
+    """L10.03: from the stored detail's fields `f` (never the page's), the estimate, the EMD and the fees a stored detail carries, as lot fields and notes after
+    the existing ones, in the order estimate, fees, exemption. An amount the site would refuse is left
+    out. Nothing is added for a row stored without them."""
+    from live.eproc2_export import EXEMPT_NOTE, indian  # here: that module imports this one
+    if "estimate" in f and _estimate_valid(f["estimate"]):
+        lot["estimate"] = f["estimate"]
+        lot["notes"].append(ESTIMATE_NOTE)
+    if "emd" in f and _estimate_valid(f["emd"]):
+        lot["emd"] = f["emd"]
+    parts = [f"{label} ₹{indian(f[key])}" for key, label in (("fee", "tender fee"), ("processing", "processing fee"))
+             if type(f.get(key)) is int and f[key] >= 0]
+    exempt = EXEMPT_NOTE if f.get("emd_exempt") is True else ""
+    if parts:
+        text = " + ".join(parts)
+        lot["notes"].append(FEES_NOTE.format(text[0].upper() + text[1:]) + exempt)
+    elif exempt:
+        lot["notes"].append(exempt.strip())
+
+
 def to_tender(code, origin, tender_id, entry):
     """One stored row as a Tender record (lib/catalogue.ts). It never carries a district or city; the
     state is the issuing state (L10.01), with a note that the worksite is not confirmed."""
@@ -186,6 +214,7 @@ def to_tender(code, origin, tender_id, entry):
     if state is not None:
         lot["state"] = state
         lot["notes"].append(note)
+    values(lot, entry["fields"].get("detail", {}))
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
     return record

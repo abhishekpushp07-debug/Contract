@@ -28,7 +28,8 @@ class Detail(s.Offline):
                       "org_chain": ["Demo Water Board", "North Circle", "Works Division"],
                       "status": "Published", "stage": "To_be_Opened",
                       "published": "2026-12-14T13:25:00Z", "closing": "2026-12-22T03:30:00Z",
-                      "opening": None, "unknown": {}, "source_key": "gepnic:demo", "tenant": "demo",
+                      "opening": None, "estimate": None, "emd": None, "emd_exempt": None, "fee": None,
+                      "processing": None, "unknown": {}, "source_key": "gepnic:demo", "tenant": "demo",
                       "route": ROUTE, "body_sha256": digest}]})
 
     def test_a_detail_for_another_work_item_is_refused_and_writes_nothing(self):
