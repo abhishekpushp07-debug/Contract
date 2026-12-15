@@ -21,6 +21,19 @@ than 538 stops the round. Verification stays on: the portal does not send its in
 certificate, so the client adds the bundled public Sectigo intermediate (pinned by sha256) to
 the default TLS context.
 
+Details (L08.01): after the list and the tree, the preview of each open tender that has no stored
+detail is read (POST rest/tender/previewTenderByTenderId?tenderId=<id>, the same guest headers, an
+empty body), newest published first, at most MAX_DETAILS (20) per round, each at least GAP after the
+previous request ended, and none started once DETAIL_WALL (120 s) have passed since the phase began.
+Only the estimated value (when the portal marks it visible) and the office chain are kept, under
+"details" in the state, for tenders still in the latest list; the rest of a preview, a dealing
+officer's name included, is dropped unread. The phase is skipped when robots.txt closes the preview
+path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked for
+again next round and never fails the round; a timeout, network error, 429, 5xx or redirect ends
+the phase. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
+(264 s), then the phase (a request may start just before the wall and run 60 s: 180 s): 444 s.
+--max-details N sets the limit (0: no detail phase).
+
 State: S/bihar.json is sealed canonical JSON, as gepnic_store writes it: kind "bihar", the
 fetch instant, the rows live/eproc2.py kept, how many it refused and why, and the organisation
 names (id, name, parent only). It never holds the guest token, a response body or a contact field.
@@ -33,9 +46,11 @@ round counts too), less than 10 minutes ago: status too-soon, exit 0, no request
 time does not move. A missing or unreadable attempt file counts as no attempt and is overwritten.
 Exit codes: 0 written, unchanged or too-soon; 2 stopped or refused, nothing else written; 3 I/O error. stdout is
 one JSON line: status, rows, refused (by reason), departments, changed and, when stopped, reasons.
-It never holds tender text or the token.
+It never holds tender text or the token. With details enabled it also holds details (stored),
+detail_refused (by reason) and detail_skipped (crawl-delay, robots-disallow or null).
 """
 import argparse
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 import fcntl
 from hashlib import sha256
@@ -63,11 +78,15 @@ ROBOTS = BASE + "/robots.txt"
 PAGE = BASE + "/EPSV2Web/openarea/tenderListingPage.action"
 LIST = BASE + "/EPSV2Web/rest/openarea/getTenderList"
 TREE = BASE + "/EPSV2Web/rest/organization/loadAllDeptWithParent?orgId=538"
+PREVIEW = BASE + "/EPSV2Web/rest/tender/previewTenderByTenderId?tenderId="  # + the tender id
 ORG = "538"
 AGENT = "ContractProbe/0.2 (public tender research)"
 AGENT_TOKEN = "contractprobe"  # the robots.txt name of our User-Agent
 MAX_DELAY = 120  # a Crawl-delay above this many seconds stops the round
 MIN_INTERVAL = timedelta(minutes=10)  # between two rounds
+MAX_DETAILS = 20  # previews read in one round, at most
+DETAIL_WALL = 120.0  # seconds from the start of the detail phase after which no preview is started
+DETAIL_CAP = 8 * 1024 * 1024  # bytes of one preview
 GAP = 8.0  # seconds between the end of one request and the start of the next
 TIMEOUT = 60  # seconds for one request, the whole body included
 CAP = 16 * 1024 * 1024  # bytes of one response
@@ -75,6 +94,7 @@ ROBOTS_CAP = 512 * 1024
 STATE = "bihar.json"
 ATTEMPT = "bihar.attempt"  # the UTC instant the last round started, outside the sealed state
 KIND = "bihar"
+_DETAIL_FIELDS = ("estimate", "offices")
 _FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "cancelled")
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WALL = re.compile(rb"captcha|login|password", re.I)
@@ -289,9 +309,10 @@ def crawl_delay(text):
 
 
 def _robots(session):
+    """True when the preview path is open to us too (a robots.txt closing only it skips the details)."""
     status, body = session.call("GET", ROBOTS, {"Accept": "text/plain"}, cap=ROBOTS_CAP)
     if status == 404:
-        return
+        return True
     if status != 200:
         raise Stop("robots-unavailable")
     text = body.decode("utf-8", "replace")
@@ -303,6 +324,7 @@ def _robots(session):
         raise Stop("crawl-delay-too-long")
     if delay is not None and delay > GAP:
         session.gap = delay
+    return blocked(text, [urlsplit(PREVIEW).path + "?" + urlsplit(PREVIEW).query + "1"]) is None
 
 
 # L06.02 Round.
@@ -323,9 +345,46 @@ def _stamp(moment):
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def round_trip(session, clock):
-    """One round: the state data to store, or Stop."""
-    _robots(session)
+def _details(session, headers, rows, old, max_details, wall):
+    """({tender id text: {"estimate", "offices"}}, {reason: count}, skipped) for the tenders still
+    listed. Stored details are kept; each open tender without one is asked for once, newest
+    published first, at most max_details of them and none started at or after `wall` seconds from
+    now. A refused preview is counted as detail-<reason> and asked for again next round; a request
+    that times out, fails, or is answered with 429, 5xx or a redirect ends the phase, any other
+    status counts and goes on. Nothing here ever raises Stop."""
+    keep = dict(old)
+    counts, begun = Counter(), session.mono()
+    todo = sorted((r for r in rows if r.status == p.OPEN_STATUS and not r.cancelled and str(r.id) not in keep),
+                  key=lambda r: (-r.published, -r.id))[:max_details]
+    for row in todo:
+        due = session.mono() if session.last is None else max(session.mono(), session.last + session.gap)
+        if due - begun >= wall:
+            break
+        try:
+            status, body = session.call("POST", PREVIEW + str(row.id), headers, b"", DETAIL_CAP)
+        except Stop as stop:
+            counts["detail-" + stop.args[0]] += 1
+            break
+        if status != 200:
+            counts[f"detail-http-{status}"] += 1
+            if status == 429 or 300 <= status < 400 or status >= 500:
+                break
+            continue
+        try:
+            found = p.detail(body, row.id)
+        except p.Refused as refused:
+            reason = refused.args[0]
+            counts[reason if reason.startswith("detail-") else "detail-" + reason] += 1
+            continue
+        keep[str(row.id)] = {"estimate": found.estimate, "offices": list(found.offices)}
+    return dict(sorted(keep.items(), key=lambda kv: int(kv[0]))), dict(sorted(counts.items()))
+
+
+def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WALL):
+    """One round: (the state data to store, {reason: count} of refused previews, why the detail phase
+    was skipped or None), or Stop. The details are read after the list and the tree, so no detail
+    problem can lose them."""
+    details_ok = _robots(session)
     status, page = session.call("GET", PAGE, {"Accept": "text/html,application/xhtml+xml"})
     if status != 200:
         raise Stop("redirect" if 300 <= status < 400 else f"http-{status}")
@@ -341,9 +400,19 @@ def round_trip(session, clock):
     rows, refused = _json(session, "POST", LIST, headers, b'{"orgId":"%s"}' % ORG.encode(), p.tenders, "tenders")
     fetched = _stamp(clock())  # the instant the tender list arrived
     depts, lost = _json(session, "POST", TREE, headers, b"", p.departments, "departments")
-    return {"departments": {str(i): [name, parent] for i, (name, parent) in sorted(depts.items())},
+    data = {"departments": {str(i): [name, parent] for i, (name, parent) in sorted(depts.items())},
             "fetched_at": fetched, "refused": dict(sorted((refused | lost).items())),
             "rows": [{k: getattr(r, k) for k in _FIELDS} for r in sorted(rows, key=lambda r: r.id)]}
+    listed = {str(r.id) for r in rows}
+    stored = {k: v for k, v in (old or {}).get("details", {}).items() if k in listed}  # the others left the list
+    counts, skipped = {}, None
+    if max_details > 0:
+        skipped = "crawl-delay" if session.gap > GAP else None if details_ok else "robots-disallow"
+        if skipped is None:
+            stored, counts = _details(session, headers, rows, stored, max_details, wall)
+    if max_details > 0 or stored:
+        data["details"] = stored
+    return data, counts, skipped
 
 
 # L06.02 State.
@@ -353,7 +422,7 @@ def _valid(data):
     def whole(v, low=0):
         return type(v) is int and v >= low
     try:
-        assert set(data) == {"departments", "fetched_at", "refused", "rows"}
+        assert set(data) - {"details"} == {"departments", "fetched_at", "refused", "rows"}
         assert isinstance(data["fetched_at"], str) and _STAMP.fullmatch(data["fetched_at"]) and ex._instant(data["fetched_at"])
         assert all(re.fullmatch(r"[1-9][0-9]{0,17}", k) and isinstance(v, list) and len(v) == 2 and isinstance(v[0], str)
                    and v[0] and whole(v[1]) for k, v in data["departments"].items())
@@ -363,6 +432,11 @@ def _valid(data):
             assert all(isinstance(row[k], str) and row[k] for k in ("ref", "title"))
             assert all(whole(row[k], 1) for k in ("published", "end")) and type(row["cancelled"]) is bool
             assert type(row["status"]) is int
+        for key, value in data.get("details", {}).items():
+            assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and set(value) == set(_DETAIL_FIELDS)
+            assert value["estimate"] is None or (type(value["estimate"]) is int and 0 < value["estimate"] <= p.ESTIMATE_MAX)
+            assert isinstance(value["offices"], list) and len(value["offices"]) <= p.MAX_DEPTH
+            assert all(isinstance(o, str) and o for o in value["offices"])
     except (AssertionError, TypeError, AttributeError):
         raise st.Corrupt("shape") from None
 
@@ -406,7 +480,7 @@ def _attempt(path):
 
 
 def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lambda: datetime.now(timezone.utc),
-          limit=TIMEOUT):
+          limit=TIMEOUT, max_details=MAX_DETAILS, detail_wall=DETAIL_WALL):
     """Run one round. Returns (exit code, summary of counts)."""
     summary = dict(status="refused", rows=0, refused={}, departments=0, changed=False)
     root = Path(state_dir)
@@ -435,10 +509,12 @@ def fetch(state_dir, *, opener, sleep=time.sleep, mono=time.monotonic, clock=lam
         except OSError:
             return 3, summary | {"status": "io-error"}
         try:
-            data = round_trip(Session(opener, sleep, mono, limit), clock)
+            data, counts, skipped = round_trip(Session(opener, sleep, mono, limit), clock, old, max_details, detail_wall)
         except Stop as stop:
             return 2, summary | {"status": "stopped", "reasons": [stop.args[0]]}
         summary |= {"rows": len(data["rows"]), "refused": data["refused"], "departments": len(data["departments"])}
+        if max_details:
+            summary |= {"details": len(data["details"]), "detail_refused": counts, "detail_skipped": skipped}
         try:
             summary["changed"] = save_state(root / STATE, data)
         except OSError:
@@ -452,7 +528,9 @@ def main(argv=None, **injected):
     ap = argparse.ArgumentParser(prog="eproc2_fetch", description="Fetch the open Bihar eproc2 tenders into the state directory.")
     ap.add_argument("--state-dir", required=True, help="where bihar.json is kept")
     ap.add_argument("--use-proxy", action="store_true", help="honour the proxy environment variables (ignored otherwise)")
+    ap.add_argument("--max-details", type=int, default=MAX_DETAILS, help="tender previews to read per round (0: none)")
     args = ap.parse_args(argv)
+    injected.setdefault("max_details", max(0, args.max_details))
     if "opener" not in injected:
         injected["opener"] = make_opener(args.use_proxy)
     code, summary = fetch(args.state_dir, **injected)

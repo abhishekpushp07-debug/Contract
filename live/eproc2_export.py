@@ -15,7 +15,8 @@ buyer = chain[1] and division = chain[-1]; a department that is only the root is
 category from gepnic_export.categorize; source is the public listing page, because the portal has
 no stable link to one tender; issued is the publish date in IST; checked is the fetch instant; one
 lot "notice" with the closing time in IST (timeZone "IST"), no evidence or changes, a note naming
-the tender ID and reference, and aliases [ID, reference]. State, district and city are never set.
+the tender ID and reference, and aliases [ID, reference]. A stored detail (L08.01) adds lot.estimate and its note, and division = the last office when the
+office chain has more than two levels and its second office is the buyer. State, district and city are never set.
 Select: a row is exported only when it is not cancelled, has the open status (3), has a department
 chain, was published by `now`, not after it closes, and closes after `now`. Each excluded row is
 counted under its first reason, in that order; rows the fetch already refused are counted as
@@ -45,6 +46,7 @@ from live import gepnic_store as st
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
         "reference; the portal has no stable public link to one tender.")
+ESTIMATE_NOTE = "Estimated value as published on Bihar eProcurement."
 PREFIX = "bihar"
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -56,8 +58,10 @@ def moment(ms):
 
 # L06.03 Map.
 
-def to_tender(row, depts, checked):
-    """One row as a Tender record (lib/catalogue.ts). It never carries a worksite."""
+def to_tender(row, depts, checked, detail=None):
+    """One row as a Tender record (lib/catalogue.ts). It never carries a worksite. A stored detail
+    (L08.01) adds the estimated value, and the division when its office chain has more than two
+    levels and its second office is the buyer (the department): an issuing office is no worksite."""
     names = p.chain(depts, row.dept)
     deadline = moment(row.end).astimezone(ex.IST).strftime("%Y-%m-%dT%H:%M")
     lot = {"id": "notice", "title": row.title, "deadline": deadline, "timeZone": "IST", "evidence": [],
@@ -68,6 +72,13 @@ def to_tender(row, depts, checked):
               "issued": moment(row.published).astimezone(ex.IST).date().isoformat(), "lots": [lot]}
     if len(names) > 2:
         record["division"] = names[-1]
+    if detail is not None:
+        if detail["estimate"] is not None:
+            lot["estimate"] = detail["estimate"]
+            lot["notes"].append(ESTIMATE_NOTE)
+        offices = detail["offices"]
+        if len(offices) > 2 and offices[1] == record["buyer"]:
+            record["division"] = offices[-1]
     return record
 
 
@@ -94,12 +105,12 @@ def exclusion(row, depts, now):
 def select(data, now):
     """(records sorted by (deadline, id), {reason: count}) for the rows open at `now`."""
     depts = {int(k): (v[0], v[1]) for k, v in data["departments"].items()}
-    checked = ex._instant(data["fetched_at"])
+    checked, details = ex._instant(data["fetched_at"]), data.get("details", {})
     records, excluded = [], Counter({"parse-" + k: v for k, v in data["refused"].items()})
     for fields in data["rows"]:
         row = p.Row(**fields)
         reason = exclusion(row, depts, now)
-        record = None if reason else to_tender(row, depts, checked)
+        record = None if reason else to_tender(row, depts, checked, details.get(str(row.id)))
         reason = reason or ex._row_refusal(record)
         if reason:
             excluded[reason] += 1
