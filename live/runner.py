@@ -20,7 +20,7 @@ has its own interval and time zone, and its windows tile that zone's calendar da
 window is one IST day; stored instants are UTC (scheduler.model's arithmetic). A window's id, the SHA-256 of
 [source, route, interval, tz, start], is its run identity: every worker planning that window derives the same id.
 
-A claim grants the next epoch of one monotonic counter. Commit and release must present the epoch of the
+A claim grants the next epoch of one monotonic counter. Commit, renew and release must present the epoch of the
 current, unexpired lease, and a checkpoint is replaced only by a higher epoch for a window not earlier than its
 own, all checked inside the commit's transaction: a worker back from an expired lease cannot overwrite its
 successor. An abandoned lease blocks every claimant until it expires; then the first claimant to take the lock
@@ -236,6 +236,14 @@ class Runner:
         require(held["window"] == lease.get("window"), "Window mismatch: not this lease's run identity")
         require(utc(now) < utc(held["expires"]), "Fenced: the lease has expired")
         return held
+
+    def renew(self, lease, now, seconds=LEASE):
+        """Extend a current, unexpired lease (a heartbeat). An expired lease cannot be revived."""
+        require(type(seconds) is int and 1 <= seconds <= 86400, "A lease lasts 1 to 86400 seconds")
+        with self._txn() as state:
+            held = self._held(state, lease, now)
+            held["expires"] = max(held["expires"], plus(now, seconds))
+            return dict(held, key=lease["key"])
 
     def commit(self, lease, outcome, now):
         """Record the window's checkpoint and free its lease in one atomic write, if the lease is current."""
