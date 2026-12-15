@@ -108,7 +108,7 @@ test('a district name shared by two states is counted inside each state only', a
     lots: nit.lots.map(l => ({ ...l, state, district, workDistricts: undefined })) });
   const cat = makeCatalogue([mk('p1', 'Alpha', 'Shared'), mk('p2', 'Alpha', 'Shared'), mk('p3', 'Beta', 'Shared'),
     mk('p4', 'Beta', 'Solo')], '2026-12-12');
-  const search = (q: ReturnType<typeof parseQuery>) => cat.search(q);
+  const search = (q: ReturnType<typeof parseQuery>, all?: boolean) => cat.search(q, all);
   assert.deepEqual(districtCounts(search, 'Alpha').districts, [{ district: 'Shared', open: 2 }]);
   assert.deepEqual(districtCounts(search, 'Beta').districts, [{ district: 'Shared', open: 1 }, { district: 'Solo', open: 1 }]);
   assert.deepEqual(districtCounts(search, 'Nowhere').districts, []);
@@ -123,7 +123,7 @@ test('counts are kept per edition: a repeat costs no search, an unknown state is
     lots: nit.lots.map(l => ({ ...l, state, district, workDistricts: undefined })) });
   const cat = makeCatalogue([mk('k1', 'Alpha', 'One'), mk('k2', 'Beta', 'Two')], '2026-12-12');
   let calls = 0;
-  const search = (q: ReturnType<typeof parseQuery>) => (calls++, cat.search(q));
+  const search = (q: ReturnType<typeof parseQuery>, all?: boolean) => (calls++, cat.search(q, all));
   const first = stateCounts(search), alpha = districtCounts(search, 'Alpha');
   const spent = calls;
   assert.ok(spent > 0);
@@ -132,7 +132,7 @@ test('counts are kept per edition: a repeat costs no search, an unknown state is
   assert.equal(calls, spent, 'a repeat runs no search');
   for (let i = 0; i < 50; i++) assert.deepEqual(districtCounts(search, 'Nowhere ' + i).districts, []);
   assert.equal(keptDistricts(search), 1, 'only a listed state is kept');
-  const other = (q: ReturnType<typeof parseQuery>) => cat.search(q);
+  const other = (q: ReturnType<typeof parseQuery>, all?: boolean) => cat.search(q, all);
   assert.notEqual(stateCounts(other), first, 'another edition counts afresh');
   assert.deepEqual(stateCounts(other), first);
 });

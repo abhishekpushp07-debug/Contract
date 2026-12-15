@@ -143,7 +143,7 @@ test('ETag, 304, CORS and X-Row-Count', async () => {
 test('memo: a repeat runs no search, unknown states are not kept, at most 64 are kept', () => {
   const cat = synthetic(['a', 'b']);
   let calls = 0;
-  const search = (q: Parameters<typeof cat.search>[0]) => (calls++, cat.search(q));
+  const search = (q: Parameters<typeof cat.search>[0], all?: boolean) => (calls++, cat.search(q, all));
   const go = (qs: string) => { const p = parseExport(new URLSearchParams(qs)); return produce(search, p.query, p.canonical, p.format, 'https://example.org'); };
   const first = go('format=csv&state=Alpha');
   const spent = calls;
@@ -181,7 +181,7 @@ test('UI: the Download CSV link carries the filters; absent with q, saved, or no
 
 test('memo: the bodies kept stay within the byte bound; a body over a quarter of it is never kept', () => {
   const cat = synthetic(['a', 'b']);
-  const search = (q: Parameters<typeof cat.search>[0]) => cat.search(q);
+  const search = (q: Parameters<typeof cat.search>[0], all?: boolean) => cat.search(q, all);
   const go = (qs: string) => { const p = parseExport(new URLSearchParams(qs)); return produce(search, p.query, p.canonical, p.format, 'https://example.org'); };
   const was = limits.bytes;
   try {
@@ -191,7 +191,7 @@ test('memo: the bodies kept stay within the byte bound; a body over a quarter of
     assert.ok(keptLength(search) <= limits.bytes, 'within the byte bound');
     assert.ok(keptExports(search) <= 3);
     limits.bytes = one * 3 + 1;  // a quarter of it is less than one body
-    const big = (q: Parameters<typeof cat.search>[0]) => cat.search(q);
+    const big = (q: Parameters<typeof cat.search>[0], all?: boolean) => cat.search(q, all);
     const p = parseExport(new URLSearchParams('format=csv&state=Alpha'));
     produce(big, p.query, p.canonical, p.format, 'https://example.org');
     assert.equal(keptExports(big), 0, 'too large to keep');

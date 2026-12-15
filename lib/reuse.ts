@@ -2,7 +2,7 @@ import { parseQuery } from './search.ts';
 import type { Query, Results } from './catalogue.ts';
 
 // Counts for other sites: each is the total of the ordinary tenders search, so no second rule exists.
-type Search = (query: Query) => Results;
+type Search = (query: Query, all?: boolean) => Results;
 const ask = (search: Search, params: Record<string, string>) => search(parseQuery(new URLSearchParams(params)));
 const byName = (a: string, b: string) => a.localeCompare(b, 'en') || (a === b ? 0 : a < b ? -1 : 1);
 

@@ -322,7 +322,7 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     return { items: items.map(({ name, count }) => ({ name, count })), total, next, asOf };
   }
 
-  function search(query: Query): Results {
+  function search(query: Query, all = false): Results {
     const { state, district, category, buyer, amended, ids, cursor, sort = 'relevance' } = query;
     if (query.city && !state) throw new QueryError('Choose the worksite state for a city.');
     const worksite = district ? worksites.resolve(district, state) : undefined;
@@ -376,7 +376,10 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     for (const key of filterKeys) {
       if (query[key] !== undefined) criteria.push([key, query[key]]);
     }
-    const results = page(matches, cursor, criteria);
+    // L11.05: `all` answers every match at once, in the same order, for downloads and counts that would otherwise
+    // walk every page (1,800 pages for 21,000 tenders blocked the server for seconds). It takes no cursor.
+    if (all && cursor) throw new QueryError('Page outside current results');
+    const results = all ? { items: matches, total: matches.length, next: null } : page(matches, cursor, criteria);
     const items = results.items.map(({item, lot}) => ({ ...item, matchedLotId: lot.id }));
     const departmentPortal = buyer ? nationalDepartments.get(buyer)?.portal : undefined;
     return { ...results, items, states, districts, categories, asOf, hasSubmissionStarts, mode, ...(stale && { stale: true }),
