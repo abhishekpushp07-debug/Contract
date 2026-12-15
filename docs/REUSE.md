@@ -59,6 +59,12 @@ In live mode a lot is served only until its deadline, and a withdrawn or cancell
 
 `GET /api/v1/feed?format=atom` (plus the export's filters, for example `state=Bihar` or `buyer=...`) is an Atom feed of the 50 newest tenders for that selection. Poll it with `If-None-Match` and the last `ETag`; a `304` means nothing changed. An entry's `<id>` is `urn:contract:tender:{id}` and equals the stable tender id: attach by that id (see above), not by the entry link. The feed's own id carries no host, so it survives a domain move.
 
+## Show a tender on your page
+
+Attach the tender by id (see above), then either render the card yourself from `GET /api/v1/tenders/{id}/card` (JSON: `title`, `buyer`, `closes`, `estimate`, `permalink`, `checked` and more; a `null` field means not published, show nothing or your own wording), or fetch `GET /api/v1/tenders/{id}/card?format=html` on your server and insert the fragment. The fragment is static, escaped and script-free, with inline styles only; still serve it inside your own page's Content-Security-Policy. `?lot=<lot id>` picks a lot (default: the first). Where `attribution` is not `null`, keep the GeoNames credit visible (the HTML card includes it).
+
+Example: one tender, `gepnic-xyz-123`, attached to a project, a tower and a flat of yours. Store `{tender id, lot id, date attached}` on each of the three records. Each page asks `/api/v1/tenders/gepnic-xyz-123/card?format=html` and shows the same card, with the same permalink back to this site; when the tender is later refreshed, all three show the new deadline. A `404` means the tender is closed or withdrawn: hide the card.
+
 ## Schema and manifest
 
 - `/schema/tender-v1.json` is a JSON Schema (draft 2020-12) of one tender as `GET /api/v1/tenders/{id}` returns it. It is closed: an unknown property is a change of version, and the file name carries the version.

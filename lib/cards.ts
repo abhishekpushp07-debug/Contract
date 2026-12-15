@@ -92,3 +92,7 @@ export function issuerTime(value: string, zone?: 'IST') {
     offset ? "UTC" + offset : zone ?? "issuer local";
   return date + " · " + clock.slice(0, 5) + " " + label;
 }
+
+const money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+/** "₹1,23,45,678": the site's one money format (Indian grouping, up to two decimals). */
+export const rupees = (value: number) => "₹" + money.format(value);
