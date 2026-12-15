@@ -470,26 +470,30 @@ def _backfill(run, code):
     """L10.03 (tender id, work item id) of this portal's stored rows that are open now, still listed and have no
     stored detail: newest published first, ties by tender id, rows without published last.
     L10.05 A row with a miss younger than MISS_HOLD is left out; the portal's misses are pruned here to the
-    candidates still within the hold (a stamp from the future counts as now)."""
+    candidates still within the hold (a stamp from the future counts as now).
+    L10.12 Then, in the same order, the rows whose stored detail was read before L10.12 (no worksite_read), so a
+    second read stores their PIN code and location: every row without a detail comes first."""
     now, rows = run.now(), []
     for tender_id, entry in run.store.get(code, {}).items():
         fields = entry["fields"]
         f = fields.get("detail", {}) | fields.get("page", {})
-        if "detail" in fields or entry["not_listed_since"] is not None or not f.get("work_item_id"):
+        if fields.get("detail", {}).get("worksite_read") or entry["not_listed_since"] is not None or not f.get("work_item_id"):
             continue
         if not (isinstance(f.get("closing"), str) and f["closing"] > now):
             continue
-        rows.append((tender_id, f.get("published"), f["work_item_id"]))
+        rows.append((tender_id, f.get("published"), f["work_item_id"], "detail" in fields))
     held = {t: min(s, now) for t, s in run.misses.get(code, {}).items()
             if any(r[0] == t for r in rows) and _epoch(now) - _epoch(min(s, now)) < MISS_HOLD}
     if held:
         run.misses[code] = held
     else:
         run.misses.pop(code, None)
-    rows = [r for r in rows if r[0] not in held]
-    rows.sort()
-    dated = sorted((r for r in rows if r[1]), key=lambda r: r[1], reverse=True)  # a stable sort keeps the ids ascending
-    return [(r[0], r[2]) for r in dated + [r for r in rows if not r[1]]]
+    out = []
+    for again in (False, True):  # L10.12 rows without a detail first, then the second reads
+        group = sorted(r for r in rows if r[0] not in held and r[3] is again)
+        dated = sorted((r for r in group if r[1]), key=lambda r: r[1], reverse=True)  # a stable sort keeps the ids ascending
+        out += [(r[0], r[2]) for r in dated + [r for r in group if not r[1]]]
+    return out
 
 
 def _portal(run, rep, name, origin, path):
