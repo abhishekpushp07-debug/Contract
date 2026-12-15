@@ -10,8 +10,10 @@ western (125,000) grouping, Devanagari digits and lakh, lac(s), crore, cr, ल�
 grouping (1,2,5,000), 1.25.000, signs, sub-paisa fractions, mixed digit scripts, words, other
 currencies, a unit only in the label and a missing rupee mark (text or label) are unresolved.
 
-B03.17: estimate, tender_fee, processing_fee and emd never stand in for each other, and a cell whose
-label names one of them cannot be recorded as another. An EMD is "amount"; "exempt" only on explicit
+B03.17: estimate, tender_fee, processing_fee and emd never stand in for each other. A money cell
+whose label names one of them cannot be recorded as another, and one whose label names several is
+refused; any fee or charge (fee, charges, शुल्क) is a tender_fee unless it is the processing fee,
+so it never feeds the estimate or the EMD. An EMD is "amount"; "exempt" only on explicit
 wording (exempted, Nil (exempted), EMD exemption, छूट); "unknown" when blank, "-" or NA; otherwise
 "unresolved", as are cells that disagree. Decision: a bare zero ("0", "Nil", "₹ 0.00") is unresolved
 "zero" in every money field. Portals print it for exempted deposits and for unfilled fields alike,
@@ -63,9 +65,9 @@ _LABEL_UNIT = _rx(r"(?<![a-z])(?:lakhs?|lacs?|crores?|cr|thousands?)(?![a-z])|�
 _EXEMPT = _rx(r"(?:(?:nil|0|zero) )?(?:emd )?(?:is )?(?:exempted|exempt|exemption)|(?:ईएमडी )?छूट")
 _ROLES = {name: _rx(pattern) for name, pattern in (
     ("estimate", r"estimat|tender value|value of (?:the )?(?:work|tender)|put to tender|अनुमानित"),
-    ("tender_fee", r"(?:tender|document|form) (?:fee|cost)|cost of (?:the )?(?:tender |bid )?"
-                   r"documents?|निविदा शुल्क"),
-    ("processing_fee", r"processing (?:fee|charges?)"),
+    ("tender_fee", r"(?<!processing )\b(?:fees?|charges?)\b|शुल्क|(?:tender|document|form) cost"
+                   r"|cost of (?:the )?(?:tender |bid )?documents?"),
+    ("processing_fee", r"processing (?:fees?|charges?)"),
     ("emd", r"\bemd\b|earnest money|bid security|धरोहर"))}
 _MONTHS = "january february march april may june july august september october november december"
 _NAMES = {name: n for n, month in enumerate(_MONTHS.split(), 1)
@@ -240,9 +242,10 @@ def _cell(item):
                 and all(type(n) is int for n in span) and 0 <= span[0]
                 and span[1] - span[0] == len(text), "Span does not fit the printed text")
         span = tuple(span)
-    roles = {role for role, pattern in _ROLES.items() if label and pattern.search(_fold(label))}
-    require(name not in MONEY or not roles or name in roles,
-            f"Label names {'/'.join(sorted(roles))}, not {name}")
+    roles = sorted(role for role, pattern in _ROLES.items()
+                   if label and pattern.search(_fold(label)))
+    require(name not in MONEY or len(roles) < 2, f"Label names several roles: {'/'.join(roles)}")
+    require(name not in MONEY or not roles or name in roles, f"Label names {'/'.join(roles)}, not {name}")
     return name, text, label, page, locator, span
 
 
