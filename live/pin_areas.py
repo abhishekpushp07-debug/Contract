@@ -4,10 +4,12 @@ PIN areas © GeoNames, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 Source: https://download.geonames.org/export/zip/IN.zip (sha256 26aad189efe1c06c4960ae61d087c0527536f0661c302ed9fe0f8ba1dbce955c, downloaded 2026-12-15),
 file IN.txt (sha256 8144e3e3e20ae550258b0597edd63591186ef7796cfebcc31c74da3d748f5dbe). Changed: GeoNames state and district names are mapped to the site's labels
 (geo/data/directory.json); Leh and Kargil are Ladakh's; a PIN in two states is left out and a PIN in two
-districts of one state has its state only.
+districts of one state has its state only. A few districts carry their current name (RENAMED), with the
+GeoNames name as an alias; Bihar's carry the directory's aliases.
 
     area("670141") == ("Kerala", "Kannur"); area("201301") == ("Uttar Pradesh", None); an unlisted PIN gives None.
 """
+import re
 
 _DISTRICTS = (
     ("Andaman and Nicobar Islands", "Nicobar",
@@ -639,7 +641,7 @@ _DISTRICTS = (
         "121012 121013 121014 121015 121101 121102 121103 121105 121106 121107"),
     ("Haryana", "Fatehabad",
         "125048 125050 125053 125106 125111 125133"),
-    ("Haryana", "Gurgaon",
+    ("Haryana", "Gurugram",
         "122001 122002 122003 122004 122005 122006 122007 122008 122009 122010 "
         "122011 122012 122015 122016 122017 122018 122051 122052 122098 122101 "
         "122102 122103 122104 122105 122107 122108 122413 122414 122502 122503 "
@@ -1233,9 +1235,6 @@ _DISTRICTS = (
     ("Madhya Pradesh", "Gwalior",
         "474001 474002 474003 474004 474005 474006 474007 474008 474009 474010 "
         "474011 474012 474015 474020 475001 475002 475005 475220 475330"),
-    ("Madhya Pradesh", "Hoshangabad",
-        "461001 461005 461110 461114 461115 461116 461122 461221 461223 461446 "
-        "461551 461661 461668 461775 461881"),
     ("Madhya Pradesh", "Indore",
         "452001 452002 452003 452005 452006 452007 452009 452010 452011 452012 "
         "452013 452014 452015 452016 452018 452020 453001 453111 453112 453115 "
@@ -1257,6 +1256,9 @@ _DISTRICTS = (
     ("Madhya Pradesh", "Morena",
         "476001 476111 476115 476134 476219 476221 476224 476228 476229 476444 "
         "476554"),
+    ("Madhya Pradesh", "Narmadapuram",
+        "461001 461005 461110 461114 461115 461116 461122 461221 461223 461446 "
+        "461551 461661 461668 461775 461881"),
     ("Madhya Pradesh", "Narsinghpur",
         "487001 487110 487114 487118 487221 487225 487330 487334 487337 487441 "
         "487551 487555 487770 487881"),
@@ -1322,7 +1324,7 @@ _DISTRICTS = (
     ("Madhya Pradesh", "West Nimar",
         "451001 451111 451113 451220 451221 451224 451225 451228 451331 451335 "
         "451440"),
-    ("Maharashtra", "Ahmed Nagar",
+    ("Maharashtra", "Ahilyanagar",
         "413201 413204 413205 413701 413702 413703 413704 413705 413706 413707 "
         "413708 413709 413710 413711 413712 413713 413714 413715 413716 413717 "
         "413718 413719 413720 413721 413722 413723 413725 413726 413728 413736 "
@@ -2295,19 +2297,19 @@ _DISTRICTS = (
         "202129 202130 202131 202132 202133 202134 202135 202136 202137 202138 "
         "202140 202141 202142 202143 202145 202146 202150 202155 202165 202170 "
         "202280 202281 202282"),
-    ("Uttar Pradesh", "Allahabad",
-        "211001 211002 211003 211004 211005 211006 211007 211008 211010 211012 "
-        "211013 211014 211015 211016 211017 211018 211019 211021 211022 212104 "
-        "212105 212106 212107 212108 212109 212111 212212 212301 212302 212303 "
-        "212305 212306 212307 212308 212402 212404 212405 212502 212503 221502 "
-        "221503 221505 221507 221508 229411 229412 229413"),
     ("Uttar Pradesh", "Ambedkar Nagar",
         "224122 224125 224129 224132 224137 224139 224143 224145 224146 224147 "
         "224149 224151 224155 224157 224159 224168 224176 224181 224183 224186 "
         "224190 224210 224227 224230 224231 224232 224235 224238"),
+    ("Uttar Pradesh", "Amroha",
+        "244221 244222 244223 244225 244231 244235 244236 244241 244242 244245 "
+        "244251 244255"),
     ("Uttar Pradesh", "Auraiya",
         "206121 206122 206129 206241 206243 206244 206246 206247 206248 206249 "
         "206250 206251 206252 206255"),
+    ("Uttar Pradesh", "Ayodhya",
+        "224001 224116 224117 224118 224119 224120 224126 224153 224158 224188 "
+        "224204 224207 224225 224229"),
     ("Uttar Pradesh", "Azamgarh",
         "223221 223223 223224 223225 223226 223227 276001 276121 276122 276123 "
         "276124 276125 276127 276128 276131 276135 276136 276137 276138 276139 "
@@ -2367,9 +2369,6 @@ _DISTRICTS = (
     ("Uttar Pradesh", "Etawah",
         "206001 206002 206003 206120 206123 206124 206125 206126 206127 206128 "
         "206130 206131 206242 206245 206253"),
-    ("Uttar Pradesh", "Faizabad",
-        "224001 224116 224117 224118 224119 224120 224126 224153 224158 224188 "
-        "224204 224207 224225 224229"),
     ("Uttar Pradesh", "Farrukhabad",
         "209501 209504 209601 209602 209621 209622 209625 209651 209652 209724 "
         "209739 209743 209749"),
@@ -2422,9 +2421,6 @@ _DISTRICTS = (
     ("Uttar Pradesh", "Jhansi",
         "284001 284002 284003 284120 284121 284127 284128 284135 284201 284202 "
         "284205 284206 284301 284302 284304 284305 284401 284419"),
-    ("Uttar Pradesh", "Jyotiba Phule Nagar",
-        "244221 244222 244223 244225 244231 244235 244236 244241 244242 244245 "
-        "244251 244255"),
     ("Uttar Pradesh", "Kannauj",
         "209720 209722 209723 209725 209726 209727 209728 209729 209731 209732 "
         "209733 209734 209735 209736 209738 209747"),
@@ -2488,6 +2484,12 @@ _DISTRICTS = (
         "230129 230130 230131 230132 230133 230134 230135 230136 230137 230138 "
         "230139 230141 230142 230143 230144 230201 230202 230204 230301 230302 "
         "230304 230306 230401 230402 230403 230404 230405 230501 230502 230503"),
+    ("Uttar Pradesh", "Prayagraj",
+        "211001 211002 211003 211004 211005 211006 211007 211008 211010 211012 "
+        "211013 211014 211015 211016 211017 211018 211019 211021 211022 212104 "
+        "212105 212106 212107 212108 212109 212111 212212 212301 212302 212303 "
+        "212305 212306 212307 212308 212402 212404 212405 212502 212503 221502 "
+        "221503 221505 221507 221508 229411 229412 229413"),
     ("Uttar Pradesh", "Raebareli",
         "229001 229010 229103 229120 229121 229122 229123 229124 229125 229126 "
         "229127 229128 229129 229130 229135 229201 229202 229203 229204 229205 "
@@ -2899,7 +2901,30 @@ _STATES = (
         "743329 743611"),
 )
 
+_ALIASES = (
+    ("Bihar", "East Champaran", ("purbi champaran",)),
+    ("Bihar", "Jehanabad", ("jahanabad",)),
+    ("Bihar", "Kaimur", ("kaimur (bhabua)",)),
+    ("Bihar", "Lakhisarai", ("lakhisaray",)),
+    ("Bihar", "Munger", ("monghyr",)),
+    ("Bihar", "Purnia", ("purnea",)),
+    ("Bihar", "West Champaran", ("paschim champaran", "pashchim champaran",)),
+    ("Haryana", "Gurugram", ("Gurgaon",)),
+    ("Madhya Pradesh", "Narmadapuram", ("Hoshangabad",)),
+    ("Maharashtra", "Ahilyanagar", ("Ahmed Nagar", "Ahmednagar",)),
+    ("Uttar Pradesh", "Amroha", ("Jyotiba Phule Nagar",)),
+    ("Uttar Pradesh", "Ayodhya", ("Faizabad",)),
+    ("Uttar Pradesh", "Prayagraj", ("Allahabad",)),
+)
+
 _table = None
+_names = None
+_WORD = re.compile(r"[^\W_]+")  # a run of letters or digits
+
+
+def words(text):
+    """The casefolded words of `text` (runs of letters and digits) as a tuple."""
+    return tuple(_WORD.findall(text.casefold()))
 
 
 def _build():
@@ -2919,3 +2944,16 @@ def area(pin):
     if _table is None:
         _table = _build()
     return _table.get(pin) if isinstance(pin, str) else None
+
+
+def districts(state):
+    """{word tuple: district label} of the districts of `state`, each under its label and its aliases (empty for none)."""
+    global _names
+    if _names is None:
+        _names = {}
+        for s, label, _ in _DISTRICTS:
+            _names.setdefault(s, {})[words(label)] = label
+        for s, label, spellings in _ALIASES:
+            for spelling in spellings:
+                _names.setdefault(s, {})[words(spelling)] = label
+    return _names.get(state, {})

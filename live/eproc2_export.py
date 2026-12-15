@@ -114,26 +114,15 @@ DISTRICTS = {
     "Vaishali": ("Vaishali",),
     "West Champaran": ("West Champaran", "Pashchim Champaran", "Paschim Champaran"),
 }
-DISTRICT_TITLE_NOTE = "District {}: named in the tender title."
-DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
-_WORD = re.compile(r"[^\W_]+")  # a run of letters or digits; every other character separates words
-
-
-def _words(text):
-    return tuple(_WORD.findall(text.casefold()))
-
-
-_SPELLINGS = [(_words(spelling), label) for label, spellings in DISTRICTS.items() for spelling in spellings]
+DISTRICT_TITLE_NOTE = ex.DISTRICT_TITLE_NOTE  # defined in gepnic_export (L10.18), which this module already imports
+DISTRICT_OFFICE_NOTE = ex.DISTRICT_OFFICE_NOTE
+_words = ex.words
+_TABLE = {_words(spelling): label for label, spellings in DISTRICTS.items() for spelling in spellings}
 
 
 def districts_in(text):
     """The set of district labels any spelling of which occurs in `text` as whole words, case ignored."""
-    words, found = _words(text), set()
-    for spelling, label in _SPELLINGS:
-        size = len(spelling)
-        if any(words[i:i + size] == spelling for i in range(len(words) - size + 1)):
-            found.add(label)
-    return found
+    return ex.names_in(text, _TABLE)
 
 
 def district_of(title, office):
