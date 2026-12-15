@@ -67,10 +67,12 @@ class Fixed(f.Offline):
         calls = opener.calls
         self.assertEqual([round(b["start"] - a["end"], 6) for a, b in zip(calls, calls[1:])], [8.0] * 9)
         data = ef.load_state(self.state / "bihar.json")
+        none = {"docs": [], "pay": {"emd": None, "fee": None, "processing": None, "exempt": None}}  # L09.01: these previews publish neither
         self.assertEqual(data["details"], {
-            "900001": {"estimate": 50391525, "offices": WATER}, "900002": {"estimate": None, "offices": ROADS},
-            "900004": {"estimate": 50391525, "offices": ROADS}, "900006": {"estimate": 50391525, "offices": ROADS},
-            "900007": {"estimate": 50391525, "offices": ROADS}, "900008": {"estimate": 1200, "offices": ["Government of Bihar"]}})
+            "900001": {"estimate": 50391525, "offices": WATER} | none, "900002": {"estimate": None, "offices": ROADS} | none,
+            "900004": {"estimate": 50391525, "offices": ROADS} | none, "900006": {"estimate": 50391525, "offices": ROADS} | none,
+            "900007": {"estimate": 50391525, "offices": ROADS} | none,
+            "900008": {"estimate": 1200, "offices": ["Government of Bihar"]} | none})
         self.assertNotIn(OFFICER, (self.state / "bihar.json").read_text())
         self.assertNotIn(OFFICER, out.getvalue() + json.dumps(summary))
 
@@ -549,9 +551,8 @@ class PhaseEndingMisses(f.Offline):
             seen.append(asked(opener))
         self.assertEqual(seen[0], ["900006"])  # round 1 ends at it
         self.assertEqual(seen[1], ["900008", "900002", "900001", "900007", "900004", "900006"])  # round 2: the others first
-        self.assertEqual(seen[2], ["900006"])
-        self.assertEqual(seen[3:], [[], []])  # three misses: not asked again
-        self.assertEqual(misses_of(self), {"900006": 3})
+        self.assertEqual(seen[2:], [["900006"]] * 3)  # L09.01: a 403 never takes it past 2 misses, so it stays, at the back
+        self.assertEqual(misses_of(self), {"900006": 2})
         self.assertEqual(sorted(ef.load_state(self.state / "bihar.json")["details"]), ["900001", "900002", "900004", "900007", "900008"])
 
     def test_a_portal_wide_outage_costs_one_miss_per_round_on_a_different_tender(self):

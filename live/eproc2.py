@@ -5,6 +5,9 @@
     departments(data)      ({id: (name, parent id)}, refused counts) from loadAllDeptWithParent
     chain(depts, id)       department names from the root down
     tenders(data)          (rows, {reason: count}) from getTenderList
+    detail(data, id)       the estimate, offices, documents and payments of one tender preview (L08.01, L09.01)
+    documents(data)        the downloadable documents listed in one tender preview (L09.01)
+    payments(data)         the EMD, tender fee and processing fee of one tender preview (L09.01)
 
 Every function raises Refused(reason) for input it cannot trust and returns nothing then. A
 response is refused whole when it is not what the portal sends (not JSON, wrong top-level type,
@@ -31,6 +34,11 @@ TOKEN_LIMIT = 4096
 MAX_ID = 10 ** 18 - 1  # the largest tender or organisation id: the state keys have at most 18 digits
 DETAIL_LIMIT = 8 * 1024 * 1024  # bytes of one tender preview we parse at all (a real one is about 200 KB)
 ESTIMATE_MAX = 10 ** 12  # rupees; a larger estimate is not believed
+MAX_DOCS = 12  # documents kept of one preview, the first in its order
+DOC_NAME_LIMIT, DOC_REF_LIMIT, DOC_SIZE_MAX = 120, 600, 2 ** 31
+DOC_KINDS = frozenset({"pdf", "xls", "xlsx", "doc", "docx", "zip", "rar", "dwg", "jpg", "jpeg", "png"})
+PAY_TYPES = {"EMD": "emd", "Tender Fee": "fee", "Tender Processing Fee": "processing"}  # payment_type: Pay field
+PAY_MAX = 10 ** 12  # rupees; a larger amount is not believed
 
 _BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff﻿]")
 _INPUT = re.compile(r"<input\b[^>]*>", re.I)
@@ -39,6 +47,11 @@ _LISTING = re.compile(r"\borgId\s*=\s*'([0-9]{1,9})'")
 _WALL = re.compile(r"captcha|type\s*=\s*[\"']password[\"']", re.I)
 _B64 = re.compile(r"[A-Za-z0-9_-]{4,}")
 _BEARER = re.compile(r"Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)")
+_DOC_REF = re.compile(r"[0-9]{1,12}/[0-9]{6,16}_[^|/\\]{1,300}(?:\|.*)?")  # <group>/<millis>_<stored name>[|<bytes>|<label>]
+_REF_BAD = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff\ufeff]")  # every control character, tab and line breaks included
+_DIGITS = re.compile("[0-9]+")
+_AMOUNT = re.compile(r"[0-9]{1,13}(?:\.[0-9]{1,2})?")
+_PAY_FIELDS = ("payment_type", "amount", "payment_currency", "exemption_flag")  # all that is read of a payment
 
 
 class Refused(Exception):
@@ -103,12 +116,38 @@ def org_id(html):
 
 
 @dataclass(frozen=True, slots=True)
+class Doc:
+    """One document a guest may download from a tender preview: the display name, its kind (a
+    lowercased extension of DOC_KINDS, else "file"), its size in bytes (None unless the portal
+    states it) and ref, the portal's stored-file reference. ref is kept for a later archive only:
+    it is never exported or printed."""
+    name: str
+    kind: str
+    size: int | None
+    ref: str
+
+
+@dataclass(frozen=True, slots=True)
+class Pay:
+    """The payments a preview publishes, in whole rupees, each None when unknown: the EMD, the
+    tender fee and the processing fee; exempt is True or False only as the EMD's exemption flag
+    says ("Y" or "N"), else None."""
+    emd: int | None = None
+    fee: int | None = None
+    processing: int | None = None
+    exempt: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Detail:
     """What one tender preview is kept for: the estimated value in whole rupees (None unless the
-    portal shows it) and the office chain, root first. Nothing else of the preview survives."""
+    portal shows it), the office chain, root first, the downloadable documents and the payments
+    (L09.01). Nothing else of the preview survives."""
     tender_id: int
     estimate: int | None
     offices: tuple[str, ...]
+    docs: tuple[Doc, ...] = ()
+    pay: Pay = Pay()
 
 
 # L06.01 JSON.
@@ -278,11 +317,112 @@ def _offices(top):
 
 def detail(data, tender_id):
     """Detail of one previewTenderByTenderId response, or Refused: not-json, too-large,
-    duplicate-key, not-object, or detail-mismatch when its tenderid is not the one asked for. The
-    rest of the preview, the dealing officer included, is never read."""
+    duplicate-key, not-object, or detail-mismatch when its tenderid is not the one asked for. Only
+    the estimate, the office chain and the attachments and payments of "templates" (documents(),
+    payments()) are read; the rest of the preview, the dealing officer included, is never read."""
     top = _load(data, DETAIL_LIMIT)
     if not isinstance(top, dict):
         raise Refused("not-object")
     if type(top.get("tenderid")) is not int or top["tenderid"] != tender_id:
         raise Refused("detail-mismatch")
-    return Detail(tender_id, _estimate(top), _offices(top))
+    return Detail(tender_id, _estimate(top), _offices(top), documents(top), payments(top))
+
+
+# L09.01 Documents.
+
+def attachment(name, ref):
+    """The Doc of one attachment from its file_name and attach_file values, or None when either
+    breaks a rule. The name is cleaned (_text, at most DOC_NAME_LIMIT characters) and holds no
+    "/" or "\\". ref is kept whole: at most DOC_REF_LIMIT characters, no control character, and
+    "<group>/<millis>_<stored name>" with an optional "|<bytes>|<label>" tail. The size is the
+    second "|" field when it is a digit string in (0, DOC_SIZE_MAX], else None. A Doc that this
+    gives back for its own name and ref is exactly what a preview yields, which the state
+    validator relies on."""
+    name = _text(name, DOC_NAME_LIMIT)
+    if name is None or "/" in name or "\\" in name:
+        return None
+    if (not isinstance(ref, str) or len(ref) > DOC_REF_LIMIT or _REF_BAD.search(ref)
+            or _DOC_REF.fullmatch(ref) is None):
+        return None
+    extension = name.rpartition(".")[2].lower() if "." in name else ""
+    size = ref.split("|")[1] if "|" in ref else ""
+    size = int(size) if _DIGITS.fullmatch(size) and 0 < int(size) <= DOC_SIZE_MAX else None
+    return Doc(name, extension if extension in DOC_KINDS else "file", size, ref)
+
+
+def _templates(data):
+    """The preview's top-level "templates" list, or [] when it is missing or not a list. `data`
+    is the decoded preview, or its bytes, which are then read as detail() reads them."""
+    if isinstance(data, (bytes, bytearray)):
+        data = _load(data, DETAIL_LIMIT)
+    items = data.get("templates") if isinstance(data, dict) else None
+    return items if isinstance(items, list) else []
+
+
+def _fields(item, names):
+    """{shortName: [values]} of an item's templateFieldList for the given names only: no other
+    field of the item is ever looked at."""
+    found = {name: [] for name in names}
+    for field in item["templateFieldList"]:
+        if isinstance(field, dict) and isinstance(field.get("shortName"), str) and field["shortName"] in found:
+            found[field["shortName"]].append(field.get("value"))
+    return found
+
+
+def documents(data):
+    """A tuple of at most MAX_DOCS Doc, in the order of the preview's top-level "templates", for
+    its "rfqattachment" items marked isDownloadPossible exactly "Y" (an "N" one needs a sign-in or
+    an NDA on the portal and is ignored entirely). `data` is the decoded preview, or its bytes,
+    which are then read as detail() reads them. Of an item only shortName, isDownloadPossible and
+    the shortName and value of its templateFieldList entries are read, and of those only
+    file_name and attach_file, each of which must appear exactly once: no uploader or user field
+    is ever looked at. An attachment that breaks a rule of attachment() is skipped alone; a missing or
+    malformed templates list gives (), never a refusal."""
+    found = []
+    for item in _templates(data):
+        if len(found) == MAX_DOCS:
+            break
+        if (not isinstance(item, dict) or item.get("shortName") != "rfqattachment"
+                or item.get("isDownloadPossible") != "Y" or not isinstance(item.get("templateFieldList"), list)):
+            continue
+        values = _fields(item, ("file_name", "attach_file"))
+        one = attachment(*values["file_name"], *values["attach_file"]) if len(values["file_name"]) == len(values["attach_file"]) == 1 else None
+        if one is not None:
+            found.append(one)
+    return tuple(found)
+
+
+def rupees(amount):
+    """Whole rupees of an amount string ("92900", "92900.5", "92900.50"), rounded half up, or
+    None: a string of 1 to 13 digits and at most 2 decimals, and at most PAY_MAX."""
+    if not isinstance(amount, str) or _AMOUNT.fullmatch(amount) is None:
+        return None
+    whole, _, paise = amount.partition(".")
+    value = int(whole) + (paise != "" and int(paise.ljust(2, "0")) >= 50)
+    return value if 0 <= value <= PAY_MAX else None
+
+
+def payments(data):
+    """The Pay of one preview, from its top-level "templates" items of shortName "rfqpayment".
+    Of an item only payment_type, amount, payment_currency and exemption_flag are read (never its
+    payment mode or supporting document), each of which must appear at most once. An item counts
+    only when payment_type is exactly one of PAY_TYPES; it gives an amount only when
+    payment_currency is exactly "INR" and rupees() takes its amount. A type that more than one item
+    names is unknown (None), never a sum. exempt is read only from the one EMD item that gave an
+    amount. A missing or malformed templates list gives Pay(), never a refusal."""
+    seen = {name: [] for name in PAY_TYPES.values()}
+    for item in _templates(data):
+        if not isinstance(item, dict) or item.get("shortName") != "rfqpayment" or not isinstance(item.get("templateFieldList"), list):
+            continue
+        values = _fields(item, _PAY_FIELDS)
+        kind = values["payment_type"]
+        if len(kind) != 1 or not isinstance(kind[0], str) or kind[0] not in PAY_TYPES:
+            continue
+        good = (all(len(values[name]) == 1 for name in ("amount", "payment_currency")) and len(values["exemption_flag"]) <= 1
+                and values["payment_currency"][0] == "INR")
+        flag = values["exemption_flag"][0] if len(values["exemption_flag"]) == 1 else None
+        seen[PAY_TYPES[kind[0]]].append((rupees(values["amount"][0]) if good else None, flag))
+    found = {name: items[0] if len(items) == 1 else (None, None) for name, items in seen.items()}
+    emd, flag = found["emd"]
+    exempt = None if emd is None else True if flag == "Y" else False if flag == "N" else None
+    return Pay(emd, found["fee"][0], found["processing"][0], exempt)

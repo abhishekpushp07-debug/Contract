@@ -23,16 +23,25 @@ the default TLS context.
 
 Details (L08.01): after the list and the tree, the preview of each open tender that has no stored
 detail is read (POST rest/tender/previewTenderByTenderId?tenderId=<id>, the same guest headers, an
-empty body), newest published first, at most MAX_DETAILS (20) per round, each at least GAP after the
+empty body), in the queue order below, at most MAX_DETAILS (20) per round, each at least GAP after the
 previous request ended, and none started once DETAIL_WALL (120 s) have passed since the phase began.
-Only the estimated value (when the portal marks it visible) and the office chain are kept, under
-"details" in the state, for tenders still in the latest list; the rest of a preview, a dealing
-officer's name included, is dropped unread. The phase is skipped when robots.txt closes the preview
-path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked for
-again next round (a tender refused MISS_LIMIT times is not asked again while it is listed, and one
-never refused goes first) and never fails the round; robots.txt is applied to each preview URL; a
-timeout, network error, 401, 403, 429, 5xx, redirect or a login/captcha page ends the phase and
-counts a miss for the tender it ended at. robots.txt is parsed once per round. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
+Only the estimated value (when the portal marks it visible), the office chain and (L09.01) the
+documents a guest may download (at most 12: name, kind, size and the portal's stored-file
+reference, which is kept for a later archive and never exported or printed) and the EMD, tender
+fee and processing fee with the EMD's exemption flag are kept, under "details" in the state, for
+tenders still in the latest list; the rest of a preview, a dealing officer's name, any uploader,
+payment mode or supporting document included, is dropped unread. A detail stored before L09.01
+has no "docs" or "pay" and is not asked for again. The phase is skipped when robots.txt closes the
+preview path or its Crawl-delay is above GAP. A refused preview is counted (detail-<reason>), asked
+for again next round (a tender refused MISS_LIMIT times is not asked again while it is listed; the
+queue goes by miss count, fewest first, then newest published first; among tenders at 2 misses,
+by sha256 of "<round instant // 600 s>:<id>", which rotates the lead fairly at any cadence and
+keeps no state) and never fails the round;
+robots.txt is applied to each preview URL; a timeout, network error, too large an answer, 401, 403,
+429, 5xx, redirect or a login/captcha page ends the phase and counts a miss for the tender it ended
+at, but never takes it past MISS_LIMIT - 1, so only a 404 (or another status that does not end the
+phase) or a refused preview can drop a tender: an outage drops nobody. robots.txt is parsed once
+per round. Worst case of one round: robots, page, list and tree at 60 s each plus three gaps of 8 s
 (264 s), then the phase (a request may start just before the wall and run 60 s: 180 s): 444 s when the details
 phase runs. With a Crawl-delay (above 8 s, at most 120 s) the phase is skipped and the worst case
 is 600 s overall: four requests at 60 s plus three Crawl-delay gaps of 120 s.
@@ -91,6 +100,7 @@ MIN_INTERVAL = timedelta(minutes=10)  # between two rounds
 MAX_DETAILS = 20  # previews read in one round, at most
 DETAIL_WALL = 120.0  # seconds from the start of the detail phase after which no preview is started
 MISS_LIMIT = 3  # refusals of one tender's preview after which it is not asked for again
+ENDING_MISSES = MISS_LIMIT - 1  # the most misses that outcomes ending the phase can add up to
 DETAIL_CAP = 8 * 1024 * 1024  # bytes of one preview
 GAP = 8.0  # seconds between the end of one request and the start of the next
 TIMEOUT = 60  # seconds for one request, the whole body included
@@ -99,7 +109,8 @@ ROBOTS_CAP = 512 * 1024
 STATE = "bihar.json"
 ATTEMPT = "bihar.attempt"  # the UTC instant the last round started, outside the sealed state
 KIND = "bihar"
-_DETAIL_FIELDS = ("estimate", "offices")
+_DETAIL_FIELDS = ("estimate", "offices")  # and "docs" and "pay" (L09.01), which a detail stored before it lacks
+_PAY_FIELDS = ("emd", "fee", "processing", "exempt")
 _FIELDS = ("id", "ref", "title", "dept", "published", "end", "status", "cancelled")
 _STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _WALL = re.compile(rb"captcha|login|password", re.I)
@@ -206,7 +217,8 @@ def transport(opener, request, limit, cap, mono=time.monotonic):
     """(status, body) of one request, the whole of it (connect, headers, body) bounded by `limit`
     seconds however slowly the server drips. A request still running at the limit is abandoned on
     its daemon thread and its response, if it got that far, is closed: Stop("timeout"). A 3xx or
-    error status comes back as its code with an empty body."""
+    error status comes back as its code with an empty body. The socket timeout is the same limit,
+    so when it fires first its TimeoutError (socket.timeout) is the same Stop("timeout")."""
     box = {}
 
     def work():
@@ -231,6 +243,8 @@ def transport(opener, request, limit, cap, mono=time.monotonic):
         if response is not None:  # closing waits for a read in progress, so never on this thread
             threading.Thread(target=lambda: _quietly(response.close), daemon=True).start()
         raise Stop("timeout")
+    if isinstance(box.get("error"), TimeoutError):
+        raise Stop("timeout") from None
     if "error" in box:
         raise box["error"]
     return box["done"]
@@ -361,17 +375,39 @@ def _asked(row_id):
     return parts.path + "?" + parts.query
 
 
-def _details(session, headers, rows, old, misses, max_details, wall, robots):
-    """(details, {reason: count}, misses) for the tenders still listed. Stored details are kept;
-    each open tender without one is asked for once, those never refused before the others, newest
-    published first within each group, at most max_details of them, and none started at or after
-    `wall` seconds from now. A tender whose preview robots.txt closes is counted
-    (detail-robots-disallow) and not asked. A refused preview or a status that is no success (404 ...)
-    is counted as detail-<reason> and is a miss; after MISS_LIMIT misses the tender is not asked
-    again. A timeout, network error, too large an answer, 401, 403, 429, 5xx, redirect or login/captcha
-    page ends the phase, and counts one miss for the tender it ended at (so one tender that always
-    does that is passed over after MISS_LIMIT rounds and cannot block the older ones for good).
-    Nothing here ever raises Stop."""
+def _miss(misses, key, ending=False):
+    """One more miss for `key`. An outcome that ends the phase may be the portal's fault, not the
+    tender's, so it never takes a tender past ENDING_MISSES: only a 404 (or another status that
+    does not end the phase) or a refused preview can bring it to MISS_LIMIT."""
+    misses[key] = min(misses.get(key, 0) + 1, ENDING_MISSES if ending else MISS_LIMIT)
+
+
+def _queue(rows, misses, epoch):
+    """The candidate order: fewest misses first, newest published first (then the higher id) at 0
+    and 1 miss. At ENDING_MISSES a tender may be one that always ends the phase, so newest first
+    would let the newest such tender lead every round and starve the others for good: there the
+    order is sha256 of "<epoch // MIN_INTERVAL in seconds>:<id>", a new draw each round (rounds are
+    at least MIN_INTERVAL apart) that is fair at any cadence and needs no state."""
+    window = epoch // int(MIN_INTERVAL.total_seconds())
+
+    def key(r):
+        count = misses.get(str(r.id), 0)
+        draw = sha256(f"{window}:{r.id}".encode()).hexdigest() if count >= ENDING_MISSES else ""
+        return count, draw, -r.published, -r.id
+    return sorted(rows, key=key)
+
+
+def _details(session, headers, rows, old, misses, max_details, wall, robots, epoch=0):
+    """(details, {reason: count}, misses) for the tenders still listed. Stored details are kept,
+    those stored before L09.01 (no "docs" or "pay") included; each open tender without one is asked for
+    once in _queue order (`epoch`: the round instant in epoch seconds), at most max_details of them,
+    and none started at or after `wall` seconds from now. A tender whose preview robots.txt closes
+    is counted (detail-robots-disallow) and not asked. A refused preview or a status that is no
+    success (404 ...) is counted as detail-<reason> and is a miss; after MISS_LIMIT misses the
+    tender is not asked again. A timeout, network error, too large an answer, 401, 403, 429, 5xx,
+    redirect or login/captcha page ends the phase and counts a miss for the tender it ended at, up
+    to ENDING_MISSES: such a tender goes to the back of the queue and cannot block the others for
+    good, and no outage, however long, drops a tender. Nothing here ever raises Stop."""
     keep, counts, begun = dict(old), Counter(), session.mono()
     todo = []
     for r in rows:
@@ -380,7 +416,7 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
                 counts["detail-robots-disallow"] += 1
             else:
                 todo.append(r)
-    todo = sorted(todo, key=lambda r: (str(r.id) in misses, -r.published, -r.id))[:max_details]
+    todo = _queue(todo, misses, epoch)[:max_details]
     for row in todo:
         due = session.mono() if session.last is None else max(session.mono(), session.last + session.gap)
         if due - begun >= wall:
@@ -390,12 +426,13 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
             status, body = session.call("POST", PREVIEW + key, headers, b"", DETAIL_CAP)
         except Stop as stop:
             counts["detail-" + stop.args[0]] += 1
-            misses[key] = misses.get(key, 0) + 1  # the tender the phase ended at, so it cannot block the older ones for good
+            _miss(misses, key, ending=True)  # the tender the phase ended at goes to the back of the queue
             break
         if status != 200:
             counts[f"detail-http-{status}"] += 1
-            misses[key] = misses.get(key, 0) + 1
-            if status in (401, 403, 429) or 300 <= status < 400 or status >= 500:
+            ending = status in (401, 403, 429) or 300 <= status < 400 or status >= 500
+            _miss(misses, key, ending)
+            if ending:
                 break
             continue
         try:
@@ -404,13 +441,16 @@ def _details(session, headers, rows, old, misses, max_details, wall, robots):
             reason = refused.args[0]
             if reason == "not-json" and _WALL.search(body[:200000]):
                 counts["detail-login-or-captcha"] += 1
-                misses[key] = misses.get(key, 0) + 1
+                _miss(misses, key, ending=True)
                 break
             counts[reason if reason.startswith("detail-") else "detail-" + reason] += 1
-            misses[key] = misses.get(key, 0) + 1
+            _miss(misses, key)
             continue
         misses.pop(key, None)
-        keep[key] = {"estimate": found.estimate, "offices": list(found.offices)}
+        pay = found.pay
+        keep[key] = {"estimate": found.estimate, "offices": list(found.offices),
+                     "docs": [[d.name, d.kind, d.size, d.ref] for d in found.docs],
+                     "pay": {"emd": pay.emd, "fee": pay.fee, "processing": pay.processing, "exempt": pay.exempt}}
     return dict(sorted(keep.items(), key=lambda kv: int(kv[0]))), dict(sorted(counts.items())), misses
 
 
@@ -444,7 +484,8 @@ def round_trip(session, clock, old=None, max_details=MAX_DETAILS, wall=DETAIL_WA
     if max_details > 0:
         skipped = "crawl-delay" if session.gap > GAP else "robots-disallow" if match(robots, [urlsplit(PREVIEW).path]) else None
         if skipped is None:
-            stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots)
+            epoch = int(ex._instant(fetched).timestamp())  # the round instant, as the state records it
+            stored, counts, misses = _details(session, headers, rows, stored, misses, max_details, wall, robots, epoch)
     if max_details > 0 or stored:
         data["details"] = stored
     if misses:
@@ -470,10 +511,24 @@ def _valid(data):
             assert all(whole(row[k], 1) for k in ("published", "end")) and type(row["cancelled"]) is bool
             assert type(row["status"]) is int
         for key, value in data.get("details", {}).items():
-            assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and set(value) == set(_DETAIL_FIELDS)
+            assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and set(value) - {"docs", "pay"} == set(_DETAIL_FIELDS)
             assert value["estimate"] is None or (type(value["estimate"]) is int and 0 < value["estimate"] <= p.ESTIMATE_MAX)
             assert isinstance(value["offices"], list) and len(value["offices"]) <= p.MAX_DEPTH
             assert all(isinstance(o, str) and p._text(o, p.NAME_LIMIT) == o for o in value["offices"])
+            docs = value.get("docs", [])  # a detail stored before L09.01 has none
+            assert isinstance(docs, list) and len(docs) <= p.MAX_DOCS
+            # Each stored doc must be exactly what attachment() gives for its name and ref today, so
+            # ref passed every rule. This re-validates docs stored by earlier rounds: a later change
+            # to _text, the ref pattern or DOC_KINDS can make an existing state corrupt, and needs
+            # a migration of the stored docs.
+            for doc in docs:
+                assert isinstance(doc, list) and len(doc) == 4 and (doc[2] is None or type(doc[2]) is int)
+                assert p.attachment(doc[0], doc[3]) == p.Doc(*doc)
+            if "pay" in value:  # a detail stored before L09.01 has none
+                pay = value["pay"]
+                assert isinstance(pay, dict) and set(pay) == set(_PAY_FIELDS)
+                assert all(pay[k] is None or (type(pay[k]) is int and 0 <= pay[k] <= p.PAY_MAX) for k in _PAY_FIELDS[:3])
+                assert pay["exempt"] is None or (type(pay["exempt"]) is bool and pay["emd"] is not None)
         for key, count in data.get("detail_misses", {}).items():
             assert re.fullmatch(r"[1-9][0-9]{0,17}", key) and type(count) is int and 1 <= count <= MISS_LIMIT
     except (AssertionError, TypeError, AttributeError):
