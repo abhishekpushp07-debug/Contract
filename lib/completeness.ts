@@ -11,7 +11,9 @@ export { documentsNote };
 export const centralLimit = 30;
 // L11.14 The central government's portals: a buyer whose tenders they publish is a central buyer, as is a reviewed
 // national department. The Municipal Corporation of Delhi publishes on etenders.gov.in too, and is a local body.
-export const centralPortals = new Set(['etenders.gov.in', 'eprocure.gov.in', 'coalindiatenders.nic.in']);
+// L10.32 the Ministry of Defence's portal (defproc.gov.in) and IOCL's (iocletenders.nic.in) are central too.
+export const centralPortals = new Set(['etenders.gov.in', 'eprocure.gov.in', 'coalindiatenders.nic.in', 'defproc.gov.in',
+  'iocletenders.nic.in']);
 const localBodies = new Set(['Municipal Corporation of Delhi']);
 const host = (url: string) => { try { return new URL(url).hostname; } catch { return ''; } };
 export const isCentral = (item: Tender) => nationalDepartments.has(item.buyer)

@@ -108,7 +108,16 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
                  "mptenders.gov.in": "Madhya Pradesh", "wbtenders.gov.in": "West Bengal",
                  "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
                  "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand",
-                 "tntenders.gov.in": "Tamil Nadu", "govtprocurement.delhi.gov.in": "Delhi"}
+                 "tntenders.gov.in": "Tamil Nadu", "govtprocurement.delhi.gov.in": "Delhi",
+                 # L10.32 sixteen more state portals (probe 16 Dec: each answers the four public endpoints); defproc.gov.in
+                 # (Defence) and iocletenders.nic.in (IOCL) are central and name no state, as etenders and eprocure do
+                 "jktenders.gov.in": "Jammu and Kashmir", "eproc.punjab.gov.in": "Punjab", "etenders.hry.nic.in": "Haryana",
+                 "tendersodisha.gov.in": "Odisha", "assamtenders.gov.in": "Assam", "uktenders.gov.in": "Uttarakhand",
+                 "eprocure.goa.gov.in": "Goa", "arunachaltenders.gov.in": "Arunachal Pradesh",
+                 "manipurtenders.gov.in": "Manipur", "meghalayatenders.gov.in": "Meghalaya",
+                 "nagalandtenders.gov.in": "Nagaland", "sikkimtender.gov.in": "Sikkim", "tripuratenders.gov.in": "Tripura",
+                 "mizoramtenders.gov.in": "Mizoram", "etenders.chd.nic.in": "Chandigarh", "pudutenders.gov.in": "Puducherry"}
+PORTAL_BODIES = {"Chandigarh": "Chandigarh Administration"}  # L10.32 a portal run by no "Government of ..."
 ORG_STATES = {"Delhi Development Authority": "Delhi", "Municipal Corporation of Delhi": "Delhi"}  # names as the portals print them
 # L10.13 The 36 states and union territories, as the labels of geo/data/directory.json (a test keeps them in step).
 STATES = frozenset((
@@ -121,6 +130,7 @@ DISTRICT_LIMIT = 100  # characters; the site's filter reads at most 100
 PIN_STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}."
 PIN_DISTRICT_NOTE = "District {0}: from the work item's PIN code {1} (PIN areas \u00a9 GeoNames, CC BY 4.0)."
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal."
+PORTAL_BODY_NOTE = "Listed under {0}: published on the {1} portal."  # L10.32, for PORTAL_BODIES
 ESTIMATE_NOTE = "Estimated value as published on the portal."
 # L10.29 An estimate below ESTIMATE_FLOOR rupees (the portals print ₹1 for an RFP, an EOI or an empanelment that has no
 # value) is a placeholder: no lot.estimate, so the value sort and range never treat it as a price, and this note instead.
@@ -338,6 +348,8 @@ def merged(entry):
 def issuing_state(origin, buyer):
     """(state, note) for a GePNIC row, or (None, None) when neither the portal nor the buyer names one."""
     state = PORTAL_STATES.get(urlsplit(origin).hostname or "")
+    if state in PORTAL_BODIES:
+        return state, PORTAL_BODY_NOTE.format(state, PORTAL_BODIES[state])
     if state is not None:
         return state, PORTAL_STATE_NOTE.format(state)
     state = ORG_STATES.get(buyer)

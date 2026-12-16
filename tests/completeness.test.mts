@@ -57,12 +57,17 @@ test('L11.14 central buyers also come from the central portals; a local body the
     on('n2', 'National Highways Authority of India', 'https://etenders.gov.in/', [lot('1', { state: 'Kerala', notes: [GEPNIC] })]),
     on('m1', 'Ministry of Road Transport and Highways', 'https://eprocure.gov.in/', [lot('1', { state: 'Bihar' })]),
     on('c1', 'Northern Coalfields Limited', 'https://coalindiatenders.nic.in/', [lot('1', {})]),
+    on('f1', 'Military Engineer Services', 'https://defproc.gov.in/nicgep/app', [lot('1', { state: 'Punjab' })]),
+    on('o1', 'Indian Oil Corporation Limited', 'https://iocletenders.nic.in/nicgep/app', [lot('1', {})]),
+    on('j1', 'Public Works Department J and K', 'https://jktenders.gov.in/nicgep/app', [lot('1', { state: 'Jammu and Kashmir' })]),
     on('d1', 'Municipal Corporation of Delhi', 'https://etenders.gov.in/', [lot('1', { state: 'Delhi' })]),
     on('s1', 'Directorate of Local Bodies UP', 'https://etender.up.nic.in/', [lot('1', { state: 'Uttar Pradesh' })]),
     on('x1', 'Spoof', 'https://etenders.gov.in.example.com/', [lot('1', {})]),
   ], '2026-12-16').search);
   assert.deepEqual(c.central, [
     { buyer: 'National Highways Authority of India', tenders: 2, lots: 3, withEstimate: 1, withDocuments: 1, states: 2 },
+    { buyer: 'Indian Oil Corporation Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
+    { buyer: 'Military Engineer Services', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 1 },
     { buyer: 'Ministry of Road Transport and Highways', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 1 },
     { buyer: 'Northern Coalfields Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
   ]);
