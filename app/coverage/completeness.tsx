@@ -40,6 +40,6 @@ export default function CompletenessSection({ live, search, statePaths, edition 
         </tr>)}</tbody>
       </table>
     </div>}
-    <p className="completeness-note">Not read yet: {centralUnread.map(([who, why]) => who + " (" + why + ")").join("; ")}.</p>
+    <p className="completeness-note">Not read: {centralUnread.map(([who, why]) => who + " (" + why + ")").join("; ")}.</p>
   </section>;
 }
