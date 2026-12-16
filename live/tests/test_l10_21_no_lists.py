@@ -81,7 +81,7 @@ class NoLists(Harness):
 
     def test_nothing_but_details_and_discovery_goes_out(self):
         self.setup(ROWS)
-        r, fabric, _ = self.go(details=3, backfill=9, more=9)
+        r, fabric, _ = self.go(details=0, backfill=9, more=9)
         tails = [e[1].rsplit("/", 1)[-1] for e in fabric.log]
         for forbidden in (FEED, LISTS):
             self.assertNotIn(forbidden, tails)
@@ -150,7 +150,7 @@ class Entry(s.Offline):
         return code, json.loads(out.getvalue()), fabric
 
     def test_refused_with_zero_backfill_and_nothing_on_disk(self):
-        for flags in (["--no-lists"], ["--no-lists", "--backfill", "0", "--backfill-more", "0"]):
+        for flags in (["--no-lists", "--details", "0"], ["--no-lists", "--details", "0", "--backfill", "0", "--backfill-more", "0"]):
             with self.subTest(flags), self.assertRaises(SystemExit) as stop, contextlib.redirect_stderr(io.StringIO()) as err:
                 self.call(*flags)
             self.assertEqual(stop.exception.code, 2)
@@ -159,7 +159,7 @@ class Entry(s.Offline):
 
     def test_the_flag_reaches_the_run(self):
         (self.dir / "state").mkdir()
-        code, doc, fabric = self.call("--no-lists", "--backfill", "1", "--budget", "10")
+        code, doc, fabric = self.call("--no-lists", "--details", "0", "--backfill", "1", "--budget", "10")
         self.assertEqual(code, 0)
         self.assertEqual(doc["portals"]["demo"]["lists"], False)
         self.assertEqual([e[1].rsplit("/", 1)[-1] for e in fabric.log if "front-end" in e[1] or "active-tenders" in e[1]], [])
