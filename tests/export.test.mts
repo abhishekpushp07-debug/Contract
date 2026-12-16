@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { GET as exportRoute } from '../app/api/v1/export/route.ts';
 import { search as archive, findTender, makeCatalogue, parseQuery } from '../lib/search.ts';
 import { keptExports, keptLength, limits, produce, parseExport, publicOrigin, columns } from '../lib/export.ts';
-import { exportHref } from '../lib/export-link.ts';
+import { exportHref, ndjsonHref, feedHref } from '../lib/export-link.ts';
 import { discover } from './support/render.mts';
 
 const get = (qs: string, origin = 'http://localhost', headers: Record<string, string> = {}) =>
@@ -162,21 +162,44 @@ test('memo: a repeat runs no search, unknown states are not kept, at most 64 are
   assert.ok(calls > spent2, 'oldest was evicted');
 });
 
-test('UI: the Download CSV link carries the filters; absent with q, saved, or no results', () => {
+test('UI: the Export menu carries the filters; absent with q, saved, or no results', () => {
   const results = archive(parseQuery(new URLSearchParams({ state: place.state, district: place.district })));
   const landing = { place: { state: place.state, district: place.district }, results };
   const html = discover({ initial: archive({}), statePaths: {}, landing });
-  const link = html.match(/<a[^>]*aria-label="Download CSV of these tenders"[^>]*>/)?.[0] ?? '';
+  const link = html.match(/<a[^>]*download[^>]*>CSV \(spreadsheet\)<\/a>/)?.[0] ?? '';
   assert.match(link, /download/);
   const href = new URL(link.match(/href="([^"]+)"/)![1].replaceAll('&amp;', '&'), 'http://x');
   assert.equal(href.pathname, '/api/v1/export');
   assert.deepEqual([...href.searchParams], [['format', 'csv'], ['state', place.state], ['district', place.district]]);
   const empty = discover({ initial: archive({}), statePaths: {}, landing: { place: landing.place, results: { ...results, total: 0, items: [] } } });
-  assert.doesNotMatch(empty, /Download CSV/);
+  assert.doesNotMatch(empty, /Export/);
   assert.equal(exportHref({ state: 'Bihar', q: 'road' }, 5, false), undefined);
   assert.equal(exportHref({ state: 'Bihar', q: '  ' }, 5, false), '/api/v1/export?format=csv&state=Bihar');
   assert.equal(exportHref({ state: 'Bihar' }, 5, true), undefined);
   assert.equal(exportHref({ state: 'Bihar' }, 0, false), undefined);
+});
+
+test('UI: Export is one details disclosure holding the CSV, NDJSON and Atom links', () => {
+  const results = archive(parseQuery(new URLSearchParams({ state: place.state })));
+  const html = discover({ initial: archive({}), statePaths: {}, landing: { place: { state: place.state, district: '' }, results } });
+  const menu = html.match(/<details class="export-menu">[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.match(menu, /<summary aria-label="Export these tenders"[^>]*>[\s\S]*Export<\/summary>/);
+  const links = [...menu.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map(m => [m[2], m[1].match(/href="([^"]+)"/)![1].replaceAll('&amp;', '&')]);
+  const sel = '&state=' + encodeURIComponent(place.state);
+  assert.deepEqual(links, [['CSV (spreadsheet)', '/api/v1/export?format=csv' + sel], ['NDJSON (programs)', '/api/v1/export?format=ndjson' + sel],
+    ['Atom feed (subscribe)', '/api/v1/feed?format=atom' + sel]]);
+  assert.doesNotMatch(html, /Download CSV/);
+});
+
+test('export links: ndjson and feed follow the csv rules', () => {
+  const p = { state: 'Bihar', district: 'Patna', sort: 'value' };
+  assert.equal(ndjsonHref(p, 5, false), '/api/v1/export?format=ndjson&state=Bihar&district=Patna');
+  assert.equal(feedHref(p, 5, false), '/api/v1/feed?format=atom&state=Bihar&district=Patna');
+  for (const f of [ndjsonHref, feedHref]) {
+    assert.equal(f({ state: 'Bihar', q: 'road' }, 5, false), undefined);
+    assert.equal(f({ state: 'Bihar' }, 5, true), undefined);
+    assert.equal(f({ state: 'Bihar' }, 0, false), undefined);
+  }
 });
 
 test('memo: the bodies kept stay within the byte bound; a body over a quarter of it is never kept', () => {

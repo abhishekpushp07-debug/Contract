@@ -43,7 +43,7 @@ export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
 export function parseQuery(params: URLSearchParams): Query {
   const get = parameters(params, [...filterKeys, 'scope', 'q', 'state', 'city', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
   const sort = get('sort', 12) ?? 'relevance';
-  if (sort !== 'relevance' && sort !== 'value' && sort !== 'deadline') {
+  if (sort !== 'relevance' && sort !== 'newest' && sort !== 'value' && sort !== 'deadline') {
     throw new QueryError('Invalid sort');
   }
   const amended = get('amended', 1);
@@ -209,6 +209,14 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
     if (!!a.lot.deadline !== !!b.lot.deadline) return a.lot.deadline ? -1 : 1;
     if (cmp) return cmp;
   }
+  if (sort === 'newest') {
+    // Issued day descending, tenders without one after dated ones, then the later check, then the id.
+    if (!!a.rankIssued !== !!b.rankIssued) return a.rankIssued ? -1 : 1;
+    if (a.rankIssued !== b.rankIssued) return a.rankIssued < b.rankIssued ? 1 : -1;
+    const ca = a.item.checked ?? '', cb = b.item.checked ?? '';
+    if (ca !== cb) return ca < cb ? 1 : -1;
+    return a.item.id.localeCompare(b.item.id, 'en');
+  }
   if (sort === 'value') {
     const cmp = (b.lot.estimate ?? -1) - (a.lot.estimate ?? -1);
     if (cmp) return cmp;
@@ -348,11 +356,13 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
   }
 
   function search(query: Query, all = false): Results {
-    const { state, district, category, buyer, amended, ids, cursor, sort = 'relevance' } = query;
+    const { state, district, category, buyer, amended, ids, cursor } = query;
     if (query.city && !state) throw new QueryError('Choose the worksite state for a city.');
     const worksite = district ? worksites.resolve(district, state) : undefined;
     const districts = state ? choices.filter(d => d.state === state) : choices;
     const words = normalize(query.q || '');
+    // L11.10: a live browse with no search text and the default order lists the newest tenders first.
+    const sort: Query['sort'] = (query.sort ?? 'relevance') === 'relevance' && !words && mode === 'live' ? 'newest' : query.sort ?? 'relevance';
     const allTokens = words.split(' ').filter(Boolean);
     const tokens = allTokens.length > 2 ? allTokens.filter(k => !['ka', 'ki', 'ke', 'का', 'के', 'की'].includes(k)) : allTokens;
     const units = synonyms.units(tokens);

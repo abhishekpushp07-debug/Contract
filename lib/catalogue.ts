@@ -27,7 +27,7 @@ export type Tender = {
 export type Query = Filters & {
   scope?: 'national';
   q?: string; state?: string; city?: string; district?: string; category?: string; buyer?: string; amended?: boolean;
-  ids?: string[]; sort?: 'relevance' | 'deadline' | 'value'; cursor?: string;
+  ids?: string[]; sort?: 'relevance' | 'newest' | 'deadline' | 'value'; cursor?: string;
 };
 // A catalogue label can identify a publishing office. It carries no legal ID.
 export const buyerNameLimit = 256;
