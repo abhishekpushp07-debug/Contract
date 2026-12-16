@@ -63,6 +63,10 @@ from live import gepnic_store as st
 # DISTRICT_BODY_NOTE. A name two districts share, a longer name, or a division that is not a body gives none, and a record
 # without a district is byte-identical to before. Body names and districts: English Wikipedia, "List of urban local
 # bodies in Bihar", CC BY-SA 4.0 (credit in live/bihar_ulbs.py and docs/REUSE.md).
+# L10.27 One campus: failing all of those, a buyer that is an institution with a single campus in Bihar (CAMPUSES, each
+# entry with the public source that places it) gives that campus's district, with DISTRICT_CAMPUS_NOTE. The buyer must
+# equal the entry's name word for word (case and punctuation ignored); a body with premises in more than one district is
+# never listed (the Vaishali-Patliputra milk union serves two districts: not listed).
 
 SOURCE = "https://eproc2.bihar.gov.in/EPSV2Web/openarea/tenderListingPage.action"
 NOTE = ("Bihar eProcurement tender ID {}, reference {}. Open Latest Tenders on the portal and search the "
@@ -124,8 +128,17 @@ DISTRICTS = {
 DISTRICT_TITLE_NOTE = ex.DISTRICT_TITLE_NOTE  # defined in gepnic_export (L10.18), which this module already imports
 DISTRICT_OFFICE_NOTE = ex.DISTRICT_OFFICE_NOTE
 DISTRICT_BODY_NOTE = "District {0}: the issuing office {1} is an urban local body in {0} district."
+DISTRICT_CAMPUS_NOTE = "District {0}: the issuing body {1} has one campus, in {0} district."
+CAMPUSES = {  # L10.27 buyer name -> district of its only campus
+    # Ministry of Education, university compendium (Bihar), Indira-Gandhi-Institute-of-Medical-Sciences-Patna.pdf on
+    # education.gov.in: "Sheikhpura, Patna 800 014"
+    "Indira Gandhi Institute of Medical Sciences": "Patna",
+    # https://cnlu.ac.in/ (official site): "Nyaya Nagar, Mithapur, Patna-800001"; the same compendium: Mithapur, Patna
+    "Chanakya National Law University": "Patna",
+}
 _words = ex.words
 _TABLE = {_words(spelling): label for label, spellings in DISTRICTS.items() for spelling in spellings}
+_CAMPUS = {_words(name): label for name, label in CAMPUSES.items()}
 
 
 def districts_in(text):
@@ -133,13 +146,15 @@ def districts_in(text):
     return ex.names_in(text, _TABLE)
 
 
-def district_of(title, office):
+def district_of(title, office, buyer=None):
     """(district, note) or (None, None). The title decides when it names exactly one district; one that
     names several falls to `office`, the issuing division (None when the chain is only the root), which
-    decides the same way; failing both, an `office` that is an urban local body (L10.22) gives that body's district."""
-    found = districts_in(title)
-    if len(found) == 1:
-        (label,) = found
+    decides the same way; failing both, an `office` that is an urban local body (L10.22) gives that body's district;
+    failing that, a `buyer` that is exactly a single-campus institution of CAMPUSES (L10.27) gives its campus's district,
+    but only when neither the title nor the office names any district."""
+    named = districts_in(title)
+    if len(named) == 1:
+        (label,) = named
         return label, DISTRICT_TITLE_NOTE.format(label)
     if office is not None:
         found = districts_in(office)
@@ -149,6 +164,11 @@ def district_of(title, office):
         label, _ = bihar_ulbs.district_of_body(office)
         if label is not None:
             return label, DISTRICT_BODY_NOTE.format(label, office)
+    if buyer is None or named or (office is not None and districts_in(office)):
+        return None, None  # a title or an office that names districts is never overruled
+    label = _CAMPUS.get(_words(buyer))
+    if label is not None:
+        return label, DISTRICT_CAMPUS_NOTE.format(label, buyer)
     return None, None
 
 
@@ -258,7 +278,7 @@ def to_tender(row, depts, checked, detail=None):
     # never a chain of one name, which is the root (the state's seat may be in its name).
     offices = detail["offices"] if detail is not None else []
     office = offices[-1] if len(offices) > 1 else names[-1] if len(names) > 1 else None
-    district, note = district_of(row.title, office)
+    district, note = district_of(row.title, office, record["buyer"])
     if district is not None:
         lot["district"] = district
         lot["notes"].append(note)
