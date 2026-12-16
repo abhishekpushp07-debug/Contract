@@ -20,6 +20,15 @@ L10.18 Names: a lot with a state and no PIN district takes the one district of t
 names with the old ones as aliases) named, as whole words, in the issuing office (the division, when the chain has more than
 one element), else in the title; a name inside a longer one ("West Delhi" in "North West Delhi") does not count, a text naming two or more districts gives none, a lot without a state never takes one,
 and TITLE_UNSAFE names count in the office only. The note says which: eproc2_export imports the two notes from here.
+L10.25 Issuing body: the order of the district rules is the PIN, then the division (office), then the root organisation
+(chain[0]), then the title. A root that is a local body of one district (a name with one of LOCAL_BODY_MARKERS, or the Maharashtra
+"RDD-CEO-<name>", the Zilla Parishad's chief executive) works only in its own area, so it outranks a district the title names
+(a Municipal Corporation of Greater Mumbai tender that mentions Thane is still Mumbai's), while a division that names a district
+still wins over it. The body's district is the one district of the state the root names, or LOCAL_BODIES' for a body whose name
+holds none or another's ("Navi Mumbai" is in Thane, not Mumbai); a root naming two districts, a body without a marker ("Nagpur
+Metro Rail Corporation") and a state in NO_ROOT_DISTRICT (Delhi, whose corporations and council span districts) give none.
+For West Bengal a division (else, after the root rule, the root) that is exactly an urban local body of live/wb_ulbs.py takes that
+body's district at the same place in the order; a division body is read before the root rule. A record without a district stays byte-identical to before.
 L10.03 Values: when the stored detail (never the page) has them, the lot carries estimate and emd (0 is kept; a
 value the site would refuse is left out) and the notes follow the state note: "Estimated value as published on
 the portal.", then one fees note ("Tender fee ₹4,712 + processing fee ₹500, as published on the portal.", or
@@ -79,6 +88,7 @@ from urllib.parse import urlsplit
 
 from live import gepnic_store as st
 from live import pin_areas
+from live import wb_ulbs
 
 IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
 LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
@@ -118,6 +128,39 @@ DOCS_BLOCKED = " The portal restricts downloading these documents."  # L10.23
 ORG_STATE_NOTE = "Listed under {}: issued by {}."
 DISTRICT_TITLE_NOTE = "District {}: named in the tender title."  # L10.18 (live/eproc2_export.py imports both)
 DISTRICT_OFFICE_NOTE = 'District {}: named in the issuing office "{}".'
+DISTRICT_ROOT_NOTE = 'District {0}: the issuing body "{1}" is a local body of {0} district.'  # L10.25
+WB_BODY_NOTE = "District {0}: the issuing office {1} is an urban local body in {0} district."  # L10.25, as eproc2_export's Bihar note
+# L10.25 The words (casefolded, as pin_areas.words gives) that make an organisation a local body of one district.
+LOCAL_BODY_MARKERS = tuple(tuple(m.split()) for m in (
+    "nagar nigam", "mahanagar nigam", "municipal corporation", "municipal corp", "mahanagar palika", "nagar palika",
+    "nagar parishad", "nagar parisad", "nagar panchayat", "municipal council", "municipality",
+    "zilla parishad", "zila parishad", "zilla panchayat", "zila panchayat", "jila panchayat", "district panchayat"))
+RDD_CEO = ("rdd", "ceo")  # Maharashtra: "RDD-CEO-<name>", the Rural Development Department's chief executive of Zilla Parishad <name>
+# L10.25 States whose local bodies span several districts, so a root there names none: Delhi's Municipal Corporation (Delhi Municipal
+# Corporation Act 1957, its 12 zones lie across the districts) and the New Delhi Municipal Council (New Delhi, with parts of three more).
+NO_ROOT_DISTRICT = frozenset({"Delhi"})
+# L10.25 Local bodies whose name holds no district name or another district's: {(state, name words): district}. A root with
+# a marker and these words in a row takes the district. Source for every Maharashtra and West Bengal row: the English Wikipedia
+# page "List of municipal corporations in India" (CC BY-SA 4.0), revision 1391624147 of 15 December 2026, whose District column
+# gives each (the corporations' own sites did not answer, or are scripts with no list). Spelling variants are the portal's.
+LOCAL_BODIES = {
+    ("Maharashtra", ("brihanmumbai",)): "Mumbai",
+    ("Maharashtra", ("navi", "mumbai")): "Thane",
+    ("Maharashtra", ("pimpri", "chinchwad")): "Pune",
+    ("Maharashtra", ("kalyan", "dombivli")): "Thane",
+    ("Maharashtra", ("kalyan", "dombivali")): "Thane",
+    ("Maharashtra", ("mira", "bhayandar")): "Thane",
+    ("Maharashtra", ("mira", "bhayander")): "Thane",
+    ("Maharashtra", ("bhiwandi", "nizampur")): "Thane",
+    ("Maharashtra", ("ulhasnagar",)): "Thane",
+    ("Maharashtra", ("vasai", "virar")): "Palghar",
+    ("Maharashtra", ("panvel",)): "Raigad",
+    ("Maharashtra", ("malegaon",)): "Nashik",
+    ("Maharashtra", ("ichalkaranji",)): "Kolhapur",
+    ("West Bengal", ("bidhannagar",)): "North 24 Parganas",
+    ("West Bengal", ("asansol",)): "Paschim Bardhaman",
+    ("West Bengal", ("durgapur",)): "Paschim Bardhaman",
+}
 # L10.18 Districts a title names without the work being there, so they are taken from the issuing office only.
 # {state: {district label}}; an entry needs a sample of live titles that shows the false positive.
 TITLE_UNSAFE = {
@@ -275,15 +318,55 @@ def names_in(text, table):
             if not any(a <= i and j <= b and (a, b) != (i, j) and other != label for a, b, other in spans)}
 
 
-def district_named(state, title, office):
+def _has(given, phrase):
+    """Whether the word tuple `phrase` occurs in the word tuple `given` as consecutive words."""
+    n = len(phrase)
+    return any(given[i:i + n] == phrase for i in range(len(given) - n + 1))
+
+
+def district_of_root(state, root):
+    """L10.25: (district, note) when the root organisation `root` is a local body of one district of `state`, else (None, None).
+    It needs a local-body marker (or "RDD-CEO-"), then takes LOCAL_BODIES' district for its name words, else the one district
+    of the state the name holds; two districts, none, or a state of NO_ROOT_DISTRICT give none."""
+    if not isinstance(root, str) or state in NO_ROOT_DISTRICT:
+        return None, None
+    given = words(root)
+    if given[:2] != RDD_CEO and not any(_has(given, m) for m in LOCAL_BODY_MARKERS):
+        return None, None
+    listed = {label for (s, name), label in LOCAL_BODIES.items() if s == state and _has(given, name)}
+    if not listed:
+        listed = names_in(root, pin_areas.districts(state))
+    if len(listed) == 1:
+        (label,) = listed
+        return label, DISTRICT_ROOT_NOTE.format(label, root)
+    return None, None
+
+
+def district_of_wb_body(state, text):
+    """L10.25: (district, note) when `text` is exactly an urban local body of West Bengal (live/wb_ulbs.py), else (None, None)."""
+    if state == "West Bengal" and isinstance(text, str):
+        label, _ = wb_ulbs.district_of_body(text)
+        if label is not None:
+            return label, WB_BODY_NOTE.format(label, text)
+    return None, None
+
+
+def district_named(state, title, office, root=None):
     """L10.18: (district, note) of `state` that the issuing `office` (None when the chain is only the root) names, else
-    that the `title` names, or (None, None). A text that names two or more districts of the state gives none;
+    L10.25 the root organisation's (West Bengal's urban local body in the office, else in the root, then district_of_root),
+    else that the `title` names, or (None, None). A text that names two or more districts of the state gives none;
     TITLE_UNSAFE names are not taken from the title."""
     table = pin_areas.districts(state)
     found = names_in(office, table) if office is not None else set()
     if len(found) == 1:
         (label,) = found
         return label, DISTRICT_OFFICE_NOTE.format(label, office)
+    for text in (office, root):
+        label, note = district_of_wb_body(state, text) if text is office else district_of_root(state, text)
+        if label is None and text is root:
+            label, note = district_of_wb_body(state, root)
+        if label is not None:
+            return label, note
     found = names_in(title, table) - TITLE_UNSAFE.get(state, frozenset())
     if len(found) == 1:
         (label,) = found
@@ -291,11 +374,12 @@ def district_named(state, title, office):
     return None, None
 
 
-def worksite(lot, state, note, f, title="", office=None):
+def worksite(lot, state, note, f, title="", office=None, root=None):
     """L10.13: set the lot's state and its note (state, note from issuing_state, or None, None), then the PIN's district.
     A state the portal or buyer names is kept; the work item's PIN gives the state only when none is named,
     and a district only when its state is the lot's. Nothing is added for no PIN, an unknown PIN or a PIN in
-    another state. L10.18: with a state and no PIN district, the district the issuing office or the title names."""
+    another state. L10.18: with a state and no PIN district, the district the issuing office or the title names;
+    L10.25: between them, the root organisation `root` (chain[0]) when it is a local body of one district."""
     found = pin_area(f)
     if state is None and found is not None:
         pin, state, _, place = found
@@ -307,7 +391,7 @@ def worksite(lot, state, note, f, title="", office=None):
             lot["district"] = found[2]
             lot["notes"].append(PIN_DISTRICT_NOTE.format(found[2], found[0]))
         else:
-            district, named = district_named(state, title, office)
+            district, named = district_named(state, title, office, root)
             if district is not None:
                 lot["district"] = district
                 lot["notes"].append(named)
@@ -366,7 +450,7 @@ def to_tender(code, origin, tender_id, entry):
     if len(chain) > 1:
         record["division"] = chain[-1]
     detail = entry["fields"].get("detail", {})
-    worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"))
+    worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"), chain[0])
     values(lot, detail)
     documents(lot, detail)
     if f.get("published"):
