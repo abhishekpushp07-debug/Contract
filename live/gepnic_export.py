@@ -207,36 +207,52 @@ OTHER = "Other procurement"
 LIVE_MIN_WORDS = 4  # a shorter title ("Annual maintenance", "Desilting of drain") says too little for a live rule
 # A supply or a service inside a building work is the building work: "Construction of canteen block" is not catering.
 NOT_A_BUILD = r"(?s)^(?!.*\b(?:construction|constructing|c/o|nirman|building|renovation)\b).*?"
+_LEAD = (r"^\W*(?:(?:e-?tender|tender|nit|rfp|request\s+for\s+proposal|re-?tender|(?:1st|2nd|3rd|[0-9]+th)\s+call)\s+for\s+)?"
+         r"(?:supply|procurement|purchase)\b")
+_WORK = (r"\b(?:work|works|services?|manpower|man\s+power|labou?rs?|staff|hire|hiring|vehicles?|installation(?!,?\s+testing)|installing|"
+         r"erection|laying|fixing|spreading|rent|rented|execution|repairs?|repairing|maintenance|construction|development|renovation|civil|plantation|"
+         r"painting|restoration|dismantl\w*|operations?|land|property|contract|retrofitting|fabrication|manufacture|replacement|"
+         r"application|turnkey|annual|monthly|kar[yi]a?|karye|jal)\b")
+SUPPLY = r"(?s)" + _LEAD + r"(?!.*" + _WORK + ")"
 LIVE_FIRST = (
-    ("Auction and fee collection", r"\b(?:e-?auctions?|auction of|allotment of (?:shops?|stalls?|kiosks?)|settlement of sand ghat|"
-                                   r"user fee|toll collection|collection of toll|outdoor advertise?ment)\b"),  # never a toll plaza to be built
+    ("Auction and fee collection", r"\b(?:e-?auctions?|auctions?|allotment\s+of\s+(?:shops?|stalls?|kiosks?)|settlement\s+of\s+sand\s+ghat|"
+                                   r"user\s+fee|toll\s+collection|collection\s+of\s+toll|outdoor\s+advertise?ment)\b"),  # never a toll plaza to be built
     ("Goods supply", NOT_A_BUILD + r"\b(?:medicines?|drugs|reagents?|surgical|analy[sz]ers?|x-?ray|consumables|vaccines?|blankets?|uniforms?|"
-                     r"stationery|bearings?|spare parts|spares|firewood|fire wood|library books?|book acquisition)\b"),
-    ("Road works", r"\b(?:nh[- ]?[0-9]+[a-z]?|national highway|carriageway|hard shoulders?|bituminous|pavements?|footpaths?|"
-                   r"interlock\w*|paver blocks?|khadanja|kharanja|culverts?|(?<!weigh )bridges?(?! cranes?)|flyovers?|"
-                   r"(?:s\.?h|m\.?d\.?r|o\.?d\.?r)\.?\s?-?[0-9]+|(?:cement concrete|c\.?c\.?)\s+(?:work|karya|road|lane|pavement))\b"),
+                     r"stationery|bearings?|spare\s+parts|spares|firewood|fire\s+wood|library\s+books?|book\s+acquisition|"
+                     r"(?:sukhi|jalau\w*)\s+lakdi)\b"),
+    ("Road works", r"\b(?:nh[- ]?[0-9]+[a-z]?|national\s+highway|carriageway|hard\s+shoulders?|bituminous|pavements?|footpaths?|"
+                   r"interlock\w*|paver\s+blocks?|khadanja|kharanja|culverts?|(?<!weigh\s)bridges?(?!\s+cranes?)|flyovers?|"
+                   r"(?:s\.?h|m\.?d\.?r|o\.?d\.?r)\.?\s?-?[0-9]+|m\.?d\.?r|o\.?d\.?r|"
+                   r"(?:cement\s+concrete|c\.?c\.?)\s+(?:work|karya|road|lane|pavement))\b"),
     ("Road works", r"\b(?:pul|puliya|pulia)\b"),  # a bridge in Hindi; never "pulse", "popular" or "Kallapuliyur"
     # A drain on a titled road stays a road work (LABELS), as in the archive.
     ("Water systems", r"(?s)^(?!.*\broads?\b).*?(?:\b(?:drains?|drainage|nalas?|nalis?|naalis?|naaliyo|naliyo|nallah|nullah|"
-                      r"tube ?wells?|bore ?wells?|re-?bor\w*|hand ?pumps?|bandhara|weirs?|canal gates?|canals?|ponds?|talab|pokhar|"
-                      r"public wells?|kuwa|wtp|wss|cwss|chlorinators?)\b|\bindia mark[a-z]*|"
+                      r"tube\s?wells?|bore\s?wells?|re-?bor\w*|hand\s?pumps?|bandhara|weirs?|canal\s+gates?|canals?|ponds?|talab|pokhar|"
+                      r"public\s+wells?|kuwa|wtp|wss|cwss|chlorinators?)\b|\bindia\s+mark[a-z]*|"
                       r"\bh\.\s?p\.\s*(?:no\b|nos?\.?\s*[0-9]|[0-9]|installation|repair|boring|re-?bor))"),
-    ("Electrical works", r"\b(?:street ?lights?|street lighting|lighting arrangement|electricity lines?|bus bar)\b"),
-    ("Facility services", NOT_A_BUILD + r"\b(?:security guards?|housekeeping|catering|mess management|canteen|refreshments?|caretaking)\b"),
+    ("Electrical works", r"\b(?:street\s?lights?|street\s+lighting|lighting\s+arrangement|electricity\s+lines?|bus\s+bar)\b"),
+    ("Facility services", NOT_A_BUILD + r"\b(?:security\s+guards?|housekeeping|catering|mess\s+management|canteen|refreshments?|caretaking)\b"),
 )
 LIVE_AFTER = (
     ("Road works", r"\b(?:roads|highways?)\b"),
     ("Transport services", r"\bhir(?:e|ing)\b[^,;]{0,40}\b(?:cars?|buses|bus|taxi|cab|jeep|tractors?|trucks?)\b"),
     ("Staffing", r"\bhir(?:e|ing)\b[^,;]{0,20}\b(?:labou?rs?|workers|staff)\b"),
-    ("Electrical works", r"\b(?:lighting|lights?|electric\w*|kva?|dg sets?|switchgear|cables?|moei)\b"),
-    ("Repair and maintenance", r"\b(?:special repairs?|sr to|repairs?|repairing|maintenance|amc|servicing|overhaul\w*|restoration|"
-                               r"rewinding|marammat|roof treatment)\b"),
-    ("Waste management services", r"\b(?:sanitation|sweeping|resource recovery)\b"),
+    ("Electrical works", r"\b(?:lighting|lights?|electric\w*|kva?|dg\s+sets?|switchgear|cables?|moei|illumination|insulators?|"
+                        r"[hl]\.?t\.?\s+(?:lines?|feeders?|poles?)|(?<![-/])(?:11|22|33|66|110|132|220|400)\s?kv|"
+                        r"(?:electric|electrical|eb|rs\s+joist|octagonal)\s+poles?)\b"),
+    ("Repair and maintenance", r"\b(?:special\s+repairs?|sr\s+to|repairs?|repairing|maintenance|amc|servicing|overhaul\w*|restoration|"
+                               r"rewinding|marammat|roof\s+treatment)\b"),
+    ("Waste management services", r"\b(?:sanitation|sweeping|resource\s+recovery|"
+                                  r"(?:removal|lifting|clearance|disposal)\s+of\s+(?:construction\s+)?debris|debris\s+(?:removal|lifting|clearance)|"
+                                  r"carcass(?:es)?|dead\s+(?:animals?|cattle|cows?|dogs?|buffalo(?:es)?))\b"),
     ("Technology", r"\b(?:cctv|server|network|biometric)\b"),
-    ("Goods supply", r"\b(?:supply of (?:plants|valves|instruments|machinery)|rate contracts?)\b"),
-    ("Building works", r"\b(?:c/o|civil works?|anganwadi|bhavan|bhawan|halls?|community hall|compound wall|brick wall|quarters?|"
-                       r"circuit house|rest house|inspection bungalow|barracks?|revamping|temple|fencing|painting|plastering|"
+    ("Goods supply", r"\b(?:supply\s+of\s+(?:plants|valves|instruments|machinery)|rate\s+contracts?)\b"),
+    ("Building works", r"\b(?:c/o|civil\s+works?|anganwadi|bhavan|bhawan|halls?|community\s+hall|compound\s+wall|brick\s+wall|quarters?|"
+                       r"circuit\s+house|rest\s+house|inspection\s+bungalow|barracks?|revamping|temple|fencing|painting|plastering|"
                        r"flooring|nirman)\b"),
+    # A title that opens with supply, procurement or purchase and names no work or service is a goods supply. Whole titles only:
+    # "Supply of manpower", "supply and installation" and "purchase of land" are not, and a reference alone ("NIT No. 7") never is.
+    ("Goods supply", SUPPLY),
 )
 
 class Refused(Exception):

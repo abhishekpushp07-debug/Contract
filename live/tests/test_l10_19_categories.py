@@ -77,16 +77,17 @@ CASES = (
     # the archive LABELS still decide what they decided: a titled road with a drain stays a road work
     ("Improvement of Passage and Drainage System at Zamzam Shop, Andheri Gully, 60 Feet Road", "Road works"),
     ("Supply of laptop for the district office", "Technology"),
+    # L10.28 moved these two from NEGATIVES: a plain supply is a goods supply now; the intent (no bridge or router rule) holds
+    ("Supply of broadband router for the district office", "Goods supply"),
+    ("Purchase of a bridge crane for the central workshop", "Goods supply"),
 )
 NEGATIVES = (  # no rule fires inside another word, and a bare title says too little
-    "Supply of broadband router for the district office",
     "Pulse oximeter units for the district hospital wards",
     "Popular science books for the district library shelves",
     "Nalini Devi memorial lecture series arrangements for students",
     "Pulverised fuel handling arrangements at the depot yard",
     "Tender for the Shimla H.P. office rent and arrangements",
     "Hiring of weigh bridge services at the transit yard",
-    "Purchase of a bridge crane for the central workshop",
     "Canalside cafe fit out arrangements for visitors",
     "Roadshow event for tourism promotion in the district",
     "Kuwait trade fair stall arrangement for the district",

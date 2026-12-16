@@ -11,7 +11,7 @@ import _l04_support as f
 from live import gepnic_export as ex
 from live import gepnic_store as st
 
-SHA = "67f9362a2e2df21b25c3360c15d7db23a37e654850a5d3ac875e750c91315f0c"
+SHA = "bc0b167be42b8f5c199f794ece63872428f1aaebd64722c9426df11ee1518804"
 NAME = f"gepnic-{SHA[:16]}.json"
 MANIFEST = ('{"count":3,"edition":"%s","file":"%s","generated_at":"2026-12-20T06:00:00Z",'
             '"stale_after":"2026-12-20T12:00:00Z"}' % (SHA, NAME)).encode()
