@@ -8,9 +8,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { buyerNameLimit, type BuyerQuery, type BuyerResults, type Query, type Results,
-  type Tender, type Lot, type WorksiteDistrict } from './catalogue.ts';
+  type SortOrder, type Tender, type Lot, type WorksiteDistrict } from './catalogue.ts';
 
 const pageSize = 12;
+export const sortOrders: readonly SortOrder[] = ['relevance', 'newest', 'oldest', 'deadline', 'time-left', 'value', 'value-low'];
 const digest = (text: string) => createHash('sha256').update(text).digest('base64url').slice(0, 20);
 
 export { QueryError };
@@ -43,9 +44,7 @@ export function parseBuyerQuery(params: URLSearchParams): BuyerQuery {
 export function parseQuery(params: URLSearchParams): Query {
   const get = parameters(params, [...filterKeys, 'scope', 'q', 'state', 'city', 'district', 'category', 'buyer', 'amended', 'sort', 'ids', 'cursor']);
   const sort = get('sort', 12) ?? 'relevance';
-  if (sort !== 'relevance' && sort !== 'newest' && sort !== 'value' && sort !== 'deadline') {
-    throw new QueryError('Invalid sort');
-  }
+  if (!sortOrders.includes(sort as SortOrder)) throw new QueryError('Invalid sort');
   const amended = get('amended', 1);
   if (amended && !['0', '1'].includes(amended)) throw new QueryError('Invalid amended flag');
   const ids = params.has('ids') ? (get('ids', 13000)?.split(',') || []) : undefined;
@@ -56,7 +55,7 @@ export function parseQuery(params: URLSearchParams): Query {
   if (city && !get('state', 100)) throw new QueryError('Choose the worksite state for a city.');
   const filters = parseFilters(readFilters(key => get(key, 32)));
   return { ...filters, ...(city && { city }), scope: parseScope(get('scope', 12)), q: get('q', 160), state: get('state', 100), district: get('district', 100), category: get('category', 100),
-    buyer: get('buyer', buyerNameLimit), ids, sort, amended: amended === '1', cursor: get('cursor', 80) };
+    buyer: get('buyer', buyerNameLimit), ids, sort: sort as SortOrder, amended: amended === '1', cursor: get('cursor', 80) };
 }
 
 function page<T>(rows: T[], cursor: string | undefined, criteria: unknown[]) {
@@ -216,16 +215,25 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
     if (!!a.lot.deadline !== !!b.lot.deadline) return a.lot.deadline ? -1 : 1;
     if (cmp) return cmp;
   }
-  if (sort === 'newest') {
-    // Issued day descending, tenders without one after dated ones, then the later check, then the id.
+  if (sort === 'time-left') {
+    // Latest closing first; unknown dates always come after printed dates.
+    if (!!a.lot.deadline !== !!b.lot.deadline) return a.lot.deadline ? -1 : 1;
+    const cmp = (b.lot.deadline || '').localeCompare(a.lot.deadline || '', 'en', {numeric:true});
+    if (cmp) return cmp;
+  }
+  if (sort === 'newest' || sort === 'oldest') {
+    // Issued day (descending or ascending), tenders without one after dated ones in both directions, then the later check, then the id.
     if (!!a.rankIssued !== !!b.rankIssued) return a.rankIssued ? -1 : 1;
-    if (a.rankIssued !== b.rankIssued) return a.rankIssued < b.rankIssued ? 1 : -1;
+    if (a.rankIssued !== b.rankIssued) return (a.rankIssued < b.rankIssued) === (sort === 'oldest') ? -1 : 1;
     const ca = a.item.checked ?? '', cb = b.item.checked ?? '';
     if (ca !== cb) return ca < cb ? 1 : -1;
     return a.item.id.localeCompare(b.item.id, 'en');
   }
-  if (sort === 'value') {
-    const cmp = (b.lot.estimate ?? -1) - (a.lot.estimate ?? -1);
+  if (sort === 'value' || sort === 'value-low') {
+    // An unknown estimate is last in both directions; a recorded zero is a value.
+    const x = a.lot.estimate, y = b.lot.estimate;
+    if ((x == null) !== (y == null)) return x == null ? 1 : -1;
+    const cmp = x != null && y != null ? (sort === 'value' ? y - x : x - y) : 0;
     if (cmp) return cmp;
   }
   return b.score - a.score;

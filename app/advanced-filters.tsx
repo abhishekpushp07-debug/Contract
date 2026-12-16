@@ -3,6 +3,7 @@ import { CalendarDays, IndianRupee, Files } from "lucide-react";
 import {
   amounts, choices, dates, FilterError, liveTrace, parseFilters, readFilters, validDay, type FilterFields,
 } from "../lib/filters";
+import { formatAmount, parseAmount } from "../lib/amounts";
 import { LiveContext } from "./live-context";
 import { date } from "./records";
 
@@ -13,19 +14,15 @@ function panelFor(field: keyof FilterFields) {
   return 2;
 }
 
-// Allow copying a displayed rupee amount back into a range field. A misplaced
-// comma must never turn an invalid limit into a different, valid number.
+// Allow copying a displayed rupee amount, or typing 50 lakh / 1.5 cr, into a range field. Anything unreadable is
+// passed on unchanged so the range check rejects it.
 function rupeeInput(text: string) {
-  const raw = text.trim().replace(/^₹\s*(?=\d)/, "");
-  return /^\d{1,2}(?:,\d{2})*,\d{3}(?:\.\d{1,2})?$/.test(raw) ? raw.replaceAll(",", "") : raw;
+  return parseAmount(text) ?? text.trim();
 }
-
-const money = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 
 export function filterLabel(key: keyof FilterFields, value: string, live = false) {
   if (key in amounts) {
-    const amount = Number(value);
-    return amounts[key as keyof typeof amounts] + " ₹" + (Number.isFinite(amount) ? money.format(amount) : value);
+    return amounts[key as keyof typeof amounts] + " " + formatAmount(value);
   }
   if (key in dates) return dates[key as keyof typeof dates] + " " + (validDay(value) ? date(value) : value);
   const options: Record<string, string> = live && key === "trace" ? liveTrace : choices[key as keyof typeof choices];
@@ -126,7 +123,7 @@ export default function AdvancedFilters({ initial, hasSubmissionStarts, onApply 
     <div className="advanced-body" ref={scroller}>
       <section {...panel(0)}>
         <h3><IndianRupee size={17}/>Amounts in INR</h3>
-        <p>Use rupees, such as ₹1,25,000 or 125000. Both limits are inclusive.</p>
+        <p>Use rupees or Indian units, such as ₹1,25,000, 125000, 50 lakh or 1.5 crore. Both limits are inclusive.</p>
         <div className="range-pair">
           {amountRange("estimate", "Estimated value")}
           {amountRange("emd", "Bid deposit (EMD)")}

@@ -436,7 +436,7 @@ paths:
           schema: {type: string, enum: [withdrawn, cancelled, unmarked]}
           description: Unmarked means neither withdrawal nor cancellation was recorded. Current availability is unknown.
         - {in: query, name: amended, schema: {type: string, enum: ['0','1']}, description: Limit to lots with recorded deadline changes.}
-        - {in: query, name: sort, schema: {type: string, enum: [relevance, deadline, value], default: relevance}}
+        - {in: query, name: sort, schema: {type: string, enum: [relevance, newest, oldest, deadline, time-left, value, value-low], default: relevance}}
         - in: query
           name: cursor
           schema: {type: string, maxLength: 80}

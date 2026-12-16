@@ -44,7 +44,7 @@ export function watchQuery(values: Record<string, string>) {
   check(!params.has("city") || params.has("state"));
   check(!params.has("scope") || params.get("scope") === "national");
   check(!params.has("amended") || params.get("amended") === "1");
-  check(!params.has("sort") || ["value", "deadline"].includes(params.get("sort")!));
+  check(!params.has("sort") || ["value", "value-low", "deadline", "time-left", "oldest"].includes(params.get("sort")!));
   parseFilters(readFilters(k => params.get(k) ?? ""));
   params.sort();
   return params.toString();
