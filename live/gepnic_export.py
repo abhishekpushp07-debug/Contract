@@ -128,7 +128,18 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
                      ("pmgsytendersmp.gov.in", "Madhya Pradesh"), ("pmgsytendersori.gov.in", "Odisha"),
                      ("pmgsytendersraj.gov.in", "Rajasthan"), ("pmgsytenderstrp.gov.in", "Tripura"),
                      ("pmgsytendersup.gov.in", "Uttar Pradesh"), ("pmgsytendersuk.gov.in", "Uttarakhand"),
-                     ("pmgsytenderswb.gov.in", "West Bengal"))}}
+                     ("pmgsytenderswb.gov.in", "West Bengal"),
+                     # L10.37 the other nineteen state PMGSY portals (probe 20261216-l11-moreportals: robots open, feed empty on 16 Dec)
+                     ("pmgsytendersani.nic.in", "Andaman and Nicobar Islands"), ("pmgsytendersarn.gov.in", "Arunachal Pradesh"),
+                     ("pmgsytendersgoa.gov.in", "Goa"), ("pmgsytendersguj.gov.in", "Gujarat"),
+                     ("pmgsytendershry.nic.in", "Haryana"), ("pmgsytendershp.gov.in", "Himachal Pradesh"),
+                     ("pmgsytendersjhr.gov.in", "Jharkhand"), ("pmgsytenderskar.gov.in", "Karnataka"),
+                     ("pmgsytendersla.nic.in", "Ladakh"), ("pmgsytendersmah.gov.in", "Maharashtra"),
+                     ("pmgsytendersman.gov.in", "Manipur"), ("pmgsytendersmeg.gov.in", "Meghalaya"),
+                     ("pmgsytendersmiz.gov.in", "Mizoram"), ("pmgsytendersngl.gov.in", "Nagaland"),
+                     ("pmgsytenderspy.nic.in", "Puducherry"), ("pmgsytenderspb.gov.in", "Punjab"),
+                     ("pmgsytendersskm.gov.in", "Sikkim"), ("pmgsytenderstn.gov.in", "Tamil Nadu"),
+                     ("pmgsytendersts.nic.in", "Telangana"))}}
 # L10.32 a portal run by no "Government of ...", by hostname (L10.33: union territory administrations, PMGSY state portals)
 PORTAL_BODIES = {"etenders.chd.nic.in": "Chandigarh Administration",
                  "dnhtenders.gov.in": "Dadra and Nagar Haveli and Daman and Diu Administration",

@@ -32,7 +32,15 @@ HOSTS = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Uttar Prades
          "pmgsytendersasm.gov.in": "Assam", "pmgsytendersbih.gov.in": "Bihar", "pmgsytenderscg.nic.in": "Chhattisgarh",
          "pmgsytendersjk.gov.in": "Jammu and Kashmir", "pmgsytendersker.gov.in": "Kerala", "pmgsytendersmp.gov.in": "Madhya Pradesh",
          "pmgsytendersori.gov.in": "Odisha", "pmgsytendersraj.gov.in": "Rajasthan", "pmgsytenderstrp.gov.in": "Tripura",
-         "pmgsytendersup.gov.in": "Uttar Pradesh", "pmgsytendersuk.gov.in": "Uttarakhand", "pmgsytenderswb.gov.in": "West Bengal"}
+         "pmgsytendersup.gov.in": "Uttar Pradesh", "pmgsytendersuk.gov.in": "Uttarakhand", "pmgsytenderswb.gov.in": "West Bengal",
+         # L10.37
+         "pmgsytendersani.nic.in": "Andaman and Nicobar Islands", "pmgsytendersarn.gov.in": "Arunachal Pradesh", "pmgsytendersgoa.gov.in": "Goa",
+         "pmgsytendersguj.gov.in": "Gujarat", "pmgsytendershry.nic.in": "Haryana", "pmgsytendershp.gov.in": "Himachal Pradesh",
+         "pmgsytendersjhr.gov.in": "Jharkhand", "pmgsytenderskar.gov.in": "Karnataka", "pmgsytendersla.nic.in": "Ladakh",
+         "pmgsytendersmah.gov.in": "Maharashtra", "pmgsytendersman.gov.in": "Manipur", "pmgsytendersmeg.gov.in": "Meghalaya",
+         "pmgsytendersmiz.gov.in": "Mizoram", "pmgsytendersngl.gov.in": "Nagaland", "pmgsytenderspy.nic.in": "Puducherry",
+         "pmgsytenderspb.gov.in": "Punjab", "pmgsytendersskm.gov.in": "Sikkim", "pmgsytenderstn.gov.in": "Tamil Nadu",
+         "pmgsytendersts.nic.in": "Telangana"}
 UT = "Dadra and Nagar Haveli and Daman and Diu Administration"
 BODIES = {"etenders.chd.nic.in": "Chandigarh Administration", "dnhtenders.gov.in": UT, "ddtenders.gov.in": UT,  # by hostname
           "tenders.ladakh.gov.in": "Ladakh Administration", "tendersutl.gov.in": "Lakshadweep Administration",
@@ -178,9 +186,9 @@ class MorePortals(f.Offline):
     them (Defence, IOCL) name no state."""
     def test_every_portal_state_is_a_label_and_the_central_ones_name_none(self):
         self.assertLessEqual(set(ex.PORTAL_STATES.values()), ex.STATES)
-        self.assertEqual(len(ex.PORTAL_STATES), 43)
+        self.assertEqual(len(ex.PORTAL_STATES), 62)  # L10.37: 43 + nineteen state PMGSY portals
         self.assertEqual(ex.PORTAL_BODIES, BODIES)
-        self.assertEqual(len(BODIES), 18)
+        self.assertEqual(len(BODIES), 37)  # L10.37: 18 + nineteen PMGSY portals
         for origin in ("https://defproc.gov.in/nicgep/app", "https://iocletenders.nic.in/nicgep/app"):
             self.assertEqual(ex.issuing_state(origin, "Demo Water Board"), (None, None))
         self.assertEqual(ex.issuing_state("https://etenders.chd.nic.in/nicgep/app", "Demo Water Board"),
@@ -200,3 +208,14 @@ class MorePortals(f.Offline):
                      "pmgsytenders.gov.in", "www.pmgsytendersbih.gov.in", "pmgsytendersbih.gov.in.example.com"):
             self.assertEqual(ex.issuing_state(f"https://{host}/nicgep/app", "Demo Rural Works"), (None, None), host)
         self.assertEqual(ex.issuing_state("https://pmgsytenders.gov.in/nicgep/app", DDA)[0], "Delhi")  # the buyer rule still holds
+
+    def test_l10_37_every_state_pmgsy_portal(self):
+        self.assertEqual(sum(host.startswith("pmgsytenders") for host in ex.PORTAL_STATES), 32)
+        self.assertEqual(ex.issuing_state("https://pmgsytendersjhr.gov.in/nicgep/app", "Demo Rural Works"),
+                         ("Jharkhand", "Listed under Jharkhand: published on the PMGSY Jharkhand portal."))
+        self.assertEqual(ex.issuing_state("https://pmgsytendersmah.gov.in/nicgep/app", "Demo Rural Works"),
+                         ("Maharashtra", "Listed under Maharashtra: published on the PMGSY Maharashtra portal."))
+        self.assertEqual(ex.issuing_state("https://pmgsytendersani.nic.in/nicgep/app", "Demo Rural Works")[0],
+                         "Andaman and Nicobar Islands")
+        for host in ("pmgsytendersjh.gov.in", "pmgsytendersmh.gov.in", "pmgsytendersts.gov.in"):  # near misses name no state
+            self.assertEqual(ex.issuing_state(f"https://{host}/nicgep/app", "Demo Rural Works"), (None, None), host)
