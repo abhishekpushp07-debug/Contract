@@ -50,7 +50,7 @@ class Read(s.Offline):
         r = row(body([doc()], [work(), work("Terms", "terms.docx", "12", "Tender Documents"), work("x", "a.zip", "7", None)], block=True))
         self.assertEqual(r.documents, (("NIT", "NIT", "Tendernotice_1.pdf", 5182.75), ("BOQ", "Item rate BoQ", "BOQ_350600.xls", 395.5),
                                        ("Tender Documents", "Terms", "terms.docx", 12.0), ("Document", "x", "a.zip", 7.0)))
-        self.assertEqual((r.documents_blocked, r.detail_version, r.unknown), (True, 3, ()))
+        self.assertEqual((r.documents_blocked, r.detail_version, r.unknown), (True, 4, ()))
 
     def test_the_cap_is_twenty_with_the_nit_first(self):
         r = row(body([doc(name=f"n{i}.pdf") for i in range(3)], [work(name=f"w{i}.xls") for i in range(30)]))
@@ -81,7 +81,7 @@ class Read(s.Offline):
         for value in (None, "x", 5, {}, {"a": 1}, True):
             with self.subTest(section=value):
                 r = row(body(value, value))
-                self.assertEqual((r.documents, r.documents_blocked, r.detail_version), (None, None, 3))
+                self.assertEqual((r.documents, r.documents_blocked, r.detail_version), (None, None, 4))
         r = row(body([None, "x", 5, [], {"description": "no name"}, {"documentName": 5}, {"documentName": "  "}, doc(name="ok.pdf")]))
         self.assertEqual([d[2] for d in r.documents], ["ok.pdf"])
         self.assertEqual(row(body(l2.DROP)).documents, None)
@@ -113,11 +113,11 @@ class Store(s.Offline):
         store = self.put(body([doc()], [work()], block=True))
         fields = store[l2.TENANT][l2.tender_id(1)]["fields"]["detail"]
         self.assertEqual(fields["documents"], [["NIT", "NIT", "Tendernotice_1.pdf", 5182.75], ["BOQ", "Item rate BoQ", "BOQ_350600.xls", 395.5]])
-        self.assertEqual((fields["documents_blocked"], fields["detail_version"], fields["worksite_read"]), (True, 3, True))
+        self.assertEqual((fields["documents_blocked"], fields["detail_version"], fields["worksite_read"]), (True, 4, True))
         st.save(self.dir / "store.json", "store", store)
         self.assertEqual(st.load(self.dir / "store.json", "store"), store)
         plain = self.put(body())[l2.TENANT][l2.tender_id(1)]["fields"]["detail"]
-        self.assertEqual((plain.get("documents", 0), plain.get("documents_blocked", 0), plain["detail_version"]), (0, 0, 3))
+        self.assertEqual((plain.get("documents", 0), plain.get("documents_blocked", 0), plain["detail_version"]), (0, 0, 4))
 
     def test_a_bad_stored_value_is_corrupt_not_reset(self):
         good = ["NIT", "NIT", "a.pdf", 1.5]
@@ -126,7 +126,7 @@ class Store(s.Offline):
                              [["NIT", "NIT", "a.pdf", "5"]], [["NIT", "NIT", "a.pdf", float("inf")]], [["NIT", 5, "a.pdf", 1]],
                              [["NIT", "two  spaces", "a.pdf", 1]], [["NIT", "NIT", "a.pdf\x07", 1]], [["NIT", "x" * 121, "a.pdf", 1]],
                              [["NIT", "NIT", "a.pdf", 1]] + [None], [("NIT", "NIT", "a.pdf", 1)] if False else "NIT"],
-               "documents_blocked": [False, None, 1, "true"], "detail_version": [0, 4, True, "2", None, 2.0, -1]}
+               "documents_blocked": [False, None, 1, "true"], "detail_version": [0, 5, True, "2", None, 2.0, -1]}
         for key, values in bad.items():
             for value in values:
                 with self.subTest(key=key, value=value):
@@ -151,18 +151,19 @@ class Store(s.Offline):
         raw = body([doc()])
         new = st.put(old, w.read(raw), "2026-12-15T10:00:00Z")[l2.TENANT][l2.tender_id(1)]
         self.assertEqual((new["previous"], new["last_changed"]), (entry["previous"], entry["last_changed"]))
-        self.assertEqual(new["fields"]["detail"]["detail_version"], 3)  # L10.31: the reader's version is 3
+        self.assertEqual(new["fields"]["detail"]["detail_version"], 4)  # L10.31: the reader's version was 3; 4 since L10.35
         again = st.put({l2.TENANT: {l2.tender_id(1): new}}, w.read(body([doc(name="b.pdf")])), "2026-12-16T10:00:00Z")
         self.assertEqual(len(again[l2.TENANT][l2.tender_id(1)]["previous"]), 1)
 
 
 class Versions(w.Harness):
-    """A detail stored with worksite_read only (version 1), version 2 (before L10.31) or none is read once more; version 3 is not."""
+    """A detail stored with worksite_read only (version 1), version 2 (before L10.31) or none is read once more; version 4 is not (3 since L10.35 is read again as well)."""
 
     def entry(self, k, published="2027-01-10T05:30:00Z", detail=None, absent=None):
         extra = {"old": {}, "v1": {"worksite_read": True, "pincode": "400001"},
                  "v2": {"worksite_read": True, "detail_version": 2, "pincode": "400001"},  # L10.31: now older than the reader
-                 "v3": {"worksite_read": True, "detail_version": 3, "pincode": "400001"}}.get(detail)
+                 "v3": {"worksite_read": True, "detail_version": 3, "pincode": "400001"},  # L10.35: now older than the reader
+                 "v4": {"worksite_read": True, "detail_version": 4, "pincode": "400001"}}.get(detail)
         page = f.fields(100000 + k, work_item_id=l2.work_id(k), published=published, closing=self.CLOSE,
                         org_chain=[s.ORG, "North Circle", "Works Division"])
         stored = None if extra is None else f.detail(100000 + k, work_item_id=l2.work_id(k), closing=self.CLOSE, **extra)
@@ -170,7 +171,7 @@ class Versions(w.Harness):
 
     def test_version_one_or_absent_are_candidates_after_the_rows_without_a_detail(self):
         self.setup_store({1: dict(detail="v1", published="2027-01-12T00:00:00Z"), 2: dict(published="2027-01-05T00:00:00Z"),
-                          3: dict(detail="old", published="2027-01-03T00:00:00Z"), 4: dict(detail="v3"),
+                          3: dict(detail="old", published="2027-01-03T00:00:00Z"), 4: dict(detail="v4"),
                           6: dict(detail="v2", published="2027-01-02T00:00:00Z"),
                           5: dict(published="2027-01-11T00:00:00Z")})
         r, fabric = self.go(10, budget=100)
@@ -179,15 +180,15 @@ class Versions(w.Harness):
         self.assertNotIn(4, self.numbers(fabric)[:5])
 
     def test_a_current_version_row_is_not_asked_and_a_second_read_stores_it(self):
-        self.setup_store({1: dict(detail="v1"), 2: dict(detail="v3")})
+        self.setup_store({1: dict(detail="v1"), 2: dict(detail="v4")})
         r, fabric = self.go(2)
         self.assertEqual(self.numbers(fabric), [1])
-        self.assertEqual(self.stored()[l2.tender_id(1)]["fields"]["detail"]["detail_version"], 3)
+        self.assertEqual(self.stored()[l2.tender_id(1)]["fields"]["detail"]["detail_version"], 4)
         r, fabric = self.go(2, budget=4)
         self.assertEqual(self.numbers(fabric), [])
 
     def test_backfill_lists_by_version(self):
-        self.setup_store({1: dict(detail="v1"), 2: dict(detail="v3"), 3: dict(detail="old"), 4: dict(detail="v2")})
+        self.setup_store({1: dict(detail="v1"), 2: dict(detail="v4"), 3: dict(detail="old"), 4: dict(detail="v2")})
         r = s.make_run(self.dir, self.portal(), s.Clock(), details=0)
         from live import gepnic_run as run
         self.assertEqual([t for t, _ in run._backfill(r, "demo", again=True)],

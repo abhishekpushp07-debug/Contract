@@ -40,8 +40,8 @@ class Read(s.Offline):
         self.assertEqual(got(body("Services", "Miscellaneous Services", "Percentage")),
                          ({"tender_category": "Services", "product_category": "Miscellaneous Services",
                            "contract_form": "Percentage"}, ()))
-        self.assertEqual(w.row(body("Works")).detail_version, 3)
-        self.assertEqual(g.DETAIL_VERSION, 3)
+        self.assertEqual(w.row(body("Works")).detail_version, 4)  # L10.35: 4
+        self.assertEqual(g.DETAIL_VERSION, 4)
 
     def test_the_category_is_stripped_and_exact(self):
         self.assertEqual(got(body(" Goods "))[0]["tender_category"], "Goods")
@@ -146,7 +146,7 @@ class SecondRead(s.Offline):
         self.assertEqual((after["previous"], after["last_changed"], after["first_seen"]),
                          (before["previous"], before["last_changed"], before["first_seen"]))
         detail = after["fields"]["detail"]
-        self.assertEqual((detail["detail_version"], detail["tender_category"]), (3, "Works"))
+        self.assertEqual((detail["detail_version"], detail["tender_category"]), (4, "Works"))  # L10.35: the reader is at version 4
         self.assertEqual(after["last_seen"], self.T2)
 
     def test_the_same_with_a_changed_title_is_a_change(self):

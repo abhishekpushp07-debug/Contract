@@ -515,6 +515,40 @@ def documents(lot, f):
     lot["notes"].append(GEPNIC_DOCS_NOTE.format("; ".join(parts)) + (DOCS_BLOCKED if f.get("documents_blocked") is True else ""))
 
 
+TERMS_NOTE = "Terms as published on the portal: {}."  # L10.35
+ANY_CLASS = ("others", "other", "general", "all")  # a contractor class that names no restriction
+
+
+def _plural(n, one, many):
+    return f"{n} {one}" if n == 1 else f"{n} {many}"
+
+
+def terms(lot, f):
+    """L10.35: from the stored detail's fields `f`, at most one note of the coded terms the portal printed, in the order
+    tender type, covers, payment mode, work period, bid validity, contractor class (not a general one), pre-bid meeting
+    (in IST) and corrigenda issued (only one or more). Each part only when stored; no parts, no note."""
+    parts = []
+    if f.get("tender_type"):
+        parts.append(f["tender_type"])
+    if f.get("covers"):
+        parts.append(_plural(f["covers"], "cover", "covers"))
+    if f.get("payment_mode"):
+        parts.append(f"{f['payment_mode']} payment of fees")
+    if f.get("work_days"):
+        parts.append("work period " + _plural(f["work_days"], "day", "days"))
+    if f.get("bid_validity_days"):
+        parts.append("bid validity " + _plural(f["bid_validity_days"], "day", "days"))
+    if f.get("contractor_class") and f["contractor_class"].lower() not in ANY_CLASS:
+        parts.append(f"contractor class {f['contractor_class']}")
+    if f.get("prebid_meeting"):
+        at = _instant(f["prebid_meeting"]).astimezone(IST)
+        parts.append(f"pre-bid meeting {at.day} {at:%b %Y}, {at.hour % 12 or 12}:{at:%M} {'AM' if at.hour < 12 else 'PM'} IST")
+    if f.get("corrigenda"):
+        parts.append(_plural(f["corrigenda"], "corrigendum", "corrigenda") + " issued")
+    if parts:
+        lot["notes"].append(TERMS_NOTE.format("; ".join(parts)))
+
+
 def to_tender(code, origin, tender_id, entry):
     """One stored row as a Tender record (lib/catalogue.ts). It never carries a city; the state is the
     issuing state (L10.01), else the state of the detail's PIN code, and the district is the PIN's (L10.13),
@@ -536,6 +570,7 @@ def to_tender(code, origin, tender_id, entry):
         record["division"] = chain[-1]
     worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"), chain[0])
     values(lot, detail)
+    terms(lot, detail)
     documents(lot, detail)
     if f.get("published"):
         record["issued"] = _instant(f["published"]).astimezone(IST).date().isoformat()
