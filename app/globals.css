@@ -143,6 +143,7 @@ kbd { border-radius: 5px; padding: 0 7px; border: 1px solid #2c3638; color: #7f8
 .text-link:hover, .timeline a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .field { display: block; color: #d5d9da; font-size: 13px; font-weight: 580; margin: 0 0 15px; }
 .select { display: block; position: relative; margin-top: 7px; }
+.field-note { display: block; margin-top: 6px; color: #9aa3a5; font-size: 12px; font-weight: 450; line-height: 1.4; }
 .select select, .buyer-trigger {
   display: block; width: 100%; appearance: none; height: 44px; padding: 0 33px 0 35px;
   font-weight: 460; color: #e3e6e7; font-size: 13px; border-radius: 9px; border: 1px solid #2c3638;
@@ -398,6 +399,7 @@ dialog .toast { bottom: 90px; }
   .filters.expanded #filter-form { display: grid; background: var(--card); padding: 16px; border: 1px solid var(--rule); border-radius: 14px; margin-top: 12px; }
   .filter-actions { grid-column: 1/-1; display: flex; gap: 12px; margin-top: 6px; }
   .filter-actions .primary { flex: 1; }
+  .filter-actions { position: sticky; bottom: 0; z-index: 2; padding: 12px 0 4px; margin-bottom: -4px; background: var(--card); }
   .filter-actions .text-link { padding-inline: 12px; }
   .toolbar { min-height: 24px; margin-bottom: 10px; }
   .toolbar h2 { font-size: 17px; }

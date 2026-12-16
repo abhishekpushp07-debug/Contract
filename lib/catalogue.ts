@@ -24,10 +24,11 @@ export type Tender = {
   id: string; reference: string; title: string; buyer: string; category: string;
   source: string; issued?: string; checked?: string; matchedLotId?: string; lots: Lot[]; aliases?: string[];
 };
+export type SortOrder = 'relevance' | 'newest' | 'oldest' | 'deadline' | 'time-left' | 'value' | 'value-low';
 export type Query = Filters & {
   scope?: 'national';
   q?: string; state?: string; city?: string; district?: string; category?: string; buyer?: string; amended?: boolean;
-  ids?: string[]; sort?: 'relevance' | 'newest' | 'deadline' | 'value'; cursor?: string;
+  ids?: string[]; sort?: SortOrder; cursor?: string;
 };
 // A catalogue label can identify a publishing office. It carries no legal ID.
 export const buyerNameLimit = 256;

@@ -316,7 +316,7 @@ test('newest: issued desc, then checked desc, then id; undated last', () => {
   const c = makeCatalogue(rows, '2026-12-12');
   assert.deepEqual(order(c, { sort: 'newest' }), ['new', 'fresh', 'a', 'b', 'old', 'none']);
   assert.equal(parseQuery(new URLSearchParams('sort=newest')).sort, 'newest');
-  assert.throws(() => parseQuery(new URLSearchParams('sort=oldest')), QueryError);
+  assert.equal(parseQuery(new URLSearchParams('sort=oldest')).sort, 'oldest');
 });
 test('live default without q is newest; with q relevance is unchanged; archive keeps position order', () => {
   const live = makeCatalogue(rows, '2026-12-12', 'live'), arch = makeCatalogue(rows, '2026-12-12');

@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buyerNameLimit, type BuyerResults, type Results, type Tender } from "../lib/catalogue";
 import {
   Archive, ArrowUpRight, Clock3, Radio, Bookmark, Building2, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Compass, Download, Info, List,
-  Globe, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
+  Globe, IndianRupee, MapPin, MapPinned, PanelsTopLeft, Rows2, Search, SlidersHorizontal, X
 } from "lucide-react";
 import type { StatePaths, Landing } from "../lib/cards";
 import { aboutText, lapseDelay, pageStatus, visible, type LiveStatus } from "../lib/banner";
@@ -15,11 +15,17 @@ import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
+import { customLabel, presetBounds, presetFor, valuePresets } from "../lib/amounts";
 import { exportHref as exportLink, feedHref as feedLink, ndjsonHref as ndjsonLink } from "../lib/export-link";
 import { buyerQuery } from "../lib/buyer-query";
 
 const endpoint = "/api/v1/tenders";
 const storageKey = "contract.saved.v1";
+const sortChoices = [
+  { value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" },
+  { value: "deadline", label: "Closing soonest" }, { value: "time-left", label: "Most time left" },
+  { value: "value", label: "Highest value" }, { value: "value-low", label: "Lowest value" },
+];
 const baseKeys = ["scope", "state", "district", "city", "category", "buyer", "amended"] as const;
 const emptyFilters = {
   scope: "", state: "", district: "", city: "", category: "", buyer: "", amended: "", ...readFilters(() => ""),
@@ -43,7 +49,7 @@ function address(landing?: Landing): Address {
     category: p.get("category") || "",
     buyer: p.get("buyer")?.trim() || "",
     amended: p.get("amended") === "1" ? "1" : "",
-    sort: ["newest", "value", "deadline"].includes(p.get("sort") || "") ? p.get("sort")! : "",
+    sort: sortChoices.some(o => o.value === p.get("sort")) ? p.get("sort")! : "",
     view: p.get("view") === "saved" ? "saved" : "",
     layout: p.get("layout") === "compact" ? "compact" : "",
     tender: p.get("tender") || "",
@@ -216,8 +222,8 @@ export default function Discovery({ initial, statePaths, landing, live: served }
   const results = visible(data.results, unavailable);
   // A live list with no search text is already newest first, so Relevance would mean nothing there.
   const newestDefault = !!live && !q.trim();
-  const sortLabel = sort === "value" ? "Highest value" : sort === "deadline" ? "Earliest deadline"
-    : sort === "newest" || newestDefault ? "Newest first" : "Relevance";
+  const sortLabel = sortChoices.find(o => o.value === sort)?.label ?? (newestDefault ? "Newest first" : q.trim() ? "Best match" : "Default order");
+  const valueChoice = presetFor(params.estimateMin, params.estimateMax);
   const exportHref = !loading && failed?.key !== key && !unavailable ? exportLink(params, results.total, inSaved) : undefined;
   const ndjsonHref = !loading && failed?.key !== key && !unavailable ? ndjsonLink(params, results.total, inSaved) : undefined;
   const feedHref = !loading && failed?.key !== key && !unavailable ? feedLink(params, results.total, inSaved) : undefined;
@@ -493,6 +499,20 @@ export default function Discovery({ initial, statePaths, landing, live: served }
               }}/>
             <FilterField label="Category" icon={PanelsTopLeft} value={category} all="All categories"
               options={initial.categories.map(value => ({ value }))} onChange={category => update({ category })}/>
+            <label className="field">
+              Tender value
+              <span className="select">
+                <IndianRupee size={16}/>
+                <select aria-label="Tender value" value={valueChoice}
+                  onChange={e => { if (e.target.value !== "custom") update(presetBounds(e.target.value)); }}>
+                  <option value="">Any value</option>
+                  {valueChoice === "custom" && <option value="custom">{customLabel(params.estimateMin, params.estimateMax)}</option>}
+                  {valuePresets.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
+                </select>
+                <ChevronDown size={15}/>
+              </span>
+              <small className="field-note">Only tenders with a published value match a value range.</small>
+            </label>
             <div className="field">
               <span id="buyer-label">Department</span>
               <button className="select buyer-trigger" aria-haspopup="dialog" aria-labelledby="buyer-label"
@@ -511,7 +531,7 @@ export default function Discovery({ initial, statePaths, landing, live: served }
                 setFilters(false);
                 document.getElementById("results")?.focus({ preventScroll: true });
                 document.getElementById("results")?.scrollIntoView({ block: "start" });
-              }}>Show results</button>
+              }}>{loading || failed?.key === key || unavailable ? "Show results" : "Show " + (savedEmpty ? 0 : results.total).toLocaleString("en-IN") + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</button>
             </div>}
           </div>
         </aside>
@@ -534,10 +554,9 @@ export default function Discovery({ initial, statePaths, landing, live: served }
                 <ChevronDown size={15}/>
                 <select aria-label="Sort by" value={newestDefault && sort === "newest" ? "" : sort} onChange={e => update({ sort: e.target.value })}>
                   {newestDefault ? <option value="">Newest first</option> : <>
-                    <option value="">Relevance</option>
+                    <option value="">{q.trim() ? "Best match" : "Default order"}</option>
                     <option value="newest">Newest first</option></>}
-                  <option value="deadline">Earliest deadline</option>
-                  <option value="value">Highest value</option>
+                  {sortChoices.slice(1).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </label>
             </div>
