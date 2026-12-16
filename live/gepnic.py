@@ -404,6 +404,14 @@ class Row:
     tender_category: str | None = None  # L10.31, detail only: the portal's "Works", "Goods" or "Services"
     product_category: str | None = None  # L10.31, detail only: the portal's product category as printed
     contract_form: str | None = None  # L10.31, detail only: the portal's form of contract as printed
+    tender_type: str | None = None  # L10.35, detail only: the portal's tender type as printed, e.g. "Open Tender"
+    covers: int | None = None  # L10.35, detail only: the number of covers (1..MAX_COVERS)
+    payment_mode: str | None = None  # L10.35, detail only: how the fees are paid, as printed, e.g. "Offline"
+    work_days: int | None = None  # L10.35, detail only: the period of work in days
+    bid_validity_days: int | None = None  # L10.35, detail only: the bid validity in days
+    contractor_class: str | None = None  # L10.35, detail only: the contractor class that may bid, as printed
+    prebid_meeting: str | None = None  # L10.35, detail only: the pre-bid meeting as a UTC stamp, as `published`
+    corrigenda: int | None = None  # L10.35, detail only: how many corrigenda the portal lists (0 when none)
     unknown: tuple = ()
     source_key: str = ""
     tenant: str = ""
@@ -581,7 +589,7 @@ def _worksite(row, info):
 
 # L10.23 The documents a tender lists (names, kinds and sizes only; never a file, a signer or an id).
 
-DETAIL_VERSION = 3  # 1: L10.12 (worksite_read); 2: L10.23 documents; 3: L10.31 tender_category, product_category, contract_form. A stored detail below it is read once more.
+DETAIL_VERSION = 4  # 1: L10.12 (worksite_read); 2: L10.23 documents; 3: L10.31 tender_category, product_category, contract_form; 4: L10.35 terms. A stored detail below it is read once more.
 DOC_LIMIT = 20  # documents kept per tender: nitDocuments first, then workItemDocuments, in published order
 DOC_TEXT = 120  # characters of a description, a name or a kind
 _DOC_SPACE = re.compile(r"[\t\n\r\x0b\x0c]")
@@ -665,6 +673,82 @@ def _classification(row, info):
     return replace(row, **found, unknown=row.unknown + tuple(unknown))
 
 
+# L10.35 The coded terms a tender detail prints (never an authority, an address, an officer, a name, a place or remarks).
+
+TERMS_LIMIT = 60  # characters of a tender type, a payment mode or a contractor class
+MAX_COVERS = 9
+MAX_DAYS = 3650  # a period of work or a bid validity of more than ten years is not believed
+MAX_CORRIGENDA = 999
+_DIGITS = re.compile(r"[0-9]+", re.ASCII)
+
+
+def _count(value, high):
+    """(number, reason): an int (never a bool) or a string of ASCII digits, in 1..high; text in _NONE_CLASS is
+    (None, None); anything else is (None, "malformed")."""
+    if isinstance(value, str) and value.strip() in _NONE_CLASS:
+        return None, None
+    if type(value) is str and _DIGITS.fullmatch(value):
+        value = int(value) if len(value) <= 12 else 0
+    if type(value) is int and 1 <= value <= high:
+        return value, None
+    return None, "malformed"
+
+
+def _terms(row, info):
+    """The row with its L10.35 fields from tenderOtherInfo: tender_type, payment_mode (tenderBasicDetails.tenderType,
+    .paymentMode) and contractor_class (tenderWorkItemDetails.tenderClass) as text, whitespace collapsed, at most
+    TERMS_LIMIT characters; covers (tenderBasicDetails.noOfCovers, 1..MAX_COVERS), work_days (periodOfWork) and
+    bid_validity_days (bidValidity), both 1..MAX_DAYS, as an int or a string of digits; prebid_meeting
+    (tenderWorkItemDetails.preBidMeetingDate, else tenderCriticalDates.preBidMeetingDate) as a UTC stamp; corrigenda,
+    the length of the tenderCorrigendums list (at most MAX_CORRIGENDA; nothing inside it is read). A blank, NA, N/A,
+    - or None value, a missing section or a missing key is None and not unknown; anything else that does not fit is
+    None and named in `unknown`."""
+    basic, work = _dig(info, "tenderBasicDetails"), _dig(info, "tenderWorkItemDetails")
+    basic, work = basic if isinstance(basic, dict) else {}, work if isinstance(work, dict) else {}
+    found, unknown = {}, []
+    for name, section, key in (("tender_type", basic, "tenderType"), ("payment_mode", basic, "paymentMode"),
+                               ("contractor_class", work, "tenderClass")):
+        if section.get(key) is None:
+            continue
+        text, reason = _text(section[key])
+        text = " ".join(text.split()) if text else text
+        if reason == "empty" or text in _NONE_CLASS:
+            pass
+        elif reason:
+            unknown.append((name, reason))
+        elif len(text) > TERMS_LIMIT:
+            unknown.append((name, "too-long"))
+        else:
+            found[name] = text
+    for name, section, key, high in (("covers", basic, "noOfCovers", MAX_COVERS), ("work_days", work, "periodOfWork", MAX_DAYS),
+                                     ("bid_validity_days", work, "bidValidity", MAX_DAYS)):
+        if section.get(key) is None:
+            continue
+        number, reason = _count(section[key], high)
+        if reason:
+            unknown.append((name, reason))
+        elif number is not None:
+            found[name] = number
+    meeting = work.get("preBidMeetingDate")
+    if meeting is None or (isinstance(meeting, str) and meeting.strip() in _NONE_CLASS):
+        meeting = _dig(info, "tenderCriticalDates", "preBidMeetingDate")
+    if meeting is not None and not (isinstance(meeting, str) and meeting.strip() in _NONE_CLASS):
+        stamp, reason = ist_to_utc(meeting)
+        if reason:
+            unknown.append(("prebid_meeting", reason))
+        elif stamp:
+            found["prebid_meeting"] = stamp
+    corrigenda = _dig(info, "tenderCorrigendums")
+    if isinstance(corrigenda, list):
+        if len(corrigenda) <= MAX_CORRIGENDA:
+            found["corrigenda"] = len(corrigenda)
+        else:
+            unknown.append(("corrigenda", "too-many"))
+    elif corrigenda is not None:
+        unknown.append(("corrigenda", "not-list"))
+    return replace(row, **found, unknown=row.unknown + tuple(unknown))
+
+
 def read_detail(request, status, body, *, source_key, tenant):
     """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
     tenderId is kept verbatim and orgChain becomes a trimmed chain.
@@ -679,7 +763,9 @@ def read_detail(request, status, body, *, source_key, tenant):
 
     L10.12 adds the work item's pincode and location (see _worksite) and worksite_read=True.
     L10.23 adds the published documents, documents_blocked and detail_version=DETAIL_VERSION (see _documents).
-    L10.31 adds the portal's tender_category, product_category and contract_form (see _classification)."""
+    L10.31 adds the portal's tender_category, product_category and contract_form (see _classification).
+    L10.35 adds the coded terms: tender_type, covers, payment_mode, work_days, bid_validity_days, contractor_class,
+    prebid_meeting and corrigenda (see _terms)."""
     base = _start(request, "detail", body, source_key, tenant)
     try:
         doc = _parse(status, body)
@@ -689,7 +775,7 @@ def read_detail(request, status, body, *, source_key, tenant):
         item = {k: v for k, v in info.items() if k not in _DATES} | {
             k: dates[k] for k in _DATES if k in dates}
         other = _dig(doc, "tenderOtherInfo")
-        rows = tuple(_classification(_documents(_worksite(_values(row, other), other), other), other) for row in _rows([item], _DETAIL, base))
+        rows = tuple(_terms(_classification(_documents(_worksite(_values(row, other), other), other), other), other) for row in _rows([item], _DETAIL, base))
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)

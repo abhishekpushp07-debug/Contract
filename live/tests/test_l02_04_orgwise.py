@@ -8,7 +8,9 @@ SERVICE = g.Service(s.ORIGIN, s.SERVICE)
 ROUTE = "https://etenders.demo.example/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise"
 NEW = dict(estimate=None, emd=None, emd_exempt=None, fee=None, processing=None,  # L10.03: absent outside a detail
            pincode=None, location=None, worksite_read=None, documents=None, documents_blocked=None, detail_version=None,  # L10.12: the same
-           tender_category=None, product_category=None, contract_form=None)  # L10.31: the same
+           tender_category=None, product_category=None, contract_form=None,  # L10.31: the same
+           tender_type=None, covers=None, payment_mode=None, work_days=None, bid_validity_days=None, contractor_class=None,
+           prebid_meeting=None, corrigenda=None)  # L10.35: the same
 TENDERS = [s.org_row(n) for n in range(1, 26)]
 
 
