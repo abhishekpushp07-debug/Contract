@@ -1,4 +1,4 @@
-import { completeness } from "../../lib/completeness";
+import { completeness, centralUnread } from "../../lib/completeness";
 import type { Edition } from "../../lib/search";
 import type { Query, Results } from "../../lib/catalogue";
 
@@ -40,5 +40,6 @@ export default function CompletenessSection({ live, search, statePaths, edition 
         </tr>)}</tbody>
       </table>
     </div>}
+    <p className="completeness-note">Not read yet: {centralUnread.map(([who, why]) => who + " (" + why + ")").join("; ")}.</p>
   </section>;
 }

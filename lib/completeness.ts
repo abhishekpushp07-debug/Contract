@@ -1,7 +1,7 @@
 import { parseQuery } from './search.ts';
 import { nationalDepartments } from './national.ts';
 import { documentsNote } from './cards.ts';
-import type { Query, Results, Lot } from './catalogue.ts';
+import type { Query, Results, Lot, Tender } from './catalogue.ts';
 
 // How much of the open data carries each field, from the data being served. One search for every tender
 // (the L11.05 all-matches read); counts are of lots. Percentages are not stored: the reader computes them.
@@ -9,6 +9,20 @@ type Search = (query: Query, all?: boolean) => Results;
 
 export { documentsNote };
 export const centralLimit = 30;
+// L11.14 The central government's portals: a buyer whose tenders they publish is a central buyer, as is a reviewed
+// national department. The Municipal Corporation of Delhi publishes on etenders.gov.in too, and is a local body.
+export const centralPortals = new Set(['etenders.gov.in', 'eprocure.gov.in', 'coalindiatenders.nic.in']);
+const localBodies = new Set(['Municipal Corporation of Delhi']);
+const host = (url: string) => { try { return new URL(url).hostname; } catch { return ''; } };
+export const isCentral = (item: Tender) => nationalDepartments.has(item.buyer)
+  || (centralPortals.has(host(item.source)) && !localBodies.has(item.buyer));
+// Central sources this service does not read, and why (shown under the table; not data, so not in the API).
+export const centralUnread: [string, string][] = [
+  ['CPWD', 'its tender portal answers automated requests with a scripted challenge'],
+  ['Indian Railways (IREPS)', 'its tender search requires a captcha'],
+  ['NBCC and DFCCIL', 'their websites forbid automated reading (robots.txt)'],
+  ['RITES, RailTel, Konkan Railway and NHIDCL', 'their websites fail secure-connection (TLS) checks'],
+];
 
 type Fields = { lots: number; withEstimate: number; withDocuments: number };
 export type StateRow = Fields & { state: string; tenders: number; withDistrict: number; withEmd: number; departments: number };
@@ -39,7 +53,7 @@ export function completeness(search: Search): Completeness {
   const totals = { tenders: page.items.length, lots: 0, withDistrict: 0, withEstimate: 0, withEmd: 0, withDocuments: 0 };
   for (const item of page.items) {
     buyers.add(item.buyer);
-    const national = nationalDepartments.has(item.buyer);
+    const national = isCentral(item);
     let row: Central | undefined;
     if (national) {
       row = central.get(item.buyer) ?? central.set(item.buyer, { tenders: 0, lots: 0, estimate: 0, documents: 0, states: new Set() }).get(item.buyer)!;
