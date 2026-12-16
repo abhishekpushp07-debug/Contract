@@ -288,8 +288,8 @@ test('non-regular and oversized files are refused before they are read', t => {
   later();
   assert.equal(current().search, a.search);
   assert.equal(lastLog(log), 'Live edition refresh failed: edition-not-a-file');
-  // Valid JSON padded past 64 MiB, and a valid manifest padded past 4 KiB.
-  publish(dir, 'big.json', marked + ' '.repeat(64 * 1024 * 1024 + 1 - Buffer.byteLength(marked)));
+  // Valid JSON padded past 128 MiB, and a valid manifest padded past 4 KiB.
+  publish(dir, 'big.json', marked + ' '.repeat(128 * 1024 * 1024 + 1 - Buffer.byteLength(marked)));
   later();
   assert.equal(current().search, a.search);
   assert.equal(lastLog(log), 'Live edition refresh failed: edition-too-large');
@@ -299,6 +299,17 @@ test('non-regular and oversized files are refused before they are read', t => {
   assert.equal(current().search, a.search);
   assert.equal(current().edition?.refreshFailed, true);
   assert.equal(lastLog(log), 'Live edition refresh failed: manifest-too-large');
+});
+
+test('an edition over the old 64 MiB limit loads (L10.36: the live edition was 73 MB on 16 Dec)', t => {
+  const { dir, current, later } = editions(t);
+  publish(dir, 'a.json', opened);
+  later();
+  const big = marked + ' '.repeat(64 * 1024 * 1024 + 1 - Buffer.byteLength(marked));
+  publish(dir, 'big.json', big);
+  later();
+  assert.equal(current().edition?.digest, sha256(big));
+  assert.equal(current().edition?.refreshFailed, false);
 });
 
 test('a refused edition is not read again until its manifest or file changes', t => {

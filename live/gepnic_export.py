@@ -66,7 +66,7 @@ exporter at a time per editions directory.
 
 Exit codes: 0 written, unchanged or stale; 2 refused, with nothing written and the last good edition
 kept (a record that fails the checks of validate() in lib/search.ts, a URL that WHATWG would
-reject, an edition over 64 MiB, a date beyond year 9999, E or S missing or not a directory, a
+reject, an edition over 128 MiB, a date beyond year 9999, E or S missing or not a directory, a
 missing store or corrupt state); 3 I/O error. stdout is one JSON line of counts: status
 (written, unchanged, stale, refused or io-error), generated_at (the stamp, absent when refused),
 exported, excluded (by reason), edition (sha256 or null), changed, and the reasons of a refusal.
@@ -91,7 +91,7 @@ from live import pin_areas
 from live import wb_ulbs
 
 IST = timezone(timedelta(hours=5, minutes=30))  # India Standard Time has no DST
-LIMIT = 64 * 1024 * 1024  # bytes: the site refuses a larger edition
+LIMIT = 128 * 1024 * 1024  # bytes: the site refuses a larger edition (L10.36: 64 MiB until 16 Dec, when 58,946 records outgrew it)
 KEEP = 3  # edition files kept after a write, the current one included
 CAP = timedelta(hours=6)  # the longest an edition is served without a newer export
 PORTAL_MAX_AGE = timedelta(hours=24)  # a portal not read for longer is not exported
