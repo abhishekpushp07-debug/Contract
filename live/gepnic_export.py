@@ -278,6 +278,33 @@ def categorize(title):
     return OTHER
 
 
+# L10.31 A title that names nothing is classified by the portal's own detail. Probe, 16 Dec, 24 details from eps, up, mp,
+# wb, mah and dl: tenderCategory was always Works, Goods or Services; productCategory is sometimes wrong (a hostel
+# renovation as "Civil Works - Bridges"), so only these coarse signals are trusted. First match wins.
+OTHER_WORKS = "Other works"
+OTHER_SERVICES = "Other services"
+CLASSIFIED = (  # (label, tender_category or None for any, test(product, form)); all text is lowercase, "" when not stored
+    ("Auction and fee collection", None, lambda product, form: form == "tender cum auction" or product.startswith("sale of")),
+    ("Goods supply", "goods", lambda product, form: True),
+    ("Electrical works", "works", lambda product, form: "electrical" in product or "solar" in product),
+    ("Road works", "works", lambda product, form: product == "civil works - roads"),
+    ("Water systems", "works", lambda product, form: "water" in product),
+    (OTHER_WORKS, "works", lambda product, form: True),
+    ("Repair and maintenance", "services", lambda product, form: product == "support/maintenance service"),
+    (OTHER_SERVICES, "services", lambda product, form: True),
+)
+
+
+def classify(detail):
+    """A label from the stored detail's tender_category, product_category and contract_form (never the title), or
+    None. Used only when categorize(title) gave OTHER; the first CLASSIFIED row that matches wins."""
+    category, product, form = (str(detail.get(k) or "").lower() for k in ("tender_category", "product_category", "contract_form"))
+    for label, wanted, test in CLASSIFIED:
+        if wanted in (None, category) and test(product, form):
+            return label
+    return None
+
+
 def _instant(stamp):
     """A store stamp "2026-12-22T03:30:00Z" as an aware UTC datetime, or None."""
     try:
@@ -468,12 +495,15 @@ def to_tender(code, origin, tender_id, entry):
     lot = {"id": "notice", "title": title, "deadline": deadline,
            "timeZone": "IST", "evidence": [], "changes": [], "notes": [NOTE.format(tender_id)],
            "aliases": list(dict.fromkeys((tender_id, reference)))}
+    detail = entry["fields"].get("detail", {})
+    category = categorize(title)
+    if category == OTHER:
+        category = classify(detail) or OTHER
     record = {"id": f"gepnic-{code}-{tender_id}", "reference": reference, "title": title, "buyer": chain[0],
-              "category": categorize(title), "source": origin + "/",
+              "category": category, "source": origin + "/",
               "checked": _instant(entry["last_seen"]).isoformat(), "lots": [lot]}
     if len(chain) > 1:
         record["division"] = chain[-1]
-    detail = entry["fields"].get("detail", {})
     worksite(lot, *issuing_state(origin, chain[0]), detail, title, record.get("division"), chain[0])
     values(lot, detail)
     documents(lot, detail)

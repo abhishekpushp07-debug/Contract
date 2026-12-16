@@ -117,6 +117,11 @@ def _kind(key, value):
         return _documents_ok(value)
     if key == "pincode":
         return isinstance(value, str) and g._PIN.fullmatch(value) is not None
+    if key == "tender_category":
+        return value in g.CATEGORIES
+    if key in CLASSIFICATION:
+        return (isinstance(value, str) and 0 < len(value) <= g.CLASS_LIMIT and value == " ".join(value.split())
+                and not g._BAD.search(value))
     if key == "location":
         return (isinstance(value, str) and 0 < len(value) <= g.LOCATION_LIMIT and value == " ".join(value.split())
                 and not g._BAD.search(value))
@@ -232,7 +237,8 @@ def coverage(registry, code):
 FIELDS = ("work_item_id", "tender_id", "reference", "title", "published", "closing", "opening",
           "org_chain", "status", "stage", "estimate", "emd", "emd_exempt", "fee", "processing",
           "pincode", "location", "worksite_read",  # L10.12 these three, detail scope only
-          "documents", "documents_blocked", "detail_version")  # L10.23 the last three, detail scope only
+          "documents", "documents_blocked", "detail_version",  # L10.23 these three, detail scope only
+          "tender_category", "product_category", "contract_form")  # L10.31 these three, detail scope only
 RUPEES = ("estimate", "emd", "fee", "processing")  # L10.03: whole rupees, detail scope only
 
 
@@ -240,15 +246,16 @@ WORKSITE = ("pincode", "location", "worksite_read")  # L10.12
 
 
 DOCUMENTS = ("documents", "documents_blocked", "detail_version")  # L10.23
+CLASSIFICATION = ("tender_category", "product_category", "contract_form")  # L10.31
 
 
 def _worksite_only(old, new):
-    """L10.12/L10.23 A detail stored before this reader's version, read again: it gains only the fields its version adds
-    (the worksite fields when it has no worksite_read, and the document fields). That is the first sight of those fields,
+    """L10.12/L10.23/L10.31 A detail stored before this reader's version, read again: it gains only the fields its version
+    adds (the worksite fields when it has no worksite_read, the document fields and the classification fields). That is the first sight of those fields,
     not a change of the tender, so `previous` and `last_changed` stay as they were."""
     if old is None or old.get("detail_version", 0) >= g.DETAIL_VERSION or new.get("detail_version") != g.DETAIL_VERSION:
         return False
-    skip = DOCUMENTS + (() if "worksite_read" in old else WORKSITE)
+    skip = DOCUMENTS + CLASSIFICATION + (() if "worksite_read" in old else WORKSITE)
     return {k: v for k, v in old.items() if k not in skip} == {k: v for k, v in new.items() if k not in skip}
 
 

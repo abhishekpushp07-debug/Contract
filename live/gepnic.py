@@ -401,6 +401,9 @@ class Row:
     documents: tuple | None = None  # L10.23, detail only: (kind, description, name, size_kb or None) per published document
     documents_blocked: bool | None = None  # L10.23, detail only: True when the portal says it restricts the downloads
     detail_version: int | None = None  # L10.23, detail only: DETAIL_VERSION of the reader that wrote this detail
+    tender_category: str | None = None  # L10.31, detail only: the portal's "Works", "Goods" or "Services"
+    product_category: str | None = None  # L10.31, detail only: the portal's product category as printed
+    contract_form: str | None = None  # L10.31, detail only: the portal's form of contract as printed
     unknown: tuple = ()
     source_key: str = ""
     tenant: str = ""
@@ -578,7 +581,7 @@ def _worksite(row, info):
 
 # L10.23 The documents a tender lists (names, kinds and sizes only; never a file, a signer or an id).
 
-DETAIL_VERSION = 2  # 1: L10.12 (worksite_read); 2: L10.23 documents. A stored detail below it is read once more.
+DETAIL_VERSION = 3  # 1: L10.12 (worksite_read); 2: L10.23 documents; 3: L10.31 tender_category, product_category, contract_form. A stored detail below it is read once more.
 DOC_LIMIT = 20  # documents kept per tender: nitDocuments first, then workItemDocuments, in published order
 DOC_TEXT = 120  # characters of a description, a name or a kind
 _DOC_SPACE = re.compile(r"[\t\n\r\x0b\x0c]")
@@ -622,6 +625,46 @@ def _documents(row, info):
     return replace(row, **found)
 
 
+# L10.31 The portal's own classification of a tender (coarse signals only).
+
+CLASS_LIMIT = 80  # characters; a longer product category or form of contract is not believed
+CATEGORIES = ("Works", "Goods", "Services")
+_NONE_CLASS = _NONE + ("None",)  # the three L10.31 fields also print the word None
+
+
+def _classification(row, info):
+    """The row with its L10.31 fields: tender_category (tenderBasicDetails.tenderCategory, exactly Works, Goods or
+    Services once stripped), product_category (tenderWorkItemDetails.productCategory) and contract_form
+    (tenderBasicDetails.formOfContract), the last two as text with whitespace collapsed, at most CLASS_LIMIT
+    characters. A blank, NA, N/A, - or None value, a missing section or a missing key is None and not unknown;
+    anything else that does not fit is None and named in `unknown`."""
+    basic, work = _dig(info, "tenderBasicDetails"), _dig(info, "tenderWorkItemDetails")
+    basic, work = basic if isinstance(basic, dict) else {}, work if isinstance(work, dict) else {}
+    found, unknown = {}, []
+    value = basic.get("tenderCategory")
+    if isinstance(value, str):
+        if value.strip() in CATEGORIES:
+            found["tender_category"] = value.strip()
+        elif value.strip() not in _NONE_CLASS:
+            unknown.append(("tender_category", "malformed"))
+    elif value is not None:
+        unknown.append(("tender_category", "not-text"))
+    for name, section, key in (("product_category", work, "productCategory"), ("contract_form", basic, "formOfContract")):
+        if section.get(key) is None:
+            continue
+        text, reason = _text(section[key])
+        text = " ".join(text.split()) if text else text
+        if reason == "empty" or text in _NONE_CLASS:
+            pass
+        elif reason:
+            unknown.append((name, reason))
+        elif len(text) > CLASS_LIMIT:
+            unknown.append((name, "too-long"))
+        else:
+            found[name] = text
+    return replace(row, **found, unknown=row.unknown + tuple(unknown))
+
+
 def read_detail(request, status, body, *, source_key, tenant):
     """One tender's detail. Its id must be the requested workItemId or nothing is accepted;
     tenderId is kept verbatim and orgChain becomes a trimmed chain.
@@ -635,7 +678,8 @@ def read_detail(request, status, body, *, source_key, tenant):
     computed: totalTenderFee is never read.
 
     L10.12 adds the work item's pincode and location (see _worksite) and worksite_read=True.
-    L10.23 adds the published documents, documents_blocked and detail_version=DETAIL_VERSION (see _documents)."""
+    L10.23 adds the published documents, documents_blocked and detail_version=DETAIL_VERSION (see _documents).
+    L10.31 adds the portal's tender_category, product_category and contract_form (see _classification)."""
     base = _start(request, "detail", body, source_key, tenant)
     try:
         doc = _parse(status, body)
@@ -645,7 +689,7 @@ def read_detail(request, status, body, *, source_key, tenant):
         item = {k: v for k, v in info.items() if k not in _DATES} | {
             k: dates[k] for k in _DATES if k in dates}
         other = _dig(doc, "tenderOtherInfo")
-        rows = tuple(_documents(_worksite(_values(row, other), other), other) for row in _rows([item], _DETAIL, base))
+        rows = tuple(_classification(_documents(_worksite(_values(row, other), other), other), other) for row in _rows([item], _DETAIL, base))
     except _Refused as refused:
         return Outcome("unknown", "detail", refused.args, (), **base)
     return Outcome("rows", "detail", (), rows, **base)
