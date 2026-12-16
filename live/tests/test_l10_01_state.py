@@ -18,7 +18,15 @@ LISTED = "Listed under {0}: published on the Government of {0} portal."
 HOSTS = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Uttar Pradesh", "mptenders.gov.in": "Madhya Pradesh",
          "wbtenders.gov.in": "West Bengal", "eproc.rajasthan.gov.in": "Rajasthan", "etenders.kerala.gov.in": "Kerala",
          "hptenders.gov.in": "Himachal Pradesh", "jharkhandtenders.gov.in": "Jharkhand", "tntenders.gov.in": "Tamil Nadu",
-         "govtprocurement.delhi.gov.in": "Delhi"}
+         "govtprocurement.delhi.gov.in": "Delhi",
+         # L10.32
+         "jktenders.gov.in": "Jammu and Kashmir", "eproc.punjab.gov.in": "Punjab", "etenders.hry.nic.in": "Haryana",
+         "tendersodisha.gov.in": "Odisha", "assamtenders.gov.in": "Assam", "uktenders.gov.in": "Uttarakhand",
+         "eprocure.goa.gov.in": "Goa", "arunachaltenders.gov.in": "Arunachal Pradesh", "manipurtenders.gov.in": "Manipur",
+         "meghalayatenders.gov.in": "Meghalaya", "nagalandtenders.gov.in": "Nagaland", "sikkimtender.gov.in": "Sikkim",
+         "tripuratenders.gov.in": "Tripura", "mizoramtenders.gov.in": "Mizoram", "etenders.chd.nic.in": "Chandigarh",
+         "pudutenders.gov.in": "Puducherry"}
+BODIES = {"Chandigarh": "Chandigarh Administration"}
 DDA = "Delhi Development Authority"
 MAH = "https://mahatenders.gov.in/nicgep/app"
 
@@ -40,7 +48,8 @@ class Map(f.Offline):
                 origin = f"https://{host}/nicgep/app"
                 record = ex.to_tender("demo", origin, f.A, self.stored())
                 lot = record.pop("lots")[0]
-                self.assertEqual((lot.pop("state"), lot.pop("notes")), (state, [NOTE.format(f.A), LISTED.format(state)]))
+                listed = f"Listed under {state}: published on the {BODIES[state]} portal." if state in BODIES else LISTED.format(state)
+                self.assertEqual((lot.pop("state"), lot.pop("notes")), (state, [NOTE.format(f.A), listed]))
                 expected = dict(plain, source=origin + "/")
                 self.assertEqual((record, lot), ({k: v for k, v in expected.items() if k != "lots"},
                                                  {k: v for k, v in plain["lots"][0].items() if k != "notes"}))
@@ -152,3 +161,18 @@ class Replay(f.Offline):
         served = b.files(self.dir)
         self.assertEqual(ed.run(self.editions, ["gepnic"], f.NOW + timedelta(minutes=1))[1]["changed"], False)
         self.assertEqual(b.files(self.dir), served)
+
+
+class MorePortals(f.Offline):
+    """L10.32 Every state portal maps to one of the 36 labels, each hostname once; the two central portals added with
+    them (Defence, IOCL) name no state."""
+    def test_every_portal_state_is_a_label_and_the_central_ones_name_none(self):
+        self.assertLessEqual(set(ex.PORTAL_STATES.values()), ex.STATES)
+        self.assertEqual(len(ex.PORTAL_STATES), 26)
+        self.assertLessEqual(set(ex.PORTAL_BODIES), set(ex.PORTAL_STATES.values()))
+        for origin in ("https://defproc.gov.in/nicgep/app", "https://iocletenders.nic.in/nicgep/app"):
+            self.assertEqual(ex.issuing_state(origin, "Demo Water Board"), (None, None))
+        self.assertEqual(ex.issuing_state("https://etenders.chd.nic.in/nicgep/app", "Demo Water Board"),
+                         ("Chandigarh", "Listed under Chandigarh: published on the Chandigarh Administration portal."))
+        self.assertEqual(ex.issuing_state("https://eproc.punjab.gov.in/nicgep/app", "Demo Water Board"),
+                         ("Punjab", "Listed under Punjab: published on the Government of Punjab portal."))
