@@ -83,26 +83,37 @@ export function has(padded: string, { needle, exact }: Term) {
 // Word index over every lot's text: which lots hold a word, without scanning each lot per query.
 // A one-word term resolves by looking words up (exact) or by binary search over the sorted words (word start).
 // A phrase or a digit term is not indexed; the caller scans for those.
-export function makeVocabulary(size: number) {
-  const postings = new Map<string, number[]>();
-  let sorted: string[] | undefined;
+// L11.11: the postings are kept per edition (Postings) over stable lot numbers, so a rebuild after a deadline passes
+// only maps those numbers to the rebuilt catalogue's lot ids instead of indexing every word again.
+export type Postings = { words: Map<string, number[]>; sorted?: string[]; count: number };
+export const newPostings = (): Postings => ({ words: new Map(), count: 0 });
+// Index one lot's distinct words under a new stable number.
+export function enter(postings: Postings, words: string[]) {
+  const number = postings.count++;
+  for (const w of words) {
+    const list = postings.words.get(w);
+    if (list) list.push(number); else postings.words.set(w, [number]);
+  }
+  postings.sorted = undefined;
+  return number;
+}
+
+export function makeVocabulary(size: number, postings: Postings) {
+  // Stable lot number -> id in this catalogue, or -1 for a lot this catalogue does not hold.
+  const ids = new Int32Array(postings.count).fill(-1);
   const indexable = (t: Term) => !t.needle.includes(' ', 1) && t.needle[0] === ' ';
   return {
-    add(lot: number, words: string[]) {
-      for (const w of new Set(words)) {
-        const list = postings.get(w);
-        if (list) list.push(lot); else postings.set(w, [lot]);
-      }
-      sorted = undefined;
-    },
+    add(lot: number, number: number) { ids[number] = lot; },
     indexable,
     lots(t: Term): Uint8Array {
       const hit = new Uint8Array(size);
-      const mark = (w: string) => { for (const lot of postings.get(w) ?? []) hit[lot] = 1; };
+      const mark = (w: string) => {
+        for (const number of postings.words.get(w) ?? []) { const lot = ids[number]; if (lot >= 0) hit[lot] = 1; }
+      };
       if (t.exact) {
         for (const e of endings) mark(t.text + e);
       } else {
-        const words = sorted ??= [...postings.keys()].sort();
+        const words = postings.sorted ??= [...postings.words.keys()].sort();
         let low = 0, high = words.length;
         while (low < high) {
           const mid = (low + high) >>> 1;

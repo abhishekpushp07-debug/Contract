@@ -2,7 +2,7 @@ import { filterKeys, matchesLot, matchesNotice, parseFilters, QueryError, readFi
 import { nationalDepartments } from './national.ts';
 import { register } from './register.ts';
 import { sourceTraceFor } from './source-trace.ts';
-import { has, makeSynonyms, makeVocabulary, type Term, type Unit } from './synonyms.ts';
+import { enter, has, makeSynonyms, makeVocabulary, newPostings, type Postings, type Term, type Unit } from './synonyms.ts';
 import { activeRegions, coverageOf, directory } from './scope.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
@@ -166,7 +166,7 @@ function validLocalDate(value: string) {
     /^\d{4}-\d{2}-\d{2}(T(?:[01]\d|2[0-3]):[0-5]\d)?$/.test(value);
 }
 
-function validate(t: Tender) {
+function validate(t: Tender, lotsChecked: WeakSet<Lot>) {
   if (!/^[a-zA-Z0-9._-]{1,128}$/.test(t.id) || !t.lots.length || !t.title ||
       typeof t.buyer !== 'string' || !t.buyer || t.buyer.trim() !== t.buyer ||
       t.buyer.length > buyerNameLimit || /[\u0000-\u001f\u007f]/.test(t.buyer) ||
@@ -177,27 +177,34 @@ function validate(t: Tender) {
     throw new Error('Invalid division');
   }
   for (const lot of t.lots) {
-    const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
-    if (lot.submissionStart !== undefined || lot.submissionStartEvidence !== undefined) {
-      const start = lot.submissionStart;
-      const source = lot.submissionStartEvidence;
-      if (!start || !validLocalDate(start) || !source?.label.trim() || !usableUrl(source.url) ||
-          (lot.deadline && start.slice(0, 10) > lot.deadline.slice(0, 10)) ||
-          (lot.deadline?.includes('T') && start.includes('T') && start > lot.deadline)) {
-        throw new Error('Invalid or uncited submission start in ' + t.id);
-      }
+    // A lot that passed once passes again: its checks read only the lot itself.
+    if (lotsChecked.has(lot)) continue;
+    validateLot(t, lot);
+    lotsChecked.add(lot);
+  }
+}
+
+function validateLot(t: Tender, lot: Lot) {
+  const links = [...lot.evidence, ...lot.changes.map(c => c.evidence)];
+  if (lot.submissionStart !== undefined || lot.submissionStartEvidence !== undefined) {
+    const start = lot.submissionStart;
+    const source = lot.submissionStartEvidence;
+    if (!start || !validLocalDate(start) || !source?.label.trim() || !usableUrl(source.url) ||
+        (lot.deadline && start.slice(0, 10) > lot.deadline.slice(0, 10)) ||
+        (lot.deadline?.includes('T') && start.includes('T') && start > lot.deadline)) {
+      throw new Error('Invalid or uncited submission start in ' + t.id);
     }
-    if ((lot.emdPercent != null && (!Number.isFinite(lot.emdPercent) || lot.emdPercent < 0 || lot.emdPercent > 100)) ||
-        (lot.timeZone !== undefined && lot.timeZone !== 'IST') ||
-        !lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
-        (lot.workDistricts !== undefined && (!lot.state?.trim() || lot.district ||
-          !Array.isArray(lot.workDistricts) || !lot.workDistricts.length ||
-          lot.workDistricts.some(d => typeof d !== 'string' || !d.trim()) ||
-          new Set(lot.workDistricts.map(placeName)).size !== lot.workDistricts.length)) ||
-        (lot.deadline !== undefined && !validLocalDate(lot.deadline)) ||
-        [lot.emd, lot.estimate].some(v => v != null && (!Number.isFinite(v) || v < 0))) {
-      throw new Error('Invalid lot in ' + t.id);
-    }
+  }
+  if ((lot.emdPercent != null && (!Number.isFinite(lot.emdPercent) || lot.emdPercent < 0 || lot.emdPercent > 100)) ||
+      (lot.timeZone !== undefined && lot.timeZone !== 'IST') ||
+      !lot.id || links.some(e => !usableUrl(e.url)) || (lot.status && lot.deadline) ||
+      (lot.workDistricts !== undefined && (!lot.state?.trim() || lot.district ||
+        !Array.isArray(lot.workDistricts) || !lot.workDistricts.length ||
+        lot.workDistricts.some(d => typeof d !== 'string' || !d.trim()) ||
+        new Set(lot.workDistricts.map(placeName)).size !== lot.workDistricts.length)) ||
+      (lot.deadline !== undefined && !validLocalDate(lot.deadline)) ||
+      [lot.emd, lot.estimate].some(v => v != null && (!Number.isFinite(v) || v < 0))) {
+    throw new Error('Invalid lot in ' + t.id);
   }
 }
 
@@ -224,26 +231,79 @@ function compare(a: Match, b: Match, sort: Query['sort']) {
   return b.score - a.score;
 }
 
-export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' | 'live' = 'archive', stale = false) {
-  const revision = digest(JSON.stringify([asOf, records, directory]));
+// L11.11: everything derived from one record or one of its lots alone. A live edition keeps the records it loaded for
+// as long as it is served, and every rebuild after a deadline passes sees the same objects with fewer lots, so this is
+// computed once per edition (the records key a WeakMap that goes with the edition; nothing is shared between editions).
+type LotMemo = {
+  districts: string[]; headline: string; words: string; site: string[];
+  printed: string; number: number;
+};
+type RecordMemo = {
+  checked: WeakSet<Lot>; lots: WeakMap<Lot, LotMemo>; lotJson: WeakMap<Lot, Buffer>; head: Buffer; tail: Buffer;
+  ref: ReturnType<typeof reference>; listingFailed: boolean; stripped: boolean;
+};
+export type Memo = { records: WeakMap<Tender, RecordMemo>; postings: Postings };
+export const newMemo = (): Memo => ({ records: new WeakMap(), postings: newPostings() });
+// An opened record is a copy with fewer lots; it is remembered under the loaded record it came from.
+const origins = new WeakMap<Tender, Tender>();
+const directoryJson = JSON.stringify(directory);
+
+function recordMemo(item: Tender): RecordMemo {
+  const parts: string[] = [];
+  let jsonBefore = '"lots":';
+  for (const [key, value] of Object.entries(item)) {
+    if (value === undefined || typeof value === 'function' || typeof value === 'symbol') continue;
+    if (key === 'lots') {
+      jsonBefore = (parts.length ? parts.join(',') + ',' : '') + '"lots":';
+      parts.length = 0;
+    } else {
+      parts.push(JSON.stringify(key) + ':' + JSON.stringify(value));
+    }
+  }
+  // A listing failure is separate from the last successful observation.
+  const listingFailed = register.rows.some(r => r.result === 'failed' && r.checkScope === 'listing' &&
+    r.official === item.source && r.buyer === item.buyer && r.records.some(t =>
+      t.id === item.id && t.reference === item.reference && t.checked === item.checked));
+  return { checked: new WeakSet(), lots: new WeakMap(), lotJson: new WeakMap(), head: Buffer.from(',{' + jsonBefore + '['),
+    tail: Buffer.from(']' + (parts.length ? ',' + parts.join(',') : '') + '}'),
+    ref: reference(item.reference), listingFailed, stripped: item.hasSourceTrace !== undefined || item.refreshFailed !== undefined };
+}
+
+export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' | 'live' = 'archive', stale = false,
+  memo: Memo = newMemo()) {
+  const memos = records.map(item => {
+    const key = origins.get(item) ?? item;
+    let known = memo.records.get(key);
+    if (!known) memo.records.set(key, known = recordMemo(key));
+    return known;
+  });
+  // Hash the same bytes as JSON.stringify([asOf, records, directory]), each lot's text encoded once per edition.
+  const hash = createHash('sha256').update('[' + JSON.stringify(asOf) + ',[');
+  records.forEach((item, i) => {
+    const m = memos[i];
+    hash.update(i ? m.head : m.head.subarray(1));
+    item.lots.forEach((lot, k) => {
+      let text = m.lotJson.get(lot);
+      if (!text) m.lotJson.set(lot, text = Buffer.from(',' + JSON.stringify(lot)));
+      hash.update(k ? text : text.subarray(1));
+    });
+    hash.update(m.tail);
+  });
+  const revision = hash.update('],' + directoryJson + ']').digest('base64url').slice(0, 20);
   const byId = new Map<string, Tender>();
   const places = new Set<string>(), types = new Set<string>();
   const worksites = districtIndex();
-  const flat: { text: string }[] = [];
+  const flat: { text: string; number: number }[] = [];
   const index = records.map((item, position) => {
-    validate(item);
+    const m = memos[position];
+    validate(item, m.checked);
     // Derive this flag locally. An imported listing cannot declare trusted evidence.
-    if (item.hasSourceTrace !== undefined || item.refreshFailed !== undefined) {
+    if (m.stripped) {
       item = { ...item };
       delete item.hasSourceTrace;
       delete item.refreshFailed;
     }
-    // A listing failure is separate from the last successful observation.
-    if (register.rows.some(r => r.result === 'failed' && r.checkScope === 'listing' &&
-      r.official === item.source && r.buyer === item.buyer && r.records.some(t =>
-        t.id === item.id && t.reference === item.reference && t.checked === item.checked))) {
-      item = { ...item, refreshFailed: true };
-    }
+    if (m.listingFailed) item = { ...item, refreshFailed: true };
     // Keep the archive's original tie-break key for existing cursors. A matched
     // trace can supply a date for display and filtering without moving a result.
     const rankIssued = item.issued || '';
@@ -256,28 +316,33 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
     const lots = item.lots.map(lot => {
       const state = lot.state;
       if (state?.trim()) places.add(state);
-      const asserted = lot.workDistricts ?? (lot.district?.trim() ? [lot.district] : []);
-      const districts = state?.trim() ? asserted.map(d => worksites.register(state, d.trim())) : [];
-      const location = [lot.city, ...asserted, lot.state];
-      const headline = normalize([lot.title, ...location, ...(lot.aliases || [])].join(' '));
-      const files = lot.evidence.flatMap(e => [
-        e.label, e.note || '', new URL(e.url).pathname.split('/').at(-1) || '',
-      ]);
-      const words = normalize([...common, headline, ...files,
-        lot.estimate != null ? 'estimated value' : '',
-        lot.emd != null ? 'emd bid deposit' : '',
-        ...lot.changes.map(c => c.evidence.label),
-      ].join(' '));
+      let d = m.lots.get(lot);
+      if (!d) {
+        const asserted = lot.workDistricts ?? (lot.district?.trim() ? [lot.district] : []);
+        const location = [lot.city, ...asserted, lot.state];
+        const headline = normalize([lot.title, ...location, ...(lot.aliases || [])].join(' '));
+        const files = lot.evidence.flatMap(e => [
+          e.label, e.note || '', new URL(e.url).pathname.split('/').at(-1) || '',
+        ]);
+        const words = normalize([...common, headline, ...files,
+          lot.estimate != null ? 'estimated value' : '',
+          lot.emd != null ? 'emd bid deposit' : '',
+          ...lot.changes.map(c => c.evidence.label),
+        ].join(' '));
+        m.lots.set(lot, d = { districts: asserted, headline: ' ' + headline + ' ', words: ' ' + words + ' ',
+          site: normalize(location.join(' ')).split(' '), printed: ' ' + normalize(item.title + ' ' + lot.title) + ' ',
+          number: enter(memo.postings, [...new Set(words.split(' ').filter(Boolean))]) });
+      }
+      const districts = state?.trim() ? d.districts.map(x => worksites.register(state, x.trim())) : [];
       // Padded with spaces so a word start is a plain substring test: ' nali' is found in 'nali' but not 'chinchali'.
-      const row = { lot, districts, id: flat.length, headline: ' ' + headline + ' ', words: ' ' + words + ' ', site: normalize(location.join(' ')).split(' '),
-        printed: ' ' + normalize(item.title + ' ' + lot.title) + ' ' };
-      flat.push({ text: row.words });
+      const row = { lot, districts, id: flat.length, headline: d.headline, words: d.words, site: d.site, printed: d.printed };
+      flat.push({ text: row.words, number: d.number });
       return row;
     });
-    return { item, lots, ref: reference(item.reference), position, rankIssued };
+    return { item, lots, ref: m.ref, position, rankIssued };
   });
-  const vocabulary = makeVocabulary(flat.length);
-  flat.forEach(({ text }, id) => vocabulary.add(id, text.split(' ').filter(Boolean)));
+  const vocabulary = makeVocabulary(flat.length, memo.postings);
+  flat.forEach(({ number }, id) => vocabulary.add(id, number));
   const references = new Set<string>();
   const fiscalShapes = new Map<string, Set<string>>();
   for (const { ref } of index) {
@@ -433,10 +498,10 @@ export function makeCatalogue(records: Tender[], asOf: string, mode: 'archive' |
 
 // Every view of one edition is derived together, so a response cannot mix editions.
 // Only an empty edition takes its date from the manifest. A record must carry its own observation.
-function publish(data: Tender[], empty?: string, mode: 'archive' | 'live' = 'archive', stale = false) {
+export function publish(data: Tender[], empty?: string, mode: 'archive' | 'live' = 'archive', stale = false, memo?: Memo) {
   const snapshot = !data.length ? empty : data.map(t => t.checked ? new Date(t.checked).toISOString().slice(0, 10) : '').sort().at(-1);
   if (!snapshot) throw new Error('Archive must have a dated observation');
-  const catalogue = makeCatalogue(data, snapshot, mode, stale);
+  const catalogue = makeCatalogue(data, snapshot, mode, stale, memo);
   const coverage = coverageOf(data, snapshot);
   const statePaths = Object.fromEntries(coverage.jurisdictions.map(
     r => [r.name, '/worksites/' + r.key.toLowerCase()]));
@@ -512,7 +577,8 @@ function closes(lot: Lot) {
   return Number.isNaN(time) ? -Infinity : time;
 }
 // Each loaded live edition keeps its records and every lot's closing instant, sorted.
-const plans = new WeakMap<Catalogue['search'], { records: Tender[]; closing: number[] }>();
+// The memo holds the work every rebuild of this edition shares, and goes with the plan.
+const plans = new WeakMap<Catalogue['search'], { records: Tender[]; closing: number[]; memo: Memo }>();
 // How many sorted closing instants are at or before time, by binary search.
 function passed(closing: number[], time: number) {
   let low = 0, high = closing.length;
@@ -522,9 +588,12 @@ function passed(closing: number[], time: number) {
   }
   return low;
 }
-const open = (records: Tender[], time: number) => records.flatMap(t => {
+export const openLots = (records: Tender[], time: number) => records.flatMap(t => {
   const lots = t.lots.filter(lot => closes(lot) > time);
-  return lots.length ? [{ ...t, lots }] : [];
+  if (!lots.length) return [];
+  const copy = { ...t, lots };
+  origins.set(copy, t);
+  return [copy];
 });
 
 // Hash and parse the same bytes. Every record passes the archive checks in makeCatalogue.
@@ -534,9 +603,10 @@ function loadEdition(path: string, size: number, { edition, count, generated_at 
   if (sha256(payload) !== edition) throw new Refusal('digest-mismatch');
   const data = attempt('edition-unparsable', () => JSON.parse(payload.toString('utf8')));
   if (!Array.isArray(data) || data.length !== count) throw new Refusal('count-mismatch');
-  const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10), 'live'));
+  const memo = newMemo();
+  const catalogue = attempt('records-invalid', () => publish(data, generated_at.slice(0, 10), 'live', false, memo));
   const closing: number[] = data.flatMap((t: Tender) => t.lots.map(closes)).sort((x: number, y: number) => x - y);
-  plans.set(catalogue.search, { records: data, closing });
+  plans.set(catalogue.search, { records: data, closing, memo });
   return { ...catalogue, edition: { digest: edition, source: 'live', refreshFailed: false, generatedAt: generated_at } };
 }
 
@@ -601,7 +671,7 @@ export function liveEditions(dir: string | undefined, archive: Labelled, now = (
     const until = served.edition.staleAfter, stale = until !== undefined && time >= until;
     const closed = stale ? Infinity : passed(plan.closing, time);
     if (view?.plan !== plan || view.closed !== closed) {
-      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : open(plan.records, time), served.coverage.asOf, 'live', stale) };
+      view = { plan, closed, catalogue: !closed ? served : publish(stale ? [] : openLots(plan.records, time), served.coverage.asOf, 'live', stale, plan.memo) };
     }
     if (shown?.view !== view || shown.edition !== served.edition) {
       shown = { view, edition: served.edition, catalogue: { ...view.catalogue, edition: stale ? { ...served.edition, stale: true } : served.edition } };
