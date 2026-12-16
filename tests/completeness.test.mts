@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GET as route } from '../app/api/v1/completeness/route.ts';
 import { makeCatalogue, findTender, parseQuery, statePaths } from '../lib/search.ts';
-import { completeness, centralLimit, centralUnread } from '../lib/completeness.ts';
+import { completeness, centralLimit, centralUnread, isCentral } from '../lib/completeness.ts';
 import { nationalDepartments } from '../lib/national.ts';
 import type { Tender, Lot } from '../lib/catalogue.ts';
 import './support/render.mts';
@@ -59,6 +59,9 @@ test('L11.14 central buyers also come from the central portals; a local body the
     on('c1', 'Northern Coalfields Limited', 'https://coalindiatenders.nic.in/', [lot('1', {})]),
     on('f1', 'Military Engineer Services', 'https://defproc.gov.in/nicgep/app', [lot('1', { state: 'Punjab' })]),
     on('o1', 'Indian Oil Corporation Limited', 'https://iocletenders.nic.in/nicgep/app', [lot('1', {})]),
+    on('t1', 'NTPC Limited', 'https://eprocurentpc.nic.in/nicgep/app', [lot('1', {})]),
+    on('b1', 'Bharat Electronics Limited', 'https://eprocurebel.co.in/nicgep/app', [lot('1', {})]),
+    on('p1', 'Bihar Rural Road Development Agency', 'https://pmgsytendersbih.gov.in/nicgep/app', [lot('1', { state: 'Bihar' })]),
     on('j1', 'Public Works Department J and K', 'https://jktenders.gov.in/nicgep/app', [lot('1', { state: 'Jammu and Kashmir' })]),
     on('d1', 'Municipal Corporation of Delhi', 'https://etenders.gov.in/', [lot('1', { state: 'Delhi' })]),
     on('s1', 'Directorate of Local Bodies UP', 'https://etender.up.nic.in/', [lot('1', { state: 'Uttar Pradesh' })]),
@@ -66,10 +69,12 @@ test('L11.14 central buyers also come from the central portals; a local body the
   ], '2026-12-16').search);
   assert.deepEqual(c.central, [
     { buyer: 'National Highways Authority of India', tenders: 2, lots: 3, withEstimate: 1, withDocuments: 1, states: 2 },
+    { buyer: 'Bharat Electronics Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
     { buyer: 'Indian Oil Corporation Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
     { buyer: 'Military Engineer Services', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 1 },
     { buyer: 'Ministry of Road Transport and Highways', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 1 },
     { buyer: 'Northern Coalfields Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
+    { buyer: 'NTPC Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
   ]);
   assert.ok(centralUnread.some(([who]) => who === 'CPWD'));
 });
@@ -126,4 +131,15 @@ test('the section renders on a live site with floored percentages and state link
   assert.match(live, /Central buyers/);
   assert.equal(await section(false), '');
   assert.ok(statePaths.Bihar);
+});
+
+test('L10.33 every central PSU portal read since L10.33 makes its buyer central; a state PMGSY portal does not', () => {
+  const at = (source: string): Tender => ({ ...tender('z', 'Demo Buyer', [lot('1', {})]), source });
+  for (const host of ['eprocurentpc.nic.in', 'cpcletenders.nic.in', 'eprocurebel.co.in', 'eprocurebhel.co.in', 'eprocuregrse.co.in',
+    'eprocuregsl.nic.in', 'eprocurehsl.nic.in', 'eprocuremdl.nic.in', 'eprocuremidhani.nic.in']) {
+    assert.ok(isCentral(at(`https://${host}/nicgep/app`)), host);
+  }
+  for (const host of ['pmgsytendersbih.gov.in', 'pmgsytenders.gov.in', 'tenders.ladakh.gov.in', 'eprocurentpc.nic.in.example.com']) {
+    assert.ok(!isCentral(at(`https://${host}/nicgep/app`)), host);
+  }
 });

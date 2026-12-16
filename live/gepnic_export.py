@@ -116,8 +116,25 @@ PORTAL_STATES = {"mahatenders.gov.in": "Maharashtra", "etender.up.nic.in": "Utta
                  "eprocure.goa.gov.in": "Goa", "arunachaltenders.gov.in": "Arunachal Pradesh",
                  "manipurtenders.gov.in": "Manipur", "meghalayatenders.gov.in": "Meghalaya",
                  "nagalandtenders.gov.in": "Nagaland", "sikkimtender.gov.in": "Sikkim", "tripuratenders.gov.in": "Tripura",
-                 "mizoramtenders.gov.in": "Mizoram", "etenders.chd.nic.in": "Chandigarh", "pudutenders.gov.in": "Puducherry"}
-PORTAL_BODIES = {"Chandigarh": "Chandigarh Administration"}  # L10.32 a portal run by no "Government of ..."
+                 "mizoramtenders.gov.in": "Mizoram", "etenders.chd.nic.in": "Chandigarh", "pudutenders.gov.in": "Puducherry",
+                 # L10.33 four union territory portals and thirteen state PMGSY portals (probe 20261216-l11-moreportals); the
+                 # nine central PSU portals read with them (NTPC, CPCL, BEL, BHEL, GRSE, GSL, HSL, MDL, MIDHANI) name no state
+                 "dnhtenders.gov.in": "Dadra and Nagar Haveli and Daman and Diu",
+                 "ddtenders.gov.in": "Dadra and Nagar Haveli and Daman and Diu", "tenders.ladakh.gov.in": "Ladakh",
+                 "tendersutl.gov.in": "Lakshadweep", **{host: state for host, state in (
+                     ("pmgsytendersap.gov.in", "Andhra Pradesh"), ("pmgsytendersasm.gov.in", "Assam"),
+                     ("pmgsytendersbih.gov.in", "Bihar"), ("pmgsytenderscg.nic.in", "Chhattisgarh"),
+                     ("pmgsytendersjk.gov.in", "Jammu and Kashmir"), ("pmgsytendersker.gov.in", "Kerala"),
+                     ("pmgsytendersmp.gov.in", "Madhya Pradesh"), ("pmgsytendersori.gov.in", "Odisha"),
+                     ("pmgsytendersraj.gov.in", "Rajasthan"), ("pmgsytenderstrp.gov.in", "Tripura"),
+                     ("pmgsytendersup.gov.in", "Uttar Pradesh"), ("pmgsytendersuk.gov.in", "Uttarakhand"),
+                     ("pmgsytenderswb.gov.in", "West Bengal"))}}
+# L10.32 a portal run by no "Government of ...", by hostname (L10.33: union territory administrations, PMGSY state portals)
+PORTAL_BODIES = {"etenders.chd.nic.in": "Chandigarh Administration",
+                 "dnhtenders.gov.in": "Dadra and Nagar Haveli and Daman and Diu Administration",
+                 "ddtenders.gov.in": "Dadra and Nagar Haveli and Daman and Diu Administration",
+                 "tenders.ladakh.gov.in": "Ladakh Administration", "tendersutl.gov.in": "Lakshadweep Administration",
+                 **{host: "PMGSY " + PORTAL_STATES[host] for host in PORTAL_STATES if host.startswith("pmgsytenders")}}
 ORG_STATES = {"Delhi Development Authority": "Delhi", "Municipal Corporation of Delhi": "Delhi"}  # names as the portals print them
 # L10.13 The 36 states and union territories, as the labels of geo/data/directory.json (a test keeps them in step).
 STATES = frozenset((
@@ -347,9 +364,10 @@ def merged(entry):
 
 def issuing_state(origin, buyer):
     """(state, note) for a GePNIC row, or (None, None) when neither the portal nor the buyer names one."""
-    state = PORTAL_STATES.get(urlsplit(origin).hostname or "")
-    if state in PORTAL_BODIES:
-        return state, PORTAL_BODY_NOTE.format(state, PORTAL_BODIES[state])
+    host = urlsplit(origin).hostname or ""
+    state = PORTAL_STATES.get(host)
+    if host in PORTAL_BODIES:
+        return state, PORTAL_BODY_NOTE.format(state, PORTAL_BODIES[host])
     if state is not None:
         return state, PORTAL_STATE_NOTE.format(state)
     state = ORG_STATES.get(buyer)
