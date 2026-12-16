@@ -11,10 +11,12 @@ and back-off as every other request. The portal summary counts them as `backfill
 L10.08 --backfill-more N: after the organisations' lists, up to N more stored open tenders without a detail, while budget and wall last.
 L10.09 --feed-again: after the organisation lists, read the feed once more and detail its new rows, so new organisations are found twice as often.
 L10.21 --no-lists (Run lists=False): a second pass right after the main live job reads only details. After the same discovery and
-origin check it skips the feed, seeds, organisation lists and feed-again, and reads --backfill rows (first sight) and then
---backfill-more rows (second reads) within the usual budget, wall and spacing. The cursor is left alone; the registry still learns
+origin check it skips the seeds, organisation lists and feed-again, and reads --backfill rows (first sight) and then
+--backfill-more rows (second reads) within the usual budget, wall and spacing. L10.26 With --details N above 0 it first reads the
+home-page feed once and details up to N of its rows not stored yet (before the backfill), so new organisations are found twice as often;
+with --details 0 no feed is read. The cursor is left alone; the registry still learns
 each detail's organisation, as in a normal run, so the next list run reads that organisation's list. The portal report carries
-lists=False (a normal run adds no such key); it is refused with --backfill 0 and --backfill-more 0."""
+lists=False (a normal run adds no such key); it is refused with --details 0, --backfill 0 and --backfill-more 0."""
 import argparse
 from collections import namedtuple
 from datetime import datetime, timezone
@@ -532,7 +534,9 @@ def _portal(run, rep, name, origin, path):
         return skip("code-held-by-another-origin")
     run.meta = run.meta | {"origins": run.meta.get("origins", {}) | {code: origin}}
     key, rep["status"], rep["code"] = f"gepnic:{code}", "ok", code
-    if not run.lists:  # L10.21 details only: no feed, seeds, lists or feed-again, and the cursor is never touched
+    if not run.lists:  # L10.21 details only: no seeds, lists or feed-again, and the cursor is never touched
+        if run.details:  # L10.26 the home-page feed is read once, before the backfill
+            _feed(run, rep, service, key, code, "feed")
         _backfill_rows(run, rep, service, key, code, run.backfill)
         _backfill_rows(run, rep, service, key, code, run.backfill_more, again=True)
         return rep
@@ -687,16 +691,16 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep, mono=N
                     help="after the organisation lists, read the feed once more and detail its new rows, "
                          "so new organisations are found twice as often")
     ap.add_argument("--no-lists", action="store_true",
-                    help="read only tender details (--backfill rows, then --backfill-more second reads): no feed, "
-                         "seeds, organisation lists or feed-again; the cursor stays as it is, organisations are still learned from details")
+                    help="read only tender details (the feed's new rows when --details is above 0, then --backfill rows, then "
+                         "--backfill-more second reads): no seeds, organisation lists or feed-again; the cursor stays as it is, organisations are still learned from details")
     ap.add_argument("--contact", default="", help="text added to the User-Agent (default none)")
     ap.add_argument("--use-proxy", action="store_true", help="honour proxy environment variables")
     args = ap.parse_args(argv)
     if args.budget < 1 or not math.isfinite(args.wall) or args.wall <= 0 or args.details < 0 or args.backfill < 0 or args.backfill_more < 0 \
             or re.search(r"[^\x20-\x7e]", args.contact) or len(args.contact) > 200:
         ap.error("budget and wall must be positive and finite, details, backfill and backfill-more not negative, contact printable")
-    if args.no_lists and args.backfill == 0 and args.backfill_more == 0:
-        ap.error("--no-lists with --backfill 0 and --backfill-more 0 would read nothing")
+    if args.no_lists and args.details == 0 and args.backfill == 0 and args.backfill_more == 0:
+        ap.error("--no-lists with --details 0, --backfill 0 and --backfill-more 0 would read nothing")
     state = Path(args.state_dir)
     if (state / KILL).exists():
         _emit(dict(status="stopped", stopped="kill-switch", requests=0, portals={}))
