@@ -48,6 +48,7 @@ class Campus(unittest.TestCase):
 
     def test_the_record_is_valid_and_renders(self):
         record = tender("Group B: Hematology Multipurpose Centrifuge", 2)
+        self.assertEqual(record["lots"][0]["district"], "Patna")
         self.assertTrue(ee.valid(record))
         ee.render([record])
 
