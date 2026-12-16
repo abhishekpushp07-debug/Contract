@@ -215,14 +215,19 @@ _WORK = (r"\b(?:work|works|services?|manpower|man\s+power|labou?rs?|staff|hire|h
          r"application|turnkey|annual|monthly|kar[yi]a?|karye|jal)\b")
 SUPPLY = r"(?s)" + _LEAD + r"(?!.*" + _WORK + ")"
 LIVE_FIRST = (
-    ("Auction and fee collection", r"\b(?:e-?auctions?|auctions?|allotment\s+of\s+(?:shops?|stalls?|kiosks?)|settlement\s+of\s+sand\s+ghat|"
+    ("Auction and fee collection", r"\b(?:e-?auctions?|allotment\s+of\s+(?:shops?|stalls?|kiosks?)|settlement\s+of\s+sand\s+ghat|"
                                    r"user\s+fee|toll\s+collection|collection\s+of\s+toll|outdoor\s+advertise?ment)\b"),  # never a toll plaza to be built
+    # A plain auction, but never the building or repair of an auction platform, shed or hall at a mandi (review of L10.28).
+    ("Auction and fee collection", NOT_A_BUILD + r"\bauctions?\b(?!\s+(?:platforms?|sheds?|halls?|yards?|chabutr\w*|buildings?|"
+                                   r"cent(?:re|er)s?|blocks?|rooms?|counters?))(?!.*\b(?:repairs?|repairing|maintenance)\b)"),
     ("Goods supply", NOT_A_BUILD + r"\b(?:medicines?|drugs|reagents?|surgical|analy[sz]ers?|x-?ray|consumables|vaccines?|blankets?|uniforms?|"
                      r"stationery|bearings?|spare\s+parts|spares|firewood|fire\s+wood|library\s+books?|book\s+acquisition|"
                      r"(?:sukhi|jalau\w*)\s+lakdi)\b"),
     ("Road works", r"\b(?:nh[- ]?[0-9]+[a-z]?|national\s+highway|carriageway|hard\s+shoulders?|bituminous|pavements?|footpaths?|"
                    r"interlock\w*|paver\s+blocks?|khadanja|kharanja|culverts?|(?<!weigh\s)bridges?(?!\s+cranes?)|flyovers?|"
-                   r"(?:s\.?h|m\.?d\.?r|o\.?d\.?r)\.?\s?-?[0-9]+|m\.?d\.?r|o\.?d\.?r|"
+                   r"(?:s\.?h|m\.?d\.?r|o\.?d\.?r)\.?\s?-?[0-9]+|"
+                   # MDR/ODR alone only with a km, a chainage or a road in the title and never MDR-TB (review of L10.28)
+                   r"(?:m\.?d\.?r|o\.?d\.?r)(?!\s*-?\s*tb\b)(?=.*\b(?:km|kms|ch|chainage|roads?)\b)|"
                    r"(?:cement\s+concrete|c\.?c\.?)\s+(?:work|karya|road|lane|pavement))\b"),
     ("Road works", r"\b(?:pul|puliya|pulia)\b"),  # a bridge in Hindi; never "pulse", "popular" or "Kallapuliyur"
     # A drain on a titled road stays a road work (LABELS), as in the archive.

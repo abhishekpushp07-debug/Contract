@@ -35,6 +35,16 @@ CASES = (
     ("NIT for Supply of Hydraulic Jack for the central workshop", "Goods supply"),
     ("Supply, Installation, Testing, Commissioning and Operations of ICT Lab in Govt. Schools and BRC", OTHER),
     ("Disposal of carcasses at the municipal slaughter house yard", "Waste management services"),
+    # review of L10.28: an auction facility to be built or repaired is the work; MDR-TB is a disease; MDR alone needs a road
+    ("Construction of auction platform at Krishi Upaj Mandi Samiti Kota", "Building works"),
+    ("Construction of Auction Shed at Mandi Yard Guna", "Building works"),
+    ("Repair of auction hall roof at krishi upaj mandi", "Repair and maintenance"),
+    ("Auction of scrap material lying at depot", "Auction and fee collection"),
+    ("Construction of boundary wall of the auction ground at Mandi Samiti Bina", "Building works"),
+    ("Construction of MDR TB ward at District Hospital Gaya", "Building works"),
+    ("Supply of MDR TB drugs to district hospitals", "Goods supply"),
+    ("Improvement of MDR 45 from km 2 to 5", "Road works"),
+    ("Strengthening of MDR Kotumuchagi Baradur road", "Road works"),
 )
 NEGATIVES = (
     "NIT No. 13 (2026-27) Item No.7",  # a reference says nothing about the work
@@ -53,6 +63,7 @@ NEGATIVES = (
     "Improvement to SH near the town of Rampur",  # SH with no number: "sh" is too short to stand alone
     "Demdr okay mdrs and odrs of other things for the office",  # word-bounded
     "Supply of Goods",  # too short for a live rule
+    "ODR settlement services for consumer disputes portal",  # ODR with no road, km or chainage is no road
 )
 
 
