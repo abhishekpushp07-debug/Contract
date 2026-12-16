@@ -260,8 +260,7 @@ def to_tender(row, depts, checked, detail=None):
         record["division"] = names[-1]
     if detail is not None:
         if detail["estimate"] is not None:
-            lot["estimate"] = detail["estimate"]
-            lot["notes"].append(ESTIMATE_NOTE)
+            lot.update(ex.estimate_fields(detail["estimate"], ESTIMATE_NOTE, lot["notes"]))
         offices = detail["offices"]
         if len(offices) > 2 and offices[1] == record["buyer"]:
             record["division"] = offices[-1]

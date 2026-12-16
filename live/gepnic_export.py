@@ -122,6 +122,10 @@ PIN_STATE_NOTE = "Listed under {}: the work item's PIN code {}{} is in {}."
 PIN_DISTRICT_NOTE = "District {0}: from the work item's PIN code {1} (PIN areas \u00a9 GeoNames, CC BY 4.0)."
 PORTAL_STATE_NOTE = "Listed under {0}: published on the Government of {0} portal."
 ESTIMATE_NOTE = "Estimated value as published on the portal."
+# L10.29 An estimate below ESTIMATE_FLOOR rupees (the portals print ₹1 for an RFP, an EOI or an empanelment that has no
+# value) is a placeholder: no lot.estimate, so the value sort and range never treat it as a price, and this note instead.
+ESTIMATE_FLOOR = 100
+PLACEHOLDER_NOTE = "The portal shows ₹{} as the estimated value, a placeholder rather than a price, so no estimate is shown."
 FEES_NOTE = "{}, as published on the portal."
 GEPNIC_DOCS_NOTE = "Documents published with this tender on the portal: {}. Download them from the tender's page on the portal."
 DOCS_BLOCKED = " The portal restricts downloading these documents."  # L10.23
@@ -403,8 +407,7 @@ def values(lot, f):
     out. Nothing is added for a row stored without them."""
     from live.eproc2_export import EXEMPT_NOTE, indian  # here: that module imports this one
     if "estimate" in f and _estimate_valid(f["estimate"]):
-        lot["estimate"] = f["estimate"]
-        lot["notes"].append(ESTIMATE_NOTE)
+        lot.update(estimate_fields(f["estimate"], ESTIMATE_NOTE, lot["notes"]))
     if "emd" in f and _estimate_valid(f["emd"]):
         lot["emd"] = f["emd"]
     parts = [f"{label} ₹{indian(f[key])}" for key, label in (("fee", "tender fee"), ("processing", "processing fee"))
@@ -545,6 +548,15 @@ def _instant_text(value):
         return datetime.fromisoformat(value).tzinfo is not None
     except (TypeError, ValueError):
         return False
+
+
+def estimate_fields(value, note, notes):
+    """L10.29 {"estimate": value} with `note` appended to `notes`, or {} with PLACEHOLDER_NOTE for a placeholder."""
+    if value < ESTIMATE_FLOOR:
+        notes.append(PLACEHOLDER_NOTE.format(value))
+        return {}
+    notes.append(note)
+    return {"estimate": value}
 
 
 def _estimate_valid(value):
