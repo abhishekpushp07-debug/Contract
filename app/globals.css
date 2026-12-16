@@ -163,7 +163,14 @@ input:checked + .track { background: var(--accent); background-image: var(--maro
 input:checked + .track::after { transform: translateX(15px); }
 input:focus-visible + .track, .sort label:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 .toolbar { gap: 21px; margin-bottom: 16px; min-height: 36px; }
-.toolbar h2 { font-size: 22px; }
+.toolbar h2 { font-size: 22px; white-space: nowrap; }
+.export-menu { position: relative; white-space: nowrap; }
+.export-menu summary { display: flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; font-weight: 620; color: var(--accent); font-size: 13px; border-radius: 4px; }
+.export-menu summary::-webkit-details-marker { display: none; }
+.export-menu summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.export-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; display: grid; min-width: 200px; padding: 6px; background: var(--card-2); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--lift); }
+.export-list a { padding: 9px 10px; border-radius: 6px; font-size: 13px; color: var(--ink); }
+.export-list a:hover, .export-list a:focus-visible { background: var(--tint); color: var(--accent); }
 .sort { margin-left: auto; font-size: 13px; gap: 5px; color: var(--muted); }
 .sort label { position: relative; gap: 5px; color: var(--ink); border-radius: 4px; }
 .sort strong { font-weight: 620; }
@@ -452,6 +459,7 @@ dialog .toast { bottom: 90px; }
   nav .count { position: absolute; top: 3px; right: 0; padding: 0 4px; font-size: 10px; }
 }
 @media (max-width: 455px) {
+  .toolbar { gap: 12px; }
   .toolbar .layout { position: relative; top: auto; margin-left: auto; }
   .sort { right: 0; }
 }

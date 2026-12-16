@@ -305,3 +305,26 @@ test('district parameter validation and cursors never silently broaden a query',
   assert.throws(() => index.search({district:'Darbhanga', cursor}), QueryError);
   assert.throws(() => index.search({cursor}), QueryError);
 });
+
+// L11.10: newest first.
+const dated = (id: string, issued: string | undefined, checked?: string) =>
+  ({ ...nit, id, reference: 'R-' + id, issued, checked, lots: [{ ...nit.lots[0], deadline: '2026-09-01T10:00' }] });
+const rows = [dated('b', '2026-05-02', '2026-05-03T00:00:00Z'), dated('a', '2026-05-02', '2026-05-03T00:00:00Z'),
+  dated('old', '2026-04-01'), dated('none', undefined), dated('fresh', '2026-05-02', '2026-05-04T00:00:00Z'), dated('new', '2026-06-01')];
+const order = (c: ReturnType<typeof makeCatalogue>, q: Parameters<typeof c.search>[0]) => c.search(q, true).items.map(t => t.id);
+test('newest: issued desc, then checked desc, then id; undated last', () => {
+  const c = makeCatalogue(rows, '2026-12-12');
+  assert.deepEqual(order(c, { sort: 'newest' }), ['new', 'fresh', 'a', 'b', 'old', 'none']);
+  assert.equal(parseQuery(new URLSearchParams('sort=newest')).sort, 'newest');
+  assert.throws(() => parseQuery(new URLSearchParams('sort=oldest')), QueryError);
+});
+test('live default without q is newest; with q relevance is unchanged; archive keeps position order', () => {
+  const live = makeCatalogue(rows, '2026-12-12', 'live'), arch = makeCatalogue(rows, '2026-12-12');
+  assert.deepEqual(order(live, {}), ['new', 'fresh', 'a', 'b', 'old', 'none']);
+  assert.deepEqual(order(live, { sort: 'relevance' }), ['new', 'fresh', 'a', 'b', 'old', 'none']);
+  assert.deepEqual(order(arch, {}), ['b', 'a', 'old', 'none', 'fresh', 'new']);
+  assert.deepEqual(order(arch, { sort: 'relevance' }), ['b', 'a', 'old', 'none', 'fresh', 'new']);
+  // Equal scores under a query: the existing rule (issue date, then id) still applies, not the checked time.
+  const q = order(live, { q: nit.title.split(' ')[0] });
+  assert.deepEqual(q.slice(0, 5), ['new', 'a', 'b', 'fresh', 'old']);
+});

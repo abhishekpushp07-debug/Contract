@@ -15,7 +15,7 @@ import { WatchButton, WatchPanel } from "./watch-panel";
 import Coverage from "./coverage";
 import AdvancedFilters, { filterLabel } from "./advanced-filters";
 import { filterKeys, readFilters } from "../lib/filters";
-import { exportHref as exportLink, feedHref as feedLink } from "../lib/export-link";
+import { exportHref as exportLink, feedHref as feedLink, ndjsonHref as ndjsonLink } from "../lib/export-link";
 import { buyerQuery } from "../lib/buyer-query";
 
 const endpoint = "/api/v1/tenders";
@@ -43,7 +43,7 @@ function address(landing?: Landing): Address {
     category: p.get("category") || "",
     buyer: p.get("buyer")?.trim() || "",
     amended: p.get("amended") === "1" ? "1" : "",
-    sort: ["value", "deadline"].includes(p.get("sort") || "") ? p.get("sort")! : "",
+    sort: ["newest", "value", "deadline"].includes(p.get("sort") || "") ? p.get("sort")! : "",
     view: p.get("view") === "saved" ? "saved" : "",
     layout: p.get("layout") === "compact" ? "compact" : "",
     tender: p.get("tender") || "",
@@ -214,7 +214,12 @@ export default function Discovery({ initial, statePaths, landing, live: served }
   const { live, unavailable } = pageStatus(served, lapsed, data.results.stale);
   // Once stale, no cached page (first page, landing page or earlier search) shows listings or a count.
   const results = visible(data.results, unavailable);
+  // A live list with no search text is already newest first, so Relevance would mean nothing there.
+  const newestDefault = !!live && !q.trim();
+  const sortLabel = sort === "value" ? "Highest value" : sort === "deadline" ? "Earliest deadline"
+    : sort === "newest" || newestDefault ? "Newest first" : "Relevance";
   const exportHref = !loading && failed?.key !== key && !unavailable ? exportLink(params, results.total, inSaved) : undefined;
+  const ndjsonHref = !loading && failed?.key !== key && !unavailable ? ndjsonLink(params, results.total, inSaved) : undefined;
   const feedHref = !loading && failed?.key !== key && !unavailable ? feedLink(params, results.total, inSaved) : undefined;
   useEffect(() => { if (data.results.stale) setLapsed(true); }, [data.results.stale]);
   useEffect(() => {
@@ -514,17 +519,23 @@ export default function Discovery({ initial, statePaths, landing, live: served }
           <div className="toolbar">
             <h2 aria-live="polite" aria-atomic="true">{loading ? "Searching…" : failed?.key === key ? "Search paused" : unavailable && !savedEmpty && !results.total ? "Unavailable" : (savedEmpty ? 0 : results.total) + (results.total === 1 && !savedEmpty ? " tender" : " tenders")}</h2>
             <WatchButton onOpen={() => setWatching(true)}/>
-            {exportHref && <a className="text-link" download href={exportHref}
-              aria-label="Download CSV of these tenders" title="Download CSV of these tenders"><Download size={15}/> Download CSV</a>}
-            {feedHref && <a className="text-link" href={feedHref}
-              aria-label="Atom feed of these tenders" title="Atom feed of these tenders">Atom feed</a>}
+            {exportHref && <details className="export-menu">
+              <summary aria-label="Export these tenders" title="Export these tenders"><Download size={15}/> Export</summary>
+              <div className="export-list">
+                <a download href={exportHref}>CSV (spreadsheet)</a>
+                {ndjsonHref && <a download href={ndjsonHref}>NDJSON (programs)</a>}
+                {feedHref && <a href={feedHref}>Atom feed (subscribe)</a>}
+              </div>
+            </details>}
             <div className="sort">
               <span>Sort by</span>
               <label>
-                <strong>{sort === "value" ? "Highest value" : sort === "deadline" ? "Earliest deadline" : "Relevance"}</strong>
+                <strong>{sortLabel}</strong>
                 <ChevronDown size={15}/>
-                <select aria-label="Sort by" value={sort} onChange={e => update({ sort: e.target.value })}>
-                  <option value="">Relevance</option>
+                <select aria-label="Sort by" value={newestDefault && sort === "newest" ? "" : sort} onChange={e => update({ sort: e.target.value })}>
+                  {newestDefault ? <option value="">Newest first</option> : <>
+                    <option value="">Relevance</option>
+                    <option value="newest">Newest first</option></>}
                   <option value="deadline">Earliest deadline</option>
                   <option value="value">Highest value</option>
                 </select>
