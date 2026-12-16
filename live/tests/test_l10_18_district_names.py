@@ -128,7 +128,7 @@ class Match(l4.Offline):
         self.assertEqual(none["notes"][1:], [STATE_NOTE.format("Uttar Pradesh")])
 
     def test_names_are_whole_words_and_multi_word_names_are_consecutive(self):
-        for title in ("Work at Lucknowi", "Work at Kanpur and Nagar", "Work at Agrawal"):
+        for title in ("Work at Lucknowi", "Work at Gautam Buddha and Nagar", "Work at Agrawal"):
             self.assertNotIn("district", lot_of(UP, title, ["Board"]), title)
         self.assertEqual(lot_of(UP, "work at AGRA.", ["Board"])["district"], "Agra")
 
