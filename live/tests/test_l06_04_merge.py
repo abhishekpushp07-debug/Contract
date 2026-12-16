@@ -254,7 +254,7 @@ class Drops(Merge):
                 (self.editions / "elsewhere.json").unlink(missing_ok=True)
 
     def oversized(self, folder, manifest, good):
-        """The same records and a matching digest, padded with whitespace past the 64 MiB the site accepts."""
+        """The same records and a matching digest, padded with whitespace past the 128 MiB the site accepts."""
         payload = good + b" " * (ex.LIMIT + 1 - len(good))
         (folder / manifest["file"]).write_bytes(payload)
         (folder / "current.json").write_bytes(st.canon(manifest | {"edition": sha256(payload).hexdigest()}))
@@ -434,9 +434,9 @@ class Size(Merge):
     def test_sources_that_are_each_small_enough_but_too_big_together_refuse_the_merge(self):
         big = "T" * (1 << 20)
         for name in ("one", "two"):
-            put(self.editions, name, [record(f"{name}-{n}", title=big) for n in range(40)])  # about 40 MiB each
+            put(self.editions, name, [record(f"{name}-{n}", title=big) for n in range(70)])  # about 70 MiB each (L10.36: the limit is 128 MiB)
         before = f.files(self.dir)
         code, out = self.run_merge(names=("one", "two"))
-        self.assertEqual((code, out["reasons"], out["sources"]), (2, ["edition-too-large"], {"one": 40, "two": 40}))
+        self.assertEqual((code, out["reasons"], out["sources"]), (2, ["edition-too-large"], {"one": 70, "two": 70}))
         self.assertEqual(f.files(self.dir), before)
         self.assertEqual(self.run_merge(names=("one",))[0], 0)  # either alone is fine

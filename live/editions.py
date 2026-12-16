@@ -10,7 +10,7 @@ reads (data/README.md, "Live editions"). It never opens a socket and never chang
 
 Per source: the manifest must hold exactly count, edition, file, generated_at and stale_after,
 with generated_at not after `now` and stale_after at most 6 h after generated_at; the file must
-be a regular file named by the manifest, at most 64 MiB, with the manifest's sha256 and count;
+be a regular file named by the manifest, at most 128 MiB, with the manifest's sha256 and count;
 every record must pass gepnic_export.valid (the checks of validate() in
 lib/search.ts; L10.13: it accepts a district with a state of the 36, so Bihar and GePNIC districts both pass); ids must be unique inside it. A source whose manifest is missing, whose edition
 does not verify (or whose manifest is dated after `now` or claims over 6 h), or that has less than

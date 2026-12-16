@@ -527,7 +527,7 @@ const sha256 = (payload: string | Buffer) => createHash('sha256').update(payload
 const text = (value: unknown, pattern: RegExp) => typeof value === 'string' && pattern.test(value);
 const refreshInterval = 30_000;
 // Upper bounds on what a refresh will read. A larger edition file is refused.
-const editionLimit = 64 * 1024 * 1024, manifestLimit = 4096;
+const editionLimit = 128 * 1024 * 1024, manifestLimit = 4096;  // L10.36: 64 MiB until 16 Dec (live/gepnic_export.py LIMIT)
 
 // A refusal names a short reason. Logs omit paths, JSON snippets and record text.
 class Refusal extends Error {}
