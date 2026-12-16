@@ -141,9 +141,9 @@ class Generator(l4.Offline):
             self.build(b"")
 
     def test_other_states_keep_the_geonames_names_and_a_second_spelling_is_one_district(self):
-        scope = load(self.build(text(line("400001", "Maharashtra", "Raigarh(MH)"), line("400001", "Maharashtra", "Raigarh"),
-                                     line("400002", "Maharashtra", " Raigarh  (MH) "))))
-        self.assertEqual((scope["area"]("400001"), scope["area"]("400002")), (("Maharashtra", "Raigarh"),) * 2)
+        scope = load(self.build(text(line("400001", "Maharashtra", "Satara(MH)"), line("400001", "Maharashtra", "Satara"),
+                                     line("400002", "Maharashtra", " Satara  (MH) "))))
+        self.assertEqual((scope["area"]("400001"), scope["area"]("400002")), (("Maharashtra", "Satara"),) * 2)
 
 
 class Table(l4.Offline):
