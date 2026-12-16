@@ -25,6 +25,9 @@ export function correction(lot: Lot) {
   return last.evidence;
 }
 
+// Both the Bihar note and the GePNIC note (live/eproc2_export.py DOCS_NOTE, live/gepnic_export.py GEPNIC_DOCS_NOTE) start so.
+export const documentsNote = 'Documents published with this tender';
+
 export function documents(lot: Lot) {
   const files = new Map<string, string>();
   for (const e of [...lot.evidence, ...(lot.submissionStartEvidence ? [lot.submissionStartEvidence] : []),
@@ -35,8 +38,9 @@ export function documents(lot: Lot) {
   }
   const mirrored = [...files.values()].filter(v => v === 'mirrored').length;
   const linked = files.size - mirrored;
+  // L11.13: a portal that lists its documents by name (GePNIC: no public link to them) is not "No file attached".
   return [mirrored && mirrored + ' mirrored', linked && linked + ' source-only'].filter(Boolean).join(' · ')
-    || 'No file attached';
+    || (lot.notes.some(note => note.startsWith(documentsNote)) ? 'Documents listed on the portal' : 'No file attached');
 }
 
 export function sourceFor(tender: Tender, lot: Lot) {

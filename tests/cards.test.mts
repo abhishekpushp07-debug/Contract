@@ -45,6 +45,11 @@ test('Use the matched source and latest consistent correction, independent of th
   assert.equal(lotPath(nit.id, 'B/04'), '/?tender=bsbccl-nit04-2026&lot=B%2F04');
   assert.equal(documents(second), '3 source-only');
   assert.equal(documents({ ...first, evidence: [] }), 'No file attached');
+  // L11.13: documents named on the portal, with no link to any of them.
+  const listed = 'Documents published with this tender on the portal: NIT (nit.pdf, PDF, 120 KB). Download them from the tender\'s page on the portal.';
+  assert.equal(documents({ ...first, evidence: [], notes: [...first.notes, listed] }), 'Documents listed on the portal');
+  assert.equal(documents({ ...first, evidence: [], notes: [...first.notes, 'See ' + listed] }), 'No file attached');
+  assert.equal(documents({ ...second, notes: [...second.notes, listed] }), '3 source-only');
   const files = [0,1,2].map(i => ({ label: String(i), url: 'https://board.example/' + i, access:'mirrored' as const }));
   assert.equal(documents({ ...first, evidence: [...files, ...first.evidence, ...files] }), '3 mirrored · 1 source-only');
 });

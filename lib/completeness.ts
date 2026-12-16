@@ -1,13 +1,13 @@
 import { parseQuery } from './search.ts';
 import { nationalDepartments } from './national.ts';
+import { documentsNote } from './cards.ts';
 import type { Query, Results, Lot } from './catalogue.ts';
 
 // How much of the open data carries each field, from the data being served. One search for every tender
 // (the L11.05 all-matches read); counts are of lots. Percentages are not stored: the reader computes them.
 type Search = (query: Query, all?: boolean) => Results;
 
-// Both the Bihar note and the GePNIC note (live/eproc2_export.py DOCS_NOTE, live/gepnic_export.py GEPNIC_DOCS_NOTE) start so.
-export const documentsNote = 'Documents published with this tender';
+export { documentsNote };
 export const centralLimit = 30;
 
 type Fields = { lots: number; withEstimate: number; withDocuments: number };
