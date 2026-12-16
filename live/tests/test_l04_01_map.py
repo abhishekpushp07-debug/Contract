@@ -30,7 +30,7 @@ class Map(f.Offline):
         self.assertNotIn("division", record)
         # 19:00 UTC on 13 December is 00:30 IST on the 14th; 12:00 UTC closing is 17:30 IST.
         self.assertEqual((record["issued"], record["lots"][0]["deadline"]), ("2026-12-14", "2026-12-21T17:30"))
-        self.assertEqual(record["category"], "Other procurement")
+        self.assertEqual(record["category"], "Goods supply")  # L10.28: a plain supply (laptops is not the word laptop)
 
     def test_the_listing_wins_over_the_detail_and_no_worksite_or_deep_link_is_made(self):
         entry = self.stored()
