@@ -258,6 +258,28 @@ paths:
                   attribution: {type: array, items: {type: string}}
         '304': {description: Unchanged manifest.}
         '400': {$ref: '#/components/responses/Problem'}
+  /completeness:
+    get:
+      operationId: getCompleteness
+      description: >-
+        How complete the open data is. Counts of lots (not percentages) that carry a district, an estimate, an EMD
+        and published documents: per state (with open tenders, lots and distinct departments), for the 30 central
+        buyers with most tenders, and for the whole edition. Any query parameter is refused with 400. Public, with CORS and ETag.
+      responses:
+        '200':
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, states, central, totals]
+                properties:
+                  asOf: {type: string, format: date}
+                  states: {type: array, items: {type: object}}
+                  central: {type: array, items: {type: object}}
+                  totals: {type: object}
+        '304': {description: Unchanged counts.}
+        '400': {$ref: '#/components/responses/Problem'}
   /export:
     get:
       operationId: exportTenders
