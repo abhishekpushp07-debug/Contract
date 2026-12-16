@@ -20,7 +20,10 @@ margin left over cover a late run and the 30 s in which the site re-reads the ma
 source leaves the merged edition before it expires. A merge that runs less often can still let
 the site go blank. With no source left nothing is
 written (the last manifest then runs out by its own stale_after).
-Merge: a tender id found in two sources refuses the whole merge. Records are sorted by (first lot
+Merge: a tender id found in two sources refuses the whole merge (L10.34: except that a record of the national
+PMGSY portal, source gepnic-pmg, is left out when a state PMGSY source merged with it, gepnic-pmg<state>, has the
+same portal tender id: the portals share one back end; dropped then counts these records under "shadowed", where
+its other reasons count sources). Records are sorted by (first lot
 deadline, id), a record with no deadline last. The merged stale_after is the earliest stale_after
 of the sources merged (and never more than 6 h after `now`), and the merged generated_at is the
 EARLIEST generated_at of the sources merged, so it never overstates how fresh the data is. The write
@@ -52,6 +55,28 @@ _FILE = re.compile(r"[\w-][\w.-]{0,122}\.json", re.ASCII)  # manifest.file in li
 _SHA = re.compile(r"[0-9a-f]{64}")
 MANIFEST_LIMIT = 4096  # bytes
 MIN_LEFT = timedelta(minutes=45)  # a source with less time left than this is dropped as stale
+
+
+# L10.34 The national PMGSY portal and the state PMGSY portals show one back end (probe 20261216-l11-pmgdup: all 10 rows
+# of the national feed were on four state portals, with the same work item ids), so one tender can come from both.
+SHADOWS = {"gepnic-pmg": re.compile(r"gepnic-pmg[a-z]+")}  # source -> the sources whose copy of a tender wins
+
+
+def _portal_ids(name, records):
+    """The portal tender ids of a GePNIC source's records: each record id after "<source>-"."""
+    return {r["id"][len(name) + 1:] for r in records if r["id"].startswith(name + "-")}
+
+
+def _shadow(kept, dropped):
+    """L10.34 Leave out each SHADOWS source's records whose portal tender id one of its winning sources also has."""
+    for name, winners in SHADOWS.items():
+        if name not in kept:
+            continue
+        seen = set().union(*(_portal_ids(n, kept[n]) for n in kept if winners.fullmatch(n)))
+        left = [r for r in kept[name] if not (r["id"].startswith(name + "-") and r["id"][len(name) + 1:] in seen)]
+        if len(left) < len(kept[name]):
+            dropped["shadowed"] = dropped.get("shadowed", 0) + len(kept[name]) - len(left)
+            kept[name] = left
 
 
 class Dropped(Exception):
@@ -114,17 +139,19 @@ def merge(root, names, now):
     """(records sorted, generated_at, stale_after, info); ex.Refused when nothing can be served or
     an id is in two sources. generated_at is the earliest of the sources, stale_after the earliest
     of theirs, at most CAP after `now`."""
-    taken, dropped, by_source, untils, gens = [], {}, {}, [], []
+    kept, dropped, untils, gens = {}, {}, [], []
     for name in names:
         try:
             records, generated, until = read_source(root, name, now)
         except Dropped as drop:
             dropped[drop.args[0]] = dropped.get(drop.args[0], 0) + 1
             continue
-        taken += records
-        by_source[name] = len(records)
+        kept[name] = records
         untils.append(until)
         gens.append(generated)
+    _shadow(kept, dropped)
+    taken = [r for records in kept.values() for r in records]
+    by_source = {name: len(records) for name, records in kept.items()}
     info = dict(sources=by_source, dropped=dict(sorted(dropped.items())))
     if not untils:
         raise ex.Refused("no-sources", info)
