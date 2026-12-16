@@ -69,6 +69,7 @@ Example: one tender, `gepnic-xyz-123`, attached to a project, a tower and a flat
 
 - `/schema/tender-v1.json` is a JSON Schema (draft 2020-12) of one tender as `GET /api/v1/tenders/{id}` returns it. It is closed: an unknown property is a change of version, and the file name carries the version.
 - `GET /api/v1/manifest` says what the current data is: the schema location, `schemaVersion`, `site` (`{ name, url }`: the site's name and its canonical URL, `null` when none is configured), `asOf`, the `edition` (digest, source, `generatedAt` when known, and `refresh`: `ok`, `stale` or `failed`; `null` for the pinned archive), the counts of tenders, lots and states, the endpoints, the id rules and the attribution. It takes no parameters and supports `ETag`, so poll it cheaply and refresh your attachments when `edition.digest` changes. The manifest names the site and its canonical URL; never store the host, store the id: the address may change, tender and lot ids do not.
+- `GET /api/v1/completeness` counts the open lots that carry a district, an estimate, an EMD and published documents, per state and for the top 30 central buyers, plus totals; it takes no parameters and supports `ETag`. Percentages are yours to compute from the counts.
 
 ## Attribution and licence
 

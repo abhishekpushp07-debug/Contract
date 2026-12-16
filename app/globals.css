@@ -678,3 +678,15 @@ nav [aria-current], nav [aria-current]:hover, .layout button[aria-pressed=true],
 @media (max-width: 530px) {
   .hero::after { background: linear-gradient(to right, #0b0d0e 0%, #0b0d0ef0 52%, transparent 94%); }
 }
+
+/* Completeness of the live data on /coverage: each table scrolls inside its own container. */
+.completeness { margin-block: 28px 8px; }
+.completeness h2 { margin-bottom: 8px; }
+.completeness p { color: var(--muted); max-width: 70ch; margin-bottom: 14px; }
+.completeness-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 18px; background: var(--card); border-radius: 11px; padding: 0 14px 6px; }
+.completeness table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
+.completeness caption { text-align: left; color: var(--ink); font-weight: 660; padding: 12px 0 6px; }
+.completeness th, .completeness td { padding: 8px 8px; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.completeness th:first-child { text-align: left; font-weight: 500; }
+.completeness thead th { color: var(--muted); font-weight: 600; }
+.completeness tfoot th, .completeness tfoot td { color: var(--ink); font-weight: 660; border-bottom: 0; }

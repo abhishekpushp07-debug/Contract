@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Archive, Bookmark, Building2, ChartNoAxesColumn, ChevronDown, Compass, Download,
@@ -111,7 +111,7 @@ function RegisterResults({ register }: {register: Register}) {
   </div>;
 }
 
-export default function RegisterView({ register }: {register: Register}) {
+export default function RegisterView({ register, children }: {register: Register; children?: ReactNode}) {
   const [about, setAbout] = useState(false);
   return <>
     <a href="#source-checks" className="skip">Skip to source checks</a>
@@ -136,6 +136,7 @@ export default function RegisterView({ register }: {register: Register}) {
           <p><Archive size={16}/>Archived sample · {date(register.asOf)} · No live checks</p>
         </div>
       </div>
+      {children}
       <RegisterResults register={register}/>
     </main>
     <footer className="wrap">
