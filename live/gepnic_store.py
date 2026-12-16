@@ -310,7 +310,8 @@ def reconcile(store, listing, now):
 # L10.30 Expired tenders leave the store, so it stops growing with every run. An entry goes once it was last
 # seen more than PRUNE_AFTER ago and no closing it carries (the listing's or the detail's) is within that window
 # or later. A tender still listed keeps a fresh last_seen, so it stays; one whose closing lies ahead stays even
-# when its portal went unvisited for weeks. A portal whose entries all go keeps an empty map.
+# when its portal went unvisited for weeks. A portal's most recently seen entries always stay, so its freshness
+# (the newest last_seen, which the exporter reports) is exactly what it was: a dead fetcher still shows as stale.
 
 PRUNE_AFTER = 30 * 86400
 
@@ -323,10 +324,13 @@ def expired(entry, cutoff):
 
 
 def prune(store, now, after=PRUNE_AFTER):
-    """(store, {portal code: sorted dropped tender ids}) with the expired entries dropped; the input is unchanged.
-    `now` is a store stamp; the cut-off is `after` seconds earlier. Nothing expired: the same store comes back."""
+    """(store, {portal code: sorted dropped tender ids}) with the expired entries dropped, except each portal's most
+    recently seen ones; the input is unchanged. `now` is a store stamp; the cut-off is `after` seconds earlier.
+    Nothing expired: the same store comes back."""
     cutoff = utc(datetime.strptime(now, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp() - after)
-    dropped = {code: sorted(t for t, e in entries.items() if expired(e, cutoff)) for code, entries in store.items()}
+    newest = {code: max((e["last_seen"] for e in entries.values()), default=None) for code, entries in store.items()}
+    dropped = {code: sorted(t for t, e in entries.items() if e["last_seen"] != newest[code] and expired(e, cutoff))
+               for code, entries in store.items()}
     dropped = {code: ids for code, ids in dropped.items() if ids}
     if not dropped:
         return store, {}
