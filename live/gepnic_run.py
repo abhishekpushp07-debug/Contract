@@ -359,6 +359,13 @@ class Run:
             raise SaveFailed(name) from None
 
     def save(self):
+        self.store, dropped = st.prune(self.store, self.now())  # L10.30 expired tenders go, and their misses with them
+        for code, ids in dropped.items():
+            held = {t: s for t, s in self.misses.get(code, {}).items() if t not in ids}
+            if held:
+                self.misses[code] = held
+            else:
+                self.misses.pop(code, None)
         for name, data in (("registry", self.registry), ("cursor", self.cursor), ("store", self.store),
                            ("portals", self.meta), ("hosts", self.hosts)):
             self._write(name, data)

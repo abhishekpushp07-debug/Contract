@@ -4,7 +4,8 @@ State is plain dicts, changed only by pure functions that return a new dict (or 
 and change nothing). Files are sealed: canonical JSON with a kind and a sha256, written
 atomically. A file that does not verify is refused, never reset. Instants are UTC strings. A detail's
 L10.03 values (estimate, emd, fee, processing: whole rupees; emd_exempt: a flag) are stored with it when
-read; an entry written before L10.03 simply lacks them and loads unchanged.
+read; an entry written before L10.03 simply lacks them and loads unchanged. L10.30: an entry last seen more than
+30 days ago whose closing is that old too (or unknown) is pruned when a run saves, so the store stops growing.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -294,7 +295,7 @@ def work_items(store, code):
 
 def reconcile(store, listing, now):
     """Mark tenders of this organisation that a COMPLETE listing no longer shows as
-    not_listed_since. An incomplete listing implies nothing. Nothing is ever deleted."""
+    not_listed_since. An incomplete listing implies nothing and nothing is deleted here (L10.30 prune does that)."""
     if not (isinstance(listing, g.Listing) and listing.complete):
         return store
     tenants = dict(store)
@@ -304,3 +305,37 @@ def reconcile(store, listing, now):
         if org_of(entry) == listing.org and tender_id not in listed and entry["not_listed_since"] is None:
             entries[tender_id] = entry | {"not_listed_since": now}
     return tenants
+
+
+# L10.30 Expired tenders leave the store, so it stops growing with every run. An entry goes once it was last
+# seen more than PRUNE_AFTER ago and no closing it carries (the listing's or the detail's) is within that window
+# or later. A tender still listed keeps a fresh last_seen, so it stays; one whose closing lies ahead stays even
+# when its portal went unvisited for weeks. A portal's most recently seen entries always stay, so its freshness
+# (the newest last_seen, which the exporter reports) is exactly what it was: a dead fetcher still shows as stale.
+
+PRUNE_AFTER = 30 * 86400
+
+
+def expired(entry, cutoff):
+    """True when the entry was last seen before `cutoff` (a store stamp) and every closing it carries that is a
+    store stamp lies before it too. Stamps compare as text, as everywhere here."""
+    closings = [f["closing"] for f in entry["fields"].values() if _stamp(f.get("closing"))]
+    return entry["last_seen"] < cutoff and all(c < cutoff for c in closings)
+
+
+def prune(store, now, after=PRUNE_AFTER):
+    """(store, {portal code: sorted dropped tender ids}) with the expired entries dropped, except each portal's most
+    recently seen ones; the input is unchanged. `now` is a store stamp; the cut-off is `after` seconds earlier.
+    Nothing expired: the same store comes back."""
+    cutoff = utc(datetime.strptime(now, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp() - after)
+    newest = {code: max((e["last_seen"] for e in entries.values()), default=None) for code, entries in store.items()}
+    dropped = {code: sorted(t for t, e in entries.items() if e["last_seen"] != newest[code] and expired(e, cutoff))
+               for code, entries in store.items()}
+    dropped = {code: ids for code, ids in dropped.items() if ids}
+    if not dropped:
+        return store, {}
+    tenants = dict(store)
+    for code, ids in dropped.items():
+        gone = set(ids)
+        tenants[code] = {t: e for t, e in store[code].items() if t not in gone}
+    return tenants, dropped
