@@ -172,7 +172,7 @@ class Harness(s.Offline):
         stored = None
         if detail:
             stored = f.detail(100000 + k, work_item_id=l2.work_id(k), closing=self.CLOSE,
-                              **({"worksite_read": True, "detail_version": 2, "pincode": "400001"} if detail == "read" else {}))
+                              **({"worksite_read": True, "detail_version": 3, "pincode": "400001"} if detail == "read" else {}))
         return f.entry(page, stored, seen="2027-01-14T08:00:00Z", absent=absent)
 
     def portal(self, clock=None):
