@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GET as route } from '../app/api/v1/completeness/route.ts';
 import { makeCatalogue, findTender, parseQuery, statePaths } from '../lib/search.ts';
-import { completeness, centralLimit } from '../lib/completeness.ts';
+import { completeness, centralLimit, centralUnread } from '../lib/completeness.ts';
 import { nationalDepartments } from '../lib/national.ts';
 import type { Tender, Lot } from '../lib/catalogue.ts';
 import './support/render.mts';
@@ -48,6 +48,25 @@ test('central buyers: only national departments, ordered by tenders then name, s
   ]);
   assert.equal(centralLimit, 30);
   assert.ok(nationalDepartments.size <= centralLimit);
+});
+
+test('L11.14 central buyers also come from the central portals; a local body there and a state portal do not', () => {
+  const on = (id: string, buyer: string, source: string, lots: Lot[]): Tender => ({ ...tender(id, buyer, lots), source });
+  const c = completeness(makeCatalogue([
+    on('n1', 'National Highways Authority of India', 'https://etenders.gov.in/', [lot('1', { estimate: 9 }), lot('2', { state: 'Bihar' })]),
+    on('n2', 'National Highways Authority of India', 'https://etenders.gov.in/', [lot('1', { state: 'Kerala', notes: [GEPNIC] })]),
+    on('m1', 'Ministry of Road Transport and Highways', 'https://eprocure.gov.in/', [lot('1', { state: 'Bihar' })]),
+    on('c1', 'Northern Coalfields Limited', 'https://coalindiatenders.nic.in/', [lot('1', {})]),
+    on('d1', 'Municipal Corporation of Delhi', 'https://etenders.gov.in/', [lot('1', { state: 'Delhi' })]),
+    on('s1', 'Directorate of Local Bodies UP', 'https://etender.up.nic.in/', [lot('1', { state: 'Uttar Pradesh' })]),
+    on('x1', 'Spoof', 'https://etenders.gov.in.example.com/', [lot('1', {})]),
+  ], '2026-12-16').search);
+  assert.deepEqual(c.central, [
+    { buyer: 'National Highways Authority of India', tenders: 2, lots: 3, withEstimate: 1, withDocuments: 1, states: 2 },
+    { buyer: 'Ministry of Road Transport and Highways', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 1 },
+    { buyer: 'Northern Coalfields Limited', tenders: 1, lots: 1, withEstimate: 0, withDocuments: 0, states: 0 },
+  ]);
+  assert.ok(centralUnread.some(([who]) => who === 'CPWD'));
 });
 
 test('totals cover the whole edition, including lots with no state', () => {
