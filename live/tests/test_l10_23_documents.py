@@ -190,8 +190,8 @@ class Versions(w.Harness):
         self.setup_store({1: dict(detail="v1"), 2: dict(detail="v3"), 3: dict(detail="old"), 4: dict(detail="v2")})
         r = s.make_run(self.dir, self.portal(), s.Clock(), details=0)
         from live import gepnic_run as run
-        self.assertEqual(sorted(t for t, _ in run._backfill(r, "demo", again=True)),
-                         sorted([l2.tender_id(1), l2.tender_id(3), l2.tender_id(4)]))  # L10.31: v2 is listed too
+        self.assertEqual([t for t, _ in run._backfill(r, "demo", again=True)],
+                         [l2.tender_id(1), l2.tender_id(3), l2.tender_id(4)])  # L10.31: v2 is listed too, in backfill order
         self.assertEqual(run._backfill(r, "demo"), [])
 
 
